@@ -324,9 +324,33 @@
             .login-wrapper > .hero-section { flex: 0 0 58.333333%; width: 58.333333%; max-width: 58.333333%; }
             .login-wrapper > .form-section { flex: 0 0 41.666667%; width: 41.666667%; max-width: 41.666667%; }
         }
+
+        /* This login screen has no fixed navbar: cancel any shared layout offset. */
+        html,
+        body.tech-login-page {
+            margin: 0 !important;
+        }
+
+        html,
+        body.tech-login-page {
+            min-height: 100%;
+        }
+
+        body.tech-login-page {
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: 0 !important;
+        }
+
+        body.tech-login-page > .container-fluid,
+        body.tech-login-page .login-wrapper {
+            min-height: 100vh;
+            min-height: 100svh;
+            margin-top: 0 !important;
+        }
     </style>
 </head>
-<body>
+<body class="tech-login-page">
 
     <div class="container-fluid p-0">
         <div class="row g-0 login-wrapper">

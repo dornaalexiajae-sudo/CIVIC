@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADMIN LOGIN |  CivicPatrol Panabo City Hazard & Repair Tracker </title>
+    <title>ADMIN LOGIN | CivicPatrol Panabo City Hazard & Repair Tracker </title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -364,40 +364,83 @@
 
         /* Motion-only entrance: preserves the existing split-screen design and form behavior. */
         @keyframes loginSlideInLeft {
-            from { opacity: 0; transform: translate3d(-24px, 0, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
+            from {
+                opacity: 0;
+                transform: translate3d(-24px, 0, 0);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
         }
+
         @keyframes loginSlideInRight {
-            from { opacity: 0; transform: translate3d(24px, 10px, 0) scale(.99); }
-            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            from {
+                opacity: 0;
+                transform: translate3d(24px, 10px, 0) scale(.99);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
         }
+
         @keyframes loginRainIn {
-            from { opacity: 0; transform: translate3d(0, -10px, 0) scale(.99); }
-            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            from {
+                opacity: 0;
+                transform: translate3d(0, -10px, 0) scale(.99);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
         }
+
         .hero-nav {
             animation: loginSlideInLeft .55s cubic-bezier(.2, .7, .25, 1) both;
         }
-        .hero-section > .my-auto {
+
+        .hero-section>.my-auto {
             animation: loginSlideInLeft .65s cubic-bezier(.2, .7, .25, 1) .12s both;
         }
-        .hero-section > .w-100 {
+
+        .hero-section>.w-100 {
             animation: loginSlideInLeft .55s cubic-bezier(.2, .7, .25, 1) .22s both;
         }
-        .form-section > .login-card {
+
+        .form-section>.login-card {
             animation: loginSlideInRight .7s cubic-bezier(.2, .7, .25, 1) .08s both;
         }
-        .login-card > .mb-3,
-        .login-card > .text-center,
-        .login-card > form,
-        .login-card > .text-center.mt-3 {
+
+        .login-card>.mb-3,
+        .login-card>.text-center,
+        .login-card>form,
+        .login-card>.text-center.mt-3 {
             animation: loginRainIn .5s cubic-bezier(.2, .7, .25, 1) both;
         }
-        .login-card > .mb-3 { animation-delay: .22s; }
-        .login-card > .text-center.d-lg-none { animation-delay: .28s; }
-        .login-card > .text-center.mb-4 { animation-delay: .34s; }
-        .login-card > form { animation-delay: .44s; }
-        .login-card > .text-center.mt-3 { animation-delay: .56s; }
+
+        .login-card>.mb-3 {
+            animation-delay: .22s;
+        }
+
+        .login-card>.text-center.d-lg-none {
+            animation-delay: .28s;
+        }
+
+        .login-card>.text-center.mb-4 {
+            animation-delay: .34s;
+        }
+
+        .login-card>form {
+            animation-delay: .44s;
+        }
+
+        .login-card>.text-center.mt-3 {
+            animation-delay: .56s;
+        }
 
         @media (max-width: 991.98px) {
             .form-section {
@@ -432,6 +475,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             *,
             *::before,
             *::after {
@@ -439,23 +483,44 @@
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important;
             }
+
             .hero-nav,
-            .hero-section > .my-auto,
-            .hero-section > .w-100,
-            .form-section > .login-card,
-            .login-card > .mb-3,
-            .login-card > .text-center,
-            .login-card > form,
-            .login-card > .text-center.mt-3 {
+            .hero-section>.my-auto,
+            .hero-section>.w-100,
+            .form-section>.login-card,
+            .login-card>.mb-3,
+            .login-card>.text-center,
+            .login-card>form,
+            .login-card>.text-center.mt-3 {
                 animation: none !important;
                 opacity: 1 !important;
                 transform: none !important;
             }
         }
+
+        /* This login screen has no fixed navbar, so cancel the shared layout offset. */
+        html,
+        body.admin-login-page {
+            min-height: 100%;
+            margin: 0 !important;
+        }
+
+        body.admin-login-page {
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: 0 !important;
+        }
+
+        body.admin-login-page > .container-fluid,
+        body.admin-login-page .login-wrapper {
+            min-height: 100vh;
+            min-height: 100svh;
+            margin-top: 0 !important;
+        }
     </style>
 </head>
 
-<body>
+<body class="admin-login-page">
 
     <div class="container-fluid p-0">
         <div class="row g-0 login-wrapper">

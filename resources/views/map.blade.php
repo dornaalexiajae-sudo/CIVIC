@@ -36,7 +36,7 @@ html {
         }
 body {
             padding-top: var(--nav-h, 76px);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             background-color: var(--brand-black);
             color: var(--brand-white);
             overflow-x: hidden;

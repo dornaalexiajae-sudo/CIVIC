@@ -66,7 +66,9 @@ a, button, .custom-zoom-card, .hover-glow, .hover-card, .interactive-card, .part
     background-color: var(--brand-green);
     border-color: var(--brand-green);
 }
-.btn-success:hover, .btn-success:focus {
+.btn-success:hover, .btn-success:focus 
+
+{
     background-color: var(--brand-green-dark);
     border-color: var(--brand-green-dark);
     transform: translateY(-2px);
@@ -145,31 +147,7 @@ a, button, .custom-zoom-card, .hover-glow, .hover-card, .interactive-card, .part
     white-space: nowrap;
     transition: color .2s ease;
 }
-/* lime underline indicator */
-.topbar .navbar-nav .nav-link::after {
-    content: "";
-    position: absolute;
-    left: .8rem;
-    right: .8rem;
-    bottom: .15rem;
-    height: 2px;
-    background: var(--brand-lime);
-    border-radius: 2px;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform .25s var(--ease-out);
-}
-.topbar .navbar-nav .nav-link:hover,
-.topbar .navbar-nav .nav-link:focus-visible { color: #b8e986; }
-.topbar .navbar-nav .nav-link:hover::after { transform: scaleX(.35); }
-.topbar .navbar-nav .nav-link.active { color: #fff; }
-.topbar .navbar-nav .nav-link.active::after { transform: scaleX(1); }
 
-.topbar .navbar-toggler {
-    padding: .35rem .5rem;
-    border: 0;
-}
-.topbar .navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(184, 233, 134, .25); }
 
 /* Admin / Tech portal pill — sits outside .navbar-nav so it gets explicit colors */
 .nav-portal-btn {
@@ -192,16 +170,224 @@ a, button, .custom-zoom-card, .hover-glow, .hover-card, .interactive-card, .part
     color: var(--brand-black);
 }
 
-@media (max-width: 991.98px) {
-    .topbar .navbar-collapse { padding: .5rem 0; }
-    .topbar .navbar-nav { align-items: stretch; }
-    .topbar .navbar-nav .nav-link { padding: .6rem .35rem; }
-    .topbar .navbar-nav .nav-link::after { left: .35rem; right: .35rem; }
-    .topbar .navbar-collapse .btn-brand,
-    .topbar .navbar-collapse .nav-portal-btn { width: 100%; justify-content: center; margin: .35rem 0; }
+/* CivicPatrol portal dropdown — append to resources/css/styles.css */
+/* CivicPatrol portal dropdown — append to resources/css/styles.css */
+.topbar .portal-menu {
+    --bs-dropdown-min-width: 18rem;
+    --bs-dropdown-padding-y: .5rem;
+    --bs-dropdown-border-color: #e1e9e1;
+    --bs-dropdown-border-radius: 14px;
+    --bs-dropdown-link-color: #24362a;
+    --bs-dropdown-link-hover-color: #11663a;
+    --bs-dropdown-link-hover-bg: #eaf5ed;
+    --bs-dropdown-link-active-color: #11663a;
+    --bs-dropdown-link-active-bg: #eaf5ed;
+
+    padding: .55rem;
+    color: #24362a;
+    background: #fff !important;
+    border: 1px solid #e1e9e1 !important;
+    box-shadow: 0 16px 38px rgba(12, 29, 19, .18) !important;
+    isolation: isolate;
 }
-@media (max-width: 767.98px) {
-    .navbar.topbar { min-height: var(--nav-h-mobile); padding: .55rem 0; }
+
+.topbar .portal-menu.show {
+    animation: portal-menu-enter .16s ease-out both;
+}
+
+.topbar .portal-menu-heading {
+    padding: .45rem .7rem .55rem;
+    color: #78857b;
+    font-size: .67rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.topbar .portal-menu .portal-menu-item {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .7rem;
+    color: #24362a !important;
+    background: transparent !important;
+    border-radius: 10px;
+    white-space: normal;
+    transition: color .16s ease, background-color .16s ease, transform .16s ease;
+}
+
+.topbar .portal-menu .portal-menu-item:hover,
+.topbar .portal-menu .portal-menu-item:focus-visible {
+    color: #11663a !important;
+    background: #eaf5ed !important;
+}
+
+.topbar .portal-menu .portal-menu-item:active,
+.topbar .portal-menu .portal-menu-item.active {
+    color: #11663a !important;
+    background: #eaf5ed !important;
+}
+
+.topbar .portal-menu .portal-menu-icon {
+    display: grid;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: #16804a;
+    background: #eaf5ed;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+.topbar .portal-menu-copy {
+    display: block;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar .portal-menu-title {
+    display: block;
+    color: inherit;
+    font-size: .86rem;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.topbar .portal-menu-description {
+    display: block;
+    margin-top: .2rem;
+    color: #718076 !important;
+    font-size: .7rem;
+    font-weight: 450;
+    line-height: 1.35;
+}
+
+.topbar .portal-menu-arrow {
+    color: #8a978e;
+    font-size: .78rem;
+    opacity: 0;
+    transform: translate(-3px, 3px);
+    transition: opacity .16s ease, transform .16s ease;
+}
+
+.topbar .portal-menu-item:hover .portal-menu-arrow,
+.topbar .portal-menu-item:focus-visible .portal-menu-arrow {
+    color: #16804a;
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.topbar .portal-menu-footer {
+    margin: .35rem .15rem 0;
+    padding: .6rem .55rem .15rem;
+    color: #7b887e;
+    border-top: 1px solid #edf1ed;
+    font-size: .68rem;
+}
+
+@keyframes portal-menu-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 991.98px) {
+    .topbar .portal-menu {
+        --bs-dropdown-min-width: min(18rem, calc(100vw - 2rem));
+        margin-top: .35rem !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topbar .portal-menu.show { animation: none; }
+    .topbar .portal-menu .portal-menu-item,
+    .topbar .portal-menu-arrow { transition: none; }
+}
+
+
+/* Keep the Login toggle legible while open; menu panel and option text stay distinct. */
+.topbar .nav-portal-btn,
+.topbar .nav-portal-btn:hover,
+.topbar .nav-portal-btn:focus-visible,
+.topbar .nav-portal-btn[aria-expanded="true"] {
+    color: #fff !important;
+    background-color: #123c2c !important;
+    border-color: #123c2c !important;
+}
+
+.topbar .nav-portal-btn * {
+    color: inherit !important;
+}
+
+.topbar .portal-menu,
+.topbar .portal-menu.show {
+    color: #24362a !important;
+    background-color: #fff !important;
+}
+
+.topbar .portal-menu .portal-menu-title {
+    color: #24362a !important;
+}
+
+.topbar .portal-menu .portal-menu-description {
+    color: #718076 !important;
+}
+
+
+/* Give the Admin choice the same deep-green emphasis as the Portal button. */
+.topbar .portal-menu .portal-menu-item--admin,
+.topbar .portal-menu .portal-menu-item--admin:hover,
+.topbar .portal-menu .portal-menu-item--admin:focus-visible,
+.topbar .portal-menu .portal-menu-item--admin:active,
+.topbar .portal-menu .portal-menu-item--admin.active {
+    color: #fff !important;
+    background: #123c2c !important;
+    box-shadow: inset 0 0 0 1px rgba(184, 233, 134, .16);
+}
+
+.topbar .portal-menu .portal-menu-item--admin .portal-menu-icon {
+    color: #b8e986;
+    background: rgba(255, 255, 255, .11);
+}
+
+.topbar .portal-menu .portal-menu-item--admin .portal-menu-title,
+.topbar .portal-menu .portal-menu-item--admin .portal-menu-arrow {
+    color: #fff !important;
+}
+
+.topbar .portal-menu .portal-menu-item--admin .portal-menu-description {
+    color: rgba(255, 255, 255, .72) !important;
+}
+
+.topbar .portal-menu .portal-menu-item--admin:hover .portal-menu-arrow,
+.topbar .portal-menu .portal-menu-item--admin:focus-visible .portal-menu-arrow {
+    color: #b8e986 !important;
+}
+
+/* Make the two navbar actions share a rectangular (not pill-shaped) silhouette. */
+.topbar .btn-brand,
+.topbar .nav-portal-btn {
+    min-height: 42px;
+    border-radius: 6px !important;
+}
+
+/* Smooth nav-link state changes without altering size, weight, or spacing. */
+.topbar .navbar-nav .nav-link {
+    transition: color .24s ease, background-color .24s ease;
+}
+
+.topbar .navbar-nav .nav-link:hover,
+.topbar .navbar-nav .nav-link:focus-visible,
+.topbar .navbar-nav .nav-link.active,
+.topbar .navbar-nav .nav-link[aria-current="page"] {
+    color: #b8e986 !important;
+    background-color: rgba(184, 233, 134, .08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topbar .navbar-nav .nav-link {
+        transition: none;
+    }
 }
 
 /* ---------- 5. FOOTER (was re-declared on every page) ---------- */
@@ -389,7 +575,7 @@ body > footer .col-lg-2 .footer-link:focus { text-decoration: none; }
 .form-control, .form-select {
     min-height: 44px;
     border-color: #d9e3da;
-    border-radius: 9px;
+    border-radius: 99px;
     transition: border-color .2s ease, box-shadow .2s ease;
 }
 .form-control:focus, .form-select:focus {
@@ -404,8 +590,6 @@ body > footer .col-lg-2 .footer-link:focus { text-decoration: none; }
 }
 
 /* ---------- 9. Scroll-reveal system (one system, both class families) ---------- */
-/* Page JS adds .reveal/.section-reveal and .active/.is-visible; inline custom
-   props (--faq-x, --section-x) are honored so existing JS needs no changes. */
 .js-reveal .reveal,
 .js-reveal .section-reveal {
     opacity: 0;
@@ -457,4 +641,26 @@ body > footer .col-lg-2 .footer-link:focus { text-decoration: none; }
     .hero-section h1 { font-size: clamp(2.35rem, 11vw, 3.2rem); }
     .hero-section-about h1 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
     .hero-section .btn { width: 100%; }
+}
+.topbar .dropdown-menu {
+    background-color: #fff;
+}
+
+.topbar .dropdown-menu .dropdown-item {
+    color: #24362a;
+    background-color: transparent;
+}
+
+.topbar .dropdown-menu .dropdown-item:hover,
+.topbar .dropdown-menu .dropdown-item:focus,
+.topbar .dropdown-menu .dropdown-item:focus-visible {
+    color: #11663a;
+    background-color: #eaf5ed;
+}
+
+/* Keep the current-page item readable too */
+.topbar .dropdown-menu .dropdown-item.active,
+.topbar .dropdown-menu .dropdown-item:active {
+    color: #11663a;
+    background-color: #eaf5ed;
 }

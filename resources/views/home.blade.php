@@ -27,7 +27,7 @@
     {{-- Brand colors now live once in styles.css (imported by app.css) --}}
     <style>
 body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             color: #1b2a21;
             background: #f4f7f4;
             line-height: 1.65;

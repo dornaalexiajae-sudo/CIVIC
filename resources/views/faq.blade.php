@@ -20,6 +20,7 @@ html {
             scrollbar-gutter: stable;
         }
 body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             min-height: 100vh;
             color: #1b2a21;
             background-color: var(--brand-offwhite) !important;
