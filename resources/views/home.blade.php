@@ -10,7 +10,6 @@
     <meta property="og:description" content="Report city hazards. Track fixes in real time. Official municipal portal of Panabo City.">
     <meta property="og:type" content="website">
     {{-- <link rel="icon" href="/favicon.ico"> --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -19,193 +18,103 @@
     <!-- Leaflet (for the live map) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
+    <!-- App CSS (Vite) — must load AFTER Bootstrap so our navbar overrides win -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <!-- Preload hero image for faster first paint -->
     <link rel="preload" as="image" href="/images/herofinal.jpg">
 
+    {{-- Brand colors now live once in styles.css (imported by app.css) --}}
     <style>
-        /* ============================================================
-       SINGLE DESIGN SYSTEM — merged from previous duplicate blocks
-       ============================================================ */
-        :root {
-            --brand-green: #16804a;
-            --brand-green-dark: #11663a;
-            --brand-green-light: #eaf5ed;
-            --brand-black: #12231b;
-            --brand-dark-gray: #193329;
-            --brand-white: #ffffff;
-            --brand-offwhite: #f4f7f4;
-            --brand-lime: #b8e986;
-        }
-
-        body {
+body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             color: #1b2a21;
             background: #f4f7f4;
             line-height: 1.65;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
+            padding-top: var(--nav-h, 76px);
         }
-
-        a,
+a,
         button,
         .custom-zoom-card,
         .hover-glow {
             -webkit-tap-highlight-color: transparent;
         }
-
-        a:focus-visible,
+a:focus-visible,
         button:focus-visible,
         input:focus-visible {
             outline: 3px solid rgba(22, 128, 74, .45);
             outline-offset: 3px;
         }
-
-        html {
+html {
             scroll-behavior: smooth;
+            scrollbar-gutter: stable;
         }
-
-        /* Scrollbar — webkit + Firefox */
-        ::-webkit-scrollbar {
+::-webkit-scrollbar {
             width: 10px;
         }
-
-        ::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
             background: var(--brand-black);
         }
-
-        ::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
             background: var(--brand-green);
             border-radius: 5px;
         }
-
-        ::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
             background: var(--brand-green-dark);
         }
-
-        * {
+* {
             scrollbar-width: thin;
             scrollbar-color: var(--brand-green) var(--brand-black);
         }
-
-        /* ============================================================
-       NAVBAR
-       ============================================================ */
-        .navbar {
-            min-height: 76px;
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(10px);
-            background: rgba(18, 35, 27, .96) !important;
-            border-bottom: 1px solid rgba(184, 233, 134, .23) !important;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, .13) !important;
-            padding-left: 9vh;
-        }
-
-        .navbar-brand {
-            letter-spacing: .045em;
-        }
-
-        .navbar-brand .text-success {
-            color: var(--brand-lime) !important;
-        }
-
-        .nav-link {
-            font-weight: 550;
-            transition: color 0.2s ease-in-out;
-        }
-
-        .nav-link:hover,
-        .nav-link:focus-visible {
-            color: var(--brand-lime) !important;
-        }
-
-        .navbar .btn-success {
-            color: #10251a;
-            background: var(--brand-lime);
-            border-color: var(--brand-lime);
-        }
-
-        .navbar .btn-success:hover {
-            color: #10251a;
-            background: #c9f39f;
-            border-color: #c9f39f;
-        }
-
-        /* Match the About page's Admin / Tech Login pill button. */
-        .nav-portal-btn {
-            border-radius: 50rem;
-            border: 1px solid rgba(255, 255, 255, .3);
-            transition: all .25s ease-in-out;
-        }
-
-        .nav-portal-btn:hover {
-            background-color: #fff !important;
-            color: #12231b !important;
-            border-color: #fff !important;
-        }
-
-        /* ============================================================
-       SECTIONS
-       ============================================================ */
-        .section-dark,
+.section-dark,
         .section-white,
         .section-offwhite,
         .section-accent-green {
             padding: clamp(3.5rem, 7vw, 5.75rem) 0;
             transition: background-color 0.5s ease;
         }
-
-        .section-white {
+.section-white {
             background: #fff;
             color: var(--brand-black);
         }
-
-        .section-offwhite {
+.section-offwhite {
             background: #f4f7f4;
             color: var(--brand-black);
         }
-
-        .section-dark {
+.section-dark {
             background: #12231b;
             color: var(--brand-white);
         }
-
-        .section-accent-green {
+.section-accent-green {
             background: linear-gradient(145deg, #14271e 0%, #19372a 55%, #183e2b 100%);
             color: var(--brand-white);
             border-top: 1px solid rgba(184, 233, 134, .17);
             border-bottom: 1px solid rgba(184, 233, 134, .17);
         }
-
-        .section-accent-green .text-success {
+.section-accent-green .text-success {
             color: var(--brand-lime) !important;
         }
-
-        .section-accent-green .btn-success {
+.section-accent-green .btn-success {
             color: #10251a;
             background: var(--brand-lime);
             border-color: var(--brand-lime);
         }
-
-        .section-accent-green .btn-success:hover {
+.section-accent-green .btn-success:hover {
             color: #10251a;
             background: #c9f39f;
             border-color: #c9f39f;
         }
-
-        .section-white h2,
+.section-white h2,
         .section-offwhite h2 {
             letter-spacing: -.035em;
         }
-
-        .section-white .lead,
+.section-white .lead,
         .section-offwhite .lead {
             line-height: 1.65;
         }
-
-        /* ============================================================
-       HERO — left aligned (removed conflicting text-center class)
-       ============================================================ */
-        .hero-section {
+.hero-section {
             min-height: 540px;
             padding: 150px 0 110px;
             background-image: linear-gradient(105deg, rgba(12, 29, 21, .91), rgba(12, 29, 21, .58)), url('/images/herofinal.jpg');
@@ -216,12 +125,10 @@
             align-items: center;
             text-align: left;
         }
-
-        .hero-section .container {
+.hero-section .container {
             position: relative;
         }
-
-        .hero-section .container::before {
+.hero-section .container::before {
             position: absolute;
             top: -35px;
             left: 12px;
@@ -231,57 +138,45 @@
             background: var(--brand-lime);
             border-radius: 99px;
         }
-
-        .hero-section .col-lg-9 {
+.hero-section .col-lg-9 {
             max-width: 850px;
         }
-
-        .hero-section .badge {
+.hero-section .badge {
             color: #10251a !important;
             background: var(--brand-lime) !important;
             letter-spacing: .11em;
         }
-
-        .hero-section h1 {
+.hero-section h1 {
             max-width: 780px;
             font-size: clamp(2.55rem, 5.4vw, 4.55rem);
             line-height: 1.06;
             letter-spacing: -.045em;
         }
-
-        .hero-section p {
+.hero-section p {
             max-width: 640px;
             color: rgba(255, 255, 255, .81) !important;
             line-height: 1.65;
         }
-
-        .hero-section .btn {
+.hero-section .btn {
             border-radius: 10px;
             transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
         }
-
-        .hero-section .btn-success {
+.hero-section .btn-success {
             color: #10251a;
             background: var(--brand-lime);
             border-color: var(--brand-lime);
         }
-
-        .hero-section .btn-success:hover {
+.hero-section .btn-success:hover {
             color: #10251a;
             background: #c9f39f;
             border-color: #c9f39f;
         }
-
-        .hero-section .btn-outline-light:hover {
+.hero-section .btn-outline-light:hover {
             background-color: var(--brand-white);
             color: var(--brand-black);
             transform: translateY(-2px);
         }
-
-        /* ============================================================
-       ZOOM CARDS
-       ============================================================ */
-        .custom-zoom-card {
+.custom-zoom-card {
             position: relative;
             height: 280px;
             overflow: hidden;
@@ -291,26 +186,22 @@
             transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease;
             cursor: pointer;
         }
-
-        .custom-zoom-card img {
+.custom-zoom-card img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             filter: saturate(.88);
             transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
         }
-
-        .custom-zoom-card:hover img {
+.custom-zoom-card:hover img {
             transform: scale(1.1);
         }
-
-        .custom-zoom-card:hover {
+.custom-zoom-card:hover {
             transform: translateY(-8px);
             box-shadow: 0 12px 24px rgba(25, 135, 84, 0.3) !important;
             border-color: var(--brand-green);
         }
-
-        .card-img-overlay-custom {
+.card-img-overlay-custom {
             position: absolute;
             inset: 0;
             background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 10%, rgba(0, 0, 0, 0.4) 60%, transparent 100%);
@@ -321,110 +212,81 @@
             color: var(--brand-white);
             transition: background 0.3s ease;
         }
-
-        .custom-zoom-card:hover .card-img-overlay-custom {
+.custom-zoom-card:hover .card-img-overlay-custom {
             background: linear-gradient(to top, rgba(0, 0, 0, 0.98) 20%, rgba(25, 135, 84, 0.5) 100%);
         }
-
-        .card-img-overlay-custom .card-title {
+.card-img-overlay-custom .card-title {
             color: var(--brand-lime) !important;
             letter-spacing: -.015em;
         }
-
-        .card-img-overlay-custom .card-text {
+.card-img-overlay-custom .card-text {
             max-width: 31ch;
             line-height: 1.55;
         }
-
-        /* ============================================================
-       MISC COMPONENTS
-       ============================================================ */
-        .btn-success {
+.btn-success {
             background-color: var(--brand-green);
             border-color: var(--brand-green);
             transition: all 0.3s ease;
         }
-
-        .btn-success:hover {
+.btn-success:hover {
             background-color: var(--brand-green-dark);
             border-color: var(--brand-green-dark);
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(25, 135, 84, 0.4);
         }
-
-        .hover-glow {
+.hover-glow {
             border-radius: 14px;
             transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
-
-        .hover-glow:hover {
+.hover-glow:hover {
             transform: translateY(-4px);
             box-shadow: 0 8px 20px rgba(14, 42, 25, .13);
             border-color: var(--brand-green) !important;
         }
-
-        .card {
+.card {
             border-radius: 14px;
         }
-
-        .card-header {
+.card-header {
             border-top-left-radius: 14px !important;
             border-top-right-radius: 14px !important;
         }
-
-        /* About images — pure CSS hover instead of inline JS */
-        .about-img {
+.about-img {
             transition: transform 0.5s ease;
         }
-
-        .about-img:hover {
+.about-img:hover {
             transform: scale(1.03);
         }
-
-        /* ============================================================
-       INFINITE SCROLL — seamless loop (two identical halves)
-       ============================================================ */
-        .infinite-scroll-container {
+.infinite-scroll-container {
             height: 340px;
             overflow: hidden;
             position: relative;
             mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
         }
-
-        .infinite-scroll-content {
+.infinite-scroll-content {
             animation: scrollUp 18s linear infinite;
         }
-
-        .infinite-scroll-container:hover .infinite-scroll-content,
+.infinite-scroll-container:hover .infinite-scroll-content,
         .infinite-scroll-container:focus-within .infinite-scroll-content {
             animation-play-state: paused;
         }
-
-        .infinite-scroll-content>div>div {
+.infinite-scroll-content>div>div {
             border-radius: 11px;
         }
-
-        @keyframes scrollUp {
-            0% {
+@keyframes scrollUp {
+0% {
                 transform: translateY(0);
             }
-
-            100% {
+100% {
                 transform: translateY(-50%);
             }
-        }
-
-        /* ============================================================
-       MAP / TRACKING / REVIEWS / FOOTER
-       ============================================================ */
-        #homeMap {
+}
+#homeMap {
             height: 372px;
             min-height: 320px;
             width: 100%;
             z-index: 1;
         }
-
-        .map-fallback {
+.map-fallback {
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -435,257 +297,186 @@
             height: 100%;
             min-height: 320px;
         }
-
-        #tracking-section {
+#tracking-section {
             scroll-margin-top: 92px;
         }
-
-        #tracking-section .card {
+#tracking-section .card {
             border-radius: 16px;
         }
-
-        #tracking-section .form-control {
+#tracking-section .form-control {
             min-height: 54px;
             color: #1b2a21 !important;
             background: #fff !important;
             border: 1px solid #d9e3da !important;
             border-radius: 10px;
         }
-
-        #tracking-section .form-control::placeholder {
+#tracking-section .form-control::placeholder {
             color: #77867b !important;
             opacity: 1;
         }
-
-        #tracking-section .btn {
+#tracking-section .btn {
             min-height: 54px;
             border-radius: 10px;
         }
-
-        #reviewCarousel .card {
+#reviewCarousel .card {
             border-radius: 16px;
             background: #193329 !important;
         }
-
-        #reviewCarousel .carousel-item {
+#reviewCarousel .carousel-item {
             padding: 0 38px;
         }
-
-        #reviewCarousel .carousel-control-prev {
+#reviewCarousel .carousel-control-prev {
             left: -5px;
         }
-
-        #reviewCarousel .carousel-control-next {
+#reviewCarousel .carousel-control-next {
             right: -5px;
         }
-
-        footer {
+footer {
             background: #10231a !important;
         }
-
-        footer .navbar-brand .text-success {
-            color: var(--brand-lime) !important;
-        }
-
-        .footer-link {
+.footer-link {
             color: rgba(255, 255, 255, 0.5);
             text-decoration: none;
             transition: color 0.2s ease-in-out;
         }
-
-        .footer-link:hover {
+.footer-link:hover {
             color: var(--brand-lime) !important;
             text-decoration: underline;
         }
-
-        /* Keep Quick Links in the shared footer un-underlined in every state. */
-        body > footer .col-lg-2 .footer-link,
+body > footer .col-lg-2 .footer-link,
         body > footer .col-lg-2 .footer-link:hover,
         body > footer .col-lg-2 .footer-link:focus,
         body > footer .col-lg-2 .footer-link:focus-visible {
             text-decoration: none !important;
         }
-
-        .hover-green {
+.hover-green {
             transition: color 0.2s ease-in-out;
         }
-
-        .hover-green:hover {
+.hover-green:hover {
             color: var(--brand-lime) !important;
             text-decoration: underline !important;
         }
-
-        /* ============================================================
-       SCROLL REVEAL — hidden only when JS is confirmed available
-       ============================================================ */
-        .reveal {
+.reveal {
             opacity: 1;
             transform: none;
         }
-
-        .js-reveal .reveal {
+.js-reveal .reveal {
             opacity: 0;
             transform: translateY(22px);
             transition: all 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
         }
-
-        .js-reveal .reveal.active {
+.js-reveal .reveal.active {
             opacity: 1;
             transform: translateY(0);
         }
-
-        /* Alternate sections toward the center, then cascade cards like rainfall. */
-        .js-reveal .reveal.reveal-from-left {
+.js-reveal .reveal.reveal-from-left {
             transform: translate3d(-34px, 16px, 0);
         }
-        .js-reveal .reveal.reveal-from-right {
+.js-reveal .reveal.reveal-from-right {
             transform: translate3d(34px, 16px, 0);
         }
-        .js-reveal .reveal.reveal-from-left.active,
+.js-reveal .reveal.reveal-from-left.active,
         .js-reveal .reveal.reveal-from-right.active {
             transform: translate3d(0, 0, 0);
         }
-        .js-reveal .reveal .cascade-item {
+.js-reveal .reveal .cascade-item {
             opacity: 0;
             transform: translate3d(var(--cascade-x, 0), -22px, 0) scale(.985);
             transition: opacity .55s cubic-bezier(.2, .7, .25, 1),
                         transform .68s cubic-bezier(.2, .7, .25, 1);
             transition-delay: var(--cascade-delay, 0ms);
         }
-        .js-reveal .reveal.active .cascade-item {
+.js-reveal .reveal.active .cascade-item {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
-
-        /* ============================================================
-       SMOOTH INTERACTION TRANSITIONS
-       ============================================================ */
-        :where(a, button, .btn, .nav-link, .navbar-brand, .form-control, .form-select,
-               .accordion-button, .carousel-control-prev, .carousel-control-next,
-               .hover-glow, .custom-zoom-card, .footer-link, .hover-green) {
-            transition-duration: .24s;
-            transition-timing-function: cubic-bezier(.2, .7, .25, 1);
-        }
-
-        :where(a, button, .btn, .nav-link, .navbar-brand, .form-control, .form-select,
-               .accordion-button, .carousel-control-prev, .carousel-control-next,
-               .hover-glow, .custom-zoom-card, .footer-link, .hover-green) {
-            transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-        }
-
-        .btn:not(:disabled):hover,
+.btn:not(:disabled):hover,
         .btn:not(:disabled):focus-visible {
             transform: translateY(-2px);
         }
-
-        .form-control,
+.form-control,
         .form-select {
             transition-property: border-color, box-shadow, background-color;
             transition-duration: .2s;
             transition-timing-function: ease;
         }
-
-        /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-        @media (max-width: 767.98px) {
-            .navbar {
-                min-height: 66px;
+@media (max-width: 767.98px) {
+body {
+                padding-top: var(--nav-h-mobile, 66px);
             }
-
-            .hero-section {
+.hero-section {
                 min-height: 490px;
                 padding: 125px 0 78px;
                 text-align: center;
             }
-
-            .hero-section .container::before {
+.hero-section .container::before {
                 left: 50%;
                 transform: translateX(-50%);
             }
-
-            .hero-section .btn {
+.hero-section .btn {
                 padding: .85rem 1.1rem !important;
                 font-size: 1rem;
             }
-
-            .section-white .d-flex.gap-4,
+.section-white .d-flex.gap-4,
             .section-white .d-flex.gap-4>div {
                 align-items: flex-start !important;
             }
-
-            .custom-zoom-card {
+.custom-zoom-card {
                 height: 250px;
             }
-        }
-
-        @media (max-width: 575.98px) {
-            .hero-section {
+}
+@media (max-width: 575.98px) {
+.hero-section {
                 min-height: 460px;
                 padding: 112px 0 66px;
             }
-
-            .hero-section h1 {
+.hero-section h1 {
                 font-size: clamp(2.35rem, 11vw, 3.2rem);
             }
-
-            .hero-section .d-flex.gap-3 {
+.hero-section .d-flex.gap-3 {
                 gap: .7rem !important;
             }
-
-            .hero-section .btn {
+.hero-section .btn {
                 width: 100%;
             }
-
-            .section-white .d-flex.gap-4 {
+.section-white .d-flex.gap-4 {
                 flex-direction: column;
                 gap: 1rem !important;
             }
-
-            .custom-zoom-card {
+.custom-zoom-card {
                 height: 235px;
             }
-
-            #reviewCarousel .carousel-item {
+#reviewCarousel .carousel-item {
                 padding: 0 20px;
             }
-
-            #reviewCarousel .carousel-control-prev {
+#reviewCarousel .carousel-control-prev {
                 left: -12px;
             }
-
-            #reviewCarousel .carousel-control-next {
+#reviewCarousel .carousel-control-next {
                 right: -12px;
             }
-        }
-
-        /* ============================================================
-       REDUCED MOTION
-       ============================================================ */
-        @media (prefers-reduced-motion: reduce) {
-            html {
+}
+@media (prefers-reduced-motion: reduce) {
+html {
                 scroll-behavior: auto;
             }
-
-            *,
+*,
             *::before,
             *::after {
                 animation-duration: .01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important;
             }
-
-            .reveal,
+.reveal,
             .js-reveal .reveal {
                 opacity: 1;
                 transform: none;
             }
-
-            .infinite-scroll-content {
+.infinite-scroll-content {
                 animation: none !important;
             }
-        }
-    </style>
+}
+</style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">

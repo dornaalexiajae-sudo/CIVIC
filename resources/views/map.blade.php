@@ -18,85 +18,67 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
 
-    <style>
-        :root {
-            --brand-green: #198754;
-            --brand-green-dark: #146c43;
-            --brand-green-light: #e8f5e9;
-            --brand-black: #121212;
-            --brand-dark-gray: #1a1a1a;
-            --brand-white: #ffffff;
-            --brand-offwhite: #f8f9fa;
-
-            /* Custom CivicPatrol Map Tokens */
-            --cp-green: #10b981;
-            --cp-green-dark: #059669;
-            --cp-green-glow: rgba(16, 185, 129, 0.3);
-            --cp-transition-standard: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    {{-- Brand colors now live once in styles.css (imported by app.css).
+         This page previously redeclared them locally with different
+         values (#198754 green instead of the site's #16804a, etc.) —
+         that's why Map looked like it belonged to a different palette
+         than Home/FAQ/Report. --cp-green* below is map-specific
+         (used only for map markers/highlights), so it stays local. --}}
+    <style>:root {
+            --cp-green: #16804a;
+            --cp-green-dark: #11663a;
+            --cp-green-glow: rgba(22, 128, 74, .17);
+            --cp-transition-standard: all .25s cubic-bezier(.2, .7, .25, 1);
         }
-
-        html {
+html {
             scroll-behavior: smooth;
+            scrollbar-gutter: stable;
         }
-
-        body {
+body {
+            padding-top: var(--nav-h, 76px);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background-color: var(--brand-black);
             color: var(--brand-white);
             overflow-x: hidden;
         }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
+::-webkit-scrollbar {
             width: 10px;
         }
-
-        ::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
             background: var(--brand-black);
         }
-
-        ::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
             background: var(--brand-green);
             border-radius: 5px;
         }
-
-        ::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
             background: var(--brand-green-dark);
         }
-
-        /* SECTION BACKGROUND TRANSITIONS */
-        .section-light {
+.section-light {
             background-color: #ffffff;
             transition: var(--cp-transition-standard);
         }
-
-        .section-dark-accent {
+.section-dark-accent {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #ffffff;
             border-top: 2px solid var(--cp-green);
             border-bottom: 2px solid var(--cp-green);
             transition: var(--cp-transition-standard);
         }
-
-        .section-gray {
+.section-gray {
             background-color: #f1f5f9;
             transition: var(--cp-transition-standard);
         }
-
-        /* INTERACTIVE CARDS & HOVER EFFECTS */
-        .interactive-card {
+.interactive-card {
             transition: var(--cp-transition-standard);
             border: 1px solid rgba(0, 0, 0, 0.08) !important;
         }
-
-        .interactive-card:hover {
+.interactive-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.2) !important;
             border-color: var(--cp-green) !important;
         }
-
-        /* LEAFLET MAP VIEWPORT & CONTAINER STYLING */
-        #leaflet-map {
+#leaflet-map {
             height: 580px;
             width: 100%;
             border-radius: 0.75rem;
@@ -104,21 +86,17 @@
             transition: var(--cp-transition-standard);
             border: 2px solid #cbd5e1;
         }
-
-        .map-wrapper {
+.map-wrapper {
             position: relative;
             border-radius: 0.75rem;
             overflow: hidden;
             transition: var(--cp-transition-standard);
         }
-
-        .map-wrapper:hover #leaflet-map {
+.map-wrapper:hover #leaflet-map {
             border-color: var(--cp-green);
             box-shadow: 0 0 20px var(--cp-green-glow);
         }
-
-        /* CUSTOM LEAFLET POPUP STYLING */
-        .leaflet-popup-content-wrapper {
+.leaflet-popup-content-wrapper {
             background: #ffffff;
             border-radius: 0.5rem;
             padding: 0;
@@ -126,17 +104,14 @@
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
             border: 1px solid rgba(0, 0, 0, 0.1);
         }
-
-        .leaflet-popup-content {
+.leaflet-popup-content {
             margin: 0 !important;
             width: 320px !important;
         }
-
-        .leaflet-popup-tip {
+.leaflet-popup-tip {
             background: #ffffff;
         }
-
-        .photo-box {
+.photo-box {
             height: 100px;
             background-color: #f1f5f9;
             border: 2px dashed #cbd5e1;
@@ -146,499 +121,329 @@
             border-radius: 0.375rem;
             transition: var(--cp-transition-standard);
         }
-
-        .photo-box:hover {
+.photo-box:hover {
             border-color: var(--cp-green);
             background-color: rgba(16, 185, 129, 0.05);
         }
-
-        /* CUSTOM ICON MARKERS */
-        .custom-pin {
+.custom-pin {
             display: flex;
             align-items: center;
             justify-content: center;
             transition: var(--cp-transition-standard);
         }
-
-        .custom-pin:hover {
+.custom-pin:hover {
             transform: scale(1.2);
             filter: drop-shadow(0 4px 8px rgba(16, 185, 129, 0.5));
         }
-
-        /* Navbar Enhancements */
-        .navbar {
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(10px);
-            background-color: rgba(18, 18, 18, 0.95) !important;
-        }
-
-        .nav-link {
-            transition: color 0.2s ease-in-out;
-        }
-
-        .nav-link:hover {
-            color: var(--brand-green) !important;
-        }
-
-        /* Interactive Buttons */
-        .btn-green {
+.btn-green {
             background-color: var(--cp-green);
             color: #ffffff;
             border: 1px solid var(--cp-green);
             transition: var(--cp-transition-standard);
         }
-
-        .btn-green:hover {
+.btn-green:hover {
             background-color: var(--cp-green-dark);
             color: #ffffff;
             border-color: var(--cp-green-dark);
             box-shadow: 0 4px 12px var(--cp-green-glow);
         }
-
-        .btn-success {
+.btn-success {
             background-color: var(--brand-green);
             border-color: var(--brand-green);
             transition: all 0.3s ease;
         }
-
-        .btn-success:hover {
+.btn-success:hover {
             background-color: var(--brand-green-dark);
             border-color: var(--brand-green-dark);
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(25, 135, 84, 0.4);
         }
-
-        .btn-outline-light {
+.btn-outline-light {
             transition: all 0.3s ease;
         }
-
-        .btn-outline-light:hover {
+.btn-outline-light:hover {
             background-color: var(--brand-white);
             color: var(--brand-black);
             transform: translateY(-2px);
         }
-
-        .footer-link {
+.footer-link {
             color: rgba(255, 255, 255, 0.65);
             text-decoration: none;
             transition: color 0.2s ease;
         }
-
-        .footer-link:hover {
+.footer-link:hover {
             color: var(--cp-green);
             text-decoration: underline;
         }
-
-        /* Refined CivicPatrol map-page visual system */
-        :root {
-            --brand-green: #16804a;
-            --brand-green-dark: #11663a;
-            --brand-green-light: #eaf5ed;
-            --brand-black: #12231b;
-            --brand-dark-gray: #193329;
-            --brand-offwhite: #f4f7f4;
-            --cp-green: #16804a;
-            --cp-green-dark: #11663a;
-            --cp-green-glow: rgba(22, 128, 74, .17);
-            --cp-transition-standard: all .25s cubic-bezier(.2, .7, .25, 1);
-        }
-
-        body {
+body {
             color: #1b2a21;
             background: #f4f7f4;
             line-height: 1.55;
             -webkit-font-smoothing: antialiased;
         }
-
-        a,
+a,
         button,
         .interactive-card {
             -webkit-tap-highlight-color: transparent;
         }
-
-        a:focus-visible,
+a:focus-visible,
         button:focus-visible,
         input:focus-visible,
         select:focus-visible {
             outline: 3px solid rgba(22, 128, 74, .42);
             outline-offset: 2px;
         }
-
-        .navbar {
-            min-height: 76px;
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(10px);
-            background: rgba(18, 35, 27, .96) !important;
-            border-bottom: 1px solid rgba(184, 233, 134, .23) !important;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, .13) !important;
-            padding-left: 9vh;
-        }
-
-        .navbar-brand {
-            letter-spacing: .045em;
-        }
-
-        .navbar-brand .text-success {
-            color: #b8e986 !important;
-        }
-
-        .nav-link {
-            font-weight: 550;
-        }
-
-        .nav-link:hover,
-        .nav-link:focus-visible {
-            color: #b8e986 !important;
-        }
-
-        .navbar .btn-success {
-            color: #10251a;
-            background: #b8e986;
-            border-color: #b8e986;
-        }
-
-        .navbar .btn-success:hover {
-            color: #10251a;
-            background: #c9f39f;
-            border-color: #c9f39f;
-        }
-
-        /* Match the shared Admin / Tech Login pill-button treatment. */
-        .nav-portal-btn {
-            border-radius: 50rem;
-            border: 1px solid rgba(255, 255, 255, .3);
-            transition: all .25s ease-in-out;
-        }
-
-        .nav-portal-btn:hover {
-            background-color: #fff !important;
-            color: #12231b !important;
-            border-color: #fff !important;
-        }
-
-        .section-light {
+.section-light {
             background: #fff;
         }
-
-        .section-gray {
+.section-gray {
             background: #f2f6f2;
         }
-
-        .section-dark-accent {
+.section-dark-accent {
             background: linear-gradient(145deg, #14271e 0%, #19372a 58%, #183e2b 100%);
             border-color: rgba(184, 233, 134, .16);
         }
-
-        .section-light,
+.section-light,
         .section-gray,
         .section-dark-accent {
             transition: background-color .25s ease;
         }
-
-        .interactive-card {
+.interactive-card {
             border: 1px solid #e2eae2 !important;
             border-radius: 16px;
             box-shadow: 0 12px 32px rgba(24, 53, 35, .065) !important;
         }
-
-        .interactive-card:hover {
+.interactive-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 17px 36px rgba(24, 53, 35, .11) !important;
         }
-
-        .section-light>.container>.interactive-card {
+.section-light>.container>.interactive-card {
             padding: 1.25rem !important;
         }
-
-        .section-light h4 {
+.section-light h4 {
             letter-spacing: -.025em;
         }
-
-        .section-light p {
+.section-light p {
             line-height: 1.5;
         }
-
-        .form-control,
+.form-control,
         .form-select {
             min-height: 43px;
             border-color: #d9e3da;
             border-radius: 9px;
             box-shadow: none;
         }
-
-        .form-control:focus,
+.form-control:focus,
         .form-select:focus {
             border-color: #58a876;
             box-shadow: 0 0 0 3px rgba(22, 128, 74, .1);
         }
-
-        .form-control::placeholder {
+.form-control::placeholder {
             color: #89968c;
         }
-
-        .form-check-input {
+.form-check-input {
             width: 1.05rem;
             height: 1.05rem;
             margin-top: .2rem;
             cursor: pointer;
         }
-
-        .form-check-input:checked {
+.form-check-input:checked {
             background-color: var(--cp-green);
             border-color: var(--cp-green);
         }
-
-        .form-check-label {
+.form-check-label {
             cursor: pointer;
         }
-
-        .btn-green {
+.btn-green {
             min-height: 43px;
             border-radius: 9px;
             font-weight: 700;
         }
-
-        .section-dark-accent.py-5 {
+.section-dark-accent.py-5 {
             padding-top: clamp(1.3rem, 3vw, 2.2rem) !important;
             padding-bottom: clamp(1.3rem, 3vw, 2.2rem) !important;
         }
-
-        .map-wrapper {
+.map-wrapper {
             border: 5px solid rgba(255, 255, 255, .94);
             border-radius: 18px;
             background: #e7eee7;
             box-shadow: 0 24px 54px rgba(0, 0, 0, .22) !important;
         }
-
-        #leaflet-map {
+#leaflet-map {
             height: clamp(440px, 68vh, 680px);
             border: 0;
             border-radius: 13px;
             background: #e5ece5;
         }
-
-        .leaflet-container {
+.leaflet-container {
             font: inherit;
         }
-
-        .leaflet-control-zoom a {
+.leaflet-control-zoom a {
             color: #173d2a !important;
             background: #fff !important;
             border-color: #e0e8e0 !important;
         }
-
-        .leaflet-control-zoom a:hover {
+.leaflet-control-zoom a:hover {
             color: #fff !important;
             background: var(--cp-green) !important;
         }
-
-        .leaflet-control-attribution {
+.leaflet-control-attribution {
             font-size: 10px;
         }
-
-        .leaflet-popup-content-wrapper {
+.leaflet-popup-content-wrapper {
             border-radius: 13px;
         }
-
-        .leaflet-popup-content {
+.leaflet-popup-content {
             width: 320px !important;
             max-width: calc(100vw - 90px);
         }
-
-        .leaflet-popup-content .card {
+.leaflet-popup-content .card {
             border-radius: 12px;
             overflow: hidden;
         }
-
-        .leaflet-popup-content .card-header {
+.leaflet-popup-content .card-header {
             border-radius: 0 !important;
         }
-
-        .leaflet-popup-close-button {
+.leaflet-popup-close-button {
             z-index: 2;
         }
-
-        .custom-pin {
+.custom-pin {
             filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .2));
         }
-
-        .custom-pin:hover {
+.custom-pin:hover {
             transform: translateY(-2px) scale(1.08);
         }
-
-        .section-gray.py-5 {
+.section-gray.py-5 {
             padding-top: clamp(2.6rem, 5vw, 4rem) !important;
             padding-bottom: clamp(2.6rem, 5vw, 4rem) !important;
         }
-
-        .section-gray .card {
+.section-gray .card {
             padding: 1.25rem !important;
         }
-
-        .section-gray h5 {
+.section-gray h5 {
             letter-spacing: -.02em;
         }
-
-        .section-gray .list-group-item {
+.section-gray .list-group-item {
             border-color: #edf1ed;
         }
-
-        .section-gray .list-group-item:last-child {
+.section-gray .list-group-item:last-child {
             border-bottom: 0;
         }
-
-        .section-gray .list-group-item h6 {
+.section-gray .list-group-item h6 {
             color: #223329;
         }
-
-        .section-gray .badge {
+.section-gray .badge {
             white-space: nowrap;
         }
-
-        footer {
+footer {
             background: #10231a !important;
         }
-
-        footer .navbar-brand .text-success {
-            color: #b8e986 !important;
-        }
-
-        /* Keep the footer Quick Links free of underlines, including hover/focus. */
-        body > footer .col-lg-2 .footer-link,
+body > footer .col-lg-2 .footer-link,
         body > footer .col-lg-2 .footer-link:hover,
         body > footer .col-lg-2 .footer-link:focus,
         body > footer .col-lg-2 .footer-link:focus-visible {
             text-decoration: none !important;
         }
-
-        .footer-link:hover {
+.footer-link:hover {
             color: #b8e986 !important;
         }
-
-        @media (max-width: 767.98px) {
-            .navbar {
-                min-height: 66px;
+@media (max-width: 767.98px) {
+body {
+                padding-top: var(--nav-h-mobile, 66px);
             }
-
-            main.flex-grow-1 {
-                margin-top: 66px !important;
-            }
-
-            .section-light>.container>.interactive-card {
+.section-light>.container>.interactive-card {
                 padding: 1rem !important;
             }
-
-            .section-dark-accent.py-5 {
+.section-dark-accent.py-5 {
                 padding: 1rem 0 !important;
             }
-
-            #leaflet-map {
+#leaflet-map {
                 height: clamp(410px, 64vh, 570px);
             }
-
-            .map-wrapper {
+.map-wrapper {
                 border-width: 4px;
                 border-radius: 15px;
             }
-
-            #leaflet-map {
+#leaflet-map {
                 border-radius: 11px;
             }
-        }
-
-        @media (max-width: 575.98px) {
-            main.flex-grow-1 {
-                margin-top: 62px !important;
-            }
-
-            .section-light .row.g-3 {
+}
+@media (max-width: 575.98px) {
+.section-light .row.g-3 {
                 row-gap: .75rem !important;
             }
-
-            .section-light .form-check-inline {
+.section-light .form-check-inline {
                 margin-right: .55rem;
             }
-
-            .section-light .form-check-label {
+.section-light .form-check-label {
                 font-size: .83rem;
             }
-
-            .section-light .col-lg-5.d-flex {
+.section-light .col-lg-5.d-flex {
                 align-items: flex-start !important;
                 flex-direction: column;
             }
-
-            .section-light .col-lg-5.d-flex .form-select {
+.section-light .col-lg-5.d-flex .form-select {
                 width: 100%;
             }
-
-            #leaflet-map {
+#leaflet-map {
                 height: clamp(390px, 59vh, 500px);
             }
-
-            .leaflet-popup-content {
+.leaflet-popup-content {
                 width: 260px !important;
                 max-width: calc(100vw - 88px);
             }
-
-            .section-gray .list-group-item {
+.section-gray .list-group-item {
                 gap: .6rem;
             }
-
-            .section-gray .list-group-item h6 {
+.section-gray .list-group-item h6 {
                 font-size: .9rem;
             }
-
-            .section-gray .list-group-item span.text-muted {
+.section-gray .list-group-item span.text-muted {
                 font-size: .77rem;
             }
-        }
-
-        /* Section convergence and cascading content entrances. */
-        .js-reveal main > section.section-reveal {
+}
+.js-reveal main > section.section-reveal {
             opacity: 0;
             transform: translate3d(var(--section-x, 0), 24px, 0) scale(.985);
             transition: opacity .72s cubic-bezier(.2, .7, .25, 1),
                         transform .82s cubic-bezier(.2, .7, .25, 1);
             will-change: opacity, transform;
         }
-        .js-reveal main > section.section-reveal.is-visible {
+.js-reveal main > section.section-reveal.is-visible {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
-        .js-reveal main > section.section-reveal .cascade-item {
+.js-reveal main > section.section-reveal .cascade-item {
             opacity: 0;
             transform: translate3d(var(--cascade-x, 0), -20px, 0) scale(.985);
             transition: opacity .52s cubic-bezier(.2, .7, .25, 1),
                         transform .64s cubic-bezier(.2, .7, .25, 1);
             transition-delay: var(--cascade-delay, 0ms);
         }
-        .js-reveal main > section.section-reveal.is-visible .cascade-item {
+.js-reveal main > section.section-reveal.is-visible .cascade-item {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
-
-        @media (prefers-reduced-motion: reduce) {
-            html {
+@media (prefers-reduced-motion: reduce) {
+html {
                 scroll-behavior: auto;
             }
-
-            *,
+*,
             *::before,
             *::after {
                 animation-duration: .01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important;
             }
-        }
-    </style>
+}
+</style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
     <!-- NAVBAR -->
     <x-navbar />
-    <main class="flex-grow-1" style="margin-top: 70px;">
+    <main class="flex-grow-1">
 
         <!-- SECTION 1: FILTER BAR (WHITE SECTION) -->
         <section class="section-light py-4 shadow-sm">

@@ -1,26 +1,460 @@
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 80vh;
-  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('hero-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  text-align: center;
-  color: white;
+/* ==========================================================================
+   CIVICPATROL — SINGLE SOURCE OF TRUTH
+   Rules of engagement:
+   • Every shared rule lives HERE and nowhere else.
+   • Page <style> blocks may only contain page-unique rules.
+   • Load order on every page is identical (see each blade file).
+   ========================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+    --brand-green: #16804a;
+    --brand-green-dark: #11663a;
+    --brand-green-light: #eaf5ed;
+    --brand-black: #12231b;
+    --brand-dark-gray: #193329;
+    --brand-white: #ffffff;
+    --brand-offwhite: #f4f7f4;
+    --brand-lime: #b8e986;
+    --brand-lime-bright: #a3e635;
+
+    /* Single source of truth for navbar height.
+       Change it ONLY here — body offsets and the navbar both read these. */
+    --nav-h: 76px;
+    --nav-h-mobile: 66px;
+
+    --ease-out: cubic-bezier(.2, .7, .25, 1);
+    --focus-ring: 0 0 0 3px rgba(22, 128, 74, .12);
 }
 
-.hero-content h1 {
-  font-size: 3rem;
-  margin-bottom: 1rem;
+/* ---------- 2. Base ---------- */
+html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+body {
+    padding-top: var(--nav-h); /* offset for the fixed navbar — everywhere, once */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1b2a21;
+    background: var(--brand-offwhite);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+body.d-flex > main { flex: 1 0 auto; } /* sticky footer on every page, even where main lacks flex-grow-1 */
+
+::selection { background: rgba(184, 233, 134, .4); }
+section[id], header[id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+
+/* Scrollbar — one definition, not five */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--brand-black); }
+::-webkit-scrollbar-thumb { background: var(--brand-green); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-green-dark); }
+* { scrollbar-width: thin; scrollbar-color: var(--brand-green) var(--brand-black); }
+
+a, button, .custom-zoom-card, .hover-glow, .hover-card, .interactive-card, .partner-logo-item {
+    -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+    outline: 3px solid rgba(22, 128, 74, .45);
+    outline-offset: 2px;
 }
 
-.hero-content .btn {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  background-color: #007bff;
-  color: white;
-  text-decoration: none;
-  border-radius: 5px;
-  margin-top: 1rem;
+/* ---------- 3. Buttons & links ---------- */
+.btn-success {
+    background-color: var(--brand-green);
+    border-color: var(--brand-green);
+}
+.btn-success:hover, .btn-success:focus {
+    background-color: var(--brand-green-dark);
+    border-color: var(--brand-green-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(22, 128, 74, .28);
+}
+.btn-outline-light:hover {
+    background-color: var(--brand-white);
+    color: var(--brand-black);
+    transform: translateY(-2px);
+}
+/* The navbar "Report an issue" button (replaces its inline style="") */
+.btn-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1rem;
+    border: 0;
+    border-radius: .6rem;
+    background: var(--brand-lime-bright);
+    color: #10251a;
+    font-size: .95rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .2s var(--ease-out), transform .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.btn-brand:hover, .btn-brand:focus-visible {
+    background: #c9f39f;
+    color: #10251a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(163, 230, 53, .25);
+}
+
+/* ---------- 4. NAVBAR (the only navbar CSS in the project) ---------- */
+.navbar.topbar {
+    min-height: var(--nav-h);
+    padding: .7rem 0;
+    background-color: rgba(18, 35, 27, .96); /* solid even before Vite CSS lands in dev */
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(184, 233, 134, .22);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .13);
+    transition: background-color .3s ease, box-shadow .3s ease;
+}
+.navbar.topbar.is-scrolled {
+    background-color: #0e1f18;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+}
+.topbar > .container { align-items: center; }
+
+.topbar .navbar-brand {
+    padding: 0;
+    color: #f7faf7;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: .045em;
+}
+.topbar .brand-mark {
+    width: 38px;
+    height: 38px;
+    background: var(--brand-lime-bright);
+    color: #0d2319;
+    border-radius: .5rem;
+}
+.topbar .brand-word span { color: var(--brand-lime-bright); }
+
+.topbar .navbar-nav { align-items: center; }
+.topbar .navbar-nav .nav-link {
+    position: relative;
+    padding: .55rem .8rem;
+    color: rgba(255, 255, 255, .72);
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: color .2s ease;
+}
+/* lime underline indicator */
+.topbar .navbar-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    left: .8rem;
+    right: .8rem;
+    bottom: .15rem;
+    height: 2px;
+    background: var(--brand-lime);
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform .25s var(--ease-out);
+}
+.topbar .navbar-nav .nav-link:hover,
+.topbar .navbar-nav .nav-link:focus-visible { color: #b8e986; }
+.topbar .navbar-nav .nav-link:hover::after { transform: scaleX(.35); }
+.topbar .navbar-nav .nav-link.active { color: #fff; }
+.topbar .navbar-nav .nav-link.active::after { transform: scaleX(1); }
+
+.topbar .navbar-toggler {
+    padding: .35rem .5rem;
+    border: 0;
+}
+.topbar .navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(184, 233, 134, .25); }
+
+/* Admin / Tech portal pill — sits outside .navbar-nav so it gets explicit colors */
+.nav-portal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    flex: 0 0 auto;
+    width: auto;
+    padding: .45rem .9rem;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 50rem;
+    color: rgba(255, 255, 255, .85);
+    white-space: nowrap;
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+.nav-portal-btn:hover, .nav-portal-btn:focus-visible {
+    background: #fff;
+    border-color: #fff;
+    color: var(--brand-black);
+}
+
+@media (max-width: 991.98px) {
+    .topbar .navbar-collapse { padding: .5rem 0; }
+    .topbar .navbar-nav { align-items: stretch; }
+    .topbar .navbar-nav .nav-link { padding: .6rem .35rem; }
+    .topbar .navbar-nav .nav-link::after { left: .35rem; right: .35rem; }
+    .topbar .navbar-collapse .btn-brand,
+    .topbar .navbar-collapse .nav-portal-btn { width: 100%; justify-content: center; margin: .35rem 0; }
+}
+@media (max-width: 767.98px) {
+    .navbar.topbar { min-height: var(--nav-h-mobile); padding: .55rem 0; }
+}
+
+/* ---------- 5. FOOTER (was re-declared on every page) ---------- */
+body > footer {
+    flex-shrink: 0;
+    width: 100%;
+    background: #10231a;
+    color: rgba(255, 255, 255, .68);
+    font-size: .95rem;
+}
+body > footer hr { border-color: rgba(255, 255, 255, .14); opacity: 1; }
+.footer-brand { color: #fff; font-weight: 800; letter-spacing: .04em; }
+.footer-link {
+    color: rgba(255, 255, 255, .65);
+    text-decoration: none;
+    transition: color .2s ease;
+}
+.footer-link:hover, .footer-link:focus-visible { color: var(--brand-lime); }
+/* footer nav columns: no underline, ever */
+body > footer .col-lg-2 .footer-link,
+body > footer .col-lg-2 .footer-link:hover,
+body > footer .col-lg-2 .footer-link:focus { text-decoration: none; }
+.hover-green { transition: color .2s ease; }
+.hover-green:hover { color: var(--brand-lime); text-decoration: underline; }
+
+/* ---------- 6. Sections & heroes ---------- */
+.section-white, .section-offwhite, .section-dark, .section-accent-green {
+    padding: clamp(3.5rem, 7vw, 5.5rem) 0;
+}
+.section-white { background: #fff; color: var(--brand-black); }
+.section-offwhite { background: var(--brand-offwhite); color: var(--brand-black); }
+.section-dark { background: #12231b; color: var(--brand-white); }
+.section-accent-green {
+    background: linear-gradient(145deg, #14271e 0%, #19372a 55%, #183e2b 100%);
+    color: var(--brand-white);
+    border-top: 1px solid rgba(184, 233, 134, .17);
+    border-bottom: 1px solid rgba(184, 233, 134, .17);
+}
+.section-accent-green .text-success { color: var(--brand-lime); }
+.section-white h2, .section-offwhite h2, .section-accent-green h2 { letter-spacing: -.035em; }
+.section-accent-green .card {
+    background: rgba(15, 35, 26, .78);
+    border-color: rgba(255, 255, 255, .13);
+}
+
+/* Shared hero pattern (home + about). Report/FAQ heroes stay page-local. */
+.hero-section, .hero-section-about {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-size: cover;
+    text-align: left;
+}
+.hero-section {
+    min-height: 540px;
+    padding: 150px 0 110px;
+    background-image: linear-gradient(105deg, rgba(12, 29, 21, .91), rgba(12, 29, 21, .58)), url('/images/herofinal.jpg');
+    background-position: center;
+}
+.hero-section-about {
+    min-height: 365px;
+    padding: 76px 0 68px;
+    background-image: linear-gradient(105deg, rgba(12, 29, 21, .92), rgba(12, 29, 21, .58)), url('/images/herofinal.jpg');
+    background-position: center 45%;
+}
+.hero-section .container::before,
+.hero-section-about .container::before {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-bottom: 24px;
+    background: var(--brand-lime);
+    border-radius: 99px;
+}
+.hero-section .badge, .hero-section-about .badge {
+    color: #10251a;
+    background: var(--brand-lime);
+    letter-spacing: .11em;
+}
+.hero-section h1 { font-size: clamp(2.55rem, 5.4vw, 4.55rem); line-height: 1.06; letter-spacing: -.045em; }
+.hero-section-about h1 { font-size: clamp(2.7rem, 6vw, 4.35rem); line-height: 1.05; letter-spacing: -.045em; }
+.hero-section p, .hero-section-about p { color: rgba(255, 255, 255, .82); }
+.hero-section .btn { border-radius: 10px; }
+.hero-section .btn-success, .hero-section-about .btn-success {
+    color: #10251a;
+    background: var(--brand-lime);
+    border-color: var(--brand-lime);
+}
+.hero-section .btn-success:hover {
+    color: #10251a;
+    background: #c9f39f;
+    border-color: #c9f39f;
+}
+
+/* ---------- 7. Cards & effects ---------- */
+.hover-card {
+    border-radius: 15px;
+    transition: transform .28s var(--ease-out), box-shadow .28s ease, border-color .28s ease;
+}
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 34px rgba(7, 32, 18, .18);
+}
+.hover-glow { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.hover-glow:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(14, 42, 25, .13);
+    border-color: var(--brand-green);
+}
+.custom-zoom-card {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .19);
+    cursor: pointer;
+    transition: transform .4s cubic-bezier(.165, .84, .44, 1), box-shadow .4s ease, border-color .3s ease;
+}
+.custom-zoom-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(.88);
+    transition: transform .6s cubic-bezier(.165, .84, .44, 1);
+}
+.custom-zoom-card:hover { transform: translateY(-8px); border-color: var(--brand-green); }
+.custom-zoom-card:hover img { transform: scale(1.1); }
+.card-img-overlay-custom {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.4rem;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, .95) 10%, rgba(0, 0, 0, .4) 60%, transparent 100%);
+    transition: background .3s ease;
+}
+.custom-zoom-card:hover .card-img-overlay-custom {
+    background: linear-gradient(to top, rgba(0, 0, 0, .98) 20%, rgba(22, 128, 74, .5) 100%);
+}
+.card-img-overlay-custom .card-title { color: var(--brand-lime); }
+.card-img-overlay-custom .card-text { line-height: 1.55; }
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--brand-lime);
+    color: #10251a;
+    font-weight: 800;
+    font-size: .95rem;
+    box-shadow: 0 0 0 5px rgba(184, 233, 134, .11);
+}
+.feature-card {
+    padding: 1.25rem;
+    background: #1a3428;
+    border-left: 3px solid var(--brand-lime);
+    border-radius: 12px;
+    transition: transform .3s ease, background-color .3s ease;
+}
+.feature-card:hover { transform: translateY(-4px); background: #214332; }
+.feature-card .text-success, .section-accent-green .card .text-success { color: var(--brand-lime); }
+
+.interactive-card {
+    border: 1px solid #e2eae2;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(24, 53, 35, .065);
+    transition: transform .25s var(--ease-out), box-shadow .25s ease, border-color .25s ease;
+}
+.interactive-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 17px 36px rgba(24, 53, 35, .11);
+    border-color: var(--brand-green);
+}
+.about-img { transition: transform .5s ease; }
+.about-img:hover { transform: scale(1.03); }
+
+/* ---------- 8. Forms (shared polish) ---------- */
+.form-control, .form-select {
+    min-height: 44px;
+    border-color: #d9e3da;
+    border-radius: 9px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #58a876;
+    box-shadow: var(--focus-ring);
+}
+.form-control::placeholder { color: #89968c; }
+.form-check-input { cursor: pointer; }
+.form-check-input:checked {
+    background-color: var(--brand-green);
+    border-color: var(--brand-green);
+}
+
+/* ---------- 9. Scroll-reveal system (one system, both class families) ---------- */
+/* Page JS adds .reveal/.section-reveal and .active/.is-visible; inline custom
+   props (--faq-x, --section-x) are honored so existing JS needs no changes. */
+.js-reveal .reveal,
+.js-reveal .section-reveal {
+    opacity: 0;
+    transform: translate3d(var(--reveal-x, var(--section-x, var(--faq-x, 0))), 22px, 0) scale(.985);
+    transition: opacity .72s var(--ease-out), transform .82s var(--ease-out);
+}
+.js-reveal .reveal.active,
+.js-reveal .section-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+.js-reveal .reveal-from-left { --reveal-x: -36px; }
+.js-reveal .reveal-from-right { --reveal-x: 36px; }
+.js-reveal .cascade-item {
+    opacity: 0;
+    transform: translate3d(var(--cascade-x, 0), -22px, 0) scale(.985);
+    transition: opacity .55s var(--ease-out), transform .68s var(--ease-out);
+    transition-delay: var(--cascade-delay, 0ms);
+}
+.js-reveal .active .cascade-item,
+.js-reveal .is-visible .cascade-item {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ---------- 10. Motion preferences & shared responsive bits ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+    .js-reveal .reveal, .js-reveal .section-reveal, .js-reveal .cascade-item {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (max-width: 767.98px) {
+    body { padding-top: var(--nav-h-mobile); }
+    .hero-section { min-height: 490px; padding: 125px 0 78px; text-align: center; }
+    .hero-section .container::before { margin-left: auto; margin-right: auto; }
+    .hero-section p, .hero-section-about p { margin-left: auto; margin-right: auto; }
+    .hero-section-about { min-height: 330px; padding: 55px 0; text-align: center; }
+    .hero-section-about .container::before { margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 575.98px) {
+    .hero-section { min-height: 460px; padding: 112px 0 66px; }
+    .hero-section h1 { font-size: clamp(2.35rem, 11vw, 3.2rem); }
+    .hero-section-about h1 { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+    .hero-section .btn { width: 100%; }
 }

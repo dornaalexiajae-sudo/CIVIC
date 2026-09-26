@@ -1,3 +1,5 @@
+@import "./styles.css";
+
 .hero-section-about {
   display: flex;
   align-items: center;
@@ -101,17 +103,8 @@
   object-fit: cover;
 }
 
-.nav-portal-btn {
-  border-radius: 50rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.25s ease-in-out;
-}
-
-.nav-portal-btn:hover {
-  background-color: #ffffff !important;
-  color: #12231b !important;
-  border-color: #ffffff !important;
-}
+/* .nav-portal-btn is defined once in styles.css (imported above) so
+   it can't drift out of sync with the navbar again. */
 
 /* Overlay Styling */
 .custom-zoom-card .card-img-overlay-custom {

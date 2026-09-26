@@ -14,88 +14,24 @@
     <!-- App CSS (Vite) -->
     @vite(['resources/css/app.css'])
 
+    {{-- Brand colors now live once in styles.css (imported by app.css) --}}
     <style>
-        :root {
-            --brand-green: #16804a;
-            --brand-green-dark: #11663a;
-            --brand-green-light: #eaf5ed;
-            --brand-black: #12231b;
-            --brand-dark-gray: #193329;
-            --brand-white: #ffffff;
-            --brand-offwhite: #f4f7f4;
-            --brand-lime: #b8e986;
+html {
+            scrollbar-gutter: stable;
         }
-
-
-        body {
+body {
             min-height: 100vh;
             color: #1b2a21;
             background-color: var(--brand-offwhite) !important;
-            padding-top: 72px;
+            padding-top: var(--nav-h, 76px);
             line-height: 1.65;
             -webkit-font-smoothing: antialiased;
         }
-
-        /* Match the shared navbar styling used on the About page. */
-       .navbar {
-            min-height: 76px;
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(10px);
-            background: rgba(18, 35, 27, .96) !important;
-            border-bottom: 1px solid rgba(184, 233, 134, .23) !important;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, .13) !important;
-            padding-left: 9.6vh;
-        }
-
-        .navbar-brand {
-            letter-spacing: .045em;
-        }
-
-        .navbar-brand .text-success {
-            color: var(--brand-lime) !important;
-        }
-
-        .nav-link {
-            font-weight: 550;
-        }
-
-        .nav-link:hover,
-        .nav-link:focus-visible {
-            color: var(--brand-lime) !important;
-        }
-
-        .navbar .btn-success {
-            color: #10251a;
-            background: var(--brand-lime);
-            border-color: var(--brand-lime);
-        }
-
-        .navbar .btn-success:hover {
-            color: #10251a;
-            background: #c9f39f;
-            border-color: #c9f39f;
-        }
-
-        /* Shared Admin / Tech Login button treatment from the other CivicPatrol pages. */
-        .nav-portal-btn {
-            border-radius: 50rem;
-            border: 1px solid rgba(255, 255, 255, .3);
-            transition: all .25s ease-in-out;
-        }
-
-        .nav-portal-btn:hover {
-            background-color: #fff !important;
-            color: #12231b !important;
-            border-color: #fff !important;
-        }
-
-        /* Keep the shared footer dark green and anchored at the bottom on short pages. */
-        main {
+main {
             flex: 1 0 auto;
             width: 100%;
         }
-
-        body>footer,
+body>footer,
         body>footer[class],
         body>.site-footer,
         body>.footer {
@@ -108,80 +44,61 @@
             background-image: none !important;
            
         }
-
-        body>footer[class*="bg-"],
+body>footer[class*="bg-"],
         body>.site-footer[class*="bg-"],
         body>.footer[class*="bg-"] {
             background: #10231a !important;
             background-color: #10231a !important;
             background-image: none !important;
         }
-
-        body>footer a,
+body>footer a,
         body>.site-footer a,
         body>.footer a {
             color: rgba(255, 255, 255, .72);
         }
-
-        body>footer a:hover,
+body>footer a:hover,
         body>.site-footer a:hover,
         body>.footer a:hover {
             color: var(--brand-lime) !important;
         }
-
-        .footer-brand {
+.footer-brand {
             color: #fff;
             font-weight: 800;
             letter-spacing: .04em;
         }
-
-        .footer-brand span,
-        footer .navbar-brand .text-success {
-            color: var(--brand-lime) !important;
-        }
-
-        /* Keep the Quick Links column clean; other footer links keep their own behavior. */
-        body > footer .col-lg-2 .footer-link,
+body > footer .col-lg-2 .footer-link,
         body > footer .col-lg-2 .footer-link:hover,
         body > footer .col-lg-2 .footer-link:focus,
         body > footer .col-lg-2 .footer-link:focus-visible {
             text-decoration: none !important;
         }
-
-        header.bg-dark {
+header.bg-dark {
             background: radial-gradient(ellipse at 85% 0%, rgba(184, 233, 134, .16), transparent 32%), linear-gradient(125deg, #10251d, #194a33) !important;
             border-bottom: 1px solid rgba(184, 233, 134, .19);
         }
-
-        .accordion-button:not(.collapsed) {
+.accordion-button:not(.collapsed) {
             color: var(--brand-green-dark);
             background-color: #eaf5ed;
             box-shadow: none;
         }
-
-        .accordion-button:focus {
+.accordion-button:focus {
             box-shadow: 0 0 0 0.25rem rgba(22, 128, 74, 0.25);
         }
-
-        .category-header {
+.category-header {
             border-left: 4px solid var(--brand-green);
             padding-left: 0.75rem;
         }
-
-        /* FAQ scroll entrance: content eases inward, questions fall in sequence. */
-        .js-reveal .faq-reveal {
+.js-reveal .faq-reveal {
             opacity: 0;
             transform: translate3d(var(--faq-x, 0), 22px, 0) scale(.985);
             transition: opacity .7s cubic-bezier(.2, .7, .25, 1),
                 transform .78s cubic-bezier(.2, .7, .25, 1);
         }
-
-        .js-reveal .faq-reveal.is-visible {
+.js-reveal .faq-reveal.is-visible {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
-
-        .js-reveal .faq-reveal .rainfall-item {
+.js-reveal .faq-reveal .rainfall-item {
             opacity: 0;
             transform: translate3d(var(--rain-x, 0), 10px, 0) scale(.86);
             transform-origin: center;
@@ -189,58 +106,44 @@
                 transform .58s cubic-bezier(.16, 1, .3, 1);
             transition-delay: var(--rain-delay, 0ms);
         }
-
-        .js-reveal .faq-reveal.is-visible .rainfall-item {
+.js-reveal .faq-reveal.is-visible .rainfall-item {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
-
-        /* Small hover/focus lift only after that question's pop-in has finished. */
-        .js-reveal .faq-reveal .accordion-item.is-appeared {
+.js-reveal .faq-reveal .accordion-item.is-appeared {
             position: relative;
             transition: transform .2s ease, box-shadow .2s ease;
         }
-
-        .js-reveal .faq-reveal .accordion-item.is-appeared:hover,
+.js-reveal .faq-reveal .accordion-item.is-appeared:hover,
         .js-reveal .faq-reveal .accordion-item.is-appeared:focus-within {
             z-index: 1;
             transform: translate3d(0, -2px, 0) scale(1);
             box-shadow: 0 7px 16px rgba(18, 35, 27, .1);
         }
-
-        .faq-reveal .accordion-button {
+.faq-reveal .accordion-button {
             transition: color .2s ease, background-color .2s ease;
         }
-
-        .faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,
+.faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,
         .faq-reveal .accordion-item.is-appeared:focus-within .accordion-button.collapsed {
             background-color: #f7faf7;
         }
-
-        @media (prefers-reduced-motion: reduce) {
-
-            .faq-reveal .accordion-item,
+@media (prefers-reduced-motion: reduce) {
+.faq-reveal .accordion-item,
             .faq-reveal .accordion-button {
                 transition: none !important;
             }
-        }
-
-        @media (max-width: 767.98px) {
-            body {
-                padding-top: 66px;
+}
+@media (max-width: 767.98px) {
+body {
+                padding-top: var(--nav-h-mobile, 66px);
             }
-
-            .navbar {
-                min-height: 66px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            html {
+}
+@media (prefers-reduced-motion: reduce) {
+html {
                 scroll-behavior: auto;
             }
-        }
-    </style>
+}
+</style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
