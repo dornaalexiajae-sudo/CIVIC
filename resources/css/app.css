@@ -1,0 +1,149 @@
+.hero-section-about {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  color: #ffffff;
+  padding: 80px 2rem 4rem;
+  min-height: 50vh;
+  background: linear-gradient(
+      rgba(18, 18, 18, 0.85),
+      rgba(18, 18, 18, 0.95)
+    ),
+    url('/public/images/herofinal.jpg') center / cover no-repeat;
+  border-bottom: 3px solid var(--brand-green);
+}
+
+/* Map Mockup Styling */
+.map-placeholder {
+  min-height: 420px;
+  background-color: #e9ecef;
+  border-radius: 0.5rem;
+}
+
+.hero-section {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  color: #ffffff;
+  padding: 80px 2rem 4rem;
+  min-height: 100vh;
+  background: linear-gradient(
+      rgba(15, 23, 42, 0.7),
+      rgba(15, 23, 42, 0.7)
+    ),
+    url('/public/images/herofinal.jpg') center / cover no-repeat;
+}
+
+.hero-content h1 {
+  font-size: 5rem;
+  margin-bottom: 1rem;
+}
+
+.hero-content .btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background-color: #007bff;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 5px;
+  margin-top: 1rem;
+}
+
+.workflow-card {
+  border: none;
+  border-top: 4px solid #198754;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.workflow-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.step-number {
+  width: 38px;
+  height: 38px;
+  background-color: #198754;
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.feature-card {
+  background-color: #f8f9fa;
+  border-left: 4px solid #0d6efd;
+}
+
+/* Custom Card Container */
+.custom-zoom-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.custom-zoom-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Card Image Background */
+.custom-zoom-card .card-img {
+  display: block;
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+}
+
+.nav-portal-btn {
+  border-radius: 50rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.25s ease-in-out;
+}
+
+.nav-portal-btn:hover {
+  background-color: #ffffff !important;
+  color: #12231b !important;
+  border-color: #ffffff !important;
+}
+
+/* Overlay Styling */
+.custom-zoom-card .card-img-overlay-custom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1.25rem;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 0, 0, 0.3) 60%,
+    transparent 100%
+  );
+  color: #ffffff;
+  transition: background-color 0.3s ease;
+}
+
+/* Green Background on Hover */
+.custom-zoom-card:hover .card-img-overlay-custom {
+  background: rgba(25, 135, 84, 0.92) !important;
+}
+
+.custom-zoom-card .card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  color: #ffffff !important;
+}
+
+.custom-zoom-card .card-text {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.88) !important;
+  margin-bottom: 0;
+}
