@@ -1297,10 +1297,10 @@
             if (!intro) return;
 
             // Show only once per browser session — remove this block if you want it every load
-            if (sessionStorage.getItem('cpIntroSeen')) {
-                intro.remove();
-                return;
-            }
+            // if (sessionStorage.getItem('cpIntroSeen')) {
+            //     intro.remove();
+            //     return;
+            // }
 
             document.body.style.overflow = 'hidden';
 

@@ -3,39 +3,6 @@
 (function () {
     'use strict';
 
-    /* ---------- 1. Theme toggle ---------- */
-   function initTheme() {
-    var root = document.documentElement;
-    var btn = document.getElementById('themeToggle');
-
-    // Resolve saved theme, else follow OS preference
-    var saved = null;
-    try { saved = localStorage.getItem('cp-theme'); } catch (e) { }
-    if (!saved) {
-        saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    function apply(theme) {
-        root.setAttribute('data-theme', theme);
-        var light = theme === 'light';
-        try { localStorage.setItem('cp-theme', theme); } catch (e) { }
-        if (!btn) return;
-        btn.setAttribute('aria-pressed', String(light));
-        btn.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-        var icon = btn.querySelector('.tt-icon i');
-        var label = btn.querySelector('.tt-label');
-        if (icon) icon.className = light ? 'bi bi-sun-fill' : 'bi bi-moon-fill';
-        if (label) label.textContent = light ? 'Light' : 'Dark';
-    }
-
-    apply(saved);   // ← APPLY THE THEME ON PAGE LOAD (this was missing)
-
-    if (btn) {      // ← ATTACH THE CLICK HANDLER (this was missing)
-        btn.addEventListener('click', function () {
-            apply(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
-        });
-    }
-}
     /* ---------- 2. Glass filter pills ---------- */
     function initGlassPills() {
         document.querySelectorAll('.glass-pill').forEach(function (pill) {
