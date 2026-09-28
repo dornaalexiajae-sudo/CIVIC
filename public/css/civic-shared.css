@@ -58,16 +58,7 @@ textarea:focus-visible,
     outline: 3px solid rgba(22, 128, 74, .42);
     outline-offset: 2px;
 }
-.hero-brand {
-    font-weight: 800;
-    font-size: 1.5rem;
-    letter-spacing: .05em;
-    line-height: 1;
-    text-decoration: none;
-}
-.hero-brand:hover { text-decoration: none; }
-.hero-brand .brand-civic { color: #ffffff; }
-.hero-brand .brand-patrol { color: #2ea765; }   /* green "PATROL" like your image */
+
 /* ---------- reveal system ---------- */
 .js-reveal .reveal,
 .js-reveal .faq-reveal,
@@ -797,3 +788,202 @@ body {
         min-height: 68px
     }
 }
+/* ==========================================================================
+   CivicPatrol — ADMIN SUITE POLISH (append to civic-shared.css or include
+   after it in layouts/admin.blade.php)
+   ========================================================================== */
+
+:root{
+  --adm-shadow-sm: 0 1px 2px rgba(16,35,26,.05), 0 6px 16px rgba(16,35,26,.06);
+  --adm-shadow-md: 0 2px 6px rgba(16,35,26,.05), 0 14px 34px rgba(16,35,26,.10);
+  --adm-ease: cubic-bezier(.2,.7,.25,1);
+}
+
+/* Sidebar: deeper glass + lime active glow */
+.sidebar{
+  background:
+    radial-gradient(ellipse 120% 30% at 0% 0%, rgba(163,230,53,.06), transparent 60%),
+    linear-gradient(180deg,#12231b 0%,#0f2018 100%);
+}
+.sidebar .nav-link{
+  border-radius:12px;
+  transition:all .22s var(--adm-ease);
+}
+.sidebar .nav-link:hover:not(.active){
+  transform:translateX(3px);
+  background:rgba(163,230,53,.08);
+}
+.sidebar .nav-link.active{
+  background:linear-gradient(90deg, rgba(22,128,74,.32), rgba(22,128,74,.14));
+  border-color:rgba(184,233,134,.25);
+  box-shadow:inset 3px 0 #a3e635, 0 6px 16px rgba(0,0,0,.2);
+}
+
+/* Stat cards: softer, lifted */
+.stat-card{
+  border-radius:16px;
+  box-shadow:var(--adm-shadow-sm);
+}
+.stat-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--adm-shadow-md);
+  border-color:rgba(22,128,74,.3);
+}
+.stat-card h3{ letter-spacing:-.04em; }
+.stat-card .icon-box{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+
+/* Category cards */
+.category-card{
+  border-radius:14px;
+  transition:all .22s var(--adm-ease);
+}
+.category-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(22,128,74,.35);
+  box-shadow:var(--adm-shadow-md);
+}
+.category-card i{ transition:transform .25s var(--adm-ease); }
+.category-card:hover i{ transform:scale(1.1); }
+
+/* Tables */
+#reports .table thead th{
+  letter-spacing:.1em;
+  background:#f0f6f0;
+}
+#reports .table tbody tr{ transition:background-color .15s ease; }
+
+/* Verification cards */
+.verification-card{
+  border-radius:16px;
+}
+.thumb-container{
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+.thumb-container:hover{ transform:translateY(-3px); box-shadow:0 14px 28px rgba(0,0,0,.24); }
+
+/* Range toggle (trends) */
+.range-toggle .btn{ transition:all .2s ease; }
+.range-toggle .btn.active{
+  background:linear-gradient(145deg,#178a50,#11663a);
+  box-shadow:0 4px 12px rgba(17,102,58,.3);
+}
+
+/* Modals */
+.modal-content{
+  box-shadow:0 30px 80px rgba(0,0,0,.3);
+}
+.modal .btn{ transition:all .2s ease; }
+
+/* Header */
+.main-wrapper>header h4{ letter-spacing:-.035em; }
+/* ==========================================================================
+   CivicPatrol — ADMIN SUITE POLISH (append to civic-shared.css or include
+   after it in layouts/admin.blade.php)
+   ========================================================================== */
+
+:root{
+  --adm-shadow-sm: 0 1px 2px rgba(16,35,26,.05), 0 6px 16px rgba(16,35,26,.06);
+  --adm-shadow-md: 0 2px 6px rgba(16,35,26,.05), 0 14px 34px rgba(16,35,26,.10);
+  --adm-ease: cubic-bezier(.2,.7,.25,1);
+}
+
+/* Sidebar: deeper glass + lime active glow */
+.sidebar{
+  background:
+    radial-gradient(ellipse 120% 30% at 0% 0%, rgba(163,230,53,.06), transparent 60%),
+    linear-gradient(180deg,#12231b 0%,#0f2018 100%);
+}
+.sidebar .nav-link{
+  border-radius:12px;
+  transition:all .22s var(--adm-ease);
+}
+.sidebar .nav-link:hover:not(.active){
+  transform:translateX(3px);
+  background:rgba(163,230,53,.08);
+}
+.sidebar .nav-link.active{
+  background:linear-gradient(90deg, rgba(22,128,74,.32), rgba(22,128,74,.14));
+  border-color:rgba(184,233,134,.25);
+  box-shadow:inset 3px 0 #a3e635, 0 6px 16px rgba(0,0,0,.2);
+}
+
+/* Stat cards: softer, lifted */
+.stat-card{
+  border-radius:16px;
+  box-shadow:var(--adm-shadow-sm);
+}
+.stat-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--adm-shadow-md);
+  border-color:rgba(22,128,74,.3);
+}
+.stat-card h3{ letter-spacing:-.04em; }
+.stat-card .icon-box{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+
+/* Category cards */
+.category-card{
+  border-radius:14px;
+  transition:all .22s var(--adm-ease);
+}
+.category-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(22,128,74,.35);
+  box-shadow:var(--adm-shadow-md);
+}
+.category-card i{ transition:transform .25s var(--adm-ease); }
+.category-card:hover i{ transform:scale(1.1); }
+
+/* Tables */
+#reports .table thead th{
+  letter-spacing:.1em;
+  background:#f0f6f0;
+}
+#reports .table tbody tr{ transition:background-color .15s ease; }
+
+/* Verification cards */
+.verification-card{
+  border-radius:16px;
+}
+.thumb-container{
+  box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+.thumb-container:hover{ transform:translateY(-3px); box-shadow:0 14px 28px rgba(0,0,0,.24); }
+
+/* Range toggle (trends) */
+.range-toggle .btn{ transition:all .2s ease; }
+.range-toggle .btn.active{
+  background:linear-gradient(145deg,#178a50,#11663a);
+  box-shadow:0 4px 12px rgba(17,102,58,.3);
+}
+
+/* Modals */
+.modal-content{
+  box-shadow:0 30px 80px rgba(0,0,0,.3);
+}
+.modal .btn{ transition:all .2s ease; }
+
+/* Header */
+.main-wrapper>header h4{ letter-spacing:-.035em; }
+
+/* ---------- Unified brand lockup (navbar, footer, logins, sidebar) ---------- */
+.cp-brand{ display:inline-flex; align-items:center; gap:.6rem; text-decoration:none; line-height:1; }
+.cp-brand:hover{ text-decoration:none; }
+.cp-brand .cp-brand-mark{
+  width:36px; height:36px; border-radius:10px; flex:0 0 auto;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#a3e635; color:#0d2319; font-size:1.1rem;
+  box-shadow:0 0 0 4px rgba(163,230,53,.14), 0 6px 14px rgba(0,0,0,.25);
+  transition:transform .25s cubic-bezier(.16,1,.3,1);
+}
+.cp-brand:hover .cp-brand-mark{ transform:scale(1.08) rotate(-4deg); }
+.cp-brand .cp-brand-word{
+  font-weight:800; letter-spacing:.05em; font-size:1.25rem; color:#fff; white-space:nowrap;
+}
+.cp-brand .cp-brand-word em{ font-style:normal; color:#a3e635; }
+/* compact variant for tight spots (sidebar, footer columns) */
+.cp-brand.cp-brand-sm .cp-brand-mark{ width:30px; height:30px; font-size:.95rem; border-radius:8px; }
+.cp-brand.cp-brand-sm .cp-brand-word{ font-size:1.05rem; }

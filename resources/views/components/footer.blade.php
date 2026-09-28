@@ -2,8 +2,9 @@
         <div class="container">
             <div class="row g-4 mb-4">
                 <div class="col-lg-4 col-md-6">
-                    <a class="navbar-brand fw-bold fs-4 d-inline-block mb-3" href="{{ url('/') }}">
-                        <span class="text-white">CIVIC</span><span class="text-success">PATROL</span>
+                    <a class="cp-brand d-inline-flex mb-3" href="{{ url('/') }}" aria-label="CivicPatrol home">
+                        <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+                        <span class="cp-brand-word">CIVIC<em>PATROL</em></span>
                     </a>
                     <p class="text-white-50 small pe-lg-3">
                         Panabo City’s official civic engagement and public asset maintenance system. Empowering citizens to report infrastructure hazards and track repairs with real-time verification.

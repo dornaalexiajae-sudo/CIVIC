@@ -1,7 +1,8 @@
 <aside class="sidebar p-3 d-flex flex-column">
     <div class="d-flex align-items-center mb-4 px-2">
-        <a href="{{ url('/') }}" class="hero-brand" aria-label="CivicPatrol home">
-            <span class="brand-civic">CIVIC</span><span class="brand-patrol">PATROL</span>
+        <a href="{{ url('/') }}" class="cp-brand cp-brand-sm" aria-label="CivicPatrol home">
+            <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+            <span class="cp-brand-word">CIVIC<em>PATROL</em></span>
         </a>
     </div>
 

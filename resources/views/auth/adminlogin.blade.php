@@ -591,8 +591,9 @@
                 <!-- Top Brand Line -->
                 <div class="hero-nav d-flex align-items-center justify-content-between">
                     <div class="fw-bold fs-5 tracking-wide">
-                        <a href="{{ url('/') }}" class="hero-brand" aria-label="CivicPatrol home">
-                            <span class="brand-civic">CIVIC</span><span class="brand-patrol">PATROL</span>
+                        <a href="{{ url('/') }}" class="cp-brand" aria-label="CivicPatrol home">
+                            <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+                            <span class="cp-brand-word">CIVIC<em>PATROL</em></span>
                         </a>
                     </div>
                 </div>

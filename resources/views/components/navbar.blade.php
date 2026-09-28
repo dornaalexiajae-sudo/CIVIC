@@ -1,7 +1,8 @@
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top topbar">
     <div class="container">
-        <a class="navbar-brand fw-bold fs-4" href="{{ url('/') }}" aria-label="CivicPatrol home">
-            <span class="text-white">CIVIC</span><span class="text-success">PATROL</span>
+        <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold fs-4" href="{{ url('/') }}" aria-label="CivicPatrol home">
+            <span class="brand-mark d-inline-flex align-items-center justify-content-center"><i class="bi bi-shield-check"></i></span>
+            <span class="brand-word">CIVIC<span>PATROL</span></span>
         </a>
 
 

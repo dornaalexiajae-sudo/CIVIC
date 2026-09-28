@@ -767,10 +767,9 @@
     <!-- NAVBAR -->
     <nav class="navbar navbar-dark bg-theme-black fixed-top border-bottom border-dark-subtle py-2">
         <div class="container-fluid px-3">
-            <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold" href="{{ url('/') }}" aria-label="CivicPatrol home">
-
-                </span>
-                <span class="brand-word text-white">CIVIC<span class="text-success">PATROL</span></span>
+            <a class="cp-brand" href="{{ url('/') }}" aria-label="CivicPatrol home">
+                <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+                <span class="cp-brand-word">CIVIC<em>PATROL</em></span>
                 <span class="badge bg-success-subtle text-success border border-success d-none d-md-inline-block">FIELD CREW</span>
             </a>
 

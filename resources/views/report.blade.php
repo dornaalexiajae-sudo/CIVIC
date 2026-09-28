@@ -254,7 +254,7 @@ textarea.form-control{min-height:108px;resize:vertical}
 
             <div class="success-message" id="successMessage" role="status" aria-live="polite">
                 <strong><i class="bi bi-check-circle-fill me-1"></i> Your report details are ready.</strong>
-                
+                Demo mode: in production this submits to the city server and returns your ticket reference code.
             </div>
 
             <div class="layout">
