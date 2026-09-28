@@ -14,265 +14,187 @@
     @vite(['resources/css/app.css'])
 
     <style>
-        :root {
-            --cp-green: #198754;
-            --cp-green-dark: #146c43;
-            --cp-black: #111111;
-            --cp-card-bg: #ffffff;
-        }
-
-        body {
-            padding-top: 68px;
-            background-color: #f4f6f8 !important;
-            color: #212529;
-        }
-
-        /* Stat Boxes */
-        .stat-box {
-            background-color: var(--cp-card-bg);
-            border: 1px solid #e3e8ec;
-            border-radius: 0.5rem;
-            padding: 0.75rem;
-            text-align: center;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.03);
-        }
-
-        /* Upload Area */
-        .upload-area {
-            border: 2px dashed var(--cp-green);
-            background-color: #f8faf8;
-            border-radius: 0.5rem;
-        }
-
-        /* Active Ticket Card Highlight */
-        .active-ticket-card {
-            border-left: 5px solid var(--cp-green) !important;
-        }
-
-        /* Custom Theme Overrides */
-        .bg-theme-black {
-            background-color: var(--cp-black) !important;
-        }
-
-        .text-theme-green {
-            color: var(--cp-green) !important;
-        }
-
-        .btn-theme-green {
-            background-color: var(--cp-green);
-            color: #ffffff;
-            border: none;
-        }
-
-        .btn-theme-green:hover {
-            background-color: var(--cp-green-dark);
-            color: #ffffff;
-        }
-
-        .btn-outline-theme-green {
-            color: var(--cp-green);
-            border-color: var(--cp-green);
-        }
-
-        .btn-outline-theme-green:hover {
-            background-color: var(--cp-green);
-            color: #ffffff;
-        }
-
-        .border-theme-green {
-            border-color: var(--cp-green) !important;
-        }
-
-        /* Refined CivicPatrol field-operations visual system */
-        :root {
-            --cp-green: #16804a;
-            --cp-green-dark: #11663a;
-            --cp-green-light: #eaf5ed;
-            --cp-black: #12231b;
-            --cp-card-bg: #ffffff;
-            --cp-bg: #f3f6f3;
-            --cp-border: #e1e9e1;
-        }
-        body { color: #1b2a21; background: var(--cp-bg) !important; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-        a, button { -webkit-tap-highlight-color: transparent; }
-        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-            outline: 3px solid rgba(22,128,74,.4);
-            outline-offset: 2px;
-        }
-
-        .navbar.bg-theme-black { min-height: 68px; background: rgba(18,35,27,.98) !important; box-shadow: 0 7px 24px rgba(0,0,0,.12); }
-        .navbar-brand { letter-spacing: .035em; }
-        .navbar-brand .badge { padding: .4rem .55rem; font-size: .62rem !important; letter-spacing: .08em; }
-        .navbar .badge.bg-success-subtle { color: #1c6739 !important; background: #e6f4e9 !important; border-radius: 999px; }
-        .navbar .btn-outline-light { width: 36px; height: 34px; display: grid; place-items: center; border-radius: 9px; }
-
-        header.bg-theme-black {
-            background: linear-gradient(115deg, #162b20, #1b3a2a) !important;
-            border-top: 0 !important;
-            box-shadow: 0 5px 18px rgba(18,35,27,.08) !important;
-        }
-        header .text-theme-green { color: #b8e986 !important; }
-        header .text-white-50 { color: rgba(255,255,255,.72) !important; }
-        header .small { line-height: 1.5; }
-        header .text-theme-green:last-child { white-space: nowrap; }
-
-        main.container-fluid { max-width: 1680px; margin-right: auto; margin-left: auto; padding-right: clamp(.75rem, 1.5vw, 1.5rem) !important; padding-left: clamp(.75rem, 1.5vw, 1.5rem) !important; }
-        .stat-box {
-            min-height: 80px;
-            padding: .85rem .65rem;
-            border: 1px solid var(--cp-border);
-            border-radius: 13px;
-            box-shadow: 0 6px 18px rgba(20,48,29,.045);
-        }
-        .stat-box span:first-child { font-size: .65rem !important; letter-spacing: .07em; }
-        .stat-box .h4 { font-size: clamp(1.15rem, 2.5vw, 1.5rem); }
-        .active-ticket-card, main > section.card, main > .card {
-            overflow: hidden;
-            border: 1px solid var(--cp-border) !important;
-            border-radius: 15px;
-            box-shadow: 0 10px 28px rgba(20,48,29,.055) !important;
-        }
-        .active-ticket-card { border-left: 4px solid var(--cp-green) !important; }
-        .active-ticket-card .card-header { padding: 1.1rem 1.2rem !important; }
-        .active-ticket-card .card-body { padding: 0 1.2rem 1.2rem !important; }
-        .active-ticket-card h5 { font-size: 1.03rem; letter-spacing: -.015em; }
-        .active-ticket-card .bg-light.border { background: #f7faf7 !important; border-color: #e4ebe4 !important; border-radius: 11px !important; }
-        .active-ticket-card blockquote { line-height: 1.55; background: #fbfcfb !important; border-radius: 0 9px 9px 0 !important; }
-        .active-ticket-card .badge { border-radius: 7px; }
-        .active-ticket-card .btn, .card .btn { border-radius: 9px; }
-        .btn-theme-green { color: #fff; background: var(--cp-green); font-weight: 700; transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
-        .btn-theme-green:hover { color: #fff; background: var(--cp-green-dark); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(22,128,74,.2); }
-        .btn-outline-theme-green { border-width: 1px; font-weight: 700; }
-        .form-control, .form-select { min-height: 43px; color: #25362b; border-color: #d9e3da; border-radius: 9px; box-shadow: none; }
-        .form-control:focus, .form-select:focus { border-color: #58a876; box-shadow: 0 0 0 3px rgba(22,128,74,.1); }
-        textarea.form-control { min-height: 82px; }
-        .upload-area { background: #f8fbf8; border: 1.5px dashed #83b997; border-radius: 12px; }
-        .upload-area .btn { min-height: 38px; }
-        .form-check-input { cursor: pointer; }
-        .form-check-input:checked { background-color: var(--cp-green); border-color: var(--cp-green); }
-        .form-check-label { cursor: pointer; }
-        form > .btn[type="submit"] { min-height: 52px; border-radius: 10px; letter-spacing: .025em; box-shadow: 0 7px 18px rgba(22,128,74,.16) !important; }
-
-        main > section.card:not(.active-ticket-card) { border-color: #e2e9e2 !important; }
-        main > section.card:not(.active-ticket-card) .card-header { padding: 1rem 1.15rem !important; }
-        main > section.card:not(.active-ticket-card) .card-header h6 { letter-spacing: .025em; }
-        .table-responsive { scrollbar-width: thin; }
-        .table { min-width: 700px; }
-        .table thead th { padding: .75rem .9rem; color: #77847a; background: #f6f9f6; border-bottom-color: #e6ece6; font-size: .68rem; letter-spacing: .07em; white-space: nowrap; }
-        .table tbody td { padding: .78rem .9rem; color: #405046; border-color: #eef2ee; }
-        .table tbody td:first-child { color: #293a2e; white-space: nowrap; }
-        .table-hover tbody tr:hover { --bs-table-hover-bg: #f5faf5; }
-        .table .badge { padding: .38rem .55rem; }
-
-        .alert.bg-theme-black { background: linear-gradient(105deg, #14271e, #1b3a2a) !important; border-radius: 13px; }
-        .alert.bg-theme-black .text-theme-green { color: #b8e986 !important; }
-        footer.bg-theme-black { background: #10231a !important; }
-
-        @media (max-width: 767.98px) {
-            header .container-fluid > .d-flex { align-items: flex-start !important; }
-            header .container-fluid > .d-flex > div:last-child { display: flex; flex-wrap: wrap; gap: .2rem .45rem; }
-            .active-ticket-card .card-header { align-items: flex-start !important; flex-direction: column; }
-            .active-ticket-card .card-header > .badge { align-self: flex-start; }
-            .active-ticket-card .row.g-2 > div { padding-top: .2rem; padding-bottom: .2rem; }
-            .upload-area .d-flex { flex-wrap: wrap; }
-            .upload-area .btn { flex: 1 1 190px; }
-        }
-        @media (max-width: 575.98px) {
-            body { padding-top: 64px; }
-            .navbar { min-height: 64px; }
-            .navbar .container-fluid { flex-wrap: nowrap; gap: .45rem; }
-            .navbar-brand { min-width: 0; overflow: hidden; font-size: .82rem !important; text-overflow: ellipsis; white-space: nowrap; }
-            .navbar-brand .badge { display: none; }
-            .navbar .text-white-50.small { font-size: .67rem !important; white-space: nowrap; }
-            header .container-fluid > .d-flex { font-size: .76rem !important; }
-            header .text-theme-green:last-child { white-space: normal; }
-            .stat-box { min-height: 73px; padding: .7rem .35rem; }
-            .stat-box span:first-child { font-size: .58rem !important; letter-spacing: .03em; }
-            .stat-box .h4 { font-size: 1.12rem; }
-            .active-ticket-card .card-header, .active-ticket-card .card-body { padding-right: .9rem !important; padding-left: .9rem !important; }
-            .active-ticket-card h5 { font-size: .95rem; }
-            .active-ticket-card .card-header .badge { font-size: .72rem !important; }
-            .upload-area .d-flex { flex-direction: column; }
-            .upload-area .btn { width: 100%; flex-basis: auto; }
-            .table { min-width: 650px; }
-        }
-        /* Light entrance and interaction polish; keep the existing layout and behavior. */
-        @keyframes techDashboardEnter {
-            from { opacity: 0; transform: translate3d(0, 12px, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
-        }
-        @keyframes techNavEnter {
-            from { opacity: 0; transform: translate3d(0, -8px, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
-        }
-        .navbar { animation: techNavEnter .45s cubic-bezier(.2, .7, .25, 1) both; }
-        body > header { animation: techDashboardEnter .45s cubic-bezier(.2, .7, .25, 1) .06s both; }
-        main > section:first-of-type > div .stat-box {
-            animation: techDashboardEnter .42s cubic-bezier(.2, .7, .25, 1) both;
-        }
-        main > section:first-of-type > div:nth-child(1) .stat-box { animation-delay: .1s; }
-        main > section:first-of-type > div:nth-child(2) .stat-box { animation-delay: .16s; }
-        main > section:first-of-type > div:nth-child(3) .stat-box { animation-delay: .22s; }
-        main > section:first-of-type > div:nth-child(4) .stat-box { animation-delay: .28s; }
-        main > section:nth-of-type(2),
-        main > section:nth-of-type(3),
-        main > section:nth-of-type(4) {
-            animation: techDashboardEnter .48s cubic-bezier(.2, .7, .25, 1) both;
-        }
-        main > section:nth-of-type(2) { animation-delay: .18s; }
-        main > section:nth-of-type(3) { animation-delay: .26s; }
-        main > section:nth-of-type(4) { animation-delay: .34s; }
-        main > .alert { animation: techDashboardEnter .48s cubic-bezier(.2, .7, .25, 1) .4s both; }
-        body > footer { animation: techDashboardEnter .45s cubic-bezier(.2, .7, .25, 1) .42s both; }
-
-        .stat-box,
-        .active-ticket-card,
-        main > section.card:not(.active-ticket-card),
-        .upload-area {
-            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease;
-        }
-        .stat-box:hover {
-            transform: translateY(-2px);
-            border-color: rgba(22, 128, 74, .24);
-            box-shadow: 0 10px 22px rgba(20, 48, 29, .08);
-        }
-        .active-ticket-card:hover,
-        main > section.card:not(.active-ticket-card):hover {
-            box-shadow: 0 14px 34px rgba(20, 48, 29, .085) !important;
-        }
-        .upload-area:hover {
-            background: #f2f8f3;
-            border-color: #5d9d73;
-        }
-        .btn,
-        .form-control,
-        .form-select,
-        .form-check-input,
-        .navbar .btn-outline-light,
-        .table tbody tr {
-            transition: color .2s ease, background-color .2s ease, border-color .2s ease,
-                        box-shadow .2s ease, transform .2s ease;
-        }
-        .btn:active { transform: translateY(1px); }
-        .form-control:focus,
-        .form-select:focus { transform: translateY(-1px); }
-        .table-hover tbody tr { transition: background-color .18s ease; }
-        .navbar .btn-outline-light:hover { color: #12231b; background: #fff; border-color: #fff; }
-        .active-ticket-card .card-header .badge,
-        .stat-box .h4 { transition: color .2s ease, background-color .2s ease; }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-            .navbar,
-            body > header,
-            main > section,
-            main > .alert,
-            body > footer,
-            main > section:first-of-type > div .stat-box { opacity: 1 !important; transform: none !important; }
-        }
-    </style>
+/* ============================================================
+   CivicPatrol shared polish layer
+   - Design tokens, one reveal/motion system for every page,
+     hardened footer, scrollbar, focus rings, reduced-motion guard.
+   - JS hooks preserved: .reveal/.active, .faq-reveal/.is-visible,
+     .section-reveal/.is-visible, .cascade-item, .rainfall-item,
+     and the --faq-x/--section-x/--cascade-x/--rain-x/--cascade-delay/
+     --rain-delay custom properties.
+   - Extract to resources/css/civic-shared.css (imported by app.css)
+     to remove the per-page duplication entirely.
+   ============================================================ */
+:root{
+  --ease-out:cubic-bezier(.2,.7,.25,1);
+  --ease-spring:cubic-bezier(.16,1,.3,1);
+  --rv-dur:.68s;
+  --rv-item-dur:.52s;
+}
+html{scrollbar-gutter:stable}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#12231b}
+::-webkit-scrollbar-thumb{background:#16804a;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#11663a}
+*{scrollbar-width:thin;scrollbar-color:#16804a #12231b}
+a,button,[role="button"]{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid rgba(22,128,74,.42);outline-offset:2px;
+}
+/* ---------- single reveal system (all pages, all hooks) ---------- */
+.js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal{
+  opacity:0;
+  transform:translate3d(var(--faq-x,var(--section-x,0)),24px,0) scale(.99);
+  transition:opacity var(--rv-dur) var(--ease-out),
+             transform calc(var(--rv-dur) + .1s) var(--ease-out);
+  will-change:opacity,transform;
+}
+.js-reveal .reveal.reveal-from-left{transform:translate3d(-34px,16px,0)}
+.js-reveal .reveal.reveal-from-right{transform:translate3d(34px,16px,0)}
+.js-reveal .reveal.active,.js-reveal .faq-reveal.is-visible,.js-reveal .section-reveal.is-visible{
+  opacity:1;transform:translate3d(0,0,0) scale(1);
+}
+.js-reveal .cascade-item,.js-reveal .rainfall-item{
+  opacity:0;
+  transform:translate3d(var(--rain-x,var(--cascade-x,0)),-18px,0) scale(.985);
+  transform-origin:center;
+  transition:opacity var(--rv-item-dur) var(--ease-out),
+             transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
+  transition-delay:var(--rain-delay,var(--cascade-delay,0ms));
+}
+.js-reveal .reveal.active .cascade-item,
+.js-reveal .faq-reveal.is-visible .rainfall-item,
+.js-reveal .section-reveal.is-visible .cascade-item{
+  opacity:1;transform:translate3d(0,0,0) scale(1);
+}
+/* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
+body>footer,body>.site-footer,body>.footer{
+  flex-shrink:0;width:100%;
+  background:#10231a!important;background-image:none!important;
+  color:rgba(255,255,255,.68);
+}
+body>footer .footer-link,body>.site-footer .footer-link{
+  color:rgba(255,255,255,.64);text-decoration:none;
+  transition:color .2s ease;
+}
+body>footer .footer-link:hover{color:#b8e986}
+body>footer .col-lg-2 .footer-link{text-decoration:none!important}
+/* ---------- reduced motion: single guard for every page ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    transition-delay:0ms!important;
+  }
+  .js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal,
+  .js-reveal .cascade-item,.js-reveal .rainfall-item{opacity:1!important;transform:none!important}
+}
+/* ---------- pages that opt into the navbar offset variable ---------- */
+@media (max-width:767.98px){body{padding-top:var(--nav-h-mobile,66px)}}
+/* ---------- page-specific ---------- */
+:root{--cp-green:#16804a;--cp-green-dark:#11663a;--cp-green-light:#eaf5ed;--cp-black:#12231b;--cp-card-bg:#fff;--cp-bg:#f3f6f3;--cp-border:#e1e9e1}
+body.tech-page{padding-top:68px;color:#1b2a21;background:var(--cp-bg)!important;line-height:1.55;-webkit-font-smoothing:antialiased}
+.navbar.bg-theme-black{min-height:68px;background:rgba(18,35,27,.98)!important;box-shadow:0 7px 24px rgba(0,0,0,.12);animation:techNavEnter .45s var(--ease-out) both}
+.navbar-brand{letter-spacing:.035em}
+.navbar-brand .badge{padding:.4rem .55rem;font-size:.62rem!important;letter-spacing:.08em}
+.navbar .badge.bg-success-subtle{color:#1c6739!important;background:#e6f4e9!important;border-radius:999px}
+.navbar .btn-outline-light{width:36px;height:34px;display:grid;place-items:center;border-radius:9px}
+.navbar .btn-outline-light:hover{color:#12231b;background:#fff;border-color:#fff}
+header.bg-theme-black{background:linear-gradient(115deg,#162b20,#1b3a2a)!important;box-shadow:0 5px 18px rgba(18,35,27,.08)!important;animation:techDashboardEnter .45s var(--ease-out) .06s both}
+header .text-theme-green{color:#b8e986!important}
+header .text-white-50{color:rgba(255,255,255,.72)!important}
+header .small{line-height:1.5}
+header .text-theme-green:last-child{white-space:nowrap}
+main.container-fluid{max-width:1680px;margin-right:auto;margin-left:auto;padding-right:clamp(.75rem,1.5vw,1.5rem)!important;padding-left:clamp(.75rem,1.5vw,1.5rem)!important}
+.bg-theme-black{background-color:var(--cp-black)!important}
+.text-theme-green{color:var(--cp-green)!important}
+.btn-theme-green{background:var(--cp-green);color:#fff;border:0;font-weight:700;border-radius:9px;transition:background-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.btn-theme-green:hover{background:var(--cp-green-dark);color:#fff;transform:translateY(-1px);box-shadow:0 6px 14px rgba(22,128,74,.2)}
+.btn-outline-theme-green{color:var(--cp-green);border:1px solid var(--cp-green);font-weight:700;border-radius:9px;transition:background-color .2s ease,color .2s ease}
+.btn-outline-theme-green:hover{background:var(--cp-green);color:#fff}
+.border-theme-green{border-color:var(--cp-green)!important}
+.stat-box{min-height:80px;padding:.85rem .65rem;text-align:center;background:#fff;border:1px solid var(--cp-border);border-radius:13px;box-shadow:0 6px 18px rgba(20,48,29,.045);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.stat-box:hover{transform:translateY(-2px);border-color:rgba(22,128,74,.24);box-shadow:0 10px 22px rgba(20,48,29,.08)}
+.stat-box span:first-child{font-size:.65rem!important;letter-spacing:.07em}
+.stat-box .h4{font-size:clamp(1.15rem,2.5vw,1.5rem)}
+.active-ticket-card,main>section.card,main>.card{overflow:hidden;border:1px solid var(--cp-border)!important;border-radius:15px;box-shadow:0 10px 28px rgba(20,48,29,.055)!important;transition:box-shadow .22s ease}
+.active-ticket-card:hover,main>section.card:not(.active-ticket-card):hover{box-shadow:0 14px 34px rgba(20,48,29,.085)!important}
+.active-ticket-card{border-left:4px solid var(--cp-green)!important}
+.active-ticket-card .card-header{padding:1.1rem 1.2rem!important}
+.active-ticket-card .card-body{padding:0 1.2rem 1.2rem!important}
+.active-ticket-card h5{font-size:1.03rem;letter-spacing:-.015em}
+.active-ticket-card .bg-light.border{background:#f7faf7!important;border-color:#e4ebe4!important;border-radius:11px!important}
+.active-ticket-card blockquote{line-height:1.55;background:#fbfcfb!important;border-radius:0 9px 9px 0!important}
+.active-ticket-card .badge{border-radius:7px}
+.active-ticket-card .btn,.card .btn{border-radius:9px}
+.form-control,.form-select{min-height:43px;color:#25362b;border-color:#d9e3da;border-radius:9px;box-shadow:none;transition:border-color .2s ease,box-shadow .2s ease}
+.form-control:focus,.form-select:focus{border-color:#58a876;box-shadow:0 0 0 3px rgba(22,128,74,.1)}
+textarea.form-control{min-height:82px}
+.upload-area{background:#f8fbf8;border:1.5px dashed #83b997;border-radius:12px;transition:background-color .2s ease,border-color .2s ease}
+.upload-area:hover{background:#f2f8f3;border-color:#5d9d73}
+.upload-area .btn{min-height:38px}
+.form-check-input{cursor:pointer}
+.form-check-input:checked{background-color:var(--cp-green);border-color:var(--cp-green)}
+.form-check-label{cursor:pointer}
+form>.btn[type="submit"]{min-height:52px;border-radius:10px;letter-spacing:.025em;box-shadow:0 7px 18px rgba(22,128,74,.16)!important}
+main>section.card:not(.active-ticket-card) .card-header{padding:1rem 1.15rem!important}
+main>section.card:not(.active-ticket-card) .card-header h6{letter-spacing:.025em}
+.table-responsive{scrollbar-width:thin}
+.table{min-width:700px}
+.table thead th{padding:.75rem .9rem;color:#77847a;background:#f6f9f6;border-bottom-color:#e6ece6;font-size:.68rem;letter-spacing:.07em;white-space:nowrap}
+.table tbody td{padding:.78rem .9rem;color:#405046;border-color:#eef2ee}
+.table tbody td:first-child{color:#293a2e;white-space:nowrap}
+.table-hover tbody tr{transition:background-color .18s ease}
+.table-hover tbody tr:hover{--bs-table-hover-bg:#f5faf5}
+.table .badge{padding:.38rem .55rem}
+.alert.bg-theme-black{background:linear-gradient(105deg,#14271e,#1b3a2a)!important;border-radius:13px}
+.alert.bg-theme-black .text-theme-green{color:#b8e986!important}
+footer.bg-theme-black{background:#10231a!important}
+@keyframes techDashboardEnter{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes techNavEnter{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+main>section:first-of-type>div .stat-box{animation:techDashboardEnter .42s var(--ease-out) both}
+main>section:first-of-type>div:nth-child(1) .stat-box{animation-delay:.1s}
+main>section:first-of-type>div:nth-child(2) .stat-box{animation-delay:.16s}
+main>section:first-of-type>div:nth-child(3) .stat-box{animation-delay:.22s}
+main>section:first-of-type>div:nth-child(4) .stat-box{animation-delay:.28s}
+main>section:nth-of-type(2){animation:techDashboardEnter .48s var(--ease-out) .18s both}
+main>section:nth-of-type(3){animation:techDashboardEnter .48s var(--ease-out) .26s both}
+main>section:nth-of-type(4){animation:techDashboardEnter .48s var(--ease-out) .34s both}
+main>.alert{animation:techDashboardEnter .48s var(--ease-out) .4s both}
+body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
+.btn:active{transform:translateY(1px)}
+@media (max-width:767.98px){
+ header .container-fluid>.d-flex{align-items:flex-start!important}
+ header .container-fluid>.d-flex>div:last-child{display:flex;flex-wrap:wrap;gap:.2rem .45rem}
+ .active-ticket-card .card-header{align-items:flex-start!important;flex-direction:column}
+ .active-ticket-card .card-header>.badge{align-self:flex-start}
+ .upload-area .d-flex{flex-wrap:wrap}
+ .upload-area .btn{flex:1 1 190px}
+}
+@media (max-width:575.98px){
+ body.tech-page{padding-top:64px}
+ .navbar{min-height:64px}
+ .navbar .container-fluid{flex-wrap:nowrap;gap:.45rem}
+ .navbar-brand{min-width:0;overflow:hidden;font-size:.82rem!important;text-overflow:ellipsis;white-space:nowrap}
+ .navbar-brand .badge{display:none}
+ .navbar .text-white-50.small{font-size:.67rem!important;white-space:nowrap}
+ header .container-fluid>.d-flex{font-size:.76rem!important}
+ header .text-theme-green:last-child{white-space:normal}
+ .stat-box{min-height:73px;padding:.7rem .35rem}
+ .stat-box span:first-child{font-size:.58rem!important;letter-spacing:.03em}
+ .stat-box .h4{font-size:1.12rem}
+ .active-ticket-card .card-header,.active-ticket-card .card-body{padding-right:.9rem!important;padding-left:.9rem!important}
+ .active-ticket-card h5{font-size:.95rem}
+ .active-ticket-card .card-header .badge{font-size:.72rem!important}
+ .upload-area .d-flex{flex-direction:column}
+ .upload-area .btn{width:100%;flex-basis:auto}
+ .table{min-width:650px}
+}
+</style>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="tech-page d-flex flex-column min-vh-100">
 
     <!-- NAVBAR -->
     <nav class="navbar navbar-dark bg-theme-black fixed-top border-bottom border-dark-subtle py-2">

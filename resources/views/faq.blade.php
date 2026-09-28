@@ -16,134 +16,96 @@
 
     {{-- Brand colors now live once in styles.css (imported by app.css) --}}
     <style>
-html {
-            scrollbar-gutter: stable;
-        }
-body {
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            min-height: 100vh;
-            color: #1b2a21;
-            background-color: var(--brand-offwhite) !important;
-            padding-top: var(--nav-h, 76px);
-            line-height: 1.65;
-            -webkit-font-smoothing: antialiased;
-        }
-main {
-            flex: 1 0 auto;
-            width: 100%;
-        }
-body>footer,
-        body>footer[class],
-        body>.site-footer,
-        body>.footer {
-            flex-shrink: 0;
-            width: 100%;
-            padding: 24px 0;
-            color: rgba(255, 255, 255, .68);
-            background: #10231a !important;
-            background-color: #10231a !important;
-            background-image: none !important;
-           
-        }
-body>footer[class*="bg-"],
-        body>.site-footer[class*="bg-"],
-        body>.footer[class*="bg-"] {
-            background: #10231a !important;
-            background-color: #10231a !important;
-            background-image: none !important;
-        }
-body>footer a,
-        body>.site-footer a,
-        body>.footer a {
-            color: rgba(255, 255, 255, .72);
-        }
-body>footer a:hover,
-        body>.site-footer a:hover,
-        body>.footer a:hover {
-            color: var(--brand-lime) !important;
-        }
-.footer-brand {
-            color: #fff;
-            font-weight: 800;
-            letter-spacing: .04em;
-        }
-body > footer .col-lg-2 .footer-link,
-        body > footer .col-lg-2 .footer-link:hover,
-        body > footer .col-lg-2 .footer-link:focus,
-        body > footer .col-lg-2 .footer-link:focus-visible {
-            text-decoration: none !important;
-        }
-header.bg-dark {
-            background: radial-gradient(ellipse at 85% 0%, rgba(184, 233, 134, .16), transparent 32%), linear-gradient(125deg, #10251d, #194a33) !important;
-            border-bottom: 1px solid rgba(184, 233, 134, .19);
-        }
-.accordion-button:not(.collapsed) {
-            color: var(--brand-green-dark);
-            background-color: #eaf5ed;
-            box-shadow: none;
-        }
-.accordion-button:focus {
-            box-shadow: 0 0 0 0.25rem rgba(22, 128, 74, 0.25);
-        }
-.category-header {
-            border-left: 4px solid var(--brand-green);
-            padding-left: 0.75rem;
-        }
-.js-reveal .faq-reveal {
-            opacity: 0;
-            transform: translate3d(var(--faq-x, 0), 22px, 0) scale(.985);
-            transition: opacity .7s cubic-bezier(.2, .7, .25, 1),
-                transform .78s cubic-bezier(.2, .7, .25, 1);
-        }
-.js-reveal .faq-reveal.is-visible {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
-.js-reveal .faq-reveal .rainfall-item {
-            opacity: 0;
-            transform: translate3d(var(--rain-x, 0), 10px, 0) scale(.86);
-            transform-origin: center;
-            transition: opacity .45s ease,
-                transform .58s cubic-bezier(.16, 1, .3, 1);
-            transition-delay: var(--rain-delay, 0ms);
-        }
-.js-reveal .faq-reveal.is-visible .rainfall-item {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
-.js-reveal .faq-reveal .accordion-item.is-appeared {
-            position: relative;
-            transition: transform .2s ease, box-shadow .2s ease;
-        }
-.js-reveal .faq-reveal .accordion-item.is-appeared:hover,
-        .js-reveal .faq-reveal .accordion-item.is-appeared:focus-within {
-            z-index: 1;
-            transform: translate3d(0, -2px, 0) scale(1);
-            box-shadow: 0 7px 16px rgba(18, 35, 27, .1);
-        }
-.faq-reveal .accordion-button {
-            transition: color .2s ease, background-color .2s ease;
-        }
-.faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,
-        .faq-reveal .accordion-item.is-appeared:focus-within .accordion-button.collapsed {
-            background-color: #f7faf7;
-        }
-@media (prefers-reduced-motion: reduce) {
-.faq-reveal .accordion-item,
-            .faq-reveal .accordion-button {
-                transition: none !important;
-            }
+/* ============================================================
+   CivicPatrol shared polish layer
+   - Design tokens, one reveal/motion system for every page,
+     hardened footer, scrollbar, focus rings, reduced-motion guard.
+   - JS hooks preserved: .reveal/.active, .faq-reveal/.is-visible,
+     .section-reveal/.is-visible, .cascade-item, .rainfall-item,
+     and the --faq-x/--section-x/--cascade-x/--rain-x/--cascade-delay/
+     --rain-delay custom properties.
+   - Extract to resources/css/civic-shared.css (imported by app.css)
+     to remove the per-page duplication entirely.
+   ============================================================ */
+:root{
+  --ease-out:cubic-bezier(.2,.7,.25,1);
+  --ease-spring:cubic-bezier(.16,1,.3,1);
+  --rv-dur:.68s;
+  --rv-item-dur:.52s;
 }
-@media (max-width: 767.98px) {
-body {
-                padding-top: var(--nav-h-mobile, 66px);
-            }
+html{scrollbar-gutter:stable}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#12231b}
+::-webkit-scrollbar-thumb{background:#16804a;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#11663a}
+*{scrollbar-width:thin;scrollbar-color:#16804a #12231b}
+a,button,[role="button"]{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid rgba(22,128,74,.42);outline-offset:2px;
 }
-@media (prefers-reduced-motion: reduce) {
-html {
-                scroll-behavior: auto;
-            }
+/* ---------- single reveal system (all pages, all hooks) ---------- */
+.js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal{
+  opacity:0;
+  transform:translate3d(var(--faq-x,var(--section-x,0)),24px,0) scale(.99);
+  transition:opacity var(--rv-dur) var(--ease-out),
+             transform calc(var(--rv-dur) + .1s) var(--ease-out);
+  will-change:opacity,transform;
 }
+.js-reveal .reveal.reveal-from-left{transform:translate3d(-34px,16px,0)}
+.js-reveal .reveal.reveal-from-right{transform:translate3d(34px,16px,0)}
+.js-reveal .reveal.active,.js-reveal .faq-reveal.is-visible,.js-reveal .section-reveal.is-visible{
+  opacity:1;transform:translate3d(0,0,0) scale(1);
+}
+.js-reveal .cascade-item,.js-reveal .rainfall-item{
+  opacity:0;
+  transform:translate3d(var(--rain-x,var(--cascade-x,0)),-18px,0) scale(.985);
+  transform-origin:center;
+  transition:opacity var(--rv-item-dur) var(--ease-out),
+             transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
+  transition-delay:var(--rain-delay,var(--cascade-delay,0ms));
+}
+.js-reveal .reveal.active .cascade-item,
+.js-reveal .faq-reveal.is-visible .rainfall-item,
+.js-reveal .section-reveal.is-visible .cascade-item{
+  opacity:1;transform:translate3d(0,0,0) scale(1);
+}
+/* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
+body>footer,body>.site-footer,body>.footer{
+  flex-shrink:0;width:100%;
+  background:#10231a!important;background-image:none!important;
+  color:rgba(255,255,255,.68);
+}
+body>footer .footer-link,body>.site-footer .footer-link{
+  color:rgba(255,255,255,.64);text-decoration:none;
+  transition:color .2s ease;
+}
+body>footer .footer-link:hover{color:#b8e986}
+body>footer .col-lg-2 .footer-link{text-decoration:none!important}
+/* ---------- reduced motion: single guard for every page ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    transition-delay:0ms!important;
+  }
+  .js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal,
+  .js-reveal .cascade-item,.js-reveal .rainfall-item{opacity:1!important;transform:none!important}
+}
+/* ---------- pages that opt into the navbar offset variable ---------- */
+@media (max-width:767.98px){body{padding-top:var(--nav-h-mobile,66px)}}
+/* ---------- page-specific ---------- */
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;color:#1b2a21;background-color:var(--brand-offwhite,#f4f7f4)!important;padding-top:var(--nav-h,76px);line-height:1.65;-webkit-font-smoothing:antialiased}
+main{flex:1 0 auto;width:100%}
+header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(184,233,134,.16),transparent 32%),linear-gradient(125deg,#10251d,#194a33);border-bottom:1px solid rgba(184,233,134,.19)}
+.accordion-button:not(.collapsed){color:var(--brand-green-dark,#11663a);background-color:#eaf5ed;box-shadow:none}
+.accordion-button:focus{box-shadow:0 0 0 .25rem rgba(22,128,74,.25)}
+.category-header{border-left:4px solid var(--brand-green,#16804a);padding-left:.75rem}
+.js-reveal .faq-reveal .accordion-item.is-appeared{position:relative;transition:transform .2s ease,box-shadow .2s ease}
+.js-reveal .faq-reveal .accordion-item.is-appeared:hover,.js-reveal .faq-reveal .accordion-item.is-appeared:focus-within{z-index:1;transform:translate3d(0,-2px,0);box-shadow:0 7px 16px rgba(18,35,27,.1)}
+.faq-reveal .accordion-button{transition:color .2s ease,background-color .2s ease}
+.faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,.faq-reveal .accordion-item.is-appeared:focus-within .accordion-button.collapsed{background-color:#f7faf7}
 </style>
 </head>
 
@@ -286,7 +248,7 @@ html {
                 const questions = [...target.querySelectorAll(".accordion-item")];
                 questions.forEach((question, questionIndex) => {
                     question.classList.add("rainfall-item");
-                    question.style.setProperty("--rain-delay", `${questionIndex * 1000}ms`);
+                    question.style.setProperty("--rain-delay", `${questionIndex * 140}ms`);
                     question.style.setProperty("--rain-x", questionIndex % 2 ? "12px" : "-12px");
                 });
             });
@@ -297,7 +259,7 @@ html {
                     if (entry.isIntersecting) {
                         entry.target.classList.add("is-visible");
                         entry.target.querySelectorAll(".rainfall-item").forEach((item, itemIndex) => {
-                            window.setTimeout(() => item.classList.add("is-appeared"), itemIndex * 1000 + 650);
+                            window.setTimeout(() => item.classList.add("is-appeared"), itemIndex * 140 + 520);
                         });
                         currentObserver.unobserve(entry.target);
                     }

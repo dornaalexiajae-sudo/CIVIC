@@ -1,11 +1,9 @@
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top topbar">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center text-decoration-none" href="{{ url('/') }}" aria-label="CivicPatrol home">
-            <span class="brand-mark me-2 d-inline-flex align-items-center justify-content-center">
-                <i class="bi bi-shield-check fs-5" aria-hidden="true"></i>
-            </span>
-            <span class="brand-word">CIVIC<span>PATROL</span></span>
+        <a class="navbar-brand fw-bold fs-4" href="{{ url('/') }}" aria-label="CivicPatrol home">
+            <span class="text-white">CIVIC</span><span class="text-success">PATROL</span>
         </a>
+
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
             aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +75,9 @@
                                 <i class="bi bi-arrow-up-right portal-menu-arrow" aria-hidden="true"></i>
                             </a>
                         </li>
-                        <li><div class="portal-menu-footer"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>For authorized staff only</div></li>
+                        <li>
+                            <div class="portal-menu-footer"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>For authorized staff only</div>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -87,20 +87,22 @@
 
 {{-- Shared behavior: scrolled-state shadow and close the mobile menu after navigation. --}}
 <script>
-    (function () {
+    (function() {
         if (window.__civicTopbarInit) return;
         window.__civicTopbarInit = true;
 
         var nav = document.querySelector('.navbar.topbar');
         if (nav) {
-            var onScroll = function () {
+            var onScroll = function() {
                 nav.classList.toggle('is-scrolled', window.scrollY > 8);
             };
             onScroll();
-            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('scroll', onScroll, {
+                passive: true
+            });
         }
 
-        document.addEventListener('click', function (event) {
+        document.addEventListener('click', function(event) {
             var link = event.target.closest('#mainNav a');
             if (!link || window.innerWidth >= 992) return;
             var collapseEl = document.getElementById('mainNav');
