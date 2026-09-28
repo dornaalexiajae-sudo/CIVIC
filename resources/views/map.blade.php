@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <!-- App CSS (Vite) -->
-    @vite(['resources/css/app.css'])
+@vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -83,7 +83,6 @@
 }
 </style>
 </head>
-
 <body class="d-flex flex-column min-vh-100">
 
     <!-- NAVBAR -->
@@ -158,6 +157,7 @@
                 <div class="map-wrapper shadow-lg">
                     <!-- LEAFLET MAP CONTAINER -->
                     <div id="leaflet-map"></div>
+                    <x-map-glass-overlay />
                 </div>
             </div>
         </section>
@@ -288,11 +288,12 @@
             });
 
             // CartoDB Tile Layer (Clean vector style matching palette)
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
                 subdomains: 'abcd',
                 maxZoom: 19
             }).addTo(map);
+            tileLayer.on('load', () => window.cpMapLoaded());
 
             // Ensure tile sizing updates correctly after layout and viewport changes
             setTimeout(() => {
@@ -368,7 +369,8 @@
 
                         <div class="bg-light p-2 rounded border small">
                             <p class="mb-0 text-muted" style="font-size: 0.7rem;"><strong>Repaired By:</strong> Tech Team Alpha</p>
-                            <p class="mb-0 text-muted" style="font-size: 0.7rem;"><strong>Date:</strong> Sept 11, 2026</p>
+                            <p class="mb-1 text-muted" style="font-size: 0.7rem;"><strong>Date:</strong> Sept 11, 2026</p>
+                            <button onclick="window.cpOpenDrawer()" class="btn btn-sm btn-success w-100 fw-bold" style="font-size:.72rem">View Full Details</button>
                         </div>
                     </div>
                 </div>
@@ -379,24 +381,28 @@
                     icon: unrepairedIcon1
                 })
                 .addTo(map)
-                .bindPopup('<b>Brgy. San Francisco</b><br>Clogged Drainage reported.');
+                .bindPopup('<b>Brgy. San Francisco</b><br>Clogged Drainage reported.<br><button onclick="window.cpOpenDrawer()" class="btn btn-sm btn-success mt-2">View Details</button>');
 
             L.marker([7.3020, 125.6890], {
                     icon: unrepairedIcon2
                 })
                 .addTo(map)
-                .bindPopup('<b>Brgy. Sto. Niño</b><br>Hazardous tree branch trimming needed.');
+                .bindPopup('<b>Brgy. Sto. Niño</b><br>Hazardous tree branch trimming needed.<br><button onclick="window.cpOpenDrawer()" class="btn btn-sm btn-success mt-2">View Details</button>');
 
             const solvedPin = L.marker([7.3072, 125.6841], {
                     icon: solvedIcon
                 })
                 .addTo(map)
                 .bindPopup(solvedPopupContent);
+                
 
             // Open the solved pin popup automatically on page load
             solvedPin.openPopup();
         });
     </script>
+
+    <!-- SLIDE-OVER DETAIL DRAWER -->
+    <x-detail-drawer />
 </body>
 
 </html>

@@ -1,13 +1,7 @@
 <aside class="sidebar p-3 d-flex flex-column">
     <div class="d-flex align-items-center mb-4 px-2">
-        <a class="navbar-brand d-flex align-items-center me-4 text-white fw-bold text-decoration-none"
-            href="{{ url('/admin/performance') }}" aria-label="CivicPatrol home">
-            <span class="brand-mark rounded-3 me-2 d-inline-flex align-items-center justify-content-center" style="background-color: #a3e635; color: #0d2319; width: 38px; height: 38px;">
-                <i class="bi bi-shield-check fs-5" aria-hidden="true"></i>
-            </span>
-            <span class="brand-word tracking-wide" style="font-size: 1.25rem;">
-                CIVIC<span style="color: #a3e635;">PATROL</span>
-            </span>
+        <a href="{{ url('/') }}" class="hero-brand" aria-label="CivicPatrol home">
+            <span class="brand-civic">CIVIC</span><span class="brand-patrol">PATROL</span>
         </a>
     </div>
 

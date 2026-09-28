@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TECHNICIAN DASHBOARD |  CivicPatrol Panabo City Hazard & Repair Tracker </title>
+    <title>TECHNICIAN DASHBOARD | CivicPatrol Panabo City Hazard & Repair Tracker </title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -14,7 +15,7 @@
     @vite(['resources/css/app.css'])
 
     <style>
-/* ============================================================
+        /* ============================================================
    CivicPatrol shared polish layer
    - Design tokens, one reveal/motion system for every page,
      hardened footer, scrollbar, focus rings, reduced-motion guard.
@@ -25,192 +26,755 @@
    - Extract to resources/css/civic-shared.css (imported by app.css)
      to remove the per-page duplication entirely.
    ============================================================ */
-:root{
-  --ease-out:cubic-bezier(.2,.7,.25,1);
-  --ease-spring:cubic-bezier(.16,1,.3,1);
-  --rv-dur:.68s;
-  --rv-item-dur:.52s;
-}
-html{scrollbar-gutter:stable}
-::-webkit-scrollbar{width:10px}
-::-webkit-scrollbar-track{background:#12231b}
-::-webkit-scrollbar-thumb{background:#16804a;border-radius:5px}
-::-webkit-scrollbar-thumb:hover{background:#11663a}
-*{scrollbar-width:thin;scrollbar-color:#16804a #12231b}
-a,button,[role="button"]{-webkit-tap-highlight-color:transparent}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
-  outline:3px solid rgba(22,128,74,.42);outline-offset:2px;
-}
-/* ---------- single reveal system (all pages, all hooks) ---------- */
-.js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal{
-  opacity:0;
-  transform:translate3d(var(--faq-x,var(--section-x,0)),24px,0) scale(.99);
-  transition:opacity var(--rv-dur) var(--ease-out),
-             transform calc(var(--rv-dur) + .1s) var(--ease-out);
-  will-change:opacity,transform;
-}
-.js-reveal .reveal.reveal-from-left{transform:translate3d(-34px,16px,0)}
-.js-reveal .reveal.reveal-from-right{transform:translate3d(34px,16px,0)}
-.js-reveal .reveal.active,.js-reveal .faq-reveal.is-visible,.js-reveal .section-reveal.is-visible{
-  opacity:1;transform:translate3d(0,0,0) scale(1);
-}
-.js-reveal .cascade-item,.js-reveal .rainfall-item{
-  opacity:0;
-  transform:translate3d(var(--rain-x,var(--cascade-x,0)),-18px,0) scale(.985);
-  transform-origin:center;
-  transition:opacity var(--rv-item-dur) var(--ease-out),
-             transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
-  transition-delay:var(--rain-delay,var(--cascade-delay,0ms));
-}
-.js-reveal .reveal.active .cascade-item,
-.js-reveal .faq-reveal.is-visible .rainfall-item,
-.js-reveal .section-reveal.is-visible .cascade-item{
-  opacity:1;transform:translate3d(0,0,0) scale(1);
-}
-/* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
-body>footer,body>.site-footer,body>.footer{
-  flex-shrink:0;width:100%;
-  background:#10231a!important;background-image:none!important;
-  color:rgba(255,255,255,.68);
-}
-body>footer .footer-link,body>.site-footer .footer-link{
-  color:rgba(255,255,255,.64);text-decoration:none;
-  transition:color .2s ease;
-}
-body>footer .footer-link:hover{color:#b8e986}
-body>footer .col-lg-2 .footer-link{text-decoration:none!important}
-/* ---------- reduced motion: single guard for every page ---------- */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-    transition-delay:0ms!important;
-  }
-  .js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal,
-  .js-reveal .cascade-item,.js-reveal .rainfall-item{opacity:1!important;transform:none!important}
-}
-/* ---------- pages that opt into the navbar offset variable ---------- */
-@media (max-width:767.98px){body{padding-top:var(--nav-h-mobile,66px)}}
-/* ---------- page-specific ---------- */
-:root{--cp-green:#16804a;--cp-green-dark:#11663a;--cp-green-light:#eaf5ed;--cp-black:#12231b;--cp-card-bg:#fff;--cp-bg:#f3f6f3;--cp-border:#e1e9e1}
-body.tech-page{padding-top:68px;color:#1b2a21;background:var(--cp-bg)!important;line-height:1.55;-webkit-font-smoothing:antialiased}
-.navbar.bg-theme-black{min-height:68px;background:rgba(18,35,27,.98)!important;box-shadow:0 7px 24px rgba(0,0,0,.12);animation:techNavEnter .45s var(--ease-out) both}
-.navbar-brand{letter-spacing:.035em}
-.navbar-brand .badge{padding:.4rem .55rem;font-size:.62rem!important;letter-spacing:.08em}
-.navbar .badge.bg-success-subtle{color:#1c6739!important;background:#e6f4e9!important;border-radius:999px}
-.navbar .btn-outline-light{width:36px;height:34px;display:grid;place-items:center;border-radius:9px}
-.navbar .btn-outline-light:hover{color:#12231b;background:#fff;border-color:#fff}
-header.bg-theme-black{background:linear-gradient(115deg,#162b20,#1b3a2a)!important;box-shadow:0 5px 18px rgba(18,35,27,.08)!important;animation:techDashboardEnter .45s var(--ease-out) .06s both}
-header .text-theme-green{color:#b8e986!important}
-header .text-white-50{color:rgba(255,255,255,.72)!important}
-header .small{line-height:1.5}
-header .text-theme-green:last-child{white-space:nowrap}
-main.container-fluid{max-width:1680px;margin-right:auto;margin-left:auto;padding-right:clamp(.75rem,1.5vw,1.5rem)!important;padding-left:clamp(.75rem,1.5vw,1.5rem)!important}
-.bg-theme-black{background-color:var(--cp-black)!important}
-.text-theme-green{color:var(--cp-green)!important}
-.btn-theme-green{background:var(--cp-green);color:#fff;border:0;font-weight:700;border-radius:9px;transition:background-color .2s ease,transform .2s ease,box-shadow .2s ease}
-.btn-theme-green:hover{background:var(--cp-green-dark);color:#fff;transform:translateY(-1px);box-shadow:0 6px 14px rgba(22,128,74,.2)}
-.btn-outline-theme-green{color:var(--cp-green);border:1px solid var(--cp-green);font-weight:700;border-radius:9px;transition:background-color .2s ease,color .2s ease}
-.btn-outline-theme-green:hover{background:var(--cp-green);color:#fff}
-.border-theme-green{border-color:var(--cp-green)!important}
-.stat-box{min-height:80px;padding:.85rem .65rem;text-align:center;background:#fff;border:1px solid var(--cp-border);border-radius:13px;box-shadow:0 6px 18px rgba(20,48,29,.045);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
-.stat-box:hover{transform:translateY(-2px);border-color:rgba(22,128,74,.24);box-shadow:0 10px 22px rgba(20,48,29,.08)}
-.stat-box span:first-child{font-size:.65rem!important;letter-spacing:.07em}
-.stat-box .h4{font-size:clamp(1.15rem,2.5vw,1.5rem)}
-.active-ticket-card,main>section.card,main>.card{overflow:hidden;border:1px solid var(--cp-border)!important;border-radius:15px;box-shadow:0 10px 28px rgba(20,48,29,.055)!important;transition:box-shadow .22s ease}
-.active-ticket-card:hover,main>section.card:not(.active-ticket-card):hover{box-shadow:0 14px 34px rgba(20,48,29,.085)!important}
-.active-ticket-card{border-left:4px solid var(--cp-green)!important}
-.active-ticket-card .card-header{padding:1.1rem 1.2rem!important}
-.active-ticket-card .card-body{padding:0 1.2rem 1.2rem!important}
-.active-ticket-card h5{font-size:1.03rem;letter-spacing:-.015em}
-.active-ticket-card .bg-light.border{background:#f7faf7!important;border-color:#e4ebe4!important;border-radius:11px!important}
-.active-ticket-card blockquote{line-height:1.55;background:#fbfcfb!important;border-radius:0 9px 9px 0!important}
-.active-ticket-card .badge{border-radius:7px}
-.active-ticket-card .btn,.card .btn{border-radius:9px}
-.form-control,.form-select{min-height:43px;color:#25362b;border-color:#d9e3da;border-radius:9px;box-shadow:none;transition:border-color .2s ease,box-shadow .2s ease}
-.form-control:focus,.form-select:focus{border-color:#58a876;box-shadow:0 0 0 3px rgba(22,128,74,.1)}
-textarea.form-control{min-height:82px}
-.upload-area{background:#f8fbf8;border:1.5px dashed #83b997;border-radius:12px;transition:background-color .2s ease,border-color .2s ease}
-.upload-area:hover{background:#f2f8f3;border-color:#5d9d73}
-.upload-area .btn{min-height:38px}
-.form-check-input{cursor:pointer}
-.form-check-input:checked{background-color:var(--cp-green);border-color:var(--cp-green)}
-.form-check-label{cursor:pointer}
-form>.btn[type="submit"]{min-height:52px;border-radius:10px;letter-spacing:.025em;box-shadow:0 7px 18px rgba(22,128,74,.16)!important}
-main>section.card:not(.active-ticket-card) .card-header{padding:1rem 1.15rem!important}
-main>section.card:not(.active-ticket-card) .card-header h6{letter-spacing:.025em}
-.table-responsive{scrollbar-width:thin}
-.table{min-width:700px}
-.table thead th{padding:.75rem .9rem;color:#77847a;background:#f6f9f6;border-bottom-color:#e6ece6;font-size:.68rem;letter-spacing:.07em;white-space:nowrap}
-.table tbody td{padding:.78rem .9rem;color:#405046;border-color:#eef2ee}
-.table tbody td:first-child{color:#293a2e;white-space:nowrap}
-.table-hover tbody tr{transition:background-color .18s ease}
-.table-hover tbody tr:hover{--bs-table-hover-bg:#f5faf5}
-.table .badge{padding:.38rem .55rem}
-.alert.bg-theme-black{background:linear-gradient(105deg,#14271e,#1b3a2a)!important;border-radius:13px}
-.alert.bg-theme-black .text-theme-green{color:#b8e986!important}
-footer.bg-theme-black{background:#10231a!important}
-@keyframes techDashboardEnter{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes techNavEnter{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-main>section:first-of-type>div .stat-box{animation:techDashboardEnter .42s var(--ease-out) both}
-main>section:first-of-type>div:nth-child(1) .stat-box{animation-delay:.1s}
-main>section:first-of-type>div:nth-child(2) .stat-box{animation-delay:.16s}
-main>section:first-of-type>div:nth-child(3) .stat-box{animation-delay:.22s}
-main>section:first-of-type>div:nth-child(4) .stat-box{animation-delay:.28s}
-main>section:nth-of-type(2){animation:techDashboardEnter .48s var(--ease-out) .18s both}
-main>section:nth-of-type(3){animation:techDashboardEnter .48s var(--ease-out) .26s both}
-main>section:nth-of-type(4){animation:techDashboardEnter .48s var(--ease-out) .34s both}
-main>.alert{animation:techDashboardEnter .48s var(--ease-out) .4s both}
-body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
-.btn:active{transform:translateY(1px)}
-@media (max-width:767.98px){
- header .container-fluid>.d-flex{align-items:flex-start!important}
- header .container-fluid>.d-flex>div:last-child{display:flex;flex-wrap:wrap;gap:.2rem .45rem}
- .active-ticket-card .card-header{align-items:flex-start!important;flex-direction:column}
- .active-ticket-card .card-header>.badge{align-self:flex-start}
- .upload-area .d-flex{flex-wrap:wrap}
- .upload-area .btn{flex:1 1 190px}
-}
-@media (max-width:575.98px){
- body.tech-page{padding-top:64px}
- .navbar{min-height:64px}
- .navbar .container-fluid{flex-wrap:nowrap;gap:.45rem}
- .navbar-brand{min-width:0;overflow:hidden;font-size:.82rem!important;text-overflow:ellipsis;white-space:nowrap}
- .navbar-brand .badge{display:none}
- .navbar .text-white-50.small{font-size:.67rem!important;white-space:nowrap}
- header .container-fluid>.d-flex{font-size:.76rem!important}
- header .text-theme-green:last-child{white-space:normal}
- .stat-box{min-height:73px;padding:.7rem .35rem}
- .stat-box span:first-child{font-size:.58rem!important;letter-spacing:.03em}
- .stat-box .h4{font-size:1.12rem}
- .active-ticket-card .card-header,.active-ticket-card .card-body{padding-right:.9rem!important;padding-left:.9rem!important}
- .active-ticket-card h5{font-size:.95rem}
- .active-ticket-card .card-header .badge{font-size:.72rem!important}
- .upload-area .d-flex{flex-direction:column}
- .upload-area .btn{width:100%;flex-basis:auto}
- .table{min-width:650px}
-}
-</style>
+        :root {
+            --ease-out: cubic-bezier(.2, .7, .25, 1);
+            --ease-spring: cubic-bezier(.16, 1, .3, 1);
+            --rv-dur: .68s;
+            --rv-item-dur: .52s;
+        }
+
+        html {
+            scrollbar-gutter: stable
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #12231b
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #16804a;
+            border-radius: 5px
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #11663a
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #16804a #12231b
+        }
+
+        a,
+        button,
+        [role="button"] {
+            -webkit-tap-highlight-color: transparent
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid rgba(22, 128, 74, .42);
+            outline-offset: 2px;
+        }
+
+        /* ---------- single reveal system (all pages, all hooks) ---------- */
+        .js-reveal .reveal,
+        .js-reveal .faq-reveal,
+        .js-reveal .section-reveal {
+            opacity: 0;
+            transform: translate3d(var(--faq-x, var(--section-x, 0)), 24px, 0) scale(.99);
+            transition: opacity var(--rv-dur) var(--ease-out),
+                transform calc(var(--rv-dur) + .1s) var(--ease-out);
+            will-change: opacity, transform;
+        }
+
+        .js-reveal .reveal.reveal-from-left {
+            transform: translate3d(-34px, 16px, 0)
+        }
+
+        .js-reveal .reveal.reveal-from-right {
+            transform: translate3d(34px, 16px, 0)
+        }
+
+        .js-reveal .reveal.active,
+        .js-reveal .faq-reveal.is-visible,
+        .js-reveal .section-reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .js-reveal .cascade-item,
+        .js-reveal .rainfall-item {
+            opacity: 0;
+            transform: translate3d(var(--rain-x, var(--cascade-x, 0)), -18px, 0) scale(.985);
+            transform-origin: center;
+            transition: opacity var(--rv-item-dur) var(--ease-out),
+                transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
+            transition-delay: var(--rain-delay, var(--cascade-delay, 0ms));
+        }
+
+        .js-reveal .reveal.active .cascade-item,
+        .js-reveal .faq-reveal.is-visible .rainfall-item,
+        .js-reveal .section-reveal.is-visible .cascade-item {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
+        body>footer,
+        body>.site-footer,
+        body>.footer {
+            flex-shrink: 0;
+            width: 100%;
+            background: #10231a !important;
+            background-image: none !important;
+            color: rgba(255, 255, 255, .68);
+        }
+
+        body>footer .footer-link,
+        body>.site-footer .footer-link {
+            color: rgba(255, 255, 255, .64);
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+        body>footer .footer-link:hover {
+            color: #b8e986
+        }
+
+        body>footer .col-lg-2 .footer-link {
+            text-decoration: none !important
+        }
+
+        /* ---------- reduced motion: single guard for every page ---------- */
+        @media (prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                transition-delay: 0ms !important;
+            }
+
+            .js-reveal .reveal,
+            .js-reveal .faq-reveal,
+            .js-reveal .section-reveal,
+            .js-reveal .cascade-item,
+            .js-reveal .rainfall-item {
+                opacity: 1 !important;
+                transform: none !important
+            }
+        }
+
+        /* ---------- pages that opt into the navbar offset variable ---------- */
+        @media (max-width:767.98px) {
+            body {
+                padding-top: var(--nav-h-mobile, 66px)
+            }
+        }
+
+        /* ---------- page-specific ---------- */
+        :root {
+            --cp-green: #16804a;
+            --cp-green-dark: #11663a;
+            --cp-green-light: #eaf5ed;
+            --cp-black: #12231b;
+            --cp-card-bg: #fff;
+            --cp-bg: #f3f6f3;
+            --cp-border: #e1e9e1
+        }
+
+        body.tech-page {
+            padding-top: 68px;
+            color: #1b2a21;
+            background: var(--cp-bg) !important;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased
+        }
+
+        .navbar.bg-theme-black {
+            min-height: 68px;
+            background: rgba(18, 35, 27, .98) !important;
+            box-shadow: 0 7px 24px rgba(0, 0, 0, .12);
+            animation: techNavEnter .45s var(--ease-out) both
+        }
+
+        .navbar-brand {
+            letter-spacing: .035em
+        }
+
+        .navbar-brand .badge {
+            padding: .4rem .55rem;
+            font-size: .62rem !important;
+            letter-spacing: .08em
+        }
+
+        .navbar .badge.bg-success-subtle {
+            color: #1c6739 !important;
+            background: #e6f4e9 !important;
+            border-radius: 999px
+        }
+
+        .navbar .btn-outline-light {
+            width: 36px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px
+        }
+
+        .navbar .btn-outline-light:hover {
+            color: #12231b;
+            background: #fff;
+            border-color: #fff
+        }
+
+        header.bg-theme-black {
+            background: linear-gradient(115deg, #162b20, #1b3a2a) !important;
+            box-shadow: 0 5px 18px rgba(18, 35, 27, .08) !important;
+            animation: techDashboardEnter .45s var(--ease-out) .06s both
+        }
+
+        header .text-theme-green {
+            color: #b8e986 !important
+        }
+
+        header .text-white-50 {
+            color: rgba(255, 255, 255, .72) !important
+        }
+
+        header .small {
+            line-height: 1.5
+        }
+
+        header .text-theme-green:last-child {
+            white-space: nowrap
+        }
+
+        main.container-fluid {
+            max-width: 1680px;
+            margin-right: auto;
+            margin-left: auto;
+            padding-right: clamp(.75rem, 1.5vw, 1.5rem) !important;
+            padding-left: clamp(.75rem, 1.5vw, 1.5rem) !important
+        }
+
+        .bg-theme-black {
+            background-color: var(--cp-black) !important
+        }
+
+        .text-theme-green {
+            color: var(--cp-green) !important
+        }
+
+        .btn-theme-green {
+            background: var(--cp-green);
+            color: #fff;
+            border: 0;
+            font-weight: 700;
+            border-radius: 9px;
+            transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease
+        }
+
+        .btn-theme-green:hover {
+            background: var(--cp-green-dark);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(22, 128, 74, .2)
+        }
+
+        .btn-outline-theme-green {
+            color: var(--cp-green);
+            border: 1px solid var(--cp-green);
+            font-weight: 700;
+            border-radius: 9px;
+            transition: background-color .2s ease, color .2s ease
+        }
+
+        .btn-outline-theme-green:hover {
+            background: var(--cp-green);
+            color: #fff
+        }
+
+        .border-theme-green {
+            border-color: var(--cp-green) !important
+        }
+
+        .stat-box {
+            min-height: 80px;
+            padding: .85rem .65rem;
+            text-align: center;
+            background: #fff;
+            border: 1px solid var(--cp-border);
+            border-radius: 13px;
+            box-shadow: 0 6px 18px rgba(20, 48, 29, .045);
+            transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease
+        }
+
+        .stat-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(22, 128, 74, .24);
+            box-shadow: 0 10px 22px rgba(20, 48, 29, .08)
+        }
+
+        .stat-box span:first-child {
+            font-size: .65rem !important;
+            letter-spacing: .07em
+        }
+
+        .stat-box .h4 {
+            font-size: clamp(1.15rem, 2.5vw, 1.5rem)
+        }
+
+        .active-ticket-card,
+        main>section.card,
+        main>.card {
+            overflow: hidden;
+            border: 1px solid var(--cp-border) !important;
+            border-radius: 15px;
+            box-shadow: 0 10px 28px rgba(20, 48, 29, .055) !important;
+            transition: box-shadow .22s ease
+        }
+
+        .active-ticket-card:hover,
+        main>section.card:not(.active-ticket-card):hover {
+            box-shadow: 0 14px 34px rgba(20, 48, 29, .085) !important
+        }
+
+        .active-ticket-card {
+            border-left: 4px solid var(--cp-green) !important
+        }
+
+        .active-ticket-card .card-header {
+            padding: 1.1rem 1.2rem !important
+        }
+
+        .active-ticket-card .card-body {
+            padding: 0 1.2rem 1.2rem !important
+        }
+
+        .active-ticket-card h5 {
+            font-size: 1.03rem;
+            letter-spacing: -.015em
+        }
+
+        .active-ticket-card .bg-light.border {
+            background: #f7faf7 !important;
+            border-color: #e4ebe4 !important;
+            border-radius: 11px !important
+        }
+
+        .active-ticket-card blockquote {
+            line-height: 1.55;
+            background: #fbfcfb !important;
+            border-radius: 0 9px 9px 0 !important
+        }
+
+        .active-ticket-card .badge {
+            border-radius: 7px
+        }
+
+        .active-ticket-card .btn,
+        .card .btn {
+            border-radius: 9px
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+            color: #25362b;
+            border-color: #d9e3da;
+            border-radius: 9px;
+            box-shadow: none;
+            transition: border-color .2s ease, box-shadow .2s ease
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #58a876;
+            box-shadow: 0 0 0 3px rgba(22, 128, 74, .1)
+        }
+
+        textarea.form-control {
+            min-height: 82px
+        }
+
+        .upload-area {
+            background: #f8fbf8;
+            border: 1.5px dashed #83b997;
+            border-radius: 12px;
+            transition: background-color .2s ease, border-color .2s ease
+        }
+
+        .upload-area:hover {
+            background: #f2f8f3;
+            border-color: #5d9d73
+        }
+
+        .upload-area .btn {
+            min-height: 38px
+        }
+
+        .form-check-input {
+            cursor: pointer
+        }
+
+        .form-check-input:checked {
+            background-color: var(--cp-green);
+            border-color: var(--cp-green)
+        }
+
+        .form-check-label {
+            cursor: pointer
+        }
+
+        form>.btn[type="submit"] {
+            min-height: 52px;
+            border-radius: 10px;
+            letter-spacing: .025em;
+            box-shadow: 0 7px 18px rgba(22, 128, 74, .16) !important
+        }
+
+        main>section.card:not(.active-ticket-card) .card-header {
+            padding: 1rem 1.15rem !important
+        }
+
+        main>section.card:not(.active-ticket-card) .card-header h6 {
+            letter-spacing: .025em
+        }
+
+        .table-responsive {
+            scrollbar-width: thin
+        }
+
+        .table {
+            min-width: 700px
+        }
+
+        .table thead th {
+            padding: .75rem .9rem;
+            color: #77847a;
+            background: #f6f9f6;
+            border-bottom-color: #e6ece6;
+            font-size: .68rem;
+            letter-spacing: .07em;
+            white-space: nowrap
+        }
+
+        .table tbody td {
+            padding: .78rem .9rem;
+            color: #405046;
+            border-color: #eef2ee
+        }
+
+        .table tbody td:first-child {
+            color: #293a2e;
+            white-space: nowrap
+        }
+
+        .table-hover tbody tr {
+            transition: background-color .18s ease
+        }
+
+        .table-hover tbody tr:hover {
+            --bs-table-hover-bg: #f5faf5
+        }
+
+        .table .badge {
+            padding: .38rem .55rem
+        }
+
+        .alert.bg-theme-black {
+            background: linear-gradient(105deg, #14271e, #1b3a2a) !important;
+            border-radius: 13px
+        }
+
+        .alert.bg-theme-black .text-theme-green {
+            color: #b8e986 !important
+        }
+
+        footer.bg-theme-black {
+            background: #10231a !important
+        }
+
+        @keyframes techDashboardEnter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 12px, 0)
+            }
+
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0)
+            }
+        }
+
+        @keyframes techNavEnter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, -8px, 0)
+            }
+
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0)
+            }
+        }
+
+        main>section:first-of-type>div .stat-box {
+            animation: techDashboardEnter .42s var(--ease-out) both
+        }
+
+        main>section:first-of-type>div:nth-child(1) .stat-box {
+            animation-delay: .1s
+        }
+
+        main>section:first-of-type>div:nth-child(2) .stat-box {
+            animation-delay: .16s
+        }
+
+        main>section:first-of-type>div:nth-child(3) .stat-box {
+            animation-delay: .22s
+        }
+
+        main>section:first-of-type>div:nth-child(4) .stat-box {
+            animation-delay: .28s
+        }
+
+        main>section:nth-of-type(2) {
+            animation: techDashboardEnter .48s var(--ease-out) .18s both
+        }
+
+        main>section:nth-of-type(3) {
+            animation: techDashboardEnter .48s var(--ease-out) .26s both
+        }
+
+        main>section:nth-of-type(4) {
+            animation: techDashboardEnter .48s var(--ease-out) .34s both
+        }
+
+        main>.alert {
+            animation: techDashboardEnter .48s var(--ease-out) .4s both
+        }
+
+        body>footer {
+            animation: techDashboardEnter .45s var(--ease-out) .42s both
+        }
+
+        .btn:active {
+            transform: translateY(1px)
+        }
+
+        @media (max-width:767.98px) {
+            header .container-fluid>.d-flex {
+                align-items: flex-start !important
+            }
+
+            header .container-fluid>.d-flex>div:last-child {
+                display: flex;
+                flex-wrap: wrap;
+                gap: .2rem .45rem
+            }
+
+            .active-ticket-card .card-header {
+                align-items: flex-start !important;
+                flex-direction: column
+            }
+
+            .active-ticket-card .card-header>.badge {
+                align-self: flex-start
+            }
+
+            .upload-area .d-flex {
+                flex-wrap: wrap
+            }
+
+            .upload-area .btn {
+                flex: 1 1 190px
+            }
+        }
+
+        @media (max-width:575.98px) {
+            body.tech-page {
+                padding-top: 64px
+            }
+
+            .navbar {
+                min-height: 64px
+            }
+
+            .navbar .container-fluid {
+                flex-wrap: nowrap;
+                gap: .45rem
+            }
+
+            .navbar-brand {
+                min-width: 0;
+                overflow: hidden;
+                font-size: .82rem !important;
+                text-overflow: ellipsis;
+                white-space: nowrap
+            }
+
+            .navbar-brand .badge {
+                display: none
+            }
+
+            .navbar .text-white-50.small {
+                font-size: .67rem !important;
+                white-space: nowrap
+            }
+
+            header .container-fluid>.d-flex {
+                font-size: .76rem !important
+            }
+
+            header .text-theme-green:last-child {
+                white-space: normal
+            }
+
+            .stat-box {
+                min-height: 73px;
+                padding: .7rem .35rem
+            }
+
+            .stat-box span:first-child {
+                font-size: .58rem !important;
+                letter-spacing: .03em
+            }
+
+            .stat-box .h4 {
+                font-size: 1.12rem
+            }
+
+            .active-ticket-card .card-header,
+            .active-ticket-card .card-body {
+                padding-right: .9rem !important;
+                padding-left: .9rem !important
+            }
+
+            .active-ticket-card h5 {
+                font-size: .95rem
+            }
+
+            .active-ticket-card .card-header .badge {
+                font-size: .72rem !important
+            }
+
+            .upload-area .d-flex {
+                flex-direction: column
+            }
+
+            .upload-area .btn {
+                width: 100%;
+                flex-basis: auto
+            }
+
+            .table {
+                min-width: 650px
+            }
+        }
+
+        /* ---------- v-polish upgrades (visual only) ---------- */
+        .navbar .brand-mark {
+            width: 34px;
+            height: 34px;
+            background: #a3e635;
+            color: #0d2319;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            flex: 0 0 auto
+        }
+        .navbar .brand-word { font-size: 1.15rem; letter-spacing: .04em; white-space: nowrap }
+
+        .stat-icon { display: block; font-size: 1.05rem; margin-bottom: .2rem }
+
+        .sla-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .45rem .85rem;
+            background: #fff;
+            border: 1px solid #f0d5d5;
+            border-radius: 99px;
+            color: #b02a37;
+            font-size: .78rem;
+            font-weight: 700;
+            white-space: nowrap
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #dc3545;
+            animation: slaPulse 1.6s ease-out infinite
+        }
+        @keyframes slaPulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, .45) }
+            70% { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0) }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0) }
+        }
+
+        /* Radio group -> pill selector */
+        .status-pill { position: relative; padding: 0; margin-right: .5rem }
+        .status-pill .form-check-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            opacity: 0;
+            cursor: pointer
+        }
+        .status-pill .form-check-label {
+            display: inline-block;
+            padding: .42rem .95rem;
+            border: 1px solid #d9e3da;
+            border-radius: 99px;
+            background: #fff;
+            font-size: .8rem !important;
+            font-weight: 600 !important;
+            color: #59685e !important;
+            transition: all .2s ease;
+            cursor: pointer
+        }
+        .status-pill .form-check-label:hover { border-color: #83b997 }
+        .status-pill .form-check-input:checked + .form-check-label {
+            background: var(--cp-green);
+            border-color: var(--cp-green);
+            color: #fff !important;
+            box-shadow: 0 4px 10px rgba(22, 128, 74, .2)
+        }
+        .status-pill .form-check-input#statusBlocked:checked + .form-check-label {
+            background: #b02a37;
+            border-color: #b02a37
+        }
+        .status-pill .form-check-input:focus-visible + .form-check-label {
+            outline: 3px solid rgba(22, 128, 74, .42);
+            outline-offset: 2px
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pulse-dot { animation: none }
+        }
+    </style>
 </head>
+
 <body class="tech-page d-flex flex-column min-vh-100">
 
     <!-- NAVBAR -->
     <nav class="navbar navbar-dark bg-theme-black fixed-top border-bottom border-dark-subtle py-2">
         <div class="container-fluid px-3">
-           <div class="d-flex align-items-center mb-2 px-2">
-           <a class="navbar-brand d-flex align-items-center me-4 text-white fw-bold text-decoration-none" href="{{ url('/') }}" aria-label="CivicPatrol home">
-            <span class="brand-mark rounded-3 me-2 d-inline-flex align-items-center justify-content-center" style="background-color: #a3e635; color: #0d2319; width: 38px; height: 38px;">
-                <i class="bi bi-shield-check fs-5"></i>
-            </span>
-            <span class="brand-word tracking-wide" style="font-size: 1.25rem;">
-                CIVIC<span style="color: #a3e635;">PATROL</span><span class="badge bg-success ms-2 fs-6">FIELD CREW</span>
-            </span>
-        </a>
-        </div>
+            <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold" href="{{ url('/') }}" aria-label="CivicPatrol home">
 
-         
+                </span>
+                <span class="brand-word text-white">CIVIC<span class="text-success">PATROL</span></span>
+                <span class="badge bg-success-subtle text-success border border-success d-none d-md-inline-block">FIELD CREW</span>
+            </a>
+
+
             <div class="d-flex align-items-center gap-2">
                 <span class="badge bg-success-subtle text-success border border-success d-none d-sm-inline-block">
                     <i class="bi bi-wifi me-1"></i>Online (Synced)
@@ -243,26 +807,30 @@ body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
 
         <!-- 1. DAILY WORK ORDER SUMMARY -->
         <section class="row g-2 mb-3">
-            <div class="col-3">
+            <div class="col-6 col-md-3">
                 <div class="stat-box">
+                    <i class="bi bi-clipboard-check stat-icon text-muted"></i>
                     <span class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Assigned</span>
                     <span class="h4 fw-bold text-dark mb-0">4</span>
                 </div>
             </div>
-            <div class="col-3">
+            <div class="col-6 col-md-3">
                 <div class="stat-box">
+                    <i class="bi bi-hourglass-split stat-icon text-theme-green"></i>
                     <span class="text-theme-green d-block fw-bold text-uppercase" style="font-size: 0.65rem;">In Progress</span>
                     <span class="h4 fw-bold text-theme-green mb-0">1</span>
                 </div>
             </div>
-            <div class="col-3">
+            <div class="col-6 col-md-3">
                 <div class="stat-box">
+                    <i class="bi bi-check-circle-fill stat-icon text-success"></i>
                     <span class="text-success d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Completed</span>
                     <span class="h4 fw-bold text-success mb-0">3</span>
                 </div>
             </div>
-            <div class="col-3">
+            <div class="col-6 col-md-3">
                 <div class="stat-box">
+                    <i class="bi bi-clock stat-icon text-secondary"></i>
                     <span class="text-secondary d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Pending</span>
                     <span class="h4 fw-bold text-dark mb-0">2</span>
                 </div>
@@ -276,8 +844,9 @@ body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
                     <span class="badge bg-success fs-6"><i class="bi bi-pin-map-fill me-1"></i>IN PROGRESS</span>
                     <h5 class="fw-bold mb-0 text-dark">TICKET #CVC-2026-104</h5>
                 </div>
-                <span class="badge bg-light text-dark border border-secondary fw-semibold">
-                    <i class="bi bi-hourglass-split me-1 text-danger"></i>SLA REMAINING: 03:15:00
+                <span class="sla-badge">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <i class="bi bi-hourglass-split me-1"></i>SLA REMAINING: 03:15:00
                 </span>
             </div>
 
@@ -310,7 +879,7 @@ body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
                         "Street light flickers constantly and turns off completely after midnight."
                     </blockquote>
                     <a href="#" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
-                        <i class="bi bi-image me-1"></i>View Initial Reported Photo 
+                        <i class="bi bi-image me-1"></i>View Initial Reported Photo
                     </a>
                 </div>
 
@@ -344,15 +913,15 @@ body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
 
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-dark d-block">c. Update Ticket Status:</label>
-                        <div class="form-check form-check-inline">
+                        <div class="form-check status-pill">
                             <input class="form-check-input" type="radio" name="ticketStatus" id="statusInProgress">
                             <label class="form-check-label small fw-semibold" for="statusInProgress">In Progress</label>
                         </div>
-                        <div class="form-check form-check-inline">
+                        <div class="form-check status-pill">
                             <input class="form-check-input" type="radio" name="ticketStatus" id="statusPending" checked>
                             <label class="form-check-label small fw-bold text-dark" for="statusPending">Pending Admin Verification</label>
                         </div>
-                        <div class="form-check form-check-inline">
+                        <div class="form-check status-pill">
                             <input class="form-check-input" type="radio" name="ticketStatus" id="statusBlocked">
                             <label class="form-check-label small fw-semibold text-danger" for="statusBlocked">Issue Blocked / Escalated</label>
                         </div>
@@ -473,4 +1042,5 @@ body>footer{animation:techDashboardEnter .45s var(--ease-out) .42s both}
     </footer>
 
 </body>
+
 </html>

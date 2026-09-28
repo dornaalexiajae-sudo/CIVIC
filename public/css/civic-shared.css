@@ -58,7 +58,16 @@ textarea:focus-visible,
     outline: 3px solid rgba(22, 128, 74, .42);
     outline-offset: 2px;
 }
-
+.hero-brand {
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: .05em;
+    line-height: 1;
+    text-decoration: none;
+}
+.hero-brand:hover { text-decoration: none; }
+.hero-brand .brand-civic { color: #ffffff; }
+.hero-brand .brand-patrol { color: #2ea765; }   /* green "PATROL" like your image */
 /* ---------- reveal system ---------- */
 .js-reveal .reveal,
 .js-reveal .faq-reveal,

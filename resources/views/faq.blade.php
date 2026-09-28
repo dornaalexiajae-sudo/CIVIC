@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <!-- App CSS (Vite) -->
-    @vite(['resources/css/app.css'])
+@vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
     {{-- Brand colors now live once in styles.css (imported by app.css) --}}
     <style>

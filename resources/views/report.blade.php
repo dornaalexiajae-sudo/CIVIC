@@ -9,20 +9,10 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    @vite(['resources/css/app.css'])
+@vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
     <style>
-/* ============================================================
-   CivicPatrol shared polish layer
-   - Design tokens, one reveal/motion system for every page,
-     hardened footer, scrollbar, focus rings, reduced-motion guard.
-   - JS hooks preserved: .reveal/.active, .faq-reveal/.is-visible,
-     .section-reveal/.is-visible, .cascade-item, .rainfall-item,
-     and the --faq-x/--section-x/--cascade-x/--rain-x/--cascade-delay/
-     --rain-delay custom properties.
-   - Extract to resources/css/civic-shared.css (imported by app.css)
-     to remove the per-page duplication entirely.
-   ============================================================ */
+
 :root{
   --ease-out:cubic-bezier(.2,.7,.25,1);
   --ease-spring:cubic-bezier(.16,1,.3,1);
@@ -264,7 +254,7 @@ textarea.form-control{min-height:108px;resize:vertical}
 
             <div class="success-message" id="successMessage" role="status" aria-live="polite">
                 <strong><i class="bi bi-check-circle-fill me-1"></i> Your report details are ready.</strong>
-                This page is a front-end preview. Connect the form to your report submission route to send it to the city.
+                
             </div>
 
             <div class="layout">

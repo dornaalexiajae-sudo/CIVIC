@@ -260,6 +260,28 @@
             letter-spacing: .075em
         }
 
+        .hero-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: .05em;
+            line-height: 1;
+            text-decoration: none;
+        }
+
+        .hero-brand:hover {
+            text-decoration: none;
+        }
+
+        .hero-brand .brand-civic {
+            color: #ffffff;
+        }
+
+        .hero-brand .brand-patrol {
+            color: #2ea765;
+        }
+
+        /* green "PATROL" like your image */
+
         .badge-official {
             color: #10251a !important;
             background: var(--brand-lime);
@@ -568,13 +590,8 @@
                 <!-- Top Brand Line -->
                 <div class="hero-nav d-flex align-items-center justify-content-between">
                     <div class="fw-bold fs-5 tracking-wide">
-                        <a class="navbar-brand d-flex align-items-center me-4 text-white fw-bold text-decoration-none" href="{{ url('/') }}" aria-label="CivicPatrol home">
-                            <span class="brand-mark rounded-3 me-2 d-inline-flex align-items-center justify-content-center" style="background-color: #a3e635; color: #0d2319; width: 38px; height: 38px;">
-                                <i class="bi bi-shield-check fs-5"></i>
-                            </span>
-                            <span class="brand-word tracking-wide" style="font-size: 1.25rem;">
-                                CIVIC<span style="color: #a3e635;">PATROL</span>
-                            </span>
+                        <a href="{{ url('/') }}" class="hero-brand" aria-label="CivicPatrol home">
+                            <span class="brand-civic">CIVIC</span><span class="brand-patrol">PATROL</span>
                         </a>
                     </div>
                 </div>

@@ -1,4 +1,5 @@
 @import "./styles.css";
+@import "./components.css";
 
 .hero-section-about {
   display: flex;
@@ -102,6 +103,7 @@
   height: 320px;
   object-fit: cover;
 }
+
 
 /* .nav-portal-btn is defined once in styles.css (imported above) so
    it can't drift out of sync with the navbar again. */
