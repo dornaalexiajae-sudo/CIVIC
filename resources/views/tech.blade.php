@@ -793,6 +793,46 @@
                 animation: none
             }
         }
+
+        /* ---------- action modal: quick view / completion / escalation ---------- */
+        .modal-content {
+            border: 0;
+            border-radius: 15px;
+            box-shadow: 0 18px 55px rgba(18, 35, 27, .18)
+        }
+
+        .modal-submit-btn {
+            min-height: 48px;
+            border-radius: 10px;
+            letter-spacing: .025em
+        }
+
+        .modal-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            clip-path: inset(50%)
+        }
+
+        .modal .upload-area .btn {
+            min-height: 38px
+        }
+
+        @media (max-width:575.98px) {
+            #ticketModal .modal-dialog {
+                margin: 0;
+                max-width: none;
+                height: 100%
+            }
+
+            #ticketModal .modal-content {
+                min-height: 100%;
+                border-radius: 0
+            }
+        }
     </style>
 </head>
 
@@ -874,7 +914,7 @@
         <section class="card shadow-sm border-0 mb-4 active-ticket-card">
             <div class="card-header bg-white py-3 border-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-success fs-6"><i class="bi bi-pin-map-fill me-1"></i>IN PROGRESS</span>
+                    <span class="badge bg-success fs-6" id="activeTicketBadge"><i class="bi bi-pin-map-fill me-1"></i>IN PROGRESS</span>
                     <h5 class="fw-bold mb-0 text-dark">TICKET #CVC-2026-104</h5>
                 </div>
                 <span class="sla-badge">
@@ -918,52 +958,29 @@
 
                 <hr class="my-3 text-secondary opacity-25">
 
-                <!-- REPAIR & RESOLUTION FORM -->
-                <form action="#" method="POST" enctype="multipart/form-data">
-                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-wrench-adjustable text-theme-green me-1"></i>REPAIR & RESOLUTION FORM</h6>
-
-                    <div class="mb-3">
-                        <label for="actionTaken" class="form-label small fw-bold text-dark">a. Action Taken / Material Used:</label>
-                        <textarea class="form-control" id="actionTaken" rows="2" placeholder="Describe actions taken..." required>Replaced 100W LED module driver unit and re-insulated faulty junction box</textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark">b. Attach Proof Completion Photo <span class="text-danger">*</span></label>
-                        <div class="p-3 text-center upload-area">
-                            <div class="d-flex justify-content-center gap-2 mb-2">
-                                <button type="button" class="btn btn-sm btn-theme-green fw-bold">
-                                    <i class="bi bi-camera-fill me-1"></i>TAKE AFTER-REPAIR PHOTO
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold">
-                                    <i class="bi bi-folder2-open me-1"></i>Choose File
-                                </button>
-                            </div>
-                            <span class="badge bg-success-subtle text-success border border-success p-2 small">
-                                <i class="bi bi-check-circle-fill me-1"></i>Attached: repair_p402_completed.jpg (1.2 MB)
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold text-dark d-block">c. Update Ticket Status:</label>
-                        <div class="form-check status-pill">
-                            <input class="form-check-input" type="radio" name="ticketStatus" id="statusInProgress">
-                            <label class="form-check-label small fw-semibold" for="statusInProgress">In Progress</label>
-                        </div>
-                        <div class="form-check status-pill">
-                            <input class="form-check-input" type="radio" name="ticketStatus" id="statusPending" checked>
-                            <label class="form-check-label small fw-bold text-dark" for="statusPending">Pending Admin Verification</label>
-                        </div>
-                        <div class="form-check status-pill">
-                            <input class="form-check-input" type="radio" name="ticketStatus" id="statusBlocked">
-                            <label class="form-check-label small fw-semibold text-danger" for="statusBlocked">Issue Blocked / Escalated</label>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-theme-green btn-lg w-100 fw-bold py-3 mt-2 shadow-sm">
-                        <i class="bi bi-cloud-upload-fill me-2"></i>SUBMIT REPAIR LOG FOR ADMIN CLOSURE
+                <!-- FIELD ACTIONS (active ticket already shows its details, so these jump straight to the form) -->
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-wrench-adjustable text-theme-green me-1"></i>FIELD ACTIONS</h6>
+                <div class="d-grid d-sm-flex gap-2">
+                    <button type="button" class="btn btn-theme-green btn-lg fw-bold py-3 flex-fill"
+                        data-bs-toggle="modal" data-bs-target="#ticketModal"
+                        data-ticket="CVC-2026-104" data-hazard="Broken Streetlight (Pole ID: P-402)"
+                        data-location="Brgy. Poblacion, Near Public Market" data-coords="7.3061, 125.6836"
+                        data-description="Street light flickers constantly and turns off completely after midnight."
+                        data-urgency="High" data-view="complete">
+                        <i class="bi bi-check-circle-fill me-2"></i>MARK AS COMPLETE
                     </button>
-                </form>
+                    <button type="button" class="btn btn-outline-danger btn-lg fw-bold py-3 flex-fill"
+                        data-bs-toggle="modal" data-bs-target="#ticketModal"
+                        data-ticket="CVC-2026-104" data-hazard="Broken Streetlight (Pole ID: P-402)"
+                        data-location="Brgy. Poblacion, Near Public Market" data-coords="7.3061, 125.6836"
+                        data-description="Street light flickers constantly and turns off completely after midnight."
+                        data-urgency="High" data-view="blocked">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>REPORT BLOCKER / ESCALATE
+                    </button>
+                </div>
+                <small class="text-muted d-block mt-2" style="font-size: 0.74rem;">
+                    <i class="bi bi-shield-check me-1 text-theme-green"></i>Mark as Complete submits your repair log with proof photo and sets the ticket to <strong>Pending Admin Verification</strong>. Only an admin can verify and close the ticket.
+                </small>
             </div>
         </section>
 
@@ -990,7 +1007,12 @@
                             <td>Brgy. Poblacion</td>
                             <td><span class="badge bg-danger">High</span></td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-theme-green fw-bold py-0 px-2">Start</button>
+                                <button type="button" class="btn btn-sm btn-theme-green fw-bold py-0 px-2"
+                                    data-bs-toggle="modal" data-bs-target="#ticketModal"
+                                    data-ticket="CVC-2026-108" data-hazard="Pole P-405 (Exposed Wire)"
+                                    data-location="Brgy. Poblacion" data-coords="7.3124, 125.6890"
+                                    data-description="Exposed wiring near the base of the pole. Safety hazard for pedestrians, especially children walking to school."
+                                    data-urgency="High" data-view="quick">Mark as Complete</button>
                             </td>
                         </tr>
                         <tr>
@@ -999,7 +1021,12 @@
                             <td>Brgy. San Francisco</td>
                             <td><span class="badge bg-dark text-white">Medium</span></td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-outline-theme-green fw-bold py-0 px-2">Start</button>
+                                <button type="button" class="btn btn-sm btn-outline-theme-green fw-bold py-0 px-2"
+                                    data-bs-toggle="modal" data-bs-target="#ticketModal"
+                                    data-ticket="CVC-2026-110" data-hazard="Pole P-501 (Dim LED)"
+                                    data-location="Brgy. San Francisco" data-coords="7.2988, 125.6712"
+                                    data-description="LED lamp is dim and flickers intermittently. Street section is poorly lit at night."
+                                    data-urgency="Medium" data-view="quick">Mark as Complete</button>
                             </td>
                         </tr>
                         <tr>
@@ -1008,7 +1035,12 @@
                             <td>Brgy. Poblacion</td>
                             <td><span class="badge bg-secondary">Low</span></td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-outline-theme-green fw-bold py-0 px-2">Start</button>
+                                <button type="button" class="btn btn-sm btn-outline-theme-green fw-bold py-0 px-2"
+                                    data-bs-toggle="modal" data-bs-target="#ticketModal"
+                                    data-ticket="CVC-2026-114" data-hazard="Fallen Branch on Light"
+                                    data-location="Brgy. Poblacion" data-coords="7.3092, 125.6905"
+                                    data-description="Large fallen branch resting on the light pole and hanging over the roadway."
+                                    data-urgency="Low" data-view="quick">Mark as Complete</button>
                             </td>
                         </tr>
                     </tbody>
@@ -1059,6 +1091,167 @@
 
     </main>
 
+    <!-- ================= ACTION MODAL: quick view / completion / escalation ================= -->
+    <div class="modal fade" id="ticketModal" tabindex="-1" aria-label="Ticket actions" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h6 class="fw-bold text-dark mb-0" id="mqTicketId">TICKET #CVC-2026-104</h6>
+                        <span class="badge bg-danger" id="mqUrgency">High</span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3">
+
+                    <!-- VIEW 1: TICKET QUICK VIEW (queue rows open here first) -->
+                    <div id="viewQuick">
+                        <div class="bg-light p-3 rounded mb-3 border">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <span class="d-block text-muted small fw-semibold">HAZARD TYPE:</span>
+                                    <strong class="text-dark" id="mqHazard">—</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="d-block text-muted small fw-semibold">LOCATION:</span>
+                                    <strong class="text-dark" id="mqLocation">—</strong>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pt-2 border-top">
+                                <span class="small text-muted"><i class="bi bi-crosshair me-1"></i><span id="mqCoords">Coordinates: —</span></span>
+                                <a href="#" target="_blank" rel="noopener" class="btn btn-sm btn-theme-green fw-bold" id="mqMapsLink">
+                                    <i class="bi bi-map-fill me-1"></i>NAVIGATE VIA GOOGLE MAPS / WAZE
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-dark mb-1">RESIDENT ISSUE DESCRIPTION:</label>
+                            <blockquote class="blockquote fs-6 bg-white p-2 rounded border border-start-0 border-3 border-theme-green mb-2 text-secondary" id="mqDescription">—</blockquote>
+                            <a href="#" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
+                                <i class="bi bi-image me-1"></i>View Initial Reported Photo
+                            </a>
+                        </div>
+
+                        <hr class="my-3 text-secondary opacity-25">
+
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-wrench-adjustable text-theme-green me-1"></i>FIELD ACTIONS</h6>
+                        <div class="d-grid d-sm-flex gap-2">
+                            <button type="button" class="btn btn-theme-green btn-lg fw-bold py-3 flex-fill js-goto-view" data-view-target="complete">
+                                <i class="bi bi-check-circle-fill me-2"></i>MARK AS COMPLETE
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-lg fw-bold py-3 flex-fill js-goto-view" data-view-target="blocked">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>REPORT BLOCKER / ESCALATE
+                            </button>
+                        </div>
+                        <small class="text-muted d-block mt-2" style="font-size: 0.74rem;">
+                            <i class="bi bi-shield-check me-1 text-theme-green"></i>Mark as Complete submits your repair log with proof photo and sets the ticket to <strong>Pending Admin Verification</strong>. Only an admin can verify and close the ticket.
+                        </small>
+                    </div>
+
+                    <!-- VIEW 2: COMPLETION FORM -->
+                    <div id="viewComplete" hidden>
+                        <button type="button" class="btn btn-link btn-sm text-theme-green text-decoration-none p-0 mb-3 js-back-quick">
+                            <i class="bi bi-arrow-left me-1"></i>Back to ticket details
+                        </button>
+                        <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-theme-green me-1"></i>Mark as Complete</h6>
+                        <p class="small text-muted mb-3">Submitting sets this ticket to <strong>Pending Admin Verification</strong>. An admin reviews your proof photo before closure.</p>
+
+                        <!-- Preview form: replace action="#" with your Laravel repair-log endpoint. -->
+                        <form id="completeForm" action="#" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <!-- Status is determined by the action taken, not a manual picker. -->
+                            <input type="hidden" name="status" value="pending_admin_verification">
+
+                            <div class="mb-3">
+                                <label for="actionTaken" class="form-label small fw-bold text-dark">Action Taken / Material Used <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="actionTaken" name="action_taken" rows="3" placeholder="Describe actions taken..." required></textarea>
+                            </div>
+
+                            <div class="mb-1">
+                                <label class="form-label small fw-bold text-dark">Proof Completion Photo <span class="text-danger">*</span></label>
+                                <div class="p-3 text-center upload-area">
+                                    <div class="d-flex justify-content-center gap-2 mb-2">
+                                        <label class="btn btn-sm btn-theme-green fw-bold mb-0" for="completePhotoInput">
+                                            <i class="bi bi-camera-fill me-1"></i>TAKE AFTER-REPAIR PHOTO
+                                        </label>
+                                        <label class="btn btn-sm btn-outline-secondary fw-semibold mb-0" for="completePhotoInput">
+                                            <i class="bi bi-folder2-open me-1"></i>Choose File
+                                        </label>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success border border-success p-2 small d-none" id="completePhotoBadge">
+                                        <i class="bi bi-check-circle-fill me-1"></i><span id="completePhotoName"></span> (<span id="completePhotoSize"></span>)
+                                    </span>
+                                    <div>
+                                        <button type="button" class="btn btn-link btn-sm text-danger p-0 small d-none" id="completePhotoRemove">
+                                            <i class="bi bi-trash3 me-1"></i>Remove photo
+                                        </button>
+                                    </div>
+                                    <input type="file" class="modal-file-input" id="completePhotoInput" name="proof_photo" accept="image/jpeg,image/png,image/webp" capture="environment" required>
+                                </div>
+                                <div class="small text-muted mt-1" style="font-size: 0.74rem;">JPG, PNG, or WEBP · Up to 10 MB · Required before admin verification.</div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- VIEW 3: BLOCKED / ESCALATION FORM -->
+                    <div id="viewBlocked" hidden>
+                        <button type="button" class="btn btn-link btn-sm text-theme-green text-decoration-none p-0 mb-3 js-back-quick">
+                            <i class="bi bi-arrow-left me-1"></i>Back to ticket details
+                        </button>
+                        <h6 class="fw-bold text-dark mb-1"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Report Blocker / Escalate</h6>
+                        <p class="small text-muted mb-3">The admin is notified immediately and can reassign, unblock, or escalate this ticket.</p>
+
+                        <!-- Preview form: replace action="#" with your Laravel escalation endpoint. -->
+                        <form id="blockedForm" action="#" method="POST">
+                            @csrf
+                            <!-- Status is determined by the action taken, not a manual picker. -->
+                            <input type="hidden" name="status" value="blocked_escalated">
+
+                            <div class="mb-3">
+                                <label for="blockReason" class="form-label small fw-bold text-dark">Reason <span class="text-danger">*</span></label>
+                                <select class="form-select" id="blockReason" name="block_reason" required>
+                                    <option value="" selected disabled>Select a reason</option>
+                                    <option value="no_materials">No materials available</option>
+                                    <option value="no_budget">No budget approval</option>
+                                    <option value="access_denied">Access denied or restricted</option>
+                                    <option value="weather">Weather conditions</option>
+                                    <option value="needs_contractor">Requires contractor / 3rd party</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-1">
+                                <label for="blockNote" class="form-label small fw-bold text-dark">Details <span class="text-muted fw-normal">(optional)</span></label>
+                                <textarea class="form-control" id="blockNote" name="block_note" rows="3" placeholder="Add any details that help the admin act on this..."></textarea>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary fw-semibold" data-bs-dismiss="modal" id="modalCancelBtn">Close</button>
+                    <button type="submit" form="completeForm" class="btn btn-theme-green fw-bold px-4 modal-submit-btn" id="completeSubmitBtn" hidden>
+                        <i class="bi bi-cloud-upload-fill me-2"></i>SUBMIT FOR ADMIN VERIFICATION
+                    </button>
+                    <button type="submit" form="blockedForm" class="btn btn-danger fw-bold px-4 modal-submit-btn" id="blockedSubmitBtn" hidden>
+                        <i class="bi bi-send-fill me-2"></i>ESCALATE TICKET
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="actionToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="polite" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body small" id="actionToastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-theme-black text-white-50 py-3 mt-auto border-top border-secondary border-opacity-25">
         <div class="container-fluid px-3 text-center text-md-start">
@@ -1074,6 +1267,176 @@
         </div>
     </footer>
 
+    <!-- Bootstrap 5 JS (required for modals & toasts) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------- toast ---------- */
+            const toastEl = document.getElementById('actionToast');
+            const toastBody = document.getElementById('actionToastBody');
+            const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+            function showToast(message) {
+                toastBody.textContent = message;
+                toast.show();
+            }
+
+            /* ---------- modal views ---------- */
+            const ticketModalEl = document.getElementById('ticketModal');
+            const views = {
+                quick: document.getElementById('viewQuick'),
+                complete: document.getElementById('viewComplete'),
+                blocked: document.getElementById('viewBlocked')
+            };
+            const cancelBtn = document.getElementById('modalCancelBtn');
+            const completeSubmitBtn = document.getElementById('completeSubmitBtn');
+            const blockedSubmitBtn = document.getElementById('blockedSubmitBtn');
+            let currentTicket = '';
+
+            function showView(name) {
+                Object.keys(views).forEach(function (key) {
+                    views[key].hidden = key !== name;
+                });
+                completeSubmitBtn.hidden = name !== 'complete';
+                blockedSubmitBtn.hidden = name !== 'blocked';
+                cancelBtn.textContent = name === 'quick' ? 'Close' : 'Cancel';
+            }
+
+            function urgencyClass(level) {
+                if (level === 'High') return 'bg-danger';
+                if (level === 'Medium') return 'bg-dark text-white';
+                return 'bg-secondary';
+            }
+
+            // Each opener button carries its ticket data + the starting view.
+            function fillTicketModal(button) {
+                currentTicket = button.dataset.ticket || '';
+                document.getElementById('mqTicketId').textContent = 'TICKET #' + currentTicket;
+                document.getElementById('mqHazard').textContent = button.dataset.hazard || '—';
+                document.getElementById('mqLocation').textContent = button.dataset.location || '—';
+
+                const coords = (button.dataset.coords || '').split(',');
+                document.getElementById('mqCoords').textContent = coords.length === 2
+                    ? 'Coordinates: Lat ' + coords[0].trim() + ', Lng ' + coords[1].trim()
+                    : 'Coordinates: —';
+                document.getElementById('mqMapsLink').href = 'https://www.google.com/maps?q=' + (button.dataset.coords || '');
+
+                document.getElementById('mqDescription').textContent = '"' + (button.dataset.description || '—') + '"';
+
+                const urgency = document.getElementById('mqUrgency');
+                urgency.textContent = button.dataset.urgency || '—';
+                urgency.className = 'badge ' + urgencyClass(button.dataset.urgency);
+            }
+
+            document.querySelectorAll('[data-ticket][data-view]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    fillTicketModal(button);
+                    showView(button.dataset.view);
+                });
+            });
+
+            // Quick view <-> form views.
+            document.querySelectorAll('.js-goto-view').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    showView(button.dataset.viewTarget);
+                });
+            });
+            document.querySelectorAll('.js-back-quick').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    showView('quick');
+                });
+            });
+
+            /* ---------- active ticket badge ---------- */
+            const activeTicketBadge = document.getElementById('activeTicketBadge');
+            function setActiveBadge(status) {
+                if (status === 'pending') {
+                    activeTicketBadge.className = 'badge fs-6 bg-light text-dark border border-secondary';
+                    activeTicketBadge.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>PENDING ADMIN VERIFICATION';
+                } else if (status === 'blocked') {
+                    activeTicketBadge.className = 'badge fs-6 bg-danger';
+                    activeTicketBadge.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>BLOCKED / ESCALATED';
+                }
+            }
+
+            /* ---------- forms ---------- */
+            const completeForm = document.getElementById('completeForm');
+            const blockedForm = document.getElementById('blockedForm');
+            const completePhotoInput = document.getElementById('completePhotoInput');
+            const completePhotoBadge = document.getElementById('completePhotoBadge');
+            const completePhotoRemove = document.getElementById('completePhotoRemove');
+
+            function showCompletePhoto(file) {
+                if (!file) return;
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+                    completePhotoInput.value = '';
+                    alert('Choose a JPG, PNG, or WEBP image under 10 MB.');
+                    return;
+                }
+                document.getElementById('completePhotoName').textContent = file.name;
+                document.getElementById('completePhotoSize').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                completePhotoBadge.classList.remove('d-none');
+                completePhotoRemove.classList.remove('d-none');
+            }
+            completePhotoInput.addEventListener('change', function () {
+                showCompletePhoto(completePhotoInput.files[0]);
+            });
+            completePhotoRemove.addEventListener('click', function () {
+                completePhotoInput.value = '';
+                completePhotoBadge.classList.add('d-none');
+                completePhotoRemove.classList.add('d-none');
+            });
+
+            /* ---------- dirty-guard on modal close ---------- */
+            function isDirty() {
+                return document.getElementById('actionTaken').value.trim() !== ''
+                    || completePhotoInput.files.length > 0
+                    || document.getElementById('blockReason').value !== ''
+                    || document.getElementById('blockNote').value.trim() !== '';
+            }
+            ticketModalEl.addEventListener('hide.bs.modal', function (event) {
+                if (ticketModalEl.dataset.submitted === '1') return;
+                if (isDirty() && !window.confirm('Discard unsaved changes?')) {
+                    event.preventDefault();
+                }
+            });
+            ticketModalEl.addEventListener('hidden.bs.modal', function () {
+                if (ticketModalEl.dataset.submitted === '1') {
+                    completeForm.reset();
+                    blockedForm.reset();
+                    completePhotoBadge.classList.add('d-none');
+                    completePhotoRemove.classList.add('d-none');
+                    delete ticketModalEl.dataset.submitted;
+                }
+            });
+
+            /* ---------- demo submissions (replace with Laravel routes) ---------- */
+            completeForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (!completeForm.checkValidity()) {
+                    completeForm.reportValidity();
+                    return;
+                }
+                ticketModalEl.dataset.submitted = '1';
+                bootstrap.Modal.getInstance(ticketModalEl).hide();
+                if (currentTicket === 'CVC-2026-104') setActiveBadge('pending');
+                showToast('Repair log submitted for ' + currentTicket + '. Status: Pending Admin Verification.');
+            });
+
+            blockedForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (!blockedForm.checkValidity()) {
+                    blockedForm.reportValidity();
+                    return;
+                }
+                ticketModalEl.dataset.submitted = '1';
+                bootstrap.Modal.getInstance(ticketModalEl).hide();
+                if (currentTicket === 'CVC-2026-104') setActiveBadge('blocked');
+                showToast('Ticket ' + currentTicket + ' escalated. Admin has been notified.');
+            });
+        })();
+    </script>
 </body>
 
 </html>

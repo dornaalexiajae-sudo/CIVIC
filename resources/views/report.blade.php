@@ -312,7 +312,20 @@ textarea.form-control{min-height:108px;resize:vertical}
                                 </div>
                                 <input type="hidden" name="latitude" id="latitude" value="7.3061">
                                 <input type="hidden" name="longitude" id="longitude" value="125.6836">
-                                <div class="hint">Location is approximate until you grant permission to use GPS. The map shown is a visual preview.</div>
+
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-7">
+                                        <label for="locationDetails" class="form-label">Location details <span class="text-muted fw-normal">(optional)</span></label>
+                                        <input type="text" class="form-control" id="locationDetails" name="location_details" placeholder="Street, barangay, purok, or nearby area">
+                                        <div class="hint">Use this if the map pin is not exact.</div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label for="landmark" class="form-label">Landmark <span class="text-muted fw-normal">(optional)</span></label>
+                                        <input type="text" class="form-control" id="landmark" name="landmark" placeholder="e.g., near Panabo Public Market">
+                                    </div>
+                                </div>
+
+                                <div class="hint mt-2">Location is approximate until you grant permission to use GPS. The map shown is a visual preview.</div>
                             </div>
 
                             <div class="form-section">
@@ -384,6 +397,8 @@ textarea.form-control{min-height:108px;resize:vertical}
                             <ul class="review-list">
                                 <li><span>Hazard</span><strong id="reviewCategory">—</strong></li>
                                 <li><span>Location</span><strong id="reviewCoordinates">—</strong></li>
+                                <li><span>Location details</span><strong id="reviewLocationDetails">—</strong></li>
+                                <li><span>Landmark</span><strong id="reviewLandmark">—</strong></li>
                                 <li><span>Description</span><strong id="reviewDescription">—</strong></li>
                                 <li><span>Photo</span><strong id="reviewPhoto">—</strong></li>
                                 <li><span>Contact</span><strong id="reviewContact">—</strong></li>
@@ -578,6 +593,8 @@ textarea.form-control{min-height:108px;resize:vertical}
             const selectedCategory = category.options[category.selectedIndex];
             document.getElementById('reviewCategory').textContent = selectedCategory?.text || '—';
             document.getElementById('reviewCoordinates').textContent = document.getElementById('coordinates').textContent;
+            document.getElementById('reviewLocationDetails').textContent = document.getElementById('locationDetails').value.trim() || '—';
+            document.getElementById('reviewLandmark').textContent = document.getElementById('landmark').value.trim() || '—';
             document.getElementById('reviewDescription').textContent = document.getElementById('description').value.trim() || '—';
             document.getElementById('reviewPhoto').textContent = fileInput.files[0]?.name || '—';
             const name = document.getElementById('fullName').value.trim();
