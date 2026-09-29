@@ -1157,11 +1157,19 @@
                         </form>
 
                         {{-- EMPTY STATE: hidden until a search finds nothing --}}
-                        <div id="trackEmpty" class="state-card empty-state d-none mt-3">
-                            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
-                            <h5 class="text-dark">No Tickets Found</h5>
-                            <p>We couldn't find any reports matching that code. Try a different ticket code.</p>
-                            <a href="{{ url('/home') }}" class="btn-reset"><i class="bi bi-arrow-counterclockwise"></i>Reset search</a>
+                        {{-- DEMO RESULT STATE: shown when a valid-format code is entered --}}
+                        <div id="trackResult" class="d-none mt-3">
+                            <div class="border border-success border-opacity-25 rounded p-3" style="background:rgba(255,255,255,.06)">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-white" id="trackResultCode">CVC-2026-890</strong>
+                                    <span class="badge bg-warning text-dark">In Progress</span>
+                                </div>
+                                <p class="small text-white-50 mb-2">Broken Streetlight · Brgy. New Pandan · Reported Sept 18, 2026</p>
+                                <div class="progress" style="height:8px">
+                                    <div class="progress-bar bg-success" style="width:60%"></div>
+                                </div>
+                                <small class="text-white-50 d-block mt-2"><i class="bi bi-clock-history me-1"></i>Demo status view — in production this shows the live ticket timeline.</small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1267,16 +1275,20 @@
         });
     </script>
 
-    <!-- TICKET TRACKER: demo empty-state logic -->
+    <!-- TICKET TRACKER: demo result/empty-state logic -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             var form = document.querySelector('#tracking-section form');
             var empty = document.getElementById('trackEmpty');
-            if (!form || !empty) return;
+            var result = document.getElementById('trackResult');
+            if (!form || !empty || !result) return;
+
             form.addEventListener('submit', function(e) {
+                e.preventDefault(); // demo: never hit the server
                 var code = document.getElementById('ticket_code').value.trim();
-                if (!/^CVC-2026-\d+$/i.test(code)) {
-                    e.preventDefault();
+
+                if (!/^CVC-\d{4}-\d+$/i.test(code)) {
+                    result.classList.add('d-none');
                     empty.classList.remove('d-none');
                     empty.scrollIntoView({
                         behavior: 'smooth',
@@ -1284,6 +1296,12 @@
                     });
                 } else {
                     empty.classList.add('d-none');
+                    document.getElementById('trackResultCode').textContent = code.toUpperCase();
+                    result.classList.remove('d-none');
+                    result.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
                 }
             });
         });

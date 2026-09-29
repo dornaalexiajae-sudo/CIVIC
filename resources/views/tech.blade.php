@@ -688,9 +688,18 @@
             font-size: 1.05rem;
             flex: 0 0 auto
         }
-        .navbar .brand-word { font-size: 1.15rem; letter-spacing: .04em; white-space: nowrap }
 
-        .stat-icon { display: block; font-size: 1.05rem; margin-bottom: .2rem }
+        .navbar .brand-word {
+            font-size: 1.15rem;
+            letter-spacing: .04em;
+            white-space: nowrap
+        }
+
+        .stat-icon {
+            display: block;
+            font-size: 1.05rem;
+            margin-bottom: .2rem
+        }
 
         .sla-badge {
             display: inline-flex;
@@ -705,6 +714,7 @@
             font-weight: 700;
             white-space: nowrap
         }
+
         .pulse-dot {
             width: 8px;
             height: 8px;
@@ -712,14 +722,28 @@
             background: #dc3545;
             animation: slaPulse 1.6s ease-out infinite
         }
+
         @keyframes slaPulse {
-            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, .45) }
-            70% { box-shadow: 0 0 0 8px rgba(220, 53, 69, 0) }
-            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0) }
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, .45)
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(220, 53, 69, 0)
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0)
+            }
         }
 
         /* Radio group -> pill selector */
-        .status-pill { position: relative; padding: 0; margin-right: .5rem }
+        .status-pill {
+            position: relative;
+            padding: 0;
+            margin-right: .5rem
+        }
+
         .status-pill .form-check-input {
             position: absolute;
             inset: 0;
@@ -729,6 +753,7 @@
             opacity: 0;
             cursor: pointer
         }
+
         .status-pill .form-check-label {
             display: inline-block;
             padding: .42rem .95rem;
@@ -741,23 +766,32 @@
             transition: all .2s ease;
             cursor: pointer
         }
-        .status-pill .form-check-label:hover { border-color: #83b997 }
-        .status-pill .form-check-input:checked + .form-check-label {
+
+        .status-pill .form-check-label:hover {
+            border-color: #83b997
+        }
+
+        .status-pill .form-check-input:checked+.form-check-label {
             background: var(--cp-green);
             border-color: var(--cp-green);
             color: #fff !important;
             box-shadow: 0 4px 10px rgba(22, 128, 74, .2)
         }
-        .status-pill .form-check-input#statusBlocked:checked + .form-check-label {
+
+        .status-pill .form-check-input#statusBlocked:checked+.form-check-label {
             background: #b02a37;
             border-color: #b02a37
         }
-        .status-pill .form-check-input:focus-visible + .form-check-label {
+
+        .status-pill .form-check-input:focus-visible+.form-check-label {
             outline: 3px solid rgba(22, 128, 74, .42);
             outline-offset: 2px
         }
+
         @media (prefers-reduced-motion: reduce) {
-            .pulse-dot { animation: none }
+            .pulse-dot {
+                animation: none
+            }
         }
     </style>
 </head>
@@ -865,7 +899,7 @@
 
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pt-2 border-top">
                         <span class="small text-muted"><i class="bi bi-crosshair me-1"></i>Coordinates: Lat 7.3061, Lng 125.6836</span>
-                        <a href="#" class="btn btn-sm btn-theme-green fw-bold">
+                        <a href="https://www.google.com/maps?q=7.3061,125.6836" target="_blank" rel="noopener" class="btn btn-sm btn-theme-green fw-bold">
                             <i class="bi bi-map-fill me-1"></i>NAVIGATE VIA GOOGLE MAPS / WAZE
                         </a>
                     </div>

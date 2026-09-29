@@ -356,13 +356,13 @@ textarea.form-control{min-height:108px;resize:vertical}
                             <div class="form-section">
                                 <div class="section-heading"><span class="section-number">4</span>
                                     <div>
-                                        <h3>How can we reach you?</h3>
-                                        <p>We’ll use these details only for report follow-up.</p>
+                                        <h3>How can we reach you? <span class="text-muted fw-normal" style="font-size:.8rem">(Optional)</span></h3>
+                                        <p>Leave blank to report anonymously. We'll use these details only for report follow-up.</p>
                                     </div>
                                 </div>
                                 <div class="contact-grid">
-                                    <div><label for="fullName" class="form-label">Full name <span class="req">*</span></label><input class="form-control" type="text" id="fullName" name="full_name" autocomplete="name" placeholder="Your name" required></div>
-                                    <div><label for="phone" class="form-label">Mobile number <span class="req">*</span></label><input class="form-control" type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+63 9XX XXX XXXX" required></div>
+                                    <div><label for="fullName" class="form-label">Full name <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="text" id="fullName" name="full_name" autocomplete="name" placeholder="Your name"></div>
+                                    <div><label for="phone" class="form-label">Mobile number <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+63 9XX XXX XXXX"></div>
                                 </div>
                                 <div class="privacy-note"><i class="bi bi-shield-lock-fill"></i><span>Your contact information is used for report updates and is not shown publicly on the hazard map.</span></div>
                             </div>
@@ -582,7 +582,7 @@ textarea.form-control{min-height:108px;resize:vertical}
             document.getElementById('reviewPhoto').textContent = fileInput.files[0]?.name || '—';
             const name = document.getElementById('fullName').value.trim();
             const phone = document.getElementById('phone').value.trim();
-            document.getElementById('reviewContact').textContent = [name, phone].filter(Boolean).join(' · ') || '—';
+            document.getElementById('reviewContact').textContent = [name, phone].filter(Boolean).join(' · ') || 'Anonymous';
         }
 
         reportForm.querySelectorAll('[data-wizard-next]').forEach(button => {

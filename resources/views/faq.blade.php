@@ -157,7 +157,7 @@ header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(184,233,134,.16
                     </h3>
                     <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#publicFaqAccordion">
                         <div class="accordion-body text-secondary small">
-                            Upon submitting a report, you will receive a unique <strong>Ticket Reference Number</strong>. You can enter this ID on the <a href="/track" class="text-success fw-semibold">Track Status</a> page to see live updates from LGU dispatchers and repair crews.
+                            Upon submitting a report, you will receive a unique <strong>Ticket Reference Number</strong>. You can enter this ID on the <a href="{{ url('/home') }}#tracking-section" class="text-success fw-semibold">Track Status</a>page to see live updates from LGU dispatchers and repair crews.
                         </div>
                     </div>
                 </div>
