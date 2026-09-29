@@ -1157,18 +1157,26 @@
                         </form>
 
                         {{-- EMPTY STATE: hidden until a search finds nothing --}}
-                        {{-- DEMO RESULT STATE: shown when a valid-format code is entered --}}
+                        <div id="trackEmpty" class="state-card empty-state d-none mt-3">
+                            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                            <h5 class="text-dark">No Tickets Found</h5>
+                            <p>We couldn't find any reports matching that code. Try a different ticket code.</p>
+                            <a href="{{ url('/home') }}" class="btn-reset"><i class="bi bi-arrow-counterclockwise"></i>Reset search</a>
+                        </div>
+
+                        {{-- DEMO RESULT STATE: shown when a known demo ticket code is entered --}}
                         <div id="trackResult" class="d-none mt-3">
                             <div class="border border-success border-opacity-25 rounded p-3" style="background:rgba(255,255,255,.06)">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <strong class="text-white" id="trackResultCode">CVC-2026-890</strong>
-                                    <span class="badge bg-warning text-dark">In Progress</span>
+                                    <strong class="text-white" id="trackResultCode">—</strong>
+                                    <span class="badge bg-warning text-dark" id="trackResultStatus">—</span>
                                 </div>
-                                <p class="small text-white-50 mb-2">Broken Streetlight · Brgy. New Pandan · Reported Sept 18, 2026</p>
+                                <p class="small text-white-50 mb-1" id="trackResultTitle">—</p>
+                                <p class="small text-white-50 mb-2" id="trackResultPlace">—</p>
                                 <div class="progress" style="height:8px">
-                                    <div class="progress-bar bg-success" style="width:60%"></div>
+                                    <div class="progress-bar bg-success" id="trackResultBar" style="width:0%"></div>
                                 </div>
-                                <small class="text-white-50 d-block mt-2"><i class="bi bi-clock-history me-1"></i>Demo status view — in production this shows the live ticket timeline.</small>
+                                <small class="text-white-50 d-block mt-2"><i class="bi bi-clock-history me-1"></i><span id="trackResultDate">—</span> · Demo status view</small>
                             </div>
                         </div>
                     </div>
@@ -1275,7 +1283,7 @@
         });
     </script>
 
-    <!-- TICKET TRACKER: demo result/empty-state logic -->
+    <!-- TICKET TRACKER: demo ticket lookup -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             var form = document.querySelector('#tracking-section form');
@@ -1283,30 +1291,65 @@
             var result = document.getElementById('trackResult');
             if (!form || !empty || !result) return;
 
+            // Demo tickets — codes match what other pages of the prototype show
+            var demoTickets = {
+                'CVC-2026-104': {
+                    status: 'In Progress',
+                    badge: 'bg-warning text-dark',
+                    title: 'Broken Streetlight (Pole ID: P-402)',
+                    place: 'Brgy. Poblacion, Near Public Market',
+                    date: 'Reported Sept 18, 2026',
+                    progress: 60
+                },
+                'CVC-2026-089': {
+                    status: 'Solved & Verified',
+                    badge: 'bg-success',
+                    title: 'Broken Streetlight (Pole #P-402)',
+                    place: 'Brgy. New Pandan',
+                    date: 'Reported Sept 11, 2026 · Fixed Sept 18, 2026',
+                    progress: 100
+                },
+                'CVC-2026-901': {
+                    status: 'Pending Dispatch',
+                    badge: 'bg-secondary',
+                    title: 'Streetlight — Market Zone',
+                    place: 'Brgy. Poblacion (Market Zone)',
+                    date: 'Reported Sept 19, 2026',
+                    progress: 25
+                }
+            };
+
             form.addEventListener('submit', function(e) {
                 e.preventDefault(); // demo: never hit the server
-                var code = document.getElementById('ticket_code').value.trim();
+                var code = document.getElementById('ticket_code').value.trim().toUpperCase();
+                var t = demoTickets[code];
 
-                if (!/^CVC-\d{4}-\d+$/i.test(code)) {
+                if (!t) {
                     result.classList.add('d-none');
                     empty.classList.remove('d-none');
                     empty.scrollIntoView({
                         behavior: 'smooth',
                         block: 'center'
                     });
-                } else {
-                    empty.classList.add('d-none');
-                    document.getElementById('trackResultCode').textContent = code.toUpperCase();
-                    result.classList.remove('d-none');
-                    result.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center'
-                    });
+                    return;
                 }
+
+                empty.classList.add('d-none');
+                document.getElementById('trackResultCode').textContent = code;
+                document.getElementById('trackResultStatus').textContent = t.status;
+                document.getElementById('trackResultStatus').className = 'badge ' + t.badge;
+                document.getElementById('trackResultTitle').textContent = t.title;
+                document.getElementById('trackResultPlace').textContent = t.place;
+                document.getElementById('trackResultDate').textContent = t.date;
+                document.getElementById('trackResultBar').style.width = t.progress + '%';
+                result.classList.remove('d-none');
+                result.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
             });
         });
     </script>
-
 
     <!-- INTRO DOORS — runs after #cpIntro markup exists -->
     <script>
