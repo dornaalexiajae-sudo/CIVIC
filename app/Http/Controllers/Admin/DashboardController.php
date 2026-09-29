@@ -69,4 +69,8 @@ class DashboardController extends Controller
         // Incident::findOrFail($incident)->update(['status' => 'rejected']);
         return back()->with('success', 'Photo proof rejected.');
     }
+    public function technicians()
+    {
+        return view('admin.technicians');
+    }
 }

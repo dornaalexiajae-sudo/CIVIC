@@ -35,6 +35,13 @@
                 <i class="bi bi-patch-check-fill me-2" aria-hidden="true"></i> Verification Queue
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->is('admin/technicians') ? 'active' : '' }}"
+                href="{{ url('/admin/technicians') }}"
+                @if(request()->is('admin/technicians')) aria-current="page" @endif>
+                <i class="bi bi-people-fill me-2" aria-hidden="true"></i> Technicians
+            </a>
+        </li>
     </ul>
 
     <div class="border-top border-secondary border-opacity-25 pt-3 mt-auto">

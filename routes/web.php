@@ -48,6 +48,7 @@ Route::get('/faq', function () {
     return view('faq');
 });
 
+
 // ------------------------------------------------------------
 // New multi-page admin dashboard (Performance / Trends /
 // Citizen Stream / Verification Queue)
@@ -57,6 +58,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/trends', [DashboardController::class, 'trends'])->name('trends');
     Route::get('/reports', [DashboardController::class, 'reports'])->name('reports');
     Route::get('/verification', [DashboardController::class, 'verification'])->name('verification');
+    Route:: get('/technicians', [DashboardController::class, 'technicians'])->name('technicians');
 
     Route::post('/incidents', [DashboardController::class, 'store'])->name('incidents.store');
 
