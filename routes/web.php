@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\DashboardController;
 
-Route::get('/home', function () {
+Route::get('/', function () {
     return view('home');
 });
 
