@@ -67,23 +67,22 @@
     //  2. Type the file names below (one before + one after per category).
     //  3. Leave a name as '' to use the photo from /map/data instead.
     //  Example: public/images/demo/road-before.jpg  ->  'road-before.jpg'
-   $photoFolder = 'images/';
-$demoPhotos = [
-    'streetlight' => ['before' => 'demo/streetlight.jpg', 'after' => 'demo/after.jpg'],
-    'drainage'    => ['before' => 'cloggeddrainage.jpg',  'after' => 'demo/after.jpg'],
-    'road'        => ['before' => '',                     'after' => 'demo/after.jpg'],
-    'tree'        => ['before' => '',                     'after' => 'demo/after.jpg'],
-    'calamity'    => ['before' => 'debris.jpg',           'after' => 'demo/after.jpg'],
-    'other'       => ['before' => 'others.jpg',           'after' => 'demo/after.jpg'],
-];
-   
+    $photoFolder = 'images/';
+    $demoPhotos = [
+        'streetlight' => ['before' => 'demo/streetlight.jpg', 'after' => 'demo/after.jpg'],
+        'drainage' => ['before' => 'cloggeddrainage.jpg', 'after' => 'demo/after.jpg'],
+        'road' => ['before' => '', 'after' => 'demo/after.jpg'],
+        'tree' => ['before' => '', 'after' => 'demo/after.jpg'],
+        'calamity' => ['before' => 'debris.jpg', 'after' => 'demo/after.jpg'],
+        'other' => ['before' => 'others.jpg', 'after' => 'demo/after.jpg'],
+    ];
 
     // Turn the file names into full URLs for the script below.
     $photoUrls = [];
     foreach ($demoPhotos as $cat => $pair) {
         $photoUrls[$cat] = [
             'before' => !empty($pair['before']) ? asset($photoFolder . $pair['before']) : null,
-            'after'  => !empty($pair['after']) ? asset($photoFolder . $pair['after']) : null,
+            'after' => !empty($pair['after']) ? asset($photoFolder . $pair['after']) : null,
         ];
     }
 @endphp
@@ -190,7 +189,7 @@ $demoPhotos = [
             background: #e7eee7;
             box-shadow: 0 24px 54px rgba(0, 0, 0, .22) !important;
             overflow: hidden;
-            transition: var(--map-transition)
+            transition: box-shadow .25s ease
         }
 
         .map-wrapper:hover #leaflet-map {
@@ -203,7 +202,28 @@ $demoPhotos = [
             border-radius: 13px;
             background: #e5ece5;
             z-index: 1;
-            transition: var(--map-transition)
+
+        }
+
+        /* Popup buttons: no lift on hover, so they don't slide out from under the cursor */
+        .leaflet-popup-content .btn {
+            transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+        }
+
+        .leaflet-popup-content .btn:hover,
+        .leaflet-popup-content .btn:focus-visible {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Stop the reveal animation from keeping the map on a moving layer once it has appeared */
+        .js-reveal .section-reveal.is-visible,
+        .js-reveal .section-reveal.is-visible .cascade-item {
+            will-change: auto !important;
+        }
+
+        .js-reveal .section-reveal.is-visible .map-wrapper.cascade-item {
+            transform: none;
         }
 
         .leaflet-container {
@@ -257,16 +277,22 @@ $demoPhotos = [
             z-index: 2
         }
 
+        /* Leaflet positions pins with transform, so never transition or transform the pin itself */
         .custom-pin {
             display: flex;
             align-items: center;
             justify-content: center;
             filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .2));
-            transition: var(--map-transition)
         }
 
-        .custom-pin:hover {
-            transform: translateY(-2px) scale(1.08)
+        .custom-pin i {
+            display: block;
+            transform-origin: 50% 100%;
+            transition: transform .2s ease;
+        }
+
+        .custom-pin:hover i {
+            transform: translateY(-2px) scale(1.08);
         }
 
         /* "This is Panabo City" badge (top right of the map) */
@@ -555,11 +581,28 @@ $demoPhotos = [
             color: #dc3545;
             line-height: 1
         }
+
+        /* Calm mode: sections and cards fade in but no longer slide sideways */
+        .js-reveal .section-reveal,
+        .js-reveal .section-reveal .cascade-item {
+            transform: none !important;
+            transition: opacity .4s ease !important;
+        }
+
+        /* When the details modal opens, Bootstrap hides the page scrollbar and its slot turns
+           into a bright empty strip on the right. Paint that slot the same dark green as the scrollbar track. */
+        html:has(body.modal-open) {
+            background-color: #12231b;
+        }
+
+        body.modal-open {
+            padding-right: 0 !important;
+        }
     </style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    
+
 
     <!-- NAVBAR -->
     <x-navbar />
@@ -861,7 +904,8 @@ $demoPhotos = [
             const CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
             const CATEGORY_LABELS = @json($categoryLabels);
             const STATUS_LABELS = @json($statusLabels);
-            const PHOTOS = @json($photoUrls); // your own before/after images (set at the top of this file)
+            const PHOTOS =
+                @json($photoUrls); // your own before/after images (set at the top of this file)
             // Shown if an image file is missing or the name is wrong.
             const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
                 '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">' +
@@ -873,7 +917,8 @@ $demoPhotos = [
             const panaboCityCoords = [7.3072, 125.6841];
             // Panabo City limits come from config/panabo.php (the same box the report form and server check use).
             const CFG = @json($panaboBounds);
-            const CUSTOM_BORDER = @json($panaboBoundary); // optional: [[lat, lng], ...] from config/panabo.php
+            const CUSTOM_BORDER =
+                @json($panaboBoundary); // optional: [[lat, lng], ...] from config/panabo.php
             const CITY_BOUNDS = L.latLngBounds(
                 [CFG.min_lat ?? 7.18, CFG.min_lng ?? 125.52],
                 [CFG.max_lat ?? 7.42, CFG.max_lng ?? 125.80]
@@ -1075,7 +1120,7 @@ $demoPhotos = [
                         <button type="button" class="btn btn-sm btn-outline-success w-100 fw-bold mt-1" style="font-size:.72rem"
                             onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View Details (before / after)</button>
                         ${next ? `<button type="button" class="btn btn-sm btn-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                            onclick="window.cpDemoAdvance(${Number(r.id)})">Demo: move to "${esc(STATUS_LABELS[next])}"</button>` : ''}
+                                    onclick="window.cpDemoAdvance(${Number(r.id)})">Demo: move to "${esc(STATUS_LABELS[next])}"</button>` : ''}
                     </div>
                 </div>`;
             };
@@ -1203,10 +1248,11 @@ $demoPhotos = [
                     if (bounds.length) {
                         map.fitBounds(bounds, {
                             padding: [40, 40],
-                            maxZoom: 16
+                            maxZoom: 16,
+                            animate: false
                         });
                     } else if (!firstRender) {
-                        map.setView(panaboCityCoords, 14);
+                        map.setView(panaboCityCoords, 14, { animate: false });
                     }
                 }
                 firstRender = false;
@@ -1235,7 +1281,7 @@ $demoPhotos = [
                     const go = () => {
                         const m = markers.get(r.id);
                         if (!m) return;
-                        map.setView(m.getLatLng(), 17);
+                        map.setView(m.getLatLng(), 17, { animate: false });
                         m.openPopup();
                         document.getElementById('leaflet-map').scrollIntoView({
                             behavior: 'smooth',
@@ -1344,7 +1390,7 @@ $demoPhotos = [
                 })
                 .then((json) => {
                     const rows = Array.isArray(json) ? json : (json.data || json.reports || json.features ||
-                        []);
+                []);
                     // Only reports with usable coordinates inside Panabo City are shown, so the map, list and counts agree.
                     const next = rows.map(normalize).filter(r =>
                         isFinite(r.lat) && isFinite(r.lng) && CITY_BOUNDS.contains([r.lat, r.lng]));
