@@ -16,6 +16,7 @@ use App\Http\Controllers\MapReportController;
 use App\Http\Controllers\DemoMapController;
 use App\Http\Controllers\Admin\DemoDashboardController;
 use App\Http\Middleware\DemoAdminOnly;
+use App\Http\Middleware\DemoTechOnly;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,6 +29,8 @@ use App\Http\Middleware\DemoAdminOnly;
 |   "demo_admin"           -> demo admin login
 |   "demo_admin_reports"   -> admin Citizen Stream (DemoDashboardController)
 |   "demo_admin_proofs"    -> admin Verification Queue (DemoDashboardController)
+|   "demo_tech"            -> demo technician login
+|   "demo_tech_jobs"       -> technician work orders (TechController)
 |
 |   GET  /demo/reports              -> all reports (sidebar list + home map)
 |   POST /demo/reports              -> submit from the Report page form
@@ -257,9 +260,9 @@ Route::prefix('demo')->group(function () use ($demoStore, $demoKey) {
     });
 
     // GET  /demo/reset  -> clear ALL demo session data and go back to the home page
-    // (the demo admin login is kept, so you stay signed in)
+    // (the demo admin and technician logins are kept, so you stay signed in)
     Route::get('/reset', function () use ($demoKey) {
-        session()->forget([$demoKey, 'demo_reports', 'demo_admin_reports', 'demo_admin_proofs']);
+        session()->forget([$demoKey, 'demo_reports', 'demo_admin_reports', 'demo_admin_proofs', 'demo_tech_jobs']);
         return redirect('/');
     });
 });
@@ -373,7 +376,6 @@ $demoAdmins = [
 ];
 
 // GET: show the login page
-// GET: show the login page
 Route::get('/adminlogin', fn () => view('auth.adminlogin'))->name('adminlogin');
 
 // POST: check the array, then store the "logged in" admin in the session
@@ -405,6 +407,7 @@ Route::post('/adminlogin', function (Request $request) use ($demoAdmins) {
 
     return back()->withErrors(['email' => 'No demo admin with that email. Expected: ' . $demoAdmins[0]['email']])->onlyInput('email');
 })->middleware('throttle:5,1')->name('demo.adminlogin.submit');
+
 // POST: demo sign out (used by the signed-in panel on the login page)
 Route::post('/demo/adminlogout', function (Request $request) {
     $request->session()->forget('demo_admin');
@@ -413,18 +416,79 @@ Route::post('/demo/adminlogout', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
-| TECHNICIAN (still database-backed)
+| TECHNICIAN (DEMO: plain array + session, no database)
 |--------------------------------------------------------------------------
+| Demo logins (same password for all five crews):
+|   electrical.a@panabocity.gov.ph  -> Electrical Crew A   (has the most sample jobs)
+|   electrical.b@panabocity.gov.ph  -> Electrical Crew B
+|   drainage@panabocity.gov.ph      -> Drainage & Flood Unit
+|   road@panabocity.gov.ph          -> Road Repair Team
+|   forestry@panabocity.gov.ph      -> Forestry Response Unit
+|   password: Patrol#Tech2026
 */
 
-Route::get('/techlogin', [TechLoginController::class, 'show'])->name('techlogin');
-Route::post('/techlogin', [TechLoginController::class, 'login'])->middleware('throttle:5,1');
+// ORIGINAL (database technician routes) - commented out for the demo:
+// Route::get('/techlogin', [TechLoginController::class, 'show'])->name('techlogin');
+// Route::post('/techlogin', [TechLoginController::class, 'login'])->middleware('throttle:5,1');
+//
+// Route::prefix('tech')->name('tech.')->middleware(['auth', 'role:technician'])->group(function () {
+//     Route::get('/', [TechController::class, 'index'])->name('dashboard');
+//     Route::post('/jobs/{workOrder}/proof', [TechController::class, 'submitProof'])->name('proof');
+//     Route::post('/jobs/{workOrder}/block', [TechController::class, 'block'])->name('block');
+//     Route::post('/logout', [TechLoginController::class, 'logout'])->name('logout');
+// });
 
-Route::prefix('tech')->name('tech.')->middleware(['auth', 'role:technician'])->group(function () {
+// DEMO technician accounts (plain array, no database)
+$demoTechs = [
+    ['name' => 'Crew A Lead',     'email' => 'electrical.a@panabocity.gov.ph', 'password' => 'Patrol#Tech2026', 'unit' => 'Electrical Crew A'],
+    ['name' => 'Crew B Lead',     'email' => 'electrical.b@panabocity.gov.ph', 'password' => 'Patrol#Tech2026', 'unit' => 'Electrical Crew B'],
+    ['name' => 'Drainage Lead',   'email' => 'drainage@panabocity.gov.ph',     'password' => 'Patrol#Tech2026', 'unit' => 'Drainage & Flood Unit'],
+    ['name' => 'Road Crew Lead',  'email' => 'road@panabocity.gov.ph',         'password' => 'Patrol#Tech2026', 'unit' => 'Road Repair Team'],
+    ['name' => 'Forestry Lead',   'email' => 'forestry@panabocity.gov.ph',     'password' => 'Patrol#Tech2026', 'unit' => 'Forestry Response Unit'],
+];
+
+// GET: show the login page (this controller method only returns the view, no database)
+Route::get('/techlogin', [TechLoginController::class, 'show'])->name('techlogin');
+
+// POST: check the array, then store the "logged in" technician in the session
+// (same /techlogin address as before, so the existing form keeps working)
+Route::post('/techlogin', function (Request $request) use ($demoTechs) {
+    $data = $request->validate([
+        'login'    => ['required', 'string'],
+        'password' => ['required', 'string'],
+    ]);
+
+    $login    = trim($data['login']);
+    $password = trim($data['password']);
+
+    foreach ($demoTechs as $tech) {
+        if (strcasecmp($tech['email'], $login) === 0 && hash_equals($tech['password'], $password)) {
+            $request->session()->regenerate();
+            session(['demo_tech' => [
+                'name'         => $tech['name'],
+                'email'        => $tech['email'],
+                'unit'         => $tech['unit'],
+                'logged_in_at' => now()->format('M d, Y h:i A'),
+            ]]);
+
+            return redirect()->route('tech.dashboard');
+        }
+    }
+
+    return back()->withErrors(['login' => 'Invalid credentials or technician account not active.'])->onlyInput('login');
+})->middleware('throttle:5,1')->name('demo.techlogin.submit');
+
+// DEMO technician dashboard (session arrays, no database). Guarded by the demo login
+// (app/Http/Middleware/DemoTechOnly.php, same idea as DemoAdminOnly).
+Route::prefix('tech')->name('tech.')->middleware(DemoTechOnly::class)->group(function () {
     Route::get('/', [TechController::class, 'index'])->name('dashboard');
-    Route::post('/jobs/{workOrder}/proof', [TechController::class, 'submitProof'])->name('proof');
-    Route::post('/jobs/{workOrder}/block', [TechController::class, 'block'])->name('block');
-    Route::post('/logout', [TechLoginController::class, 'logout'])->name('logout');
+    Route::post('/jobs/{workOrder}/proof', [TechController::class, 'submitProof'])->whereNumber('workOrder')->name('proof');
+    Route::post('/jobs/{workOrder}/block', [TechController::class, 'block'])->whereNumber('workOrder')->name('block');
+
+    Route::post('/logout', function (Request $request) {
+        $request->session()->forget('demo_tech');
+        return redirect()->route('techlogin')->with('status', 'Signed out of the demo.');
+    })->name('logout');
 });
 
 Route::get('/faq', function () {

@@ -49,6 +49,7 @@
         'rejected' => 'Rejected',
     ];
     $panaboBounds = (array) config('panabo.bounds', []); // min_lat, max_lat, min_lng, max_lng
+    $panaboBoundary = config('panabo.boundary'); // optional list of [lat, lng] points tracing the city border (or null)
 
     // ORIGINAL data url (kept, commented out):
     // $dataUrl = \Illuminate\Support\Facades\Route::has('map.data') ? route('map.data') : url('/map/data');
@@ -239,6 +240,34 @@
 
         .custom-pin:hover {
             transform: translateY(-2px) scale(1.08)
+        }
+
+        /* "This is Panabo City" badge (top right of the map) */
+        .cp-city-badge {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .4rem .85rem;
+            border-radius: 999px;
+            background: #fff;
+            color: #14271e;
+            border: 2px solid var(--map-green);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+            font-size: .8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            white-space: nowrap
+        }
+
+        .cp-city-badge i {
+            color: var(--map-green)
+        }
+
+        @media (max-width:575.98px) {
+            .cp-city-badge {
+                font-size: .7rem;
+                padding: .3rem .65rem
+            }
         }
 
         .section-gray.py-5 {
@@ -643,6 +672,10 @@
                                     <i class="bi bi-patch-check-fill text-success fs-5 me-3"></i>
                                     <div><strong>Green Check:</strong> Resolved</div>
                                 </li>
+                                <li class="list-group-item d-flex align-items-center px-2 py-2">
+                                    <i class="bi bi-bounding-box text-success fs-5 me-3"></i>
+                                    <div><strong>Green Dashed Outline:</strong> Panabo City area</div>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -743,6 +776,7 @@
             const panaboCityCoords = [7.3072, 125.6841];
             // Panabo City limits come from config/panabo.php (the same box the report form and server check use).
             const CFG = @json($panaboBounds);
+            const CUSTOM_BORDER = @json($panaboBoundary); // optional: [[lat, lng], ...] from config/panabo.php
             const CITY_BOUNDS = L.latLngBounds(
                 [CFG.min_lat ?? 7.18, CFG.min_lng ?? 125.52],
                 [CFG.max_lat ?? 7.42, CFG.max_lng ?? 125.80]
@@ -788,6 +822,56 @@
             }
 
             const markerLayer = L.layerGroup().addTo(map);
+
+            // ---------- Panabo City indicator ----------
+            // 1) A badge that always stays on the map.
+            const cityBadge = L.control({
+                position: 'topright'
+            });
+            cityBadge.onAdd = () => {
+                const d = L.DomUtil.create('div', 'cp-city-badge');
+                d.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Panabo City, Davao del Norte';
+                return d;
+            };
+            cityBadge.addTo(map);
+
+            // 2) A dashed green outline. It uses config/panabo.php 'boundary' if you filled it in,
+            //    otherwise the same rectangle the report form uses. It never blocks clicks on pins.
+            const cityStyle = {
+                color: '#16804a',
+                weight: 3,
+                dashArray: '8 6',
+                fillColor: '#16804a',
+                fillOpacity: 0.06,
+                interactive: false
+            };
+            let cityShape = (Array.isArray(CUSTOM_BORDER) && CUSTOM_BORDER.length > 2) ?
+                L.polygon(CUSTOM_BORDER, cityStyle) :
+                L.rectangle(CITY_BOUNDS, cityStyle);
+            cityShape.addTo(map);
+
+            // 3) If you did not give a border, try to swap the rectangle for the real city border from
+            //    OpenStreetMap. If that fails (offline, blocked), the rectangle simply stays.
+            if (!(Array.isArray(CUSTOM_BORDER) && CUSTOM_BORDER.length > 2)) {
+                fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&polygon_geojson=1&limit=1&q=' +
+                        encodeURIComponent('Panabo, Davao del Norte, Philippines'), {
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        })
+                    .then((res) => res.ok ? res.json() : [])
+                    .then((rows) => {
+                        const g = rows && rows[0] && rows[0].geojson;
+                        if (g && (g.type === 'Polygon' || g.type === 'MultiPolygon')) {
+                            map.removeLayer(cityShape);
+                            cityShape = L.geoJSON(g, {
+                                style: cityStyle,
+                                interactive: false
+                            }).addTo(map);
+                        }
+                    })
+                    .catch(() => {});
+            }
 
             // ---------- Helpers ----------
             // Report text is typed by the public, so everything shown is escaped.
@@ -1203,19 +1287,24 @@
                 return json;
             });
 
+            // The "add a demo report" form is not on this page any more, so every lookup below
+            // can be null. (Before, a missing element stopped the whole script, so reports never loaded.)
             const demoForm = document.getElementById('demoReportForm');
             const demoMsg = document.getElementById('demoMsg');
             const demoLat = document.getElementById('demoLat');
             const demoLng = document.getElementById('demoLng');
+            const demoResetBtn = document.getElementById('demoReset');
             let pickMarker = null;
 
             const demoSay = (text, ok) => {
+                if (!demoMsg) return; // no message box on this page
                 demoMsg.textContent = text;
                 demoMsg.className = 'small mb-0 mt-2 ' + (ok ? 'text-success' : 'text-danger');
             };
 
-            // Click on the map -> fill coordinates for the new report.
+            // Click on the map -> fill coordinates for the new report (only if the form exists).
             map.on('click', (e) => {
+                if (!demoLat || !demoLng) return;
                 demoLat.value = e.latlng.lat.toFixed(6);
                 demoLng.value = e.latlng.lng.toFixed(6);
                 if (pickMarker) pickMarker.setLatLng(e.latlng);
@@ -1230,7 +1319,7 @@
             });
 
             // POST: add a report to the session array, then GET the fresh list.
-            demoForm.addEventListener('submit', (e) => {
+            if (demoForm) demoForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const payload = {
                     category: document.getElementById('demoCategory').value,
@@ -1278,8 +1367,8 @@
                     .catch((err) => demoSay('Could not update: ' + err.message, false));
             };
 
-            // POST: restore the sample data.
-            document.getElementById('demoReset').addEventListener('click', () => {
+            // POST: restore the sample data (only if a reset button exists on the page).
+            if (demoResetBtn) demoResetBtn.addEventListener('click', () => {
                 postJson(DEMO_RESET_URL)
                     .then(() => {
                         lastSignature = null;
