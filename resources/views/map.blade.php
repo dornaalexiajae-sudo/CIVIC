@@ -71,10 +71,10 @@
     $demoPhotos = [
         'streetlight' => ['before' => 'demo/streetlight.jpg', 'after' => 'demo/after.jpg'],
         'drainage' => ['before' => 'cloggeddrainage.jpg', 'after' => 'demo/after.jpg'],
-        'road' => ['before' => '', 'after' => 'demo/after.jpg'],
-        'tree' => ['before' => '', 'after' => 'demo/after.jpg'],
-        'calamity' => ['before' => 'debris.jpg', 'after' => 'demo/after.jpg'],
-        'other' => ['before' => 'others.jpg', 'after' => 'demo/after.jpg'],
+        'road' => ['before' => '', 'after' => ''],
+        'tree' => ['before' => '', 'after' => ''],
+        'calamity' => ['before' => 'debris.jpg', 'after' => ''],
+        'other' => ['before' => 'others.jpg', 'after' => ''],
     ];
 
     // Turn the file names into full URLs for the script below.
