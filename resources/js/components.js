@@ -1,4 +1,12 @@
 import './report-drawer.js';
+laravel({
+    input: [
+        'resources/css/app.css',
+        'resources/js/app.js',
+        'resources/js/components.js',
+    ],
+    refresh: true,
+}),
 
 /* CivicPatrol UI components — vanilla JS, no dependencies.
    Load after Bootstrap on every page that uses the components. */

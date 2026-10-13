@@ -59,6 +59,33 @@
     $demoStoreUrl = route('map.demo.store'); // POST /map/demo/reports
     $demoStatusBase = url('/map/demo/reports'); // POST /map/demo/reports/{id}/status
     $demoResetUrl = route('map.demo.reset'); // POST /map/demo/reset
+
+    // =====================================================================
+    //  EDIT HERE: YOUR OWN BEFORE / AFTER PHOTOS
+    // =====================================================================
+    //  1. Copy your image files into:  public/images/demo/
+    //  2. Type the file names below (one before + one after per category).
+    //  3. Leave a name as '' to use the photo from /map/data instead.
+    //  Example: public/images/demo/road-before.jpg  ->  'road-before.jpg'
+   $photoFolder = 'images/';
+$demoPhotos = [
+    'streetlight' => ['before' => 'demo/streetlight.jpg', 'after' => 'demo/after.jpg'],
+    'drainage'    => ['before' => 'cloggeddrainage.jpg',  'after' => 'demo/after.jpg'],
+    'road'        => ['before' => '',                     'after' => 'demo/after.jpg'],
+    'tree'        => ['before' => '',                     'after' => 'demo/after.jpg'],
+    'calamity'    => ['before' => 'debris.jpg',           'after' => 'demo/after.jpg'],
+    'other'       => ['before' => 'others.jpg',           'after' => 'demo/after.jpg'],
+];
+   
+
+    // Turn the file names into full URLs for the script below.
+    $photoUrls = [];
+    foreach ($demoPhotos as $cat => $pair) {
+        $photoUrls[$cat] = [
+            'before' => !empty($pair['before']) ? asset($photoFolder . $pair['before']) : null,
+            'after'  => !empty($pair['after']) ? asset($photoFolder . $pair['after']) : null,
+        ];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -348,6 +375,14 @@
             background: #eef3ee
         }
 
+        /* Before / after photos in the details modal */
+        .dm-photo {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            background: #eef3ee
+        }
+
         /* Quick Filters overlay on the map */
         .cp-qf {
             position: absolute;
@@ -506,26 +541,25 @@
             .section-gray .list-group-item span.text-muted {
                 font-size: .77rem
             }
+        }
 
-            
+        .picker-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .3))
+        }
 
-            .picker-pin {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .3))
-            }
-
-            .picker-pin i {
-                font-size: 2.4rem;
-                color: #dc3545;
-                line-height: 1
-            }
+        .picker-pin i {
+            font-size: 2.4rem;
+            color: #dc3545;
+            line-height: 1
         }
     </style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
+    
 
     <!-- NAVBAR -->
     <x-navbar />
@@ -645,8 +679,6 @@
             </div>
         </section>
 
-        
-
         <!-- SECTION 3: MAP LEGEND & MATCHING REPORTS (GRAY SECTION TRANSITION) -->
         <section class="section-gray py-5">
             <div class="container">
@@ -695,8 +727,6 @@
                         </div>
                     </div>
                 </div>
-
-
             </div>
         </section>
 
@@ -704,6 +734,66 @@
 
     <!-- FOOTER -->
     <x-footer />
+
+    <!-- Report details modal (before / after photos) -->
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="dmTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <div>
+                        <h5 class="modal-title fw-bold" id="dmTitle">Report details</h5>
+                        <span id="dmStatus" class="badge bg-success mt-1">Resolved</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="fw-bold small text-danger text-uppercase mb-1">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>Before
+                            </p>
+                            <img id="dmBefore" class="dm-photo img-fluid rounded border"
+                                alt="Photo before the repair">
+                        </div>
+                        <div class="col-md-6">
+                            <p class="fw-bold small text-success text-uppercase mb-1">
+                                <i class="bi bi-patch-check-fill me-1"></i>After
+                            </p>
+                            <img id="dmAfter" class="dm-photo img-fluid rounded border d-none"
+                                alt="Photo after the repair">
+                            <div id="dmAfterNone"
+                                class="d-none d-flex align-items-center justify-content-center text-center text-muted small border rounded bg-light p-3"
+                                style="min-height: 220px;">
+                                The after photo will appear here once the repair is finished and approved.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-3">Location</dt>
+                        <dd class="col-sm-9" id="dmLocation">-</dd>
+                        <dt class="col-sm-3">Reported</dt>
+                        <dd class="col-sm-9" id="dmReported">-</dd>
+                        <dt class="col-sm-3">Resolved</dt>
+                        <dd class="col-sm-9" id="dmResolved">-</dd>
+                        <dt class="col-sm-3">Repair crew</dt>
+                        <dd class="col-sm-9" id="dmCrew">-</dd>
+                        <dt class="col-sm-3">Crew note</dt>
+                        <dd class="col-sm-9 mb-0" id="dmNote">-</dd>
+                    </dl>
+                    <p class="text-muted small mt-3 mb-0">Sample photos shown for demonstration.</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-green px-4" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -771,6 +861,13 @@
             const CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
             const CATEGORY_LABELS = @json($categoryLabels);
             const STATUS_LABELS = @json($statusLabels);
+            const PHOTOS = @json($photoUrls); // your own before/after images (set at the top of this file)
+            // Shown if an image file is missing or the name is wrong.
+            const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">' +
+                '<rect width="100%" height="100%" fill="#eef3ee"/>' +
+                '<text x="50%" y="50%" fill="#708078" font-family="Arial" font-size="22" ' +
+                'text-anchor="middle" dominant-baseline="middle">Photo not available</text></svg>');
             const POLL_MS = 60000; // new reports appear on the map without reloading the page
             const NO_BARANGAY = 'Barangay not specified';
             const panaboCityCoords = [7.3072, 125.6841];
@@ -904,9 +1001,11 @@
 
             // If your /map/data uses different field names, change them here only.
             const normalize = (r, i) => {
+                const category = r.category ?? 'other';
+                const own = PHOTOS[category] || {};
                 const row = {
                     id: r.id ?? i,
-                    category: r.category ?? 'other',
+                    category: category,
                     status: r.status ?? 'in_review',
                     barangay: (r.barangay || '').trim(),
                     lat: parseFloat(r.latitude ?? r.lat),
@@ -914,7 +1013,12 @@
                     details: r.location_details ?? '',
                     landmark: r.landmark ?? '',
                     createdAt: r.created_at ?? r.reported_at ?? null,
-                    resolvedAt: r.resolved_at ?? null
+                    resolvedAt: r.resolved_at ?? null,
+                    // Your own images (top of this file) win; otherwise use what /map/data sent.
+                    beforePhoto: own.before || r.before_photo || null,
+                    afterPhoto: own.after || r.after_photo || null,
+                    crew: r.assigned_unit ?? '',
+                    fieldNote: r.field_note ?? ''
                 };
                 // Searchable text, built once per report. "hayCompact" lets "jplaurel" match "J.P. Laurel".
                 row.hay = normText([row.barangay, row.details, row.landmark, CATEGORY_LABELS[row.category],
@@ -968,12 +1072,10 @@
                         ${place ? `<p class="small mb-1"><strong>Location:</strong><br>${place}</p>` : ''}
                         ${reported ? `<p class="small mb-1 text-muted"><strong>Reported:</strong> ${esc(reported)}</p>` : ''}
                         ${resolved ? `<p class="small mb-1 text-muted"><strong>Resolved:</strong> ${esc(resolved)}</p>` : ''}
-                        <!-- ORIGINAL "View Full Details" button (needs the database), kept but commented out:
-                        <button type="button" class="btn btn-sm btn-success w-100 fw-bold mt-1" style="font-size:.72rem"
-        onclick="window.cpLoadReport ? window.cpLoadReport(${Number(r.id)}) : (window.cpOpenDrawer && window.cpOpenDrawer())">View Full Details</button>
-                        -->
+                        <button type="button" class="btn btn-sm btn-outline-success w-100 fw-bold mt-1" style="font-size:.72rem"
+                            onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View Details (before / after)</button>
                         ${next ? `<button type="button" class="btn btn-sm btn-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                onclick="window.cpDemoAdvance(${Number(r.id)})">Demo: move to "${esc(STATUS_LABELS[next])}"</button>` : ''}
+                            onclick="window.cpDemoAdvance(${Number(r.id)})">Demo: move to "${esc(STATUS_LABELS[next])}"</button>` : ''}
                     </div>
                 </div>`;
             };
@@ -1242,7 +1344,7 @@
                 })
                 .then((json) => {
                     const rows = Array.isArray(json) ? json : (json.data || json.reports || json.features ||
-                []);
+                        []);
                     // Only reports with usable coordinates inside Panabo City are shown, so the map, list and counts agree.
                     const next = rows.map(normalize).filter(r =>
                         isFinite(r.lat) && isFinite(r.lng) && CITY_BOUNDS.contains([r.lat, r.lng]));
@@ -1351,6 +1453,59 @@
                     })
                     .catch((err) => demoSay('Could not save: ' + err.message, false));
             });
+
+            // ---------- Details modal with the before / after photos ----------
+            // Photos come from the PHOTOS list at the top of this file (or from GET /map/data as a fallback).
+            const detailsModalEl = document.getElementById('detailsModal');
+
+            // Set an image source, and show a "Photo not available" picture if the file is missing.
+            const setPhoto = (img, src) => {
+                img.onerror = () => {
+                    img.onerror = null;
+                    img.src = NO_IMAGE;
+                };
+                img.src = src || NO_IMAGE;
+            };
+
+            window.cpOpenDetails = (id) => {
+                const r = all.find(x => Number(x.id) === Number(id));
+                if (!r || !detailsModalEl || typeof bootstrap === 'undefined') return;
+                const q = (sel) => detailsModalEl.querySelector(sel);
+                const resolved = r.status === 'resolved';
+
+                q('#dmTitle').textContent = (CATEGORY_LABELS[r.category] || 'Other') + ' - ' + (r.barangay ||
+                    NO_BARANGAY);
+
+                const badge = q('#dmStatus');
+                badge.textContent = STATUS_LABELS[r.status] || r.status;
+                badge.className = 'badge mt-1 ' + (resolved ? 'bg-success' : (r.status === 'in_progress' ?
+                    'bg-info text-dark' : (r.status === 'pending' ? 'bg-danger' :
+                        'bg-warning text-dark')));
+
+                setPhoto(q('#dmBefore'), r.beforePhoto);
+
+                const after = q('#dmAfter');
+                const none = q('#dmAfterNone');
+                if (resolved && r.afterPhoto) {
+                    setPhoto(after, r.afterPhoto);
+                    after.classList.remove('d-none');
+                    none.classList.add('d-none');
+                } else {
+                    after.removeAttribute('src');
+                    after.classList.add('d-none');
+                    none.classList.remove('d-none');
+                }
+
+                q('#dmLocation').textContent = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(
+                        Boolean)
+                    .join(' - ') || 'Panabo City';
+                q('#dmReported').textContent = fmtDate(r.createdAt) || '-';
+                q('#dmResolved').textContent = resolved ? (fmtDate(r.resolvedAt) || '-') : 'Not yet';
+                q('#dmCrew').textContent = r.crew || '-';
+                q('#dmNote').textContent = (resolved && r.fieldNote) ? r.fieldNote : 'No repair notes yet.';
+
+                bootstrap.Modal.getOrCreateInstance(detailsModalEl).show();
+            };
 
             // POST: move a report to its next status (called from the popup button).
             window.cpDemoAdvance = (id) => {

@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 
-
-
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -317,108 +314,14 @@
             .infinite-scroll-content { animation: none !important }
         }
 
-        /* ---------- Intro doors ---------- */
-        #cpIntro {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: all;
-        }
-        .cp-door {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 50.5%;
-            background:
-                radial-gradient(ellipse at 0% 50%, rgba(184, 233, 134, .06), transparent 55%),
-                linear-gradient(160deg, #14271e, #10231a);
-            transition: transform 1s cubic-bezier(.7, 0, .2, 1) .15s;
-        }
-        .cp-door-left { left: 0; border-right: 2px solid rgba(184, 233, 134, .35); }
-        .cp-door-right { right: 0; border-left: 2px solid rgba(184, 233, 134, .35); }
-
-        /* lime seam glow before opening */
-        #cpIntro::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            width: 3px;
-            transform: translateX(-50%);
-            background: linear-gradient(180deg, transparent, var(--brand-lime), transparent);
-            filter: blur(1px);
-            opacity: .9;
-            animation: cpSeam 1.4s ease-in-out infinite;
-            transition: opacity .3s ease;
-        }
-        @keyframes cpSeam {
-            0%, 100% { opacity: .35 }
-            50% { opacity: .95 }
-        }
-        .cp-intro-brand {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: .6rem;
-            animation: cpIntroZoom 2.4s cubic-bezier(.16, 1, .3, 1) both;
-            transition: opacity .4s ease, transform .4s ease;
-        }
-        .cp-intro-mark {
-            width: 76px;
-            height: 76px;
-            display: grid;
-            place-items: center;
-            background: var(--brand-lime-bright);
-            color: #0d2319;
-            border-radius: 22px;
-            font-size: 2.2rem;
-            box-shadow: 0 0 0 8px rgba(163, 230, 53, .12), 0 18px 44px rgba(0, 0, 0, .4);
-        }
-        .cp-intro-word { font-size: 1.7rem; font-weight: 800; letter-spacing: .14em; color: #fff; }
-        .cp-intro-word span { color: var(--brand-lime); }
-        .cp-intro-tag { color: rgba(255, 255, 255, .55); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; }
-        @keyframes cpIntroZoom {
-            0% { opacity: 0; transform: scale(.85) translateY(10px); }
-            25% { opacity: 1; transform: scale(1) translateY(0); }
-            80% { opacity: 1; transform: scale(1); }
-            100% { opacity: 1; transform: scale(1.04); }
-        }
-
-        /* open state */
-        #cpIntro.cp-open .cp-door-left { transform: translateX(-101%); }
-        #cpIntro.cp-open .cp-door-right { transform: translateX(101%); }
-        #cpIntro.cp-open::after { opacity: 0; }
-        #cpIntro.cp-open .cp-intro-brand { opacity: 0; transform: scale(1.12); }
-        #cpIntro.cp-done { display: none; }
-
-        @media (prefers-reduced-motion: reduce) {
-            .cp-door, .cp-intro-brand, #cpIntro::after {
-                transition: none !important;
-                animation: none !important;
-            }
-            #cpIntro { display: none !important; }
-        }
+     
     </style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    <!-- INTRO DOORS -->
-    <div id="cpIntro" aria-hidden="true">
-        <div class="cp-door cp-door-left"></div>
-        <div class="cp-door cp-door-right"></div>
-        <div class="cp-intro-brand">
-            <span class="cp-intro-mark"><i class="bi bi-shield-check"></i></span>
-            <span class="cp-intro-word">CIVIC<span>PATROL</span></span>
-            <small class="cp-intro-tag">Panabo City Hazard &amp; Repair Tracker</small>
-        </div>
-    </div>
+
+    
+    <x-intro />
 
     <!-- NAVBAR -->
     <x-navbar />
@@ -1154,39 +1057,15 @@
             });
 
             // Coming from the Report page success link (/?code=CVC-2026-004): fill and search automatically.
-            // Delayed so it runs after the intro doors have opened.
+            // Delayed so it runs after the entrance doors have opened (the intro takes about 3 seconds).
             const presetCode = new URLSearchParams(window.location.search).get('code');
             if (presetCode) {
                 document.getElementById('ticket_code').value = presetCode.trim();
-                setTimeout(() => form.requestSubmit(), 2300);
+                setTimeout(() => form.requestSubmit(), 3400);
             }
         });
     </script>
 
-    <!-- INTRO DOORS — runs after #cpIntro markup exists -->
-    <script>
-        (function() {
-            const intro = document.getElementById('cpIntro');
-            if (!intro) return;
-
-            document.body.style.overflow = 'hidden';
-
-            const open = () => {
-                intro.classList.add('cp-open');
-                sessionStorage.setItem('cpIntroSeen', '1');
-                document.body.style.overflow = '';
-                setTimeout(() => {
-                    intro.classList.add('cp-done'); // fully gone → zero perf cost
-                }, 1300);
-            };
-
-            // Hold the doors for the logo animation, then open
-            setTimeout(open, 1700);
-
-            // Clicking the doors skips the wait
-            intro.addEventListener('click', open, { once: true });
-        })();
-    </script>
 </body>
 
 </html>

@@ -328,14 +328,15 @@ Route::get('/location/check', LocationCheckController::class)
 
 Route::get('/', function () {
     return view('home');
-});
+})->name('home');
+
 Route::get('/home', function () {
     return view('home');
 });
+
 Route::get('/about', function () {
     return view('about');
 });
-
 // Staff only: add / replace / remove the "after" (proof of repair) photo.
 // (Database-backed; not used by the demo.)
 Route::middleware(['auth'])->prefix('admin')->group(function () {
