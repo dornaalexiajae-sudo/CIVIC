@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 
+
+
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -248,7 +251,14 @@
             100% { transform: translateY(-50%) }
         }
 
-        #homeMap { height: 372px; min-height: 320px; width: 100%; z-index: 1 }
+        /* Live map (single definition) */
+        #homeMap {
+            height: 372px;
+            min-height: 320px;
+            width: 100%;
+            z-index: 1;
+            border-radius: 0 0 .375rem .375rem;
+        }
         .map-fallback {
             display: flex;
             flex-direction: column;
@@ -424,6 +434,7 @@
                         Help keep Panabo City safe, well-lit, and fully functional by connecting directly with field repair crews.
                     </p>
                     <div class="d-flex gap-3 flex-wrap">
+                        {{-- Goes to the report page. In demo mode that page's form posts to /demo/report (session array). --}}
                         <a href="{{ url('/report') }}" class="btn btn-success btn-lg px-4 py-3 fw-bold">
                             <i class="bi bi-plus-circle me-2"></i>Report an Issue Now
                         </a>
@@ -608,7 +619,7 @@
                                     <div class="skeleton" style="height:11px;width:60%"></div>
                                 </div>
 
-                                {{-- REAL FEED: hidden until "loaded" --}}
+                                {{-- REAL FEED: hidden until "loaded" (already an array in the file, no database) --}}
                                 <div id="solvedFeed" class="d-none">
                                     <div class="infinite-scroll-container">
                                         <div class="infinite-scroll-content d-flex flex-column gap-3">
@@ -753,7 +764,11 @@
                         <h5 class="fw-bold mb-3 text-white">
                             <i class="bi bi-search text-success me-2"></i>Already reported an issue?
                         </h5>
+                        {{-- ORIGINAL (database): tracker form pointing at the real /track route
                         <form class="row g-3 align-items-center" action="{{ url('/track') }}" method="GET">
+                        --}}
+                        {{-- DEMO: tracker form pointing at the session-based /demo/track route (GET) --}}
+                        <form class="row g-3 align-items-center" action="{{ url('/demo/track') }}" method="GET">
                             <div class="col-md-9">
                                 <label for="ticket_code" class="visually-hidden">Ticket code</label>
                                 <input type="text" id="ticket_code" name="ticket_code"
@@ -773,7 +788,7 @@
                             <a href="{{ url('/home') }}" class="btn-reset"><i class="bi bi-arrow-counterclockwise"></i>Reset search</a>
                         </div>
 
-                        {{-- RESULT STATE: filled in from /track/{reference} --}}
+                        {{-- RESULT STATE: filled in from the tracker lookup --}}
                         <div id="trackResult" class="d-none mt-3">
                             <div class="border border-success border-opacity-25 rounded p-3" style="background:rgba(255,255,255,.06)">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -846,33 +861,213 @@
         });
     </script>
 
-    <!-- Live map (dark theme tiles to match the site palette) -->
+    {{-- ORIGINAL (database): live map that loads reports from the real route('map.reports')
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            const mapEl = document.getElementById("homeMap");
-            if (!mapEl || typeof L === "undefined") return;
+            const el = document.getElementById("homeMap");
+            if (!el || typeof L === "undefined") return;
 
-            // Panabo City, Davao del Norte
-            const panaboCenter = [7.2906, 125.5216];
+            const CITY_HALL = [7.3079, 125.6845]; // Panabo City Hall
+            const map = L.map(el, { scrollWheelZoom: false }).setView(CITY_HALL, 13);
 
-            const map = L.map("homeMap", {
-                scrollWheelZoom: false
-            }).setView(panaboCenter, 13);
-
-            L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-                subdomains: "abcd",
-                maxZoom: 19
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             }).addTo(map);
 
-            // Example marker — replace with real report markers from your backend
-            L.marker(panaboCenter)
-                .addTo(map)
-                .bindPopup("<strong>Panabo City Hall</strong><br>Reported hazards appear here.")
-                .openPopup();
+            L.marker(CITY_HALL).addTo(map)
+                .bindPopup("<b>Panabo City Hall</b><br>Reported hazards appear here.");
 
-            // Fix map tiles not rendering inside hidden/collapsed containers
+            const statusColors = {
+                pending: "#dc3545",
+                dispatched: "#fd7e14",
+                in_review: "#6f42c1",
+                in_progress: "#0d6efd",
+                resolved: "#198754",
+                rejected: "#6c757d"
+            };
+
+            const statusIcon = status => L.divIcon({
+                className: "",
+                html: `<span style="display:block;width:16px;height:16px;border-radius:50%;
+                       background:${statusColors[status] || "#6c757d"};border:2px solid #fff;
+                       box-shadow:0 0 4px rgba(0,0,0,.5)"></span>`,
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+
+            const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+            const layer = L.layerGroup().addTo(map);
+            const markersById = {};
+            const fullMapUrl = "{{ url('/map') }}";
+            const targetId = new URLSearchParams(window.location.search).get("report");
+            let deepLinked = false;
+
+            async function loadReports() {
+                try {
+                    const res = await fetch("{{ route('map.reports') }}", {
+                        headers: { "Accept": "application/json" }
+                    });
+                    if (!res.ok) throw new Error("Request failed");
+                    const reports = await res.json();
+
+                    layer.clearLayers();
+                    Object.keys(markersById).forEach(k => delete markersById[k]);
+                    const bounds = [];
+
+                    reports.forEach(r => {
+                        const lat = parseFloat(r.latitude);
+                        const lng = parseFloat(r.longitude);
+                        if (isNaN(lat) || isNaN(lng)) return;
+
+                        const latlng = [lat, lng];
+                        bounds.push(latlng);
+
+                        const marker = L.marker(latlng, { icon: statusIcon(r.status) })
+                            .addTo(layer)
+                            .bindPopup(`
+                                <b>${escapeHtml(r.title)}</b><br>
+                                <small>${escapeHtml(r.address)}</small><br>
+                                <small>Status: ${escapeHtml(r.status)}</small><br>
+                                <a href="${fullMapUrl}?report=${encodeURIComponent(r.id)}">View details</a>
+                            `);
+                        markersById[String(r.id)] = marker;
+                    });
+
+                    // Deep link: ?report=ID zooms to that report and opens its popup (only once)
+                    if (targetId && !deepLinked && markersById[targetId]) {
+                        deepLinked = true;
+                        const m = markersById[targetId];
+                        map.setView(m.getLatLng(), 17);
+                        m.openPopup();
+                    } else if (bounds.length && !deepLinked) {
+                        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+                    }
+                } catch (e) {
+                    console.error("Could not load reports", e);
+                }
+            }
+
+            loadReports();
+            setInterval(loadReports, 60000);
+
+            // Fix map tiles not rendering inside animated/hidden containers
             setTimeout(() => map.invalidateSize(), 300);
+            setTimeout(() => map.invalidateSize(), 1200);
+        });
+    </script>
+    --}}
+
+    <!-- DEMO: live map, reading the session array (GET /demo/reports). New reports come from the Report page (POST /demo/report). -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const el = document.getElementById("homeMap");
+            if (!el || typeof L === "undefined") return;
+
+            const DEMO_REPORTS_URL = "{{ url('/demo/reports') }}"; // GET -> list from session array
+
+            const CITY_HALL = [7.3079, 125.6845]; // Panabo City Hall
+            const map = L.map(el, { scrollWheelZoom: false }).setView(CITY_HALL, 13);
+
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+
+            L.marker(CITY_HALL).addTo(map)
+                .bindPopup("<b>Panabo City Hall</b><br>Reported hazards appear here.");
+
+            const statusColors = {
+                pending: "#dc3545",
+                dispatched: "#fd7e14",
+                in_review: "#6f42c1",
+                in_progress: "#0d6efd",
+                resolved: "#198754",
+                rejected: "#6c757d"
+            };
+
+            const statusIcon = status => L.divIcon({
+                className: "",
+                html: `<span style="display:block;width:16px;height:16px;border-radius:50%;
+                       background:${statusColors[status] || "#6c757d"};border:2px solid #fff;
+                       box-shadow:0 0 4px rgba(0,0,0,.5)"></span>`,
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+            });
+
+            const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+            const layer = L.layerGroup().addTo(map);
+            const markersById = {};
+            const targetId = new URLSearchParams(window.location.search).get("report");
+            let deepLinked = false;
+            let firstLoad = true;
+
+            async function loadReports() {
+                try {
+                    const res = await fetch(DEMO_REPORTS_URL, { headers: { "Accept": "application/json" } });
+                    if (!res.ok) throw new Error("Request failed");
+                    const reports = await res.json();
+
+                    layer.clearLayers();
+                    Object.keys(markersById).forEach(k => delete markersById[k]);
+                    const bounds = [];
+
+                    reports.forEach(r => {
+                        const lat = parseFloat(r.latitude);
+                        const lng = parseFloat(r.longitude);
+                        if (isNaN(lat) || isNaN(lng)) return;
+
+                        const latlng = [lat, lng];
+                        bounds.push(latlng);
+
+                        const marker = L.marker(latlng, { icon: statusIcon(r.status) })
+                            .addTo(layer)
+                            .bindPopup(`
+                                <b>${escapeHtml(r.title)}</b><br>
+                                <small>${escapeHtml(r.address)}</small><br>
+                                <small>Status: ${escapeHtml(r.status)}</small><br>
+                                <small>Code: ${escapeHtml(r.reference)}</small><br>
+                                <a href="#tracking-section" class="cp-track-link" data-ref="${escapeHtml(r.reference)}">Track this ticket</a>
+                            `);
+                        markersById[String(r.id)] = marker;
+                    });
+
+                    // Deep link: ?report=CODE zooms to that report and opens its popup (only once)
+                    if (targetId && !deepLinked && markersById[targetId]) {
+                        deepLinked = true;
+                        const m = markersById[targetId];
+                        map.setView(m.getLatLng(), 17);
+                        m.openPopup();
+                    } else if (bounds.length && firstLoad && !deepLinked) {
+                        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+                    }
+                    firstLoad = false;
+                } catch (e) {
+                    console.error("Could not load reports", e);
+                }
+            }
+
+            loadReports();
+            setInterval(loadReports, 60000);
+
+            // "Track this ticket" link inside a map popup fills the tracker and searches
+            document.addEventListener("click", function(e) {
+                const link = e.target.closest(".cp-track-link");
+                if (!link) return;
+                e.preventDefault();
+                const input = document.getElementById("ticket_code");
+                const form = document.querySelector("#tracking-section form");
+                input.value = link.dataset.ref;
+                form.requestSubmit();
+            });
+
+            // Fix map tiles not rendering inside animated/hidden containers
+            setTimeout(() => map.invalidateSize(), 300);
+            setTimeout(() => map.invalidateSize(), 1200);
         });
     </script>
 
@@ -890,7 +1085,7 @@
         });
     </script>
 
-    <!-- TICKET TRACKER: live lookup against /track/{reference} -->
+    <!-- TICKET TRACKER: lookup (GET). In demo mode the form action is /demo/track, so this reads the session array -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const form = document.querySelector('#tracking-section form');
@@ -898,6 +1093,8 @@
             const result = document.getElementById('trackResult');
             if (!form || !empty || !result) return;
 
+            // ORIGINAL (database): form.action was {{ url('/track') }}, so this called /track/{reference}
+            // DEMO: form.action is now {{ url('/demo/track') }}, so this calls /demo/track/{reference}
             const TRACK_URL = form.action;
             const STATUSES = {
                 pending:     { label: 'Pending Dispatch', badge: 'bg-secondary',         progress: 25 },
@@ -955,6 +1152,14 @@
                     btn.innerHTML = label;
                 }
             });
+
+            // Coming from the Report page success link (/?code=CVC-2026-004): fill and search automatically.
+            // Delayed so it runs after the intro doors have opened.
+            const presetCode = new URLSearchParams(window.location.search).get('code');
+            if (presetCode) {
+                document.getElementById('ticket_code').value = presetCode.trim();
+                setTimeout(() => form.requestSubmit(), 2300);
+            }
         });
     </script>
 
@@ -979,9 +1184,7 @@
             setTimeout(open, 1700);
 
             // Clicking the doors skips the wait
-            intro.addEventListener('click', open, {
-                once: true
-            });
+            intro.addEventListener('click', open, { once: true });
         })();
     </script>
 </body>

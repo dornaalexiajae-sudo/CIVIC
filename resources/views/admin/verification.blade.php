@@ -5,9 +5,9 @@
 @section('page-subtitle', 'Review submitted field work photos to mark incidents as resolved.')
 
 @section('header-actions')
-<button class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+<a href="{{ route('admin.verification') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
     <i class="bi bi-arrow-clockwise me-1"></i> Refresh
-</button>
+</a>
 @endsection
 
 @section('content')
@@ -25,9 +25,10 @@
     </div>
 
     <div class="row g-3">
-        @forelse($verificationQueue ?? [] as $item)
+        @forelse ($verificationQueue ?? [] as $item)
         <div class="col-lg-6">
             <div class="verification-card p-3">
+
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-1">
@@ -38,13 +39,21 @@
                         <small class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ $item->location }}</small>
                     </div>
                 </div>
+
                 <hr class="my-2 border-secondary opacity-25">
+
                 <div class="d-flex gap-3 align-items-center my-3">
                     <div class="thumb-container"
-                        onclick="openPhotoModal(@js($item->reference), @js($item->title), @js($item->photo_url), @js($item->field_note))">
+                         data-reference="{{ $item->reference }}"
+                         data-title="{{ $item->title }}"
+                         data-photo="{{ $item->photo_url }}"
+                         data-note="{{ $item->field_note }}">
                         <img src="{{ $item->photo_url }}" alt="Proof Photo">
-                        <div class="thumb-overlay"><span class="small fw-semibold"><i class="bi bi-arrows-angle-expand me-1"></i>Inspect</span></div>
+                        <div class="thumb-overlay">
+                            <span class="small fw-semibold"><i class="bi bi-arrows-angle-expand me-1"></i>Inspect</span>
+                        </div>
                     </div>
+
                     <div class="flex-grow-1">
                         <span class="d-block text-uppercase text-muted fw-bold mb-1" style="font-size: 0.725rem; letter-spacing: 0.5px;">Technician Field Log</span>
                         <div class="p-2 rounded bg-light border mb-2 text-dark" style="font-size: 0.875rem;">"{{ $item->field_note }}"</div>
@@ -54,22 +63,27 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="row g-2 pt-1">
                     <div class="col-9">
                         <form method="POST" action="{{ route('admin.proofs.approve', $item->id) }}">
                             @csrf
-                            <button type="submit" class="btn btn-brand btn-sm w-100 py-2"><i class="bi bi-check-circle-fill me-1"></i> Approve Photo &amp; Close Ticket</button>
+                            <button type="submit" class="btn btn-brand btn-sm w-100 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i> Approve Photo &amp; Close Ticket
+                            </button>
                         </form>
                     </div>
                     <div class="col-3">
-                        <form method="POST" action="{{ route('admin.proofs.reject', $item->id) }}"
-                            onsubmit="const n = prompt('Reason for rejection (shown to the technician):'); if (n === null || !n.trim()) return false; this.review_note.value = n;">
+                        <form method="POST" action="{{ route('admin.proofs.reject', $item->id) }}" class="js-reject-form">
                             @csrf
-                            <input type="hidden" name="review_note">
-                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2"><i class="bi bi-x-circle me-1"></i> Reject</button>
+                            <input type="hidden" name="review_note" value="">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2">
+                                <i class="bi bi-x-circle me-1"></i> Reject
+                            </button>
                         </form>
                     </div>
                 </div>
+
             </div>
         </div>
         @empty
@@ -111,26 +125,44 @@
 
 @section('scripts')
 <script>
-    function openPhotoModal(id, title, imageUrl, note) {
-        document.getElementById('modalIncidentId').innerText = id;
-        document.getElementById('modalIncidentTitle').innerText = title;
-        document.getElementById('modalImage').src = imageUrl;
-        document.getElementById('modalFieldNote').innerText = `"${note}"`;
+    document.addEventListener('DOMContentLoaded', function () {
 
-        const photoModal = new bootstrap.Modal(document.getElementById('photoModal'));
-        photoModal.show();
-    }
+        // Photo inspection modal: reads values from data-* attributes on the thumbnail
+        var modalEl = document.getElementById('photoModal');
+        var photoModal = new bootstrap.Modal(modalEl);
 
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.thumb-container').forEach((thumb) => {
+        function openPhotoModal(thumb) {
+            document.getElementById('modalIncidentId').textContent = thumb.dataset.reference;
+            document.getElementById('modalIncidentTitle').textContent = thumb.dataset.title;
+            document.getElementById('modalImage').src = thumb.dataset.photo;
+            document.getElementById('modalFieldNote').textContent = '"' + thumb.dataset.note + '"';
+            photoModal.show();
+        }
+
+        document.querySelectorAll('.thumb-container').forEach(function (thumb) {
             thumb.tabIndex = 0;
             thumb.setAttribute('role', 'button');
             thumb.setAttribute('aria-label', 'Inspect field proof photo');
-            thumb.addEventListener('keydown', (event) => {
+            thumb.addEventListener('click', function () {
+                openPhotoModal(thumb);
+            });
+            thumb.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    thumb.click();
+                    openPhotoModal(thumb);
                 }
+            });
+        });
+
+        // Reject: ask for a reason, then submit it with the form
+        document.querySelectorAll('.js-reject-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                var note = window.prompt('Reason for rejection (shown to the technician):');
+                if (note === null || note.trim() === '') {
+                    event.preventDefault();
+                    return;
+                }
+                form.querySelector('input[name="review_note"]').value = note.trim();
             });
         });
     });

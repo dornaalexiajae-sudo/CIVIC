@@ -2,33 +2,26 @@
 
 namespace App\Models;
 
+use App\Support\PhotoStore;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Report extends Model
 {
-    public const UNITS = [
-        'Electrical Crew A',
-        'Electrical Crew B',
-        'Road Repair Team',
-        'Drainage & Flood Unit',
-        'Forestry Response Unit',
+    public const CATEGORIES = [
+        'streetlight' => 'Broken streetlight',
+        'drainage'    => 'Clogged or damaged drainage',
+        'road'        => 'Uneven or damaged road / pothole',
+        'tree'        => 'Fallen or hazardous tree',
+        'calamity'    => 'Storm, flood, or landslide damage',
+        'other'       => 'Other hazard or concern',
     ];
 
-    public const CATEGORIES = [
-    'streetlight' => 'Streetlight',
-    'drainage'    => 'Drainage / Flood',
-    'road'        => 'Road Damage / Pothole',
-    'tree'        => 'Fallen Trees',
-    'calamity'    => 'Storm / Flood / Landslide',
-    'other'       => 'Other',
-];
+    public const STATUSES = ['pending', 'in_review', 'in_progress', 'resolved', 'rejected'];
 
     protected $fillable = [
-        'reference_code',
         'category',
         'status',
-        'assigned_unit',
-        'dispatched_at',
         'latitude',
         'longitude',
         'barangay',
@@ -37,31 +30,44 @@ class Report extends Model
         'asset_tag',
         'description',
         'photo_path',
+        'assigned_unit',
+        'after_photo_path',
         'reporter_name',
         'reporter_phone',
-        'admin_notes',
-        'resolved_at',
         'submitted_ip',
-        'created_at',
-        'updated_at',
+        'resolved_at',
     ];
 
     protected $casts = [
-        'latitude'      => 'float',
-        'longitude'     => 'float',
-        'resolved_at'   => 'datetime',
-        'dispatched_at' => 'datetime',
+        'latitude'    => 'float',
+        'longitude'   => 'float',
+        'resolved_at' => 'datetime',
     ];
 
     protected static function booted(): void
     {
         static::creating(function (Report $report) {
-            if (empty($report->reference_code)) {
-                do {
-                    $code = sprintf('CVC-%s-%04d', now()->year, random_int(0, 9999));
-                } while (static::where('reference_code', $code)->exists());
+            $report->status ??= 'pending';
+            do {
+                $code = 'CP-' . strtoupper(Str::random(8));
+            } while (static::where('reference_code', $code)->exists());
+            $report->reference_code = $code;
+        });
+        static::created(function (Report $report) {
+            $report->updates()->create([
+                'title'  => 'Report received',
+                'note'   => 'Your report was logged and is waiting for review.',
+                'status' => 'pending',
+            ]);
+        });
 
-                $report->reference_code = $code;
+        // Stamp the resolved date automatically when staff mark a report resolved.
+        static::saving(function (Report $report) {
+            if ($report->status === 'resolved' && !$report->resolved_at) {
+                $report->resolved_at = now();
+            }
+            if ($report->status !== 'resolved') {
+                $report->resolved_at = null;
             }
         });
     }
@@ -70,14 +76,22 @@ class Report extends Model
     {
         return $this->hasMany(ReportUpdate::class);
     }
-    public function workOrders()
-    {
-        return $this->hasMany(WorkOrder::class);
-    }
 
     public function getCategoryLabelAttribute(): string
     {
-     return self::CATEGORIES[$this->category] ?? ucfirst($this->category);
+        return self::CATEGORIES[$this->category] ?? 'Other';
+    }
+
+    /** Public URL of the resident's report photo ("before"), or null. NEW */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        return PhotoStore::url($this->photo_path);
+    }
+
+    /** Public URL of the staff proof-of-repair photo ("after"), or null. NEW */
+    public function getAfterPhotoUrlAttribute(): ?string
+    {
+        return PhotoStore::url($this->after_photo_path);
     }
 
     public function getStatusLabelAttribute(): string

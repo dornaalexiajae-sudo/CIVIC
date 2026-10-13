@@ -68,6 +68,7 @@ class WorkOrder extends Model
 
         $workOrder->update([
             'review_status' => 'rejected',
+            'status'        => 'in_progress',
             'review_note'   => $data['review_note'],
         ]);
 

@@ -4,11 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#10251d">
     <title>Report an Issue | CivicPatrol Panabo City</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
@@ -1184,6 +1186,66 @@
                 flex: 1
             }
         }
+
+        .field-error {
+            margin-top: 6px;
+            color: #d84d4d;
+            font-size: .75rem;
+            font-weight: 600
+        }
+
+        .form-control.is-invalid,
+        .form-select.is-invalid {
+            border-color: #d84d4d;
+            background-image: none;
+            padding-right: .75rem
+        }
+
+        .upload-zone.is-invalid {
+            border-color: #d84d4d;
+            background: #fff6f6
+        }
+
+        /* ---------- DEMO: session reports card ---------- */
+        .demo-list {
+            display: grid;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            max-height: 260px;
+            overflow-y: auto
+        }
+
+        .demo-list li {
+            padding: 10px 12px;
+            background: #f7faf6;
+            border: 1px solid #e8eee7;
+            border-radius: 10px;
+            font-size: .75rem;
+            line-height: 1.45
+        }
+
+        .demo-list li strong {
+            display: block;
+            color: var(--forest);
+            font-size: .78rem
+        }
+
+        .demo-list li span {
+            color: var(--muted)
+        }
+
+        .demo-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 7px;
+            color: #7a6514;
+            background: #fff5d6;
+            border-radius: 20px;
+            font-size: .65rem;
+            font-weight: 700
+        }
     </style>
 </head>
 
@@ -1195,16 +1257,20 @@
         <div class="container position-relative" style="z-index:1">
             <div class="eyebrow"><span class="eyebrow-dot"></span> CivicPatrol · Panabo City</div>
             <h1>Help make our streets<br class="d-none d-sm-block"> safer for everyone.</h1>
-            <p>Report a public hazard or damaged infrastructure. Your report helps city teams find the issue and respond faster.</p>
+            <p>Report a public hazard or damaged infrastructure. Your report helps city teams find the issue and respond
+                faster.</p>
         </div>
     </header>
 
     <main class="page-wrap">
         <div class="container">
             <div class="progress-shell" aria-label="Report progress">
-                <div class="progress-step active"><span class="step-circle">1</span><span class="step-label">Report details</span></div>
-                <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Your contact</span></div>
-                <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review &amp; send</span></div>
+                <div class="progress-step active"><span class="step-circle">1</span><span class="step-label">Report
+                        details</span></div>
+                <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Your
+                        contact</span></div>
+                <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review &amp;
+                        send</span></div>
             </div>
 
             <div class="success-message" id="successMessage" role="status" aria-live="polite">
@@ -1226,7 +1292,14 @@
                         <div class="required-note"><b>*</b> Required fields</div>
                     </div>
 
+                    {{-- ORIGINAL (database-connected) form tag - commented out, kept for later use:
                     <form class="form-body" id="reportForm" action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data" novalidate data-bounds="{{ json_encode(config('panabo.bounds')) }}">
+                    --}}
+
+                    {{-- DEMO: posts to the session-array route instead of the database --}}
+                    <form class="form-body" id="reportForm" action="{{ route('demo.reports.store') }}" method="POST"
+                        enctype="multipart/form-data" novalidate
+                        data-bounds="{{ json_encode(config('panabo.bounds')) }}">
                         @csrf
                         <div class="wizard-panel is-entering" data-wizard-panel="1">
                             <div class="form-section">
@@ -1236,7 +1309,8 @@
                                         <p>Choose the category that best describes the issue.</p>
                                     </div>
                                 </div>
-                                <label for="hazardCategory" class="form-label">Hazard category <span class="req">*</span></label>
+                                <label for="hazardCategory" class="form-label">Hazard category <span
+                                        class="req">*</span></label>
                                 <select class="form-select" id="hazardCategory" name="category" required>
                                     <option value="" selected disabled>Select a hazard type</option>
                                     <option value="streetlight">Broken streetlight</option>
@@ -1246,7 +1320,8 @@
                                     <option value="calamity">Storm, flood, or landslide damage</option>
                                     <option value="other">Other hazard or concern</option>
                                 </select>
-                                <div class="hint">For urgent emergencies, contact the city hotline rather than waiting for an online report.</div>
+                                <div class="hint">For urgent emergencies, contact the city hotline rather than waiting
+                                    for an online report.</div>
                             </div>
 
                             <div class="form-section">
@@ -1258,37 +1333,52 @@
                                 </div>
                                 <div class="location-panel">
                                     <div class="location-actions">
-                                        <div class="location-copy"><span class="location-icon"><i class="bi bi-geo-alt-fill"></i></span><span><strong>Set the hazard location</strong><small id="locationStatus">Tap the map or drag the pin to set the exact spot.</small></span></div>
-                                        <button class="btn-detect" type="button" id="detectLocation"><i class="bi bi-crosshair me-1"></i> Use my location</button>
+                                        <div class="location-copy"><span class="location-icon"><i
+                                                    class="bi bi-geo-alt-fill"></i></span><span><strong>Set the hazard
+                                                    location</strong><small id="locationStatus">Tap the map or drag the
+                                                    pin to set the exact spot.</small></span></div>
+                                        <button class="btn-detect" type="button" id="detectLocation"><i
+                                                class="bi bi-crosshair me-1"></i> Use my location</button>
                                     </div>
-                                    <div id="pickerMap" class="picker-map" role="application" aria-label="Map of Panabo City. Tap the map or drag the pin to set the hazard location."></div>
-                                    <div class="coords-row"><span><i class="bi bi-pin-map me-1"></i>Coordinates</span><span class="coords-value" id="coordinates">7.3061, 125.6836</span></div>
+                                    <div id="pickerMap" class="picker-map" role="application"
+                                        aria-label="Map of Panabo City. Tap the map or drag the pin to set the hazard location.">
+                                    </div>
+                                    <div class="coords-row"><span><i
+                                                class="bi bi-pin-map me-1"></i>Coordinates</span><span
+                                            class="coords-value" id="coordinates">7.3061, 125.6836</span></div>
                                 </div>
                                 <input type="hidden" name="latitude" id="latitude" value="7.3061">
                                 <input type="hidden" name="longitude" id="longitude" value="125.6836">
 
                                 <div class="row g-3 mt-1">
                                     <div class="col-12">
-                                        <label for="barangay" class="form-label">Barangay <span class="text-muted fw-normal">(optional)</span></label>
+                                        <label for="barangay" class="form-label">Barangay <span
+                                                class="text-muted fw-normal">(optional)</span></label>
                                         <select class="form-select" id="barangay" name="barangay">
                                             <option value="" selected>Not sure / skip</option>
-                                            @foreach (collect(config('barangays'))->filter(fn ($b) => is_string($b))->sort()->values() as $name)
-                                            <option value="{{ $name }}">{{ $name }}</option>
+                                            @foreach (collect(config('barangays'))->filter(fn($b) => is_string($b))->sort()->values() as $name)
+                                                <option value="{{ $name }}">{{ $name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="col-md-7">
-                                        <label for="locationDetails" class="form-label">Location details <span class="text-muted fw-normal">(optional)</span></label>
-                                        <input type="text" class="form-control" id="locationDetails" name="location_details" placeholder="Street, barangay, purok, or nearby area">
+                                        <label for="locationDetails" class="form-label">Location details <span
+                                                class="text-muted fw-normal">(optional)</span></label>
+                                        <input type="text" class="form-control" id="locationDetails"
+                                            name="location_details" maxlength="255"
+                                            placeholder="Street, barangay, purok, or nearby area">
                                         <div class="hint">Use this if the map pin is not exact.</div>
                                     </div>
                                     <div class="col-md-5">
-                                        <label for="landmark" class="form-label">Landmark <span class="text-muted fw-normal">(optional)</span></label>
-                                        <input type="text" class="form-control" id="landmark" name="landmark" placeholder="e.g., near Panabo Public Market">
+                                        <label for="landmark" class="form-label">Landmark <span
+                                                class="text-muted fw-normal">(optional)</span></label>
+                                        <input type="text" class="form-control" id="landmark" name="landmark"
+                                            maxlength="150" placeholder="e.g., near Panabo Public Market">
                                     </div>
                                 </div>
 
-                                <div class="hint mt-2">Location is approximate until you grant permission to use GPS. Reports are only accepted inside Panabo City.</div>
+                                <div class="hint mt-2">Location is approximate until you grant permission to use GPS.
+                                    Reports are only accepted inside Panabo City.</div>
                             </div>
 
                             <div class="form-section">
@@ -1299,32 +1389,43 @@
                                     </div>
                                 </div>
                                 <div class="mb-3" id="assetField" hidden>
-                                    <label for="assetTag" class="form-label">Pole ID / asset tag <span class="text-muted fw-normal">(optional)</span></label>
-                                    <input type="text" class="form-control" id="assetTag" name="asset_tag" placeholder="For example, P-402">
+                                    <label for="assetTag" class="form-label">Pole ID / asset tag <span
+                                            class="text-muted fw-normal">(optional)</span></label>
+                                    <input type="text" class="form-control" id="assetTag" name="asset_tag"
+                                        maxlength="30" placeholder="For example, P-402">
                                 </div>
                                 <div class="mb-3">
-                                    <label for="description" class="form-label">Describe the issue <span class="req">*</span></label>
-                                    <textarea class="form-control" id="description" name="description" rows="4" placeholder="What is damaged, when did you notice it, and is it creating an immediate danger?" required></textarea>
+                                    <label for="description" class="form-label">Describe the issue <span
+                                            class="req">*</span></label>
+                                    <textarea class="form-control" id="description" name="description" rows="4" minlength="10" maxlength="1000"
+                                        placeholder="What is damaged, when did you notice it, and is it creating an immediate danger?" required></textarea>
+
                                 </div>
                                 <div>
-                                    <label for="proofPhoto" class="form-label">Photo evidence <span class="req">*</span></label>
+                                    <label for="proofPhoto" class="form-label">Photo evidence <span
+                                            class="req">*</span></label>
                                     <label class="upload-zone" id="uploadZone" for="proofPhoto">
                                         <span class="upload-icon"><i class="bi bi-camera-fill"></i></span>
                                         <strong><span>Choose a photo</span> or drag it here</strong>
                                         <small>JPG, PNG, or WEBP · Up to 10 MB</small>
-                                        <input class="upload-input" type="file" id="proofPhoto" name="photo" accept="image/jpeg,image/png,image/webp" required>
+                                        <input class="upload-input" type="file" id="proofPhoto" name="photo"
+                                            accept="image/jpeg,image/png,image/webp" required>
                                     </label>
                                     <div class="photo-preview" id="photoPreview">
                                         <img class="photo-thumb" id="photoThumb" alt="Selected hazard photo preview">
-                                        <div class="photo-meta"><strong id="photoName"></strong><small id="photoSize"></small></div>
-                                        <button class="remove-photo" id="removePhoto" type="button" aria-label="Remove selected photo"><i class="bi bi-trash3"></i> Remove</button>
+                                        <div class="photo-meta"><strong id="photoName"></strong><small
+                                                id="photoSize"></small></div>
+                                        <button class="remove-photo" id="removePhoto" type="button"
+                                            aria-label="Remove selected photo"><i class="bi bi-trash3"></i>
+                                            Remove</button>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="wizard-controls">
                                 <span class="hint mb-0">Step 1 of 3 · Report details</span>
-                                <button class="submit-btn" type="button" data-wizard-next>Continue <i class="bi bi-arrow-right ms-2"></i></button>
+                                <button class="submit-btn" type="button" data-wizard-next>Continue <i
+                                        class="bi bi-arrow-right ms-2"></i></button>
                             </div>
                         </div>
 
@@ -1332,26 +1433,40 @@
                             <div class="form-section">
                                 <div class="section-heading"><span class="section-number">4</span>
                                     <div>
-                                        <h3>How can we reach you? <span class="text-muted fw-normal" style="font-size:.8rem">(Optional)</span></h3>
-                                        <p>Leave blank to report anonymously. We'll use these details only for report follow-up.</p>
+                                        <h3>How can we reach you? <span class="text-muted fw-normal"
+                                                style="font-size:.8rem">(Optional)</span></h3>
+                                        <p>Leave blank to report anonymously. We'll use these details only for report
+                                            follow-up.</p>
                                     </div>
                                 </div>
                                 <div class="contact-grid">
-                                    <div><label for="fullName" class="form-label">Full name <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="text" id="fullName" name="full_name" autocomplete="name" placeholder="Your name"></div>
-                                    <div><label for="phone" class="form-label">Mobile number <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+63 9XX XXX XXXX"></div>
+                                    <div><label for="fullName" class="form-label">Full name <span
+                                                class="text-muted fw-normal">(optional)</span></label><input
+                                            class="form-control" type="text" id="fullName" name="full_name"
+                                            maxlength="100" autocomplete="name" placeholder="Your name"></div>
+                                    <div><label for="phone" class="form-label">Mobile number <span
+                                                class="text-muted fw-normal">(optional)</span></label><input
+                                            class="form-control" type="tel" id="phone" name="phone"
+                                            maxlength="20" inputmode="tel" autocomplete="tel"
+                                            placeholder="+63 9XX XXX XXXX"></div>
                                 </div>
-                                <div class="privacy-note"><i class="bi bi-shield-lock-fill"></i><span>Your contact information is used for report updates and is not shown publicly on the hazard map.</span></div>
+                                <div class="privacy-note"><i class="bi bi-shield-lock-fill"></i><span>Your contact
+                                        information is used for report updates and is not shown publicly on the hazard
+                                        map.</span></div>
                             </div>
 
                             <div class="wizard-controls">
-                                <button class="wizard-back" type="button" data-wizard-back><i class="bi bi-arrow-left me-1"></i> Back</button>
+                                <button class="wizard-back" type="button" data-wizard-back><i
+                                        class="bi bi-arrow-left me-1"></i> Back</button>
                                 <span class="hint mb-0">Step 2 of 3 · Your contact</span>
-                                <button class="submit-btn" type="button" data-wizard-next>Review report <i class="bi bi-arrow-right ms-2"></i></button>
+                                <button class="submit-btn" type="button" data-wizard-next>Review report <i
+                                        class="bi bi-arrow-right ms-2"></i></button>
                             </div>
                         </div>
 
                         <div class="wizard-panel" data-wizard-panel="3" hidden>
-                            <div class="section-heading"><span class="section-number"><i class="bi bi-check2"></i></span>
+                            <div class="section-heading"><span class="section-number"><i
+                                        class="bi bi-check2"></i></span>
                                 <div>
                                     <h3>Review your report</h3>
                                     <p>Check the information below before sending.</p>
@@ -1368,9 +1483,11 @@
                                 <li><span>Contact</span><strong id="reviewContact">—</strong></li>
                             </ul>
                             <div class="wizard-controls">
-                                <button class="wizard-back" type="button" data-wizard-back><i class="bi bi-arrow-left me-1"></i> Back</button>
+                                <button class="wizard-back" type="button" data-wizard-back><i
+                                        class="bi bi-arrow-left me-1"></i> Back</button>
                                 <span class="hint mb-0">Step 3 of 3 · Review &amp; send</span>
-                                <button class="submit-btn" type="submit">Submit report <i class="bi bi-check2 ms-2"></i></button>
+                                <button class="submit-btn" type="submit">Submit report <i
+                                        class="bi bi-check2 ms-2"></i></button>
                             </div>
                         </div>
                     </form>
@@ -1381,20 +1498,48 @@
                         <span class="tip-icon"><i class="bi bi-lightbulb-fill"></i></span>
                         <h3>Tips for a useful report</h3>
                         <ul class="help-list">
-                            <li><i class="bi bi-check-circle-fill"></i><span>Choose the closest matching hazard category.</span></li>
-                            <li><i class="bi bi-check-circle-fill"></i><span>Include a nearby landmark or street name in your description.</span></li>
-                            <li><i class="bi bi-check-circle-fill"></i><span>Take a clear photo from a safe distance.</span></li>
+                            <li><i class="bi bi-check-circle-fill"></i><span>Choose the closest matching hazard
+                                    category.</span></li>
+                            <li><i class="bi bi-check-circle-fill"></i><span>Include a nearby landmark or street name
+                                    in your description.</span></li>
+                            <li><i class="bi bi-check-circle-fill"></i><span>Take a clear photo from a safe
+                                    distance.</span></li>
                         </ul>
                     </section>
                     <section class="side-card">
                         <h3>What happens next?</h3>
-                        <p>Your report is reviewed by the appropriate city team. You can use your reference code to follow updates after submission.</p>
-                        <div class="mt-3"><a href="{{ route('track.page') }}" class="small fw-bold" style="color:var(--green)">How report tracking works <i class="bi bi-arrow-up-right ms-1"></i></a></div>
+                        <p>Your report is reviewed by the appropriate city team. You can use your reference code to
+                            follow updates after submission.</p>
+                        <div class="mt-3"><a href="{{ route('track.page') }}" class="small fw-bold"
+                                style="color:var(--green)">How report tracking works <i
+                                    class="bi bi-arrow-up-right ms-1"></i></a></div>
                     </section>
+
+                    {{-- DEMO: reports saved in the session array (GET side) --}}
+                    <section class="side-card">
+                        <h3><i class="bi bi-collection me-1"></i>Reports <span class="demo-badge"></span></h3>
+                        <p id="demoEmpty" @if (count(session('civic_demo_reports', [])) > 0) style="display:none" @endif>No reports
+                            submitted yet in this session.</p>
+                        <ul class="demo-list" id="demoList">
+                            @foreach (session('civic_demo_reports', []) as $r)
+                                @if (is_array($r))
+                                    <li>
+                                        <strong>{{ $r['reference'] ?? '—' }} ·
+                                            {{ ucfirst($r['category'] ?? 'unknown') }}</strong>
+                                        <span>{{ \Illuminate\Support\Str::limit($r['description'] ?? '', 70) }}</span><br>
+                                        <span>{{ $r['status'] ?? 'Pending' }} · {{ $r['created_at'] ?? '' }}</span>
+                                    </li>
+                                @endif
+                            @endforeach
+                        </ul>
+                    </section>
+
                     <section class="side-card emergency-card">
                         <h3><i class="bi bi-telephone-outbound me-1"></i> Immediate danger?</h3>
                         <p>For urgent hazards or emergencies, call the city response hotline directly.</p>
-                        <a class="hotline" href="tel:+63846281234"><i class="bi bi-telephone-fill"></i><span><strong>(084) 628-1234</strong><small>CDRRMO Hotline</small></span></a>
+                        <a class="hotline" href="tel:+63846281234"><i
+                                class="bi bi-telephone-fill"></i><span><strong>(084) 628-1234</strong><small>CDRRMO
+                                    Hotline</small></span></a>
                     </section>
                 </aside>
             </div>
@@ -1406,17 +1551,194 @@
 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>
-        const category = document.getElementById('hazardCategory');
-        const assetField = document.getElementById('assetField');
-        category.addEventListener('change', () => {
-            assetField.hidden = category.value !== 'streetlight';
-        });
-        const PANABO = JSON.parse(document.getElementById('reportForm').dataset.bounds);
+        // ---------- Safe setup ----------
+        const reportForm = document.getElementById('reportForm');
+
+        // DEMO endpoints (session array)
+        const DEMO_POST_URL = reportForm.action; // POST -> demo.reports.store
+        const DEMO_GET_URL = "{{ route('demo.reports.index') }}"; // GET  -> demo.reports.index
+
+        /* ORIGINAL (database-connected) submit URL - commented out, kept for later use:
+        const DB_POST_URL = "{{ route('reports.store') }}";
+        */
+
+        // HTML escape helper (defined early so every function can use it)
+        const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        } [c]));
+
+        let PANABO;
+        try {
+            PANABO = JSON.parse(reportForm.dataset.bounds);
+            ['min_lat', 'max_lat', 'min_lng', 'max_lng'].forEach(k => {
+                if (!Number.isFinite(Number(PANABO[k]))) throw new Error('bad bounds');
+                PANABO[k] = Number(PANABO[k]);
+            });
+        } catch (e) {
+            // Fallback so the page still works if the config is missing or malformed.
+            PANABO = {
+                min_lat: 7.20,
+                max_lat: 7.42,
+                min_lng: 125.55,
+                max_lng: 125.80
+            };
+        }
+
         const inPanabo = (lat, lng) =>
+            Number.isFinite(lat) && Number.isFinite(lng) &&
             lat >= PANABO.min_lat && lat <= PANABO.max_lat &&
             lng >= PANABO.min_lng && lng <= PANABO.max_lng;
+
+        const category = document.getElementById('hazardCategory');
+        const assetField = document.getElementById('assetField');
+        const assetTagInput = document.getElementById('assetTag');
+        category.addEventListener('change', () => {
+            assetField.hidden = category.value !== 'streetlight';
+            if (assetField.hidden) {
+                assetTagInput.value = '';
+                clearFieldError(assetTagInput);
+            }
+            clearFieldError(category);
+        });
+
+        // ---------- Validation rules ----------
+        const ALLOWED_CATEGORIES = [...category.options].map(o => o.value).filter(Boolean);
+        const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+        const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+        const NAME_RE = /^[\p{L}][\p{L}\p{M}\s.'-]*$/u;
+        const PH_MOBILE_RE = /^(?:\+639|639|09)\d{9}$/;
+        const ASSET_RE = /^[A-Za-z0-9][A-Za-z0-9\-_/ ]{0,29}$/;
+        const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+
+        function errorElFor(field) {
+            const host = field.id === 'proofPhoto' ? document.getElementById('uploadZone') : field;
+            let el = host.parentElement.querySelector(`.field-error[data-for="${field.id}"]`);
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'field-error';
+                el.dataset.for = field.id;
+                el.setAttribute('role', 'alert');
+                const anchor = field.id === 'proofPhoto' ? document.getElementById('photoPreview') : field;
+                anchor.insertAdjacentElement('afterend', el);
+            }
+            return el;
+        }
+
+        function showFieldError(field, message) {
+            const el = errorElFor(field);
+            el.textContent = message;
+            (field.id === 'proofPhoto' ? document.getElementById('uploadZone') : field).classList.add('is-invalid');
+            field.setAttribute('aria-invalid', 'true');
+        }
+
+        function clearFieldError(field) {
+            const el = field.parentElement.querySelector(`.field-error[data-for="${field.id}"]`) ||
+                document.querySelector(`.field-error[data-for="${field.id}"]`);
+            if (el) el.textContent = '';
+            (field.id === 'proofPhoto' ? document.getElementById('uploadZone') : field).classList.remove('is-invalid');
+            field.removeAttribute('aria-invalid');
+        }
+
+        // Each validator returns an error message, or '' when the value is valid.
+        const validators = {
+            hazardCategory(f) {
+                if (!f.value) return 'Please select a hazard category.';
+                if (!ALLOWED_CATEGORIES.includes(f.value)) return 'That hazard category is not valid.';
+                return '';
+            },
+            latitude() {
+                const lat = parseFloat(latInput.value),
+                    lng = parseFloat(lngInput.value);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return 'Please set the hazard location on the map.';
+                if (!inPanabo(lat, lng)) return 'The selected location is outside Panabo City.';
+                return '';
+            },
+            locationDetails(f) {
+                const v = f.value.trim();
+                if (v.length > 255) return 'Location details must be 255 characters or fewer.';
+                if (CONTROL_CHARS_RE.test(v)) return 'Location details contain invalid characters.';
+                // Demo-only: warn about places outside Panabo
+                const OUTSIDE = ['davao city', 'tagum', 'mati', 'digos', 'samal', 'igacos',
+                    'bukidnon', 'cotabato', 'agusan', 'surigao', 'compostela', 'nabunturan',
+                    'maco', 'mawab', 'lupon', 'banaybanay', 'san isidro', 'tarragona'
+                ];
+                const lower = v.toLowerCase();
+                if (OUTSIDE.some(p => lower.includes(p)))
+                    return 'That location seems to be outside Panabo City. Please report issues within Panabo City only.';
+                return '';
+            },
+            landmark(f) {
+                const v = f.value.trim();
+                if (v.length > 150) return 'Landmark must be 150 characters or fewer.';
+                if (CONTROL_CHARS_RE.test(v)) return 'Landmark contains invalid characters.';
+                return '';
+            },
+            assetTag(f) {
+                if (category.value !== 'streetlight') return '';
+                const v = f.value.trim();
+                if (!v) return '';
+                if (!ASSET_RE.test(v)) return 'Use letters, numbers, dashes or slashes only (max 30 characters).';
+                return '';
+            },
+            description(f) {
+                const v = f.value.trim();
+                if (!v) return 'Please describe the issue.';
+                if (v.length < 10) return 'Please add a little more detail (at least 10 characters).';
+                if (v.length > 1000) return 'Description must be 1000 characters or fewer.';
+                if (CONTROL_CHARS_RE.test(v)) return 'Description contains invalid characters.';
+                return '';
+            },
+            proofPhoto(f) {
+                const file = f.files && f.files[0];
+                if (!file) return 'Please attach a photo of the hazard.';
+                if (!ALLOWED_TYPES.includes(file.type)) return 'Photo must be a JPG, PNG, or WEBP image.';
+                if (file.size === 0) return 'The selected photo is empty.';
+                if (file.size > MAX_PHOTO_BYTES) return 'Photo must be 10 MB or smaller.';
+                if (photoBroken) return 'That photo could not be read. Please choose another image.';
+                return '';
+            },
+            fullName(f) {
+                const v = f.value.trim();
+                if (!v) return '';
+                if (v.length < 2) return 'Name is too short.';
+                if (v.length > 100) return 'Name must be 100 characters or fewer.';
+                if (!NAME_RE.test(v)) return 'Name can only contain letters, spaces, periods, apostrophes and dashes.';
+                return '';
+            },
+            phone(f) {
+                const v = f.value.trim();
+                if (!v) return '';
+                const compact = v.replace(/[\s\-().]/g, '');
+                if (!PH_MOBILE_RE.test(compact))
+                    return 'Enter a valid PH mobile number, e.g. 09XX XXX XXXX or +63 9XX XXX XXXX.';
+                return '';
+            }
+        };
+
+        // Returns true if valid; shows an inline message if not.
+        function validateField(field) {
+            const custom = validators[field.id];
+            if (custom) {
+                const message = custom(field);
+                if (message) {
+                    showFieldError(field, message);
+                    return false;
+                }
+            }
+            if (!field.checkValidity()) {
+                showFieldError(field, field.validationMessage || 'Please check this field.');
+                return false;
+            }
+            clearFieldError(field);
+            return true;
+        }
 
         // ---------- Interactive location picker ----------
         const DEFAULT_POS = [7.3061, 125.6836];
@@ -1424,87 +1746,146 @@
         const lngInput = document.getElementById('longitude');
         const coordsText = document.getElementById('coordinates');
         const locationStatus = document.getElementById('locationStatus');
-        const cityBounds = L.latLngBounds([PANABO.min_lat, PANABO.min_lng], [PANABO.max_lat, PANABO.max_lng]);
 
-        const pickerMap = L.map('pickerMap', {
-            center: DEFAULT_POS,
-            zoom: 15,
-            minZoom: 12,
-            maxBounds: cityBounds.pad(0.08),
-            maxBoundsViscosity: 1.0
-        });
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 19
-        }).addTo(pickerMap);
-
-        const pin = L.marker(DEFAULT_POS, {
-            draggable: true,
-            icon: L.divIcon({
-                className: 'picker-pin',
-                html: '<i class="bi bi-geo-alt-fill"></i>',
-                iconSize: [36, 40],
-                iconAnchor: [18, 38]
-            })
-        }).addTo(pickerMap);
-        let lastValid = DEFAULT_POS;
+        const mapReady = typeof L !== 'undefined';
+        let pickerMap, pin, lastValid = DEFAULT_POS;
 
         function placePin(lat, lng, message) {
+            if (!inPanabo(lat, lng)) return; // never write an invalid coordinate
             lastValid = [lat, lng];
             pin.setLatLng(lastValid);
             latInput.value = lat.toFixed(5);
             lngInput.value = lng.toFixed(5);
             coordsText.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            clearFieldError(latInput);
             if (message) locationStatus.textContent = message;
         }
 
         function resetPicker() {
-            placePin(DEFAULT_POS[0], DEFAULT_POS[1], 'Tap the map or drag the pin to set the exact spot.');
-            pickerMap.setView(DEFAULT_POS, 15);
+            if (mapReady) {
+                placePin(DEFAULT_POS[0], DEFAULT_POS[1], 'Tap the map or drag the pin to set the exact spot.');
+                pickerMap.setView(DEFAULT_POS, 15);
+            } else {
+                latInput.value = '';
+                lngInput.value = '';
+                coordsText.textContent = 'Not set';
+            }
         }
 
-        pickerMap.on('click', (e) => {
-            if (!inPanabo(e.latlng.lat, e.latlng.lng)) {
-                locationStatus.textContent = 'That spot is outside Panabo City. Reports are only accepted inside the city.';
-                return;
-            }
-            placePin(e.latlng.lat, e.latlng.lng, 'Location set. Drag the pin to adjust it.');
-        });
+        if (mapReady) {
+            const cityBounds = L.latLngBounds([PANABO.min_lat, PANABO.min_lng], [PANABO.max_lat, PANABO.max_lng]);
+            pickerMap = L.map('pickerMap', {
+                center: DEFAULT_POS,
+                zoom: 15,
+                minZoom: 12,
+                maxBounds: cityBounds.pad(0.08),
+                maxBoundsViscosity: 1.0
+            });
+            const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(pickerMap);
+            let tileErrorShown = false;
+            tiles.on('tileerror', () => {
+                if (tileErrorShown) return;
+                tileErrorShown = true;
+                locationStatus.textContent =
+                    'Some map tiles failed to load. You can still tap the map or use your location.';
+            });
 
-        pin.on('dragend', () => {
-            const p = pin.getLatLng();
-            if (!inPanabo(p.lat, p.lng)) {
-                pin.setLatLng(lastValid);
-                locationStatus.textContent = 'That spot is outside Panabo City, so the pin went back to the last valid spot.';
-                return;
-            }
-            placePin(p.lat, p.lng, 'Location set. Drag the pin to adjust it.');
-        });
+            pin = L.marker(DEFAULT_POS, {
+                draggable: true,
+                icon: L.divIcon({
+                    className: 'picker-pin',
+                    html: '<i class="bi bi-geo-alt-fill"></i>',
+                    iconSize: [36, 40],
+                    iconAnchor: [18, 38]
+                })
+            }).addTo(pickerMap);
 
+            pickerMap.on('click', (e) => {
+                if (!inPanabo(e.latlng.lat, e.latlng.lng)) {
+                    locationStatus.textContent =
+                        'That spot is outside Panabo City. Reports are only accepted inside the city.';
+                    return;
+                }
+                placePin(e.latlng.lat, e.latlng.lng, 'Location set. Drag the pin to adjust it.');
+            });
+
+            pin.on('dragend', () => {
+                const p = pin.getLatLng();
+                if (!inPanabo(p.lat, p.lng)) {
+                    pin.setLatLng(lastValid);
+                    locationStatus.textContent =
+                        'That spot is outside Panabo City, so the pin went back to the last valid spot.';
+                    return;
+                }
+                placePin(p.lat, p.lng, 'Location set. Drag the pin to adjust it.');
+            });
+
+            // Make sure tiles render correctly once layout/CSS/fonts have settled.
+            window.addEventListener('load', () => setTimeout(() => pickerMap.invalidateSize(), 150));
+            setTimeout(() => pickerMap.invalidateSize(), 300);
+        } else {
+            // Map library failed to load: keep the page working, and require GPS instead.
+            const noop = () => {};
+            pickerMap = {
+                on: noop,
+                setView: noop,
+                invalidateSize: noop
+            };
+            pin = {
+                on: noop,
+                setLatLng: noop,
+                getLatLng: () => ({
+                    lat: DEFAULT_POS[0],
+                    lng: DEFAULT_POS[1]
+                })
+            };
+            latInput.value = '';
+            lngInput.value = '';
+            coordsText.textContent = 'Not set';
+            locationStatus.textContent = 'The map could not be loaded. Use "Use my location" or refresh the page.';
+        }
         const locationButton = document.getElementById('detectLocation');
         locationButton.addEventListener('click', () => {
             if (!navigator.geolocation) {
-                locationStatus.textContent = 'GPS is not available in this browser. Tap the map to set the location.';
+                locationStatus.textContent =
+                    'GPS is not available in this browser. Tap the map to set the location.';
                 return;
             }
             locationButton.disabled = true;
-            locationButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Finding location…';
+            locationButton.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Finding location…';
             navigator.geolocation.getCurrentPosition((position) => {
                 const {
                     latitude,
                     longitude
                 } = position.coords;
                 locationButton.disabled = false;
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                    locationStatus.textContent =
+                        'Your device returned an invalid location. Tap the map to set the spot instead.';
+                    locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Try again';
+                    return;
+                }
                 if (!inPanabo(latitude, longitude)) {
-                    locationStatus.textContent = 'Your location is outside Panabo City, so it was not added. Tap the map to set the spot instead.';
+                    locationStatus.textContent =
+                        'Your location is outside Panabo City, so it was not added. Tap the map to set the spot instead.';
                     locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Try again';
                     return;
                 }
                 placePin(latitude, longitude, 'Current location added. Drag the pin if it is not exact.');
                 pickerMap.setView([latitude, longitude], 17);
                 locationButton.innerHTML = '<i class="bi bi-check2 me-1"></i> Location added';
-            }, () => {
-                locationStatus.textContent = 'Could not access GPS. Check browser permissions or tap the map to set the location.';
+            }, (err) => {
+                const reasons = {
+                    1: 'Location permission was denied. Allow it in your browser settings or tap the map.',
+                    2: 'Your position could not be determined. Tap the map to set the location.',
+                    3: 'Finding your location timed out. Try again or tap the map.'
+                };
+                locationStatus.textContent = reasons[err && err.code] ||
+                    'Could not access GPS. Check browser permissions or tap the map to set the location.';
                 locationButton.disabled = false;
                 locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Try again';
             }, {
@@ -1514,27 +1895,61 @@
             });
         });
 
+        // ---------- Photo handling ----------
         const fileInput = document.getElementById('proofPhoto');
         const zone = document.getElementById('uploadZone');
         const preview = document.getElementById('photoPreview');
-        const showPhoto = (file) => {
-            if (!file) return;
-            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-                fileInput.value = '';
-                alert('Choose a JPG, PNG, or WEBP image under 10 MB.');
-                return;
-            }
-            document.getElementById('photoName').textContent = file.name;
-            document.getElementById('photoSize').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
-            document.getElementById('photoThumb').src = URL.createObjectURL(file);
-            preview.classList.add('visible');
-        };
-        fileInput.addEventListener('change', () => showPhoto(fileInput.files[0]));
-        document.getElementById('removePhoto').addEventListener('click', () => {
+        const photoThumb = document.getElementById('photoThumb');
+        let photoBroken = false;
+        let currentObjectUrl = null;
+
+        const clearPhoto = () => {
             fileInput.value = '';
             preview.classList.remove('visible');
-            document.getElementById('photoThumb').removeAttribute('src');
-        });
+            photoThumb.removeAttribute('src');
+            photoThumb.onerror = null;
+            photoBroken = false;
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = null;
+            }
+        };
+
+        const showPhoto = (file) => {
+            if (!file) return;
+            photoBroken = false;
+            if (!ALLOWED_TYPES.includes(file.type)) {
+                clearPhoto();
+                showFieldError(fileInput, 'Photo must be a JPG, PNG, or WEBP image.');
+                return;
+            }
+            if (file.size === 0) {
+                clearPhoto();
+                showFieldError(fileInput, 'The selected photo is empty.');
+                return;
+            }
+            if (file.size > MAX_PHOTO_BYTES) {
+                clearPhoto();
+                showFieldError(fileInput, 'Photo must be 10 MB or smaller.');
+                return;
+            }
+            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = URL.createObjectURL(file);
+            // A corrupted or fake image fails to decode; catch that here.
+            photoThumb.onerror = () => {
+                photoBroken = true;
+                showFieldError(fileInput, 'That photo could not be read. Please choose another image.');
+                preview.classList.remove('visible');
+            };
+            photoThumb.onload = () => clearFieldError(fileInput);
+            document.getElementById('photoName').textContent = file.name;
+            document.getElementById('photoSize').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+            photoThumb.src = currentObjectUrl;
+            preview.classList.add('visible');
+        };
+
+        fileInput.addEventListener('change', () => showPhoto(fileInput.files[0]));
+        document.getElementById('removePhoto').addEventListener('click', clearPhoto);
         ['dragenter', 'dragover'].forEach(eventName => zone.addEventListener(eventName, event => {
             event.preventDefault();
             zone.classList.add('dragover');
@@ -1544,14 +1959,31 @@
             zone.classList.remove('dragover');
         }));
         zone.addEventListener('drop', event => {
-            if (event.dataTransfer.files.length) {
-                fileInput.files = event.dataTransfer.files;
-                showPhoto(fileInput.files[0]);
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || !files.length) return;
+            if (files.length > 1) {
+                showFieldError(fileInput, 'Please drop only one photo.');
+                return;
             }
+            try {
+                fileInput.files = files;
+            } catch (e) {
+                showFieldError(fileInput, 'Could not attach that file. Use the "Choose a photo" option instead.');
+                return;
+            }
+            showPhoto(fileInput.files[0]);
+        });
+
+        // ---------- Live validation: clear errors as the user fixes them ----------
+        ['hazardCategory', 'locationDetails', 'landmark', 'assetTag', 'description', 'fullName', 'phone'].forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('blur', () => validateField(el));
+            el.addEventListener('input', () => {
+                if (el.classList.contains('is-invalid')) validateField(el);
+            });
         });
 
         // Three-step wizard: validate each panel, animate transitions, then show a review.
-        const reportForm = document.getElementById('reportForm');
         const wizardPanels = [...reportForm.querySelectorAll('[data-wizard-panel]')];
         const progressSteps = [...document.querySelectorAll('.progress-step')];
         let currentStep = 1;
@@ -1614,25 +2046,47 @@
             }, 2100);
         }
 
-        function validateCurrentStep() {
-            const panel = wizardPanels.find(item => Number(item.dataset.wizardPanel) === currentStep);
-            const invalid = [...panel.querySelectorAll('input, select, textarea')]
-                .find(field => !field.checkValidity());
-            if (invalid) {
-                invalid.reportValidity();
-                invalid.focus();
+        // Validates every field in a given step. Focuses the first invalid one.
+        function validateStep(step) {
+            const panel = wizardPanels.find(item => Number(item.dataset.wizardPanel) === step);
+            if (!panel) return true;
+            const fields = [...panel.querySelectorAll('input, select, textarea')]
+                .filter(f => f.type !== 'hidden' || f.id === 'latitude')
+                .filter(f => !f.closest('[hidden]') || f === panel);
+            let firstInvalid = null;
+            fields.forEach(field => {
+                if (!validateField(field) && !firstInvalid) firstInvalid = field;
+            });
+            if (firstInvalid) {
+                const target = firstInvalid.type === 'hidden' ? document.getElementById('pickerMap') : firstInvalid;
+                if (firstInvalid.type === 'hidden') {
+                    locationStatus.textContent = validators.latitude();
+                }
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+                if (target.focus && firstInvalid.type !== 'file') target.focus({
+                    preventScroll: true
+                });
                 return false;
             }
             return true;
+        }
+
+        function validateCurrentStep() {
+            return validateStep(currentStep);
         }
 
         function updateReview() {
             const selectedCategory = category.options[category.selectedIndex];
             document.getElementById('reviewCategory').textContent = selectedCategory?.text || '—';
             document.getElementById('reviewCoordinates').textContent = document.getElementById('coordinates').textContent;
-            document.getElementById('reviewLocationDetails').textContent = document.getElementById('locationDetails').value.trim() || '—';
+            document.getElementById('reviewLocationDetails').textContent = document.getElementById('locationDetails').value
+                .trim() || '—';
             document.getElementById('reviewLandmark').textContent = document.getElementById('landmark').value.trim() || '—';
-            document.getElementById('reviewDescription').textContent = document.getElementById('description').value.trim() || '—';
+            document.getElementById('reviewDescription').textContent = document.getElementById('description').value
+                .trim() || '—';
             document.getElementById('reviewPhoto').textContent = fileInput.files[0]?.name || '—';
             document.getElementById('reviewBarangay').textContent = document.getElementById('barangay').value || '—';
             const name = document.getElementById('fullName').value.trim();
@@ -1660,13 +2114,50 @@
             });
         });
 
+        // ---------- DEMO: session reports list (GET) ----------
+        const demoList = document.getElementById('demoList');
+        const demoEmpty = document.getElementById('demoEmpty');
+
+        function demoItemHtml(r) {
+            const desc = String(r.description || '');
+            const short = desc.length > 70 ? desc.slice(0, 70) + '…' : desc;
+            const cat = String(r.category || 'unknown');
+            return `<li>
+        <strong>${escapeHtml(r.reference || '—')} · ${escapeHtml(cat.charAt(0).toUpperCase() + cat.slice(1))}</strong>
+        <span>${escapeHtml(short)}</span><br>
+        <span>${escapeHtml(r.status || 'Pending')} · ${escapeHtml(r.created_at || '')}</span>
+    </li>`;
+        }
+
+        // GET the full array from the session and re-render the demo card.
+        async function loadDemoReports() {
+            try {
+                const res = await fetch(DEMO_GET_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+                if (!res.ok) return;
+                const reports = await res.json();
+                if (!Array.isArray(reports)) return;
+                demoList.innerHTML = reports.map(demoItemHtml).join('');
+                demoEmpty.style.display = reports.length ? 'none' : '';
+            } catch (e) {
+                /* demo card is optional; ignore */
+            }
+        }
+
+        // ---------- Submit ----------
         const successBox = document.getElementById('successMessage');
         const errorBox = document.getElementById('errorMessage');
 
         function showErrors(messages) {
+            const list = (messages && messages.length ? messages : ['Something went wrong. Please try again.']);
             errorBox.innerHTML = '<ul class="mb-0 ps-3">' +
-                messages.map(m => `<li>${m.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</li>`).join('') +
-                '</ul>';
+                list.map(m => `<li>${escapeHtml(m)}</li>`).join('') + '</ul>';
             errorBox.classList.remove('d-none');
             errorBox.scrollIntoView({
                 behavior: 'smooth',
@@ -1674,20 +2165,82 @@
             });
         }
 
+        // Maps server-side (422) field errors onto the matching inputs where possible.
+        const SERVER_FIELD_MAP = {
+            category: 'hazardCategory',
+            latitude: 'latitude',
+            longitude: 'latitude',
+            barangay: 'barangay',
+            location_details: 'locationDetails',
+            landmark: 'landmark',
+            asset_tag: 'assetTag',
+            description: 'description',
+            photo: 'proofPhoto',
+            full_name: 'fullName',
+            phone: 'phone'
+        };
+
+        function applyServerErrors(errors) {
+            Object.entries(errors || {}).forEach(([key, msgs]) => {
+                const id = SERVER_FIELD_MAP[key];
+                const el = id && document.getElementById(id);
+                if (el && el.type !== 'hidden') showFieldError(el, [].concat(msgs)[0]);
+            });
+        }
+
+        let isSubmitting = false;
+
         reportForm.addEventListener('submit', async event => {
             event.preventDefault();
-            if (currentStep !== 3 || !validateCurrentStep()) return;
+            if (isSubmitting) return;
+
+            // Re-validate every step so nothing invalid slips through (e.g. edited hidden fields).
+            for (let step = 1; step <= wizardPanels.length; step++) {
+                const panel = wizardPanels.find(item => Number(item.dataset.wizardPanel) === step);
+                const wasHidden = panel.hidden;
+                if (wasHidden) panel.hidden = false;
+                const ok = validateStep(step);
+                if (wasHidden) panel.hidden = true;
+                if (!ok) {
+                    if (step !== currentStep) renderStep(step);
+                    showErrors(['Please fix the highlighted fields before submitting.']);
+                    return;
+                }
+            }
+
+            if (!navigator.onLine) {
+                showErrors(['You appear to be offline. Check your connection and try again.']);
+                return;
+            }
 
             const submitBtn = reportForm.querySelector('button[type="submit"]');
             const originalLabel = submitBtn.innerHTML;
+            isSubmitting = true;
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Sending…';
+            submitBtn.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Sending…';
             errorBox.classList.add('d-none');
 
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 30000);
+
             try {
-                const response = await fetch(reportForm.action, {
+                const formData = new FormData(reportForm);
+                // Send trimmed text values.
+                ['location_details', 'landmark', 'asset_tag', 'description', 'full_name', 'phone'].forEach(
+                    k => {
+                        const v = formData.get(k);
+                        if (typeof v === 'string') formData.set(k, v.trim());
+                    });
+                if (category.value !== 'streetlight') formData.delete('asset_tag');
+
+                // DEMO: POST goes to the session-array route (demo.reports.store)
+                // ORIGINAL (database): would use DB_POST_URL (reports.store) - commented out above.
+                const response = await fetch(DEMO_POST_URL, {
                     method: 'POST',
-                    body: new FormData(reportForm),
+                    body: formData,
+                    signal: controller.signal,
+                    credentials: 'same-origin',
                     headers: {
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
@@ -1696,7 +2249,16 @@
                 const data = await response.json().catch(() => ({}));
 
                 if (response.status === 422) {
+                    applyServerErrors(data.errors);
                     showErrors(Object.values(data.errors || {}).flat());
+                    return;
+                }
+                if (response.status === 419) {
+                    showErrors(['Your session expired. Please refresh the page and try again.']);
+                    return;
+                }
+                if (response.status === 413) {
+                    showErrors(['The photo is too large to upload. Please choose a smaller image.']);
                     return;
                 }
                 if (response.status === 429) {
@@ -1707,24 +2269,40 @@
                     showErrors([data.message || 'Something went wrong. Please try again.']);
                     return;
                 }
+                if (!data.reference) {
+                    showErrors([
+                        'Your report was received but no reference code was returned. Please contact the city office.'
+                    ]);
+                    return;
+                }
 
                 document.getElementById('referenceCode').textContent = data.reference;
                 document.getElementById('trackLink').href =
                     "{{ route('track.page') }}?code=" + encodeURIComponent(data.reference);
                 successBox.classList.add('show');
                 reportForm.reset();
-                preview.classList.remove('visible');
-                document.getElementById('photoThumb').removeAttribute('src');
+                clearPhoto();
+                reportForm.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+                reportForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
                 assetField.hidden = true;
+                locationButton.disabled = false;
                 locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Use my location';
+                resetPicker();
                 renderStep(1);
+                loadDemoReports(); // DEMO: refresh the list from the session array (GET)
                 successBox.scrollIntoView({
                     behavior: 'smooth',
                     block: 'center'
                 });
             } catch (err) {
-                showErrors(['Network error. Check your connection and try again.']);
+                if (err && err.name === 'AbortError') {
+                    showErrors(['The request took too long. Check your connection and try again.']);
+                } else {
+                    showErrors(['Network error. Check your connection and try again.']);
+                }
             } finally {
+                clearTimeout(timeout);
+                isSubmitting = false;
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalLabel;
             }

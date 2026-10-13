@@ -469,6 +469,42 @@
             color: #77847b !important
         }
 
+        /* DEMO: signed-in panel + demo credentials hint */
+        .demo-hint {
+            background: #f3f9f4;
+            border: 1px dashed #b7d9c2;
+            border-radius: 10px;
+            padding: .65rem .85rem;
+            font-size: .78rem;
+            color: #365443
+        }
+
+        .demo-hint code {
+            color: #11663a;
+            background: #e4f3ea;
+            padding: .05rem .35rem;
+            border-radius: 5px
+        }
+
+        .demo-link {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .7rem .9rem;
+            border: 1px solid #e2eae2;
+            border-radius: 10px;
+            color: #1b2a21;
+            text-decoration: none;
+            font-weight: 650;
+            transition: background-color .15s ease, border-color .15s ease
+        }
+
+        .demo-link:hover {
+            background: #f2f6f2;
+            border-color: #b7d9c2;
+            color: #11663a
+        }
+
         @keyframes loginSlideInLeft {
             from {
                 opacity: 0;
@@ -586,7 +622,8 @@
         <div class="row g-0 login-wrapper">
 
             <!-- LEFT HERO SECTION (ADMIN PORTAL ACCESS) -->
-            <div class="col-lg-7 d-none d-lg-flex hero-section text-white p-4 p-xl-5 flex-column justify-content-between">
+            <div
+                class="col-lg-7 d-none d-lg-flex hero-section text-white p-4 p-xl-5 flex-column justify-content-between">
 
                 <!-- Top Brand Line -->
                 <div class="hero-nav d-flex align-items-center justify-content-between">
@@ -607,13 +644,15 @@
                         Central Command.<br>Operations & Oversight.
                     </h1>
                     <p class="text-white-50 mx-auto fs-6 max-w-lg mb-0" style="max-width: 580px;">
-                        Manage civic reports, dispatch field repair teams, oversee asset maintenance, and analyze city-wide infrastructure performance in real-time.
+                        Manage civic reports, dispatch field repair teams, oversee asset maintenance, and analyze
+                        city-wide infrastructure performance in real-time.
                     </p>
                 </div>
 
                 <!-- Bottom Footer Tagline -->
                 <div class="w-100 text-white-50 small text-start border-top border-secondary-subtle pt-3">
-                    <i class="bi bi-shield-lock me-1 text-success"></i> Panabo City Central Administration & System Governance
+                    <i class="bi bi-shield-lock me-1 text-success"></i> Panabo City Central Administration & System
+                    Governance
                 </div>
             </div>
 
@@ -622,7 +661,8 @@
                 <div class="login-card p-4 p-sm-5">
 
                     <div class="mb-3">
-                        <a href="{{ url('/portal') }}" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 hover-green">
+                        <a href="{{ url('/portal') }}"
+                            class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 hover-green">
                             <i class="bi bi-arrow-left"></i> Back to Main Portal
                         </a>
                     </div>
@@ -645,21 +685,94 @@
 
                     <!-- Session Status Alert -->
                     @if (session('status'))
-                    <div class="alert alert-success alert-dismissible fade show small" role="alert">
-                        {{ session('status') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
+                        <div class="alert alert-success alert-dismissible fade show small" role="alert">
+                            {{ session('status') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                        </div>
                     @endif
 
                     <!-- Global Error Alert -->
                     @if ($errors->any())
-                    <div class="alert alert-danger alert-dismissible fade show small mb-4" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                        Invalid email address or password.
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
+                        <div class="alert alert-danger alert-dismissible fade show small mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            {{ $errors->first() }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                        </div>
                     @endif
 
+                    @if (session('demo_admin'))
+                        {{-- DEMO: signed-in panel (session) --}}
+                        <div class="mb-3">
+                            <p class="small text-muted mb-1">Signed in as</p>
+                            <p class="fw-bold mb-0">{{ session('demo_admin.name') }}</p>
+                            <p class="small text-muted mb-0">{{ session('demo_admin.email') }} &bull;
+                                {{ session('demo_admin.logged_in_at') }}</p>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <a href="{{ route('admin.performance') }}" class="demo-link"><i
+                                    class="bi bi-speedometer2 text-success"></i> Open the Admin Dashboard</a>
+                            <a href="{{ url('/map') }}" class="demo-link"><i
+                                    class="bi bi-geo-alt-fill text-success"></i> Open the Live Map</a>
+                            <a href="{{ url('/demo/reset') }}" class="demo-link"><i
+                                    class="bi bi-arrow-counterclockwise text-success"></i> Reset demo data</a>
+                        </div>
+
+                        <form method="POST" action="{{ route('demo.adminlogout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-secondary">Sign out</button>
+                        </form>
+                    @else
+                        {{-- DEMO: login form (session + array) --}}
+                        <form method="POST" action="{{ route('demo.adminlogin.submit') }}">
+                            @csrf
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label small fw-semibold text-secondary">Email
+                                    Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i
+                                            class="bi bi-envelope"></i></span>
+                                    <input type="email"
+                                        class="form-control border-start-0 @error('email') is-invalid @enderror"
+                                        id="email" name="email" value="{{ old('email') }}"
+                                        placeholder="admin@panabocity.gov.ph" required autofocus>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password"
+                                    class="form-label small fw-semibold text-secondary">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i
+                                            class="bi bi-key"></i></span>
+                                    <input type="password"
+                                        class="form-control border-start-0 @error('password') is-invalid @enderror"
+                                        id="password" name="password" placeholder="••••••••" required>
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                                    {{ old('remember') ? 'checked' : '' }}>
+                                <label class="form-check-label small text-secondary" for="remember">Keep me signed in
+                                    on this device</label>
+                            </div>
+
+                            <div class="demo-hint mb-3">
+                                <i class="bi bi-info-circle me-1"></i> Demo login:
+                                <code>admin@panabocity.gov.ph</code> / <code>admin123</code>
+                            </div>
+
+                            <button type="submit" class="btn btn-green w-100 mb-3 shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Admin Panel
+                            </button>
+                        </form>
+                    @endif
+
+                    {{-- ===================== ORIGINAL DATABASE LOGIN FORM (commented out, kept) =====================
                     <!-- Login Form -->
                     <form method="POST" action="{{ route('adminlogin') }}">
                         @csrf
@@ -718,6 +831,7 @@
                             <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Admin Panel
                         </button>
                     </form>
+                    ===================== END ORIGINAL DATABASE LOGIN FORM ===================== --}}
 
                     <!-- Footer Note -->
                     <div class="text-center mt-3">

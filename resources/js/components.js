@@ -1,3 +1,5 @@
+import './report-drawer.js';
+
 /* CivicPatrol UI components — vanilla JS, no dependencies.
    Load after Bootstrap on every page that uses the components. */
 (function () {
