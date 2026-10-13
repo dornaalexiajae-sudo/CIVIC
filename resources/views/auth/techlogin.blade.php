@@ -639,7 +639,7 @@
                             <i class="bi bi-person-badge-fill text-success fs-2"></i>
                         </div>
                         <h2 class="h4 fw-bold text-dark mb-1">Technician Portal</h2>
-                        <p class="text-muted small mb-0">Sign in with your Technician ID or Email.</p>
+                        <p class="text-muted small mb-0">Email .</p>
                     </div>
 
                     <!-- Session Status Alert -->
@@ -665,7 +665,7 @@
 
                         <!-- Technician ID / Email Input -->
                         <div class="mb-3">
-                            <label for="login" class="form-label small fw-semibold text-secondary">Technician ID or Email</label>
+                            <label for="login" class="form-label small fw-semibold text-secondary"> Email</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted border-end-0">
                                     <i class="bi bi-person-vcard"></i>
@@ -676,7 +676,7 @@
                                     id="login"
                                     name="login"
                                     value="{{ old('login') }}"
-                                    placeholder="TECH-2026-001 or email@domain.com"
+                                    placeholder="email@domain.com"
                                     required
                                     autofocus>
                             </div>

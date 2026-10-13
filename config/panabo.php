@@ -1,0 +1,58 @@
+<?php
+
+
+return [
+    'bounds' => [
+        'min_lat' => 7.20,
+        'max_lat' => 7.40,
+        'min_lng' => 125.55,
+        'max_lng' => 125.75,
+    ],
+    'verify_with_osm' => env('PANABO_VERIFY_OSM', true),
+    'contact_email'   => env('PANABO_CONTACT_EMAIL'),   // OpenStreetMap asks for a contact in requests
+    'boundary'        => null,                          // optional: list of [lat, lng] points tracing Panabo's border
+
+    'barangays' => [
+        'A. O. Floirendo',
+        'Buenavista',
+        'Cacao',
+        'Cagangohan',
+        'Consolacion',
+        'Dapco',
+        'Datu Abdul Dadia',
+        'Gredu (Poblacion)',
+        'J.P. Laurel',
+        'Kasilak',
+        'Katipunan',
+        'Katualan',
+        'Kauswagan',
+        'Kiotoy',
+        'Little Panay',
+        'Lower Panaga (Roxas)',
+        'Mabunao',
+        'Maduao',
+        'Malativas',
+        'Manay',
+        'Nanyo',
+        'New Malaga (Dalisay)',
+        'New Malitbog',
+        'New Pandan (Poblacion)',
+        'New Visayas',
+        'Quezon',
+        'Salvacion',
+        'San Francisco (Poblacion)',
+        'San Nicolas',
+        'San Pedro',
+        'San Roque',
+        'San Vicente',
+        'Santa Cruz',
+        'Santo Niño (Poblacion)',
+        'Sindaton',
+        'Southern Davao',
+        'Tagpore',
+        'Tibungol',
+        'Upper Licanan',
+        'Waterfall',
+    ],
+    'outside_places' => ['carmen', 'tagum', 'santo tomas'],
+];

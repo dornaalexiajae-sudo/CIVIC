@@ -29,4 +29,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+   protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'phone', 'unit'];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

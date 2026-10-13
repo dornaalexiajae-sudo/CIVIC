@@ -1,0 +1,15 @@
+public function up(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->enum('role', ['admin', 'technician', 'citizen'])->default('citizen')->after('password');
+        $table->boolean('is_active')->default(true)->after('role');
+        $table->string('phone')->nullable()->after('is_active');
+    });
+}
+
+public function down(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->dropColumn(['role', 'is_active', 'phone']);
+    });
+}

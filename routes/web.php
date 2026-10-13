@@ -3,6 +3,29 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\LocationCheckController;
+use App\Http\Controllers\MapController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\TechLoginController;
+use App\Http\Controllers\TechController;
+
+Route::get('/report', [ReportController::class, 'create'])->name('reports.create');
+
+Route::post('/report', [ReportController::class, 'store'])
+    ->middleware('throttle:report-submissions')
+    ->name('reports.store');
+
+Route::get('/track', fn() => view('track'))->name('track.page');
+
+// Accepts codes like CVC-2026-003
+Route::get('/track/{reference}', [ReportController::class, 'track'])
+    ->middleware('throttle:30,1')
+    ->where('reference', 'CVC-[0-9]{4}-[0-9]{3,}')
+    ->name('reports.track');
+Route::get('/location/check', LocationCheckController::class)
+    ->middleware('throttle:60,1')
+    ->name('location.check');
 
 Route::get('/', function () {
     return view('home');
@@ -14,12 +37,11 @@ Route::get('/about', function () {
     return view('about');
 });
 
-Route::get('/map', function () {
-    return view('map');
-});
-Route::get('/report', function () {
-    return view('report');
-});
+
+
+Route::get('/map/data', [MapController::class, 'data'])->name('map.data');
+Route::get('/map', [MapController::class, 'index'])->name('map');
+
 Route::get('/portal', function () {
     return view('portal');
 });
@@ -28,39 +50,47 @@ Route::get('/portal', function () {
 Route::get('/admin', function () {
     return redirect()->route('admin.performance');
 });
-Route::get('/tech', function () {
-    return view('tech');
-});
-Route::get('/adminlogin', function () {
-    return view('auth.adminlogin');
-})->name('adminlogin');
-Route::post('/adminlogin', function (Request $request) {
 
-    return redirect()->route('admin.performance');
+
+Route::get('/adminlogin', [AdminLoginController::class, 'show'])->name('adminlogin');
+
+Route::post('/adminlogin', [AdminLoginController::class, 'login'])
+    ->middleware('throttle:5,1');
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+    // ...your existing admin routes...
+    Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
 });
 
-Route::get('/techlogin', function () {
-    return view('auth.techlogin');
-})->name('techlogin');
-Route::post('/techlogin', function (Request $request) {
+Route::get('/techlogin', [TechLoginController::class, 'show'])->name('techlogin');
+Route::post('/techlogin', [TechLoginController::class, 'login'])->middleware('throttle:5,1');
 
-    return redirect('/tech');
+Route::prefix('tech')->name('tech.')->middleware(['auth', 'role:technician'])->group(function () {
+    Route::get('/', [TechController::class, 'index'])->name('dashboard');
+    Route::post('/jobs/{workOrder}/proof', [TechController::class, 'submitProof'])->name('proof');
+    Route::post('/jobs/{workOrder}/block', [TechController::class, 'block'])->name('block');
+    Route::post('/logout', [TechLoginController::class, 'logout'])->name('logout');
 });
+
 Route::get('/faq', function () {
     return view('faq');
 });
-
 
 // ------------------------------------------------------------
 // New multi-page admin dashboard (Performance / Trends /
 // Citizen Stream / Verification Queue)
 // ------------------------------------------------------------
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/performance', [DashboardController::class, 'performance'])->name('performance');
     Route::get('/trends', [DashboardController::class, 'trends'])->name('trends');
     Route::get('/reports', [DashboardController::class, 'reports'])->name('reports');
+    Route::post('/reports/{report}/dispatch', [DashboardController::class, 'dispatchReport'])->name('reports.dispatch');
     Route::get('/verification', [DashboardController::class, 'verification'])->name('verification');
-    Route:: get('/technicians', [DashboardController::class, 'technicians'])->name('technicians');
+    Route::post('/proofs/{workOrder}/approve', [DashboardController::class, 'approveProof'])->name('proofs.approve');
+    Route::post('/proofs/{workOrder}/reject',  [DashboardController::class, 'rejectProof'])->name('proofs.reject');
+    Route::get('/technicians', [DashboardController::class, 'technicians'])->name('technicians');
+    Route::post('/reports/{report}/verify', [DashboardController::class, 'verifyReport'])->name('reports.verify');
+    Route::post('/reports/{report}/reject', [DashboardController::class, 'rejectReport'])->name('reports.reject');
 
     Route::post('/incidents', [DashboardController::class, 'store'])->name('incidents.store');
 

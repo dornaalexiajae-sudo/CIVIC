@@ -28,11 +28,18 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    'slack' => [
+        'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
+    ],
+
+    'sms' => [
+        'enabled' => env('SMS_ENABLED', false),
+        'url'     => env('SMS_URL', 'https://api.semaphore.co/api/v4/messages'),
+        'key'     => env('SMS_API_KEY'),
+        'sender'  => env('SMS_SENDER'),
     ],
 
 ];

@@ -838,6 +838,12 @@
 
 <body class="tech-page d-flex flex-column min-vh-100">
 
+    @php
+        $user = auth()->user();
+        $urgencyClass = fn ($level) => $level === 'High' ? 'bg-danger' : ($level === 'Medium' ? 'bg-dark text-white' : 'bg-secondary');
+        $blockReasons = \App\Models\WorkOrder::BLOCK_REASONS;
+    @endphp
+
     <!-- NAVBAR -->
     <nav class="navbar navbar-dark bg-theme-black fixed-top border-bottom border-dark-subtle py-2">
         <div class="container-fluid px-3">
@@ -847,15 +853,14 @@
                 <span class="badge bg-success-subtle text-success border border-success d-none d-md-inline-block">FIELD CREW</span>
             </a>
 
-
             <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-success-subtle text-success border border-success d-none d-sm-inline-block">
-                    <i class="bi bi-wifi me-1"></i>Online (Synced)
-                </span>
-                <span class="text-white-50 small fw-semibold">Tech: TECH-2026-402</span>
-                <a href="{{ url('/portal') }}" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" title="Logout">
-                    <i class="bi bi-box-arrow-right"></i>
-                </a>
+                <span class="text-white-50 small fw-semibold">{{ $user->unit ?? $user->name }}</span>
+                <form method="POST" action="{{ route('tech.logout') }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" title="Logout" aria-label="Logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </form>
             </div>
         </div>
     </nav>
@@ -866,11 +871,13 @@
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 small">
                 <div>
                     <i class="bi bi-person-badge text-theme-green me-1"></i>
-                    <strong>WELCOME, TECH-2026-402</strong> <span class="text-white-50">(Bucket Truck Unit 03 - Lighting Repair)</span>
+                    <strong>WELCOME, {{ strtoupper($user->name) }}</strong>
+                    @if ($user->unit)
+                    <span class="text-white-50">({{ $user->unit }})</span>
+                    @endif
                 </div>
                 <div class="text-white-50">
-                    <span>Assigned Zone: <strong>Brgy. Poblacion & Brgy. San Francisco</strong></span>
-                    <span class="ms-2 text-theme-green"><i class="bi bi-geo-alt-fill me-1"></i>GPS Lock: Active</span>
+                    <span>Assigned Zone: <strong>{{ $zone->isNotEmpty() ? 'Brgy. ' . $zone->implode(' & Brgy. ') : 'No active jobs' }}</strong></span>
                 </div>
             </div>
         </div>
@@ -878,68 +885,107 @@
 
     <main class="container-fluid px-3 mb-5">
 
+        @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show small" role="alert">
+            <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        @endif
+
+        @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i> {{ $errors->first() }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        @endif
+
         <!-- 1. DAILY WORK ORDER SUMMARY -->
         <section class="row g-2 mb-3">
             <div class="col-6 col-md-3">
                 <div class="stat-box">
                     <i class="bi bi-clipboard-check stat-icon text-muted"></i>
                     <span class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Assigned</span>
-                    <span class="h4 fw-bold text-dark mb-0">4</span>
+                    <span class="h4 fw-bold text-dark mb-0">{{ $stats['assigned'] }}</span>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-box">
                     <i class="bi bi-hourglass-split stat-icon text-theme-green"></i>
-                    <span class="text-theme-green d-block fw-bold text-uppercase" style="font-size: 0.65rem;">In Progress</span>
-                    <span class="h4 fw-bold text-theme-green mb-0">1</span>
+                    <span class="text-theme-green d-block fw-bold text-uppercase" style="font-size: 0.65rem;">To Do</span>
+                    <span class="h4 fw-bold text-theme-green mb-0">{{ $stats['in_progress'] }}</span>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-box">
                     <i class="bi bi-check-circle-fill stat-icon text-success"></i>
-                    <span class="text-success d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Completed</span>
-                    <span class="h4 fw-bold text-success mb-0">3</span>
+                    <span class="text-success d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Closed Today</span>
+                    <span class="h4 fw-bold text-success mb-0">{{ $stats['completed'] }}</span>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="stat-box">
                     <i class="bi bi-clock stat-icon text-secondary"></i>
-                    <span class="text-secondary d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Pending</span>
-                    <span class="h4 fw-bold text-dark mb-0">2</span>
+                    <span class="text-secondary d-block fw-bold text-uppercase" style="font-size: 0.65rem;">Awaiting Admin</span>
+                    <span class="h4 fw-bold text-dark mb-0">{{ $stats['pending'] }}</span>
                 </div>
             </div>
         </section>
 
-        <!-- 2. ACTIVE WORK ORDER (CURRENTLY ON-SITE) -->
+        <!-- 2. ACTIVE WORK ORDER -->
+        @if ($active)
+        @php
+            $r = $active->report;
+            $isBlocked = $active->blocked_at && $active->review_status !== 'rejected';
+            $isRejected = $active->review_status === 'rejected';
+        @endphp
         <section class="card shadow-sm border-0 mb-4 active-ticket-card">
             <div class="card-header bg-white py-3 border-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-success fs-6" id="activeTicketBadge"><i class="bi bi-pin-map-fill me-1"></i>IN PROGRESS</span>
-                    <h5 class="fw-bold mb-0 text-dark">TICKET #CVC-2026-104</h5>
+                    @if ($isRejected)
+                    <span class="badge bg-warning text-dark fs-6"><i class="bi bi-arrow-repeat me-1"></i>PROOF REJECTED · REDO</span>
+                    @elseif ($isBlocked)
+                    <span class="badge bg-danger fs-6"><i class="bi bi-exclamation-triangle-fill me-1"></i>BLOCKED / ESCALATED</span>
+                    @else
+                    <span class="badge bg-success fs-6"><i class="bi bi-pin-map-fill me-1"></i>ACTIVE JOB</span>
+                    @endif
+                    <h5 class="fw-bold mb-0 text-dark">TICKET #{{ $r->reference_code }}</h5>
                 </div>
-                <span class="sla-badge">
-                    <span class="pulse-dot" aria-hidden="true"></span>
-                    <i class="bi bi-hourglass-split me-1"></i>SLA REMAINING: 03:15:00
+                @if ($r->dispatched_at)
+                <span class="badge bg-light text-dark border">
+                    <i class="bi bi-clock-history me-1"></i>Dispatched {{ $r->dispatched_at->diffForHumans() }}
                 </span>
+                @endif
             </div>
 
             <div class="card-body p-3 pt-0">
+                @if ($isRejected && $active->review_note)
+                <div class="alert alert-warning small">
+                    <strong>Admin note:</strong> {{ $active->review_note }}
+                </div>
+                @endif
+                @if ($isBlocked)
+                <div class="alert alert-danger small">
+                    <strong>Escalated:</strong> {{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}
+                    @if ($active->blocked_note) — {{ $active->blocked_note }} @endif
+                </div>
+                @endif
+
                 <!-- HAZARD DETAILS & NAVIGATION -->
                 <div class="bg-light p-3 rounded mb-3 border">
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
                             <span class="d-block text-muted small fw-semibold">HAZARD TYPE:</span>
-                            <strong class="text-dark">Broken Streetlight (Pole ID: P-402)</strong>
+                            <strong class="text-dark">{{ $r->category_label }}@if ($r->asset_tag) (Pole ID: {{ $r->asset_tag }})@endif</strong>
                         </div>
                         <div class="col-md-6">
                             <span class="d-block text-muted small fw-semibold">LOCATION:</span>
-                            <strong class="text-dark">Brgy. Poblacion, Near Public Market</strong>
+                            <strong class="text-dark">{{ $r->location_label }}@if ($r->landmark), {{ $r->landmark }}@endif</strong>
                         </div>
                     </div>
 
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pt-2 border-top">
-                        <span class="small text-muted"><i class="bi bi-crosshair me-1"></i>Coordinates: Lat 7.3061, Lng 125.6836</span>
-                        <a href="https://www.google.com/maps?q=7.3061,125.6836" target="_blank" rel="noopener" class="btn btn-sm btn-theme-green fw-bold">
+                        <span class="small text-muted"><i class="bi bi-crosshair me-1"></i>Coordinates: Lat {{ $r->latitude }}, Lng {{ $r->longitude }}</span>
+                        <a href="https://www.google.com/maps?q={{ $r->latitude }},{{ $r->longitude }}" target="_blank" rel="noopener" class="btn btn-sm btn-theme-green fw-bold">
                             <i class="bi bi-map-fill me-1"></i>NAVIGATE VIA GOOGLE MAPS / WAZE
                         </a>
                     </div>
@@ -949,32 +995,34 @@
                 <div class="mb-3">
                     <label class="form-label small fw-bold text-dark mb-1">RESIDENT ISSUE DESCRIPTION:</label>
                     <blockquote class="blockquote fs-6 bg-white p-2 rounded border border-start-0 border-3 border-theme-green mb-2 text-secondary">
-                        "Street light flickers constantly and turns off completely after midnight."
+                        "{{ $r->description }}"
                     </blockquote>
-                    <a href="#" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
+                    <a href="{{ asset('storage/' . $r->photo_path) }}" target="_blank" rel="noopener" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
                         <i class="bi bi-image me-1"></i>View Initial Reported Photo
                     </a>
                 </div>
 
                 <hr class="my-3 text-secondary opacity-25">
 
-                <!-- FIELD ACTIONS (active ticket already shows its details, so these jump straight to the form) -->
+                <!-- FIELD ACTIONS -->
                 <h6 class="fw-bold text-dark mb-3"><i class="bi bi-wrench-adjustable text-theme-green me-1"></i>FIELD ACTIONS</h6>
                 <div class="d-grid d-sm-flex gap-2">
                     <button type="button" class="btn btn-theme-green btn-lg fw-bold py-3 flex-fill"
                         data-bs-toggle="modal" data-bs-target="#ticketModal"
-                        data-ticket="CVC-2026-104" data-hazard="Broken Streetlight (Pole ID: P-402)"
-                        data-location="Brgy. Poblacion, Near Public Market" data-coords="7.3061, 125.6836"
-                        data-description="Street light flickers constantly and turns off completely after midnight."
-                        data-urgency="High" data-view="complete">
+                        data-id="{{ $active->id }}" data-ticket="{{ $r->reference_code }}"
+                        data-hazard="{{ $r->category_label }}{{ $r->asset_tag ? ' (Pole ID: ' . $r->asset_tag . ')' : '' }}"
+                        data-location="{{ $r->location_label }}" data-coords="{{ $r->latitude }}, {{ $r->longitude }}"
+                        data-description="{{ $r->description }}" data-photo="{{ asset('storage/' . $r->photo_path) }}"
+                        data-urgency="{{ $r->urgency }}" data-view="complete">
                         <i class="bi bi-check-circle-fill me-2"></i>MARK AS COMPLETE
                     </button>
                     <button type="button" class="btn btn-outline-danger btn-lg fw-bold py-3 flex-fill"
                         data-bs-toggle="modal" data-bs-target="#ticketModal"
-                        data-ticket="CVC-2026-104" data-hazard="Broken Streetlight (Pole ID: P-402)"
-                        data-location="Brgy. Poblacion, Near Public Market" data-coords="7.3061, 125.6836"
-                        data-description="Street light flickers constantly and turns off completely after midnight."
-                        data-urgency="High" data-view="blocked">
+                        data-id="{{ $active->id }}" data-ticket="{{ $r->reference_code }}"
+                        data-hazard="{{ $r->category_label }}{{ $r->asset_tag ? ' (Pole ID: ' . $r->asset_tag . ')' : '' }}"
+                        data-location="{{ $r->location_label }}" data-coords="{{ $r->latitude }}, {{ $r->longitude }}"
+                        data-description="{{ $r->description }}" data-photo="{{ asset('storage/' . $r->photo_path) }}"
+                        data-urgency="{{ $r->urgency }}" data-view="blocked">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>REPORT BLOCKER / ESCALATE
                     </button>
                 </div>
@@ -983,6 +1031,14 @@
                 </small>
             </div>
         </section>
+        @else
+        <section class="card shadow-sm border-0 mb-4">
+            <div class="card-body text-center text-muted py-5">
+                <i class="bi bi-check2-circle fs-1 text-theme-green d-block mb-2"></i>
+                No active jobs right now. New dispatches for your crew will appear here.
+            </div>
+        </section>
+        @endif
 
         <!-- 3. ASSIGNED WORK QUEUE (NEXT JOBS) -->
         <section class="card shadow-sm border-0 mb-4 bg-white">
@@ -1001,48 +1057,33 @@
                         </tr>
                     </thead>
                     <tbody class="small">
+                        @forelse ($queue as $wo)
+                        @php $q = $wo->report; @endphp
                         <tr>
-                            <td class="fw-bold">CVC-2026-108</td>
-                            <td>Pole P-405 (Exposed Wire)</td>
-                            <td>Brgy. Poblacion</td>
-                            <td><span class="badge bg-danger">High</span></td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-theme-green fw-bold py-0 px-2"
-                                    data-bs-toggle="modal" data-bs-target="#ticketModal"
-                                    data-ticket="CVC-2026-108" data-hazard="Pole P-405 (Exposed Wire)"
-                                    data-location="Brgy. Poblacion" data-coords="7.3124, 125.6890"
-                                    data-description="Exposed wiring near the base of the pole. Safety hazard for pedestrians, especially children walking to school."
-                                    data-urgency="High" data-view="quick">Mark as Complete</button>
+                            <td class="fw-bold">
+                                {{ $q->reference_code }}
+                                @if ($wo->review_status === 'rejected')
+                                <span class="badge bg-warning text-dark ms-1">Redo</span>
+                                @endif
                             </td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">CVC-2026-110</td>
-                            <td>Pole P-501 (Dim LED)</td>
-                            <td>Brgy. San Francisco</td>
-                            <td><span class="badge bg-dark text-white">Medium</span></td>
+                            <td>{{ $q->category_label }}@if ($q->asset_tag) (Pole {{ $q->asset_tag }})@endif</td>
+                            <td>{{ $q->barangay ? 'Brgy. ' . $q->barangay : 'Unknown barangay' }}</td>
+                            <td><span class="badge {{ $urgencyClass($q->urgency) }}">{{ $q->urgency }}</span></td>
                             <td class="text-end">
                                 <button type="button" class="btn btn-sm btn-outline-theme-green fw-bold py-0 px-2"
                                     data-bs-toggle="modal" data-bs-target="#ticketModal"
-                                    data-ticket="CVC-2026-110" data-hazard="Pole P-501 (Dim LED)"
-                                    data-location="Brgy. San Francisco" data-coords="7.2988, 125.6712"
-                                    data-description="LED lamp is dim and flickers intermittently. Street section is poorly lit at night."
-                                    data-urgency="Medium" data-view="quick">Mark as Complete</button>
+                                    data-id="{{ $wo->id }}" data-ticket="{{ $q->reference_code }}"
+                                    data-hazard="{{ $q->category_label }}{{ $q->asset_tag ? ' (Pole ID: ' . $q->asset_tag . ')' : '' }}"
+                                    data-location="{{ $q->location_label }}" data-coords="{{ $q->latitude }}, {{ $q->longitude }}"
+                                    data-description="{{ $q->description }}" data-photo="{{ asset('storage/' . $q->photo_path) }}"
+                                    data-urgency="{{ $q->urgency }}" data-view="quick">Open</button>
                             </td>
                         </tr>
+                        @empty
                         <tr>
-                            <td class="fw-bold">CVC-2026-114</td>
-                            <td>Fallen Branch on Light</td>
-                            <td>Brgy. Poblacion</td>
-                            <td><span class="badge bg-secondary">Low</span></td>
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-theme-green fw-bold py-0 px-2"
-                                    data-bs-toggle="modal" data-bs-target="#ticketModal"
-                                    data-ticket="CVC-2026-114" data-hazard="Fallen Branch on Light"
-                                    data-location="Brgy. Poblacion" data-coords="7.3092, 125.6905"
-                                    data-description="Large fallen branch resting on the light pole and hanging over the roadway."
-                                    data-urgency="Low" data-view="quick">Mark as Complete</button>
-                            </td>
+                            <td colspan="5" class="text-center text-muted py-4">No other jobs in your queue.</td>
                         </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -1064,30 +1105,30 @@
                         </tr>
                     </thead>
                     <tbody class="small">
+                        @forelse ($recent as $wo)
                         <tr>
-                            <td class="fw-bold">CVC-2026-098</td>
-                            <td>Brgy. San Francisco</td>
-                            <td>10:15 AM</td>
-                            <td><span class="badge bg-light text-dark border border-secondary"> Pending Admin Verification</span></td>
+                            <td class="fw-bold">{{ $wo->report->reference_code }}</td>
+                            <td>{{ $wo->report->barangay ? 'Brgy. ' . $wo->report->barangay : 'Unknown barangay' }}</td>
+                            <td>{{ $wo->proof_submitted_at->format('h:i A') }}</td>
+                            <td>
+                                @if ($wo->review_status === 'approved')
+                                <span class="badge bg-success-subtle text-success border border-success">Verified &amp; Closed</span>
+                                @elseif ($wo->review_status === 'rejected')
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Rejected · Redo</span>
+                                @else
+                                <span class="badge bg-light text-dark border border-secondary">Pending Admin Verification</span>
+                                @endif
+                            </td>
                         </tr>
+                        @empty
                         <tr>
-                            <td class="fw-bold">CVC-2026-092</td>
-                            <td>Brgy. Poblacion</td>
-                            <td>08:45 AM</td>
-                            <td><span class="badge bg-success-subtle text-success border border-success">Verified & Closed</span></td>
+                            <td colspan="4" class="text-center text-muted py-4">Nothing submitted yet today.</td>
                         </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
         </section>
-
-        <!-- OFFLINE DATA SYNC BANNER -->
-        <div class="alert bg-theme-black text-white border-0 d-flex align-items-center gap-3 p-3 mb-0 shadow-sm" role="alert">
-            <i class="bi bi-wifi-off fs-3 text-theme-green"></i>
-            <div class="small">
-                <strong>Auto-Sync Enabled:</strong> All photo uploads and status logs automatically buffer if cellular signal is lost on-site and sync upon reconnecting.
-            </div>
-        </div>
 
     </main>
 
@@ -1097,14 +1138,14 @@
             <div class="modal-content">
                 <div class="modal-header border-0 pb-0">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h6 class="fw-bold text-dark mb-0" id="mqTicketId">TICKET #CVC-2026-104</h6>
-                        <span class="badge bg-danger" id="mqUrgency">High</span>
+                        <h6 class="fw-bold text-dark mb-0" id="mqTicketId">TICKET #</h6>
+                        <span class="badge bg-secondary" id="mqUrgency">—</span>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-3">
 
-                    <!-- VIEW 1: TICKET QUICK VIEW (queue rows open here first) -->
+                    <!-- VIEW 1: TICKET QUICK VIEW -->
                     <div id="viewQuick">
                         <div class="bg-light p-3 rounded mb-3 border">
                             <div class="row g-2 mb-2">
@@ -1128,7 +1169,7 @@
                         <div class="mb-2">
                             <label class="form-label small fw-bold text-dark mb-1">RESIDENT ISSUE DESCRIPTION:</label>
                             <blockquote class="blockquote fs-6 bg-white p-2 rounded border border-start-0 border-3 border-theme-green mb-2 text-secondary" id="mqDescription">—</blockquote>
-                            <a href="#" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
+                            <a href="#" target="_blank" rel="noopener" id="mqPhotoLink" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
                                 <i class="bi bi-image me-1"></i>View Initial Reported Photo
                             </a>
                         </div>
@@ -1157,15 +1198,13 @@
                         <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-theme-green me-1"></i>Mark as Complete</h6>
                         <p class="small text-muted mb-3">Submitting sets this ticket to <strong>Pending Admin Verification</strong>. An admin reviews your proof photo before closure.</p>
 
-                        <!-- Preview form: replace action="#" with your Laravel repair-log endpoint. -->
-                        <form id="completeForm" action="#" method="POST" enctype="multipart/form-data">
+                        <form id="completeForm" action="#" method="POST" enctype="multipart/form-data"
+                            data-url-template="{{ route('tech.proof', ['workOrder' => '__ID__']) }}">
                             @csrf
-                            <!-- Status is determined by the action taken, not a manual picker. -->
-                            <input type="hidden" name="status" value="pending_admin_verification">
 
                             <div class="mb-3">
                                 <label for="actionTaken" class="form-label small fw-bold text-dark">Action Taken / Material Used <span class="text-danger">*</span></label>
-                                <textarea class="form-control" id="actionTaken" name="action_taken" rows="3" placeholder="Describe actions taken..." required></textarea>
+                                <textarea class="form-control" id="actionTaken" name="action_taken" rows="3" minlength="5" maxlength="1000" placeholder="Describe actions taken..." required></textarea>
                             </div>
 
                             <div class="mb-1">
@@ -1200,30 +1239,25 @@
                             <i class="bi bi-arrow-left me-1"></i>Back to ticket details
                         </button>
                         <h6 class="fw-bold text-dark mb-1"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Report Blocker / Escalate</h6>
-                        <p class="small text-muted mb-3">The admin is notified immediately and can reassign, unblock, or escalate this ticket.</p>
+                        <p class="small text-muted mb-3">The admin will see a Blocked flag on this ticket in the Citizen Stream and can reassign, unblock, or escalate it.</p>
 
-                        <!-- Preview form: replace action="#" with your Laravel escalation endpoint. -->
-                        <form id="blockedForm" action="#" method="POST">
+                        <form id="blockedForm" action="#" method="POST"
+                            data-url-template="{{ route('tech.block', ['workOrder' => '__ID__']) }}">
                             @csrf
-                            <!-- Status is determined by the action taken, not a manual picker. -->
-                            <input type="hidden" name="status" value="blocked_escalated">
 
                             <div class="mb-3">
                                 <label for="blockReason" class="form-label small fw-bold text-dark">Reason <span class="text-danger">*</span></label>
                                 <select class="form-select" id="blockReason" name="block_reason" required>
                                     <option value="" selected disabled>Select a reason</option>
-                                    <option value="no_materials">No materials available</option>
-                                    <option value="no_budget">No budget approval</option>
-                                    <option value="access_denied">Access denied or restricted</option>
-                                    <option value="weather">Weather conditions</option>
-                                    <option value="needs_contractor">Requires contractor / 3rd party</option>
-                                    <option value="other">Other</option>
+                                    @foreach ($blockReasons as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 
                             <div class="mb-1">
                                 <label for="blockNote" class="form-label small fw-bold text-dark">Details <span class="text-muted fw-normal">(optional)</span></label>
-                                <textarea class="form-control" id="blockNote" name="block_note" rows="3" placeholder="Add any details that help the admin act on this..."></textarea>
+                                <textarea class="form-control" id="blockNote" name="block_note" rows="3" maxlength="500" placeholder="Add any details that help the admin act on this..."></textarea>
                             </div>
                         </form>
                     </div>
@@ -1238,16 +1272,6 @@
                         <i class="bi bi-send-fill me-2"></i>ESCALATE TICKET
                     </button>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- TOAST -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="actionToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="polite" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body small" id="actionToastBody"></div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
         </div>
     </div>
@@ -1267,20 +1291,11 @@
         </div>
     </footer>
 
-    <!-- Bootstrap 5 JS (required for modals & toasts) -->
+    <!-- Bootstrap 5 JS (required for modals) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         (function () {
             'use strict';
-
-            /* ---------- toast ---------- */
-            const toastEl = document.getElementById('actionToast');
-            const toastBody = document.getElementById('actionToastBody');
-            const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
-            function showToast(message) {
-                toastBody.textContent = message;
-                toast.show();
-            }
 
             /* ---------- modal views ---------- */
             const ticketModalEl = document.getElementById('ticketModal');
@@ -1292,7 +1307,8 @@
             const cancelBtn = document.getElementById('modalCancelBtn');
             const completeSubmitBtn = document.getElementById('completeSubmitBtn');
             const blockedSubmitBtn = document.getElementById('blockedSubmitBtn');
-            let currentTicket = '';
+            const completeForm = document.getElementById('completeForm');
+            const blockedForm = document.getElementById('blockedForm');
 
             function showView(name) {
                 Object.keys(views).forEach(function (key) {
@@ -1309,10 +1325,13 @@
                 return 'bg-secondary';
             }
 
-            // Each opener button carries its ticket data + the starting view.
+            // Each opener button carries its job data + the starting view.
             function fillTicketModal(button) {
-                currentTicket = button.dataset.ticket || '';
-                document.getElementById('mqTicketId').textContent = 'TICKET #' + currentTicket;
+                const id = button.dataset.id;
+                completeForm.action = completeForm.dataset.urlTemplate.replace('__ID__', id);
+                blockedForm.action = blockedForm.dataset.urlTemplate.replace('__ID__', id);
+
+                document.getElementById('mqTicketId').textContent = 'TICKET #' + (button.dataset.ticket || '');
                 document.getElementById('mqHazard').textContent = button.dataset.hazard || '—';
                 document.getElementById('mqLocation').textContent = button.dataset.location || '—';
 
@@ -1320,9 +1339,11 @@
                 document.getElementById('mqCoords').textContent = coords.length === 2
                     ? 'Coordinates: Lat ' + coords[0].trim() + ', Lng ' + coords[1].trim()
                     : 'Coordinates: —';
-                document.getElementById('mqMapsLink').href = 'https://www.google.com/maps?q=' + (button.dataset.coords || '');
+                document.getElementById('mqMapsLink').href =
+                    'https://www.google.com/maps?q=' + encodeURIComponent((button.dataset.coords || '').replace(/\s/g, ''));
 
                 document.getElementById('mqDescription').textContent = '"' + (button.dataset.description || '—') + '"';
+                document.getElementById('mqPhotoLink').href = button.dataset.photo || '#';
 
                 const urgency = document.getElementById('mqUrgency');
                 urgency.textContent = button.dataset.urgency || '—';
@@ -1336,7 +1357,6 @@
                 });
             });
 
-            // Quick view <-> form views.
             document.querySelectorAll('.js-goto-view').forEach(function (button) {
                 button.addEventListener('click', function () {
                     showView(button.dataset.viewTarget);
@@ -1348,21 +1368,7 @@
                 });
             });
 
-            /* ---------- active ticket badge ---------- */
-            const activeTicketBadge = document.getElementById('activeTicketBadge');
-            function setActiveBadge(status) {
-                if (status === 'pending') {
-                    activeTicketBadge.className = 'badge fs-6 bg-light text-dark border border-secondary';
-                    activeTicketBadge.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>PENDING ADMIN VERIFICATION';
-                } else if (status === 'blocked') {
-                    activeTicketBadge.className = 'badge fs-6 bg-danger';
-                    activeTicketBadge.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>BLOCKED / ESCALATED';
-                }
-            }
-
-            /* ---------- forms ---------- */
-            const completeForm = document.getElementById('completeForm');
-            const blockedForm = document.getElementById('blockedForm');
+            /* ---------- proof photo picker ---------- */
             const completePhotoInput = document.getElementById('completePhotoInput');
             const completePhotoBadge = document.getElementById('completePhotoBadge');
             const completePhotoRemove = document.getElementById('completePhotoRemove');
@@ -1402,41 +1408,31 @@
                 }
             });
             ticketModalEl.addEventListener('hidden.bs.modal', function () {
-                if (ticketModalEl.dataset.submitted === '1') {
-                    completeForm.reset();
-                    blockedForm.reset();
-                    completePhotoBadge.classList.add('d-none');
-                    completePhotoRemove.classList.add('d-none');
-                    delete ticketModalEl.dataset.submitted;
-                }
+                if (ticketModalEl.dataset.submitted === '1') return;
+                completeForm.reset();
+                blockedForm.reset();
+                completePhotoBadge.classList.add('d-none');
+                completePhotoRemove.classList.add('d-none');
             });
 
-            /* ---------- demo submissions (replace with Laravel routes) ---------- */
-            completeForm.addEventListener('submit', function (event) {
-                event.preventDefault();
-                if (!completeForm.checkValidity()) {
-                    completeForm.reportValidity();
-                    return;
-                }
-                ticketModalEl.dataset.submitted = '1';
-                bootstrap.Modal.getInstance(ticketModalEl).hide();
-                if (currentTicket === 'CVC-2026-104') setActiveBadge('pending');
-                showToast('Repair log submitted for ' + currentTicket + '. Status: Pending Admin Verification.');
-            });
-
-            blockedForm.addEventListener('submit', function (event) {
-                event.preventDefault();
-                if (!blockedForm.checkValidity()) {
-                    blockedForm.reportValidity();
-                    return;
-                }
-                ticketModalEl.dataset.submitted = '1';
-                bootstrap.Modal.getInstance(ticketModalEl).hide();
-                if (currentTicket === 'CVC-2026-104') setActiveBadge('blocked');
-                showToast('Ticket ' + currentTicket + ' escalated. Admin has been notified.');
+            /* ---------- real submissions (posted to Laravel) ---------- */
+            [[completeForm, completeSubmitBtn], [blockedForm, blockedSubmitBtn]].forEach(function (pair) {
+                const form = pair[0];
+                const button = pair[1];
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        form.reportValidity();
+                        return;
+                    }
+                    ticketModalEl.dataset.submitted = '1';   // skip the discard prompt
+                    button.disabled = true;                  // prevent double submits
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending…';
+                });
             });
         })();
     </script>
 </body>
 
 </html>
+

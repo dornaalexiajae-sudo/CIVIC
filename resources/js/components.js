@@ -75,7 +75,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        initTheme();
         initGlassPills();
         initDrawer();
     });
