@@ -5,9 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HOME | CivicPatrol Panabo City Hazard & Repair Tracker </title>
-    <meta name="description" content="CivicPatrol is Panabo City's official hazard reporting and repair tracking portal. Report streetlights, drainage, road damage and more — then track fixes in real time.">
+    <meta name="description"
+        content="CivicPatrol is Panabo City's official hazard reporting and repair tracking portal. Report streetlights, drainage, road damage and more — then track fixes in real time.">
     <meta property="og:title" content="CivicPatrol - Panabo City Hazard & Repair Tracker">
-    <meta property="og:description" content="Report city hazards. Track fixes in real time. Official municipal portal of Panabo City.">
+    <meta property="og:description"
+        content="Report city hazards. Track fixes in real time. Official municipal portal of Panabo City.">
     <meta property="og:type" content="website">
     {{-- <link rel="icon" href="/favicon.ico"> --}}
 
@@ -34,78 +36,144 @@
             --rv-item-dur: .52s;
         }
 
-        html { scrollbar-gutter: stable }
-        ::-webkit-scrollbar { width: 10px }
-        ::-webkit-scrollbar-track { background: #12231b }
-        ::-webkit-scrollbar-thumb { background: #16804a; border-radius: 5px }
-        ::-webkit-scrollbar-thumb:hover { background: #11663a }
-        * { scrollbar-width: thin; scrollbar-color: #16804a #12231b }
+        html {
+            scrollbar-gutter: stable
+        }
 
-        a, button, [role="button"] { -webkit-tap-highlight-color: transparent }
+        ::-webkit-scrollbar {
+            width: 10px
+        }
 
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+        ::-webkit-scrollbar-track {
+            background: #12231b
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #16804a;
+            border-radius: 5px
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #11663a
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #16804a #12231b
+        }
+
+        a,
+        button,
+        [role="button"] {
+            -webkit-tap-highlight-color: transparent
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        [tabindex]:focus-visible {
             outline: 3px solid rgba(22, 128, 74, .42);
             outline-offset: 2px;
         }
 
         /* ---------- single reveal system ---------- */
-        .js-reveal .reveal, .js-reveal .faq-reveal, .js-reveal .section-reveal {
+        .js-reveal .reveal,
+        .js-reveal .faq-reveal,
+        .js-reveal .section-reveal {
             opacity: 0;
             transform: translate3d(var(--faq-x, var(--section-x, 0)), 24px, 0) scale(.99);
             transition: opacity var(--rv-dur) var(--ease-out), transform calc(var(--rv-dur) + .1s) var(--ease-out);
             will-change: opacity, transform;
         }
-        .js-reveal .reveal.reveal-from-left { transform: translate3d(-34px, 16px, 0) }
-        .js-reveal .reveal.reveal-from-right { transform: translate3d(34px, 16px, 0) }
-        .js-reveal .reveal.active, .js-reveal .faq-reveal.is-visible, .js-reveal .section-reveal.is-visible {
+
+        .js-reveal .reveal.reveal-from-left {
+            transform: translate3d(-34px, 16px, 0)
+        }
+
+        .js-reveal .reveal.reveal-from-right {
+            transform: translate3d(34px, 16px, 0)
+        }
+
+        .js-reveal .reveal.active,
+        .js-reveal .faq-reveal.is-visible,
+        .js-reveal .section-reveal.is-visible {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
-        .js-reveal .cascade-item, .js-reveal .rainfall-item {
+
+        .js-reveal .cascade-item,
+        .js-reveal .rainfall-item {
             opacity: 0;
             transform: translate3d(var(--rain-x, var(--cascade-x, 0)), -18px, 0) scale(.985);
             transform-origin: center;
             transition: opacity var(--rv-item-dur) var(--ease-out), transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
             transition-delay: var(--rain-delay, var(--cascade-delay, 0ms));
         }
-        .js-reveal .reveal.active .cascade-item, .js-reveal .faq-reveal.is-visible .rainfall-item, .js-reveal .section-reveal.is-visible .cascade-item {
+
+        .js-reveal .reveal.active .cascade-item,
+        .js-reveal .faq-reveal.is-visible .rainfall-item,
+        .js-reveal .section-reveal.is-visible .cascade-item {
             opacity: 1;
             transform: translate3d(0, 0, 0) scale(1);
         }
 
         /* ---------- shared footer hardening ---------- */
-        body>footer, body>.site-footer, body>.footer {
+        body>footer,
+        body>.site-footer,
+        body>.footer {
             flex-shrink: 0;
             width: 100%;
             background: #10231a !important;
             background-image: none !important;
             color: rgba(255, 255, 255, .68);
         }
-        body>footer .footer-link, body>.site-footer .footer-link {
+
+        body>footer .footer-link,
+        body>.site-footer .footer-link {
             color: rgba(255, 255, 255, .64);
             text-decoration: none;
             transition: color .2s ease;
         }
-        body>footer .footer-link:hover { color: #b8e986 }
-        body>footer .col-lg-2 .footer-link { text-decoration: none !important }
+
+        body>footer .footer-link:hover {
+            color: #b8e986
+        }
+
+        body>footer .col-lg-2 .footer-link {
+            text-decoration: none !important
+        }
 
         /* ---------- reduced motion ---------- */
         @media (prefers-reduced-motion:reduce) {
-            html { scroll-behavior: auto }
-            *, *::before, *::after {
+            html {
+                scroll-behavior: auto
+            }
+
+            *,
+            *::before,
+            *::after {
                 animation-duration: .01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important;
                 transition-delay: 0ms !important;
             }
-            .js-reveal .reveal, .js-reveal .faq-reveal, .js-reveal .section-reveal, .js-reveal .cascade-item, .js-reveal .rainfall-item {
+
+            .js-reveal .reveal,
+            .js-reveal .faq-reveal,
+            .js-reveal .section-reveal,
+            .js-reveal .cascade-item,
+            .js-reveal .rainfall-item {
                 opacity: 1 !important;
                 transform: none !important
             }
         }
 
         @media (max-width:767.98px) {
-            body { padding-top: var(--nav-h-mobile, 66px) }
+            body {
+                padding-top: var(--nav-h-mobile, 66px)
+            }
         }
 
         /* ---------- page-specific ---------- */
@@ -118,26 +186,66 @@
             overflow-x: hidden;
             padding-top: var(--nav-h, 76px)
         }
-        html { scroll-behavior: smooth }
 
-        .section-dark, .section-white, .section-offwhite, .section-accent-green {
+        html {
+            scroll-behavior: smooth
+        }
+
+        .section-dark,
+        .section-white,
+        .section-offwhite,
+        .section-accent-green {
             padding: clamp(3.5rem, 7vw, 5.75rem) 0;
             transition: background-color .5s ease
         }
-        .section-white { background: #fff; color: var(--brand-black) }
-        .section-offwhite { background: #f4f7f4; color: var(--brand-black) }
-        .section-dark { background: #12231b; color: var(--brand-white) }
+
+        .section-white {
+            background: #fff;
+            color: var(--brand-black)
+        }
+
+        .section-offwhite {
+            background: #f4f7f4;
+            color: var(--brand-black)
+        }
+
+        .section-dark {
+            background: #12231b;
+            color: var(--brand-white)
+        }
+
         .section-accent-green {
             background: linear-gradient(145deg, #14271e 0%, #19372a 55%, #183e2b 100%);
             color: var(--brand-white);
             border-top: 1px solid rgba(184, 233, 134, .17);
             border-bottom: 1px solid rgba(184, 233, 134, .17)
         }
-        .section-accent-green .text-success { color: var(--brand-lime) !important }
-        .section-accent-green .btn-success { color: #10251a; background: var(--brand-lime); border-color: var(--brand-lime) }
-        .section-accent-green .btn-success:hover { color: #10251a; background: #c9f39f; border-color: #c9f39f }
-        .section-white h2, .section-offwhite h2 { letter-spacing: -.035em }
-        .section-white .lead, .section-offwhite .lead { line-height: 1.65 }
+
+        .section-accent-green .text-success {
+            color: var(--brand-lime) !important
+        }
+
+        .section-accent-green .btn-success {
+            color: #10251a;
+            background: var(--brand-lime);
+            border-color: var(--brand-lime)
+        }
+
+        .section-accent-green .btn-success:hover {
+            color: #10251a;
+            background: #c9f39f;
+            border-color: #c9f39f
+        }
+
+        .section-white h2,
+        .section-offwhite h2 {
+            letter-spacing: -.035em
+        }
+
+        .section-white .lead,
+        .section-offwhite .lead {
+            line-height: 1.65
+        }
 
         .hero-section {
             min-height: 540px;
@@ -150,7 +258,11 @@
             background-size: cover;
             border-bottom: 3px solid var(--brand-green)
         }
-        .hero-section .container { position: relative }
+
+        .hero-section .container {
+            position: relative
+        }
+
         .hero-section .container::before {
             position: absolute;
             top: -35px;
@@ -161,14 +273,52 @@
             background: var(--brand-lime);
             border-radius: 99px
         }
-        .hero-section .col-lg-9 { max-width: 850px }
-        .hero-section .badge { color: #10251a !important; background: var(--brand-lime) !important; letter-spacing: .11em }
-        .hero-section h1 { max-width: 780px; font-size: clamp(2.55rem, 5.4vw, 4.55rem); line-height: 1.06; letter-spacing: -.045em }
-        .hero-section p { max-width: 640px; color: rgba(255, 255, 255, .81) !important; line-height: 1.65 }
-        .hero-section .btn { border-radius: 10px; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease }
-        .hero-section .btn-success { color: #10251a; background: var(--brand-lime); border-color: var(--brand-lime) }
-        .hero-section .btn-success:hover { color: #10251a; background: #c9f39f; border-color: #c9f39f }
-        .hero-section .btn-outline-light:hover { background: var(--brand-white); color: var(--brand-black); transform: translateY(-2px) }
+
+        .hero-section .col-lg-9 {
+            max-width: 850px
+        }
+
+        .hero-section .badge {
+            color: #10251a !important;
+            background: var(--brand-lime) !important;
+            letter-spacing: .11em
+        }
+
+        .hero-section h1 {
+            max-width: 780px;
+            font-size: clamp(2.55rem, 5.4vw, 4.55rem);
+            line-height: 1.06;
+            letter-spacing: -.045em
+        }
+
+        .hero-section p {
+            max-width: 640px;
+            color: rgba(255, 255, 255, .81) !important;
+            line-height: 1.65
+        }
+
+        .hero-section .btn {
+            border-radius: 10px;
+            transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease
+        }
+
+        .hero-section .btn-success {
+            color: #10251a;
+            background: var(--brand-lime);
+            border-color: var(--brand-lime)
+        }
+
+        .hero-section .btn-success:hover {
+            color: #10251a;
+            background: #c9f39f;
+            border-color: #c9f39f
+        }
+
+        .hero-section .btn-outline-light:hover {
+            background: var(--brand-white);
+            color: var(--brand-black);
+            transform: translateY(-2px)
+        }
 
         .custom-zoom-card {
             position: relative;
@@ -180,6 +330,7 @@
             cursor: pointer;
             transition: transform .4s cubic-bezier(.165, .84, .44, 1), box-shadow .4s ease, border-color .4s ease
         }
+
         .custom-zoom-card img {
             width: 100%;
             height: 100%;
@@ -187,12 +338,17 @@
             filter: saturate(.88);
             transition: transform .6s cubic-bezier(.165, .84, .44, 1)
         }
+
         .custom-zoom-card:hover {
             transform: translateY(-8px);
             box-shadow: 0 12px 24px rgba(25, 135, 84, .3) !important;
             border-color: var(--brand-green)
         }
-        .custom-zoom-card:hover img { transform: scale(1.1) }
+
+        .custom-zoom-card:hover img {
+            transform: scale(1.1)
+        }
+
         .card-img-overlay-custom {
             position: absolute;
             inset: 0;
@@ -204,34 +360,76 @@
             background: linear-gradient(to top, rgba(0, 0, 0, .95) 10%, rgba(0, 0, 0, .4) 60%, transparent 100%);
             transition: background .3s ease
         }
+
         .custom-zoom-card:hover .card-img-overlay-custom {
             background: linear-gradient(to top, rgba(0, 0, 0, .98) 20%, rgba(25, 135, 84, .5) 100%)
         }
-        .card-img-overlay-custom .card-title { color: var(--brand-lime) !important; letter-spacing: -.015em }
-        .card-img-overlay-custom .card-text { max-width: 31ch; line-height: 1.55 }
+
+        .card-img-overlay-custom .card-title {
+            color: var(--brand-lime) !important;
+            letter-spacing: -.015em
+        }
+
+        .card-img-overlay-custom .card-text {
+            max-width: 31ch;
+            line-height: 1.55
+        }
 
         /* Feed skeleton — light-scoped to match the white card */
-        #feedSkeleton.state-card { background: #fff; border-color: #e4ebe4; box-shadow: none; }
-        #feedSkeleton .skeleton { background: #e8eee9; }
-        #feedSkeleton .skeleton::after { background: linear-gradient(90deg, transparent, rgba(22, 128, 74, .10), transparent); }
+        #feedSkeleton.state-card {
+            background: #fff;
+            border-color: #e4ebe4;
+            box-shadow: none;
+        }
 
-        .btn-success { background-color: var(--brand-green); border-color: var(--brand-green); transition: all .3s ease }
+        #feedSkeleton .skeleton {
+            background: #e8eee9;
+        }
+
+        #feedSkeleton .skeleton::after {
+            background: linear-gradient(90deg, transparent, rgba(22, 128, 74, .10), transparent);
+        }
+
+        .btn-success {
+            background-color: var(--brand-green);
+            border-color: var(--brand-green);
+            transition: all .3s ease
+        }
+
         .btn-success:hover {
             background-color: var(--brand-green-dark);
             border-color: var(--brand-green-dark);
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(25, 135, 84, .4)
         }
-        .hover-glow { border-radius: 14px; transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease }
+
+        .hover-glow {
+            border-radius: 14px;
+            transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease
+        }
+
         .hover-glow:hover {
             transform: translateY(-4px);
             box-shadow: 0 8px 20px rgba(14, 42, 25, .13);
             border-color: var(--brand-green) !important
         }
-        .card { border-radius: 14px }
-        .card-header { border-top-left-radius: 14px !important; border-top-right-radius: 14px !important }
-        .about-img { transition: transform .5s ease }
-        .about-img:hover { transform: scale(1.03) }
+
+        .card {
+            border-radius: 14px
+        }
+
+        .card-header {
+            border-top-left-radius: 14px !important;
+            border-top-right-radius: 14px !important
+        }
+
+        .about-img {
+            transition: transform .5s ease
+        }
+
+        .about-img:hover {
+            transform: scale(1.03)
+        }
 
         .infinite-scroll-container {
             height: 340px;
@@ -239,13 +437,28 @@
             position: relative;
             mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent)
         }
-        .infinite-scroll-content { animation: scrollUp 18s linear infinite }
+
+        .infinite-scroll-content {
+            animation: scrollUp 18s linear infinite
+        }
+
         .infinite-scroll-container:hover .infinite-scroll-content,
-        .infinite-scroll-container:focus-within .infinite-scroll-content { animation-play-state: paused }
-        .infinite-scroll-content>div>div { border-radius: 11px }
+        .infinite-scroll-container:focus-within .infinite-scroll-content {
+            animation-play-state: paused
+        }
+
+        .infinite-scroll-content>div>div {
+            border-radius: 11px
+        }
+
         @keyframes scrollUp {
-            0% { transform: translateY(0) }
-            100% { transform: translateY(-50%) }
+            0% {
+                transform: translateY(0)
+            }
+
+            100% {
+                transform: translateY(-50%)
+            }
         }
 
         /* Live map (single definition) */
@@ -256,6 +469,7 @@
             z-index: 1;
             border-radius: 0 0 .375rem .375rem;
         }
+
         .map-fallback {
             display: flex;
             flex-direction: column;
@@ -268,8 +482,14 @@
             min-height: 320px
         }
 
-        #tracking-section { scroll-margin-top: 92px }
-        #tracking-section .card { border-radius: 16px }
+        #tracking-section {
+            scroll-margin-top: 92px
+        }
+
+        #tracking-section .card {
+            border-radius: 16px
+        }
+
         #tracking-section .form-control {
             min-height: 54px;
             color: #1b2a21 !important;
@@ -277,50 +497,131 @@
             border: 1px solid #d9e3da !important;
             border-radius: 10px
         }
-        #tracking-section .form-control::placeholder { color: #77867b !important; opacity: 1 }
-        #tracking-section .btn { min-height: 54px; border-radius: 10px }
 
-        #reviewCarousel .card { border-radius: 16px; background: #193329 !important }
-        #reviewCarousel .carousel-item { padding: 0 38px }
-        #reviewCarousel .carousel-control-prev { left: -5px }
-        #reviewCarousel .carousel-control-next { right: -5px }
+        #tracking-section .form-control::placeholder {
+            color: #77867b !important;
+            opacity: 1
+        }
 
-        .btn:not(:disabled):hover, .btn:not(:disabled):focus-visible { transform: translateY(-2px) }
-        .form-control, .form-select { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease }
-        .hover-green { transition: color .2s ease-in-out }
-        .hover-green:hover { color: var(--brand-lime) !important; text-decoration: underline !important }
+        #tracking-section .btn {
+            min-height: 54px;
+            border-radius: 10px
+        }
+
+        #reviewCarousel .card {
+            border-radius: 16px;
+            background: #193329 !important
+        }
+
+        #reviewCarousel .carousel-item {
+            padding: 0 38px
+        }
+
+        #reviewCarousel .carousel-control-prev {
+            left: -5px
+        }
+
+        #reviewCarousel .carousel-control-next {
+            right: -5px
+        }
+
+        .btn:not(:disabled):hover,
+        .btn:not(:disabled):focus-visible {
+            transform: translateY(-2px)
+        }
+
+        .form-control,
+        .form-select {
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease
+        }
+
+        .hover-green {
+            transition: color .2s ease-in-out
+        }
+
+        .hover-green:hover {
+            color: var(--brand-lime) !important;
+            text-decoration: underline !important
+        }
 
         @media (max-width:767.98px) {
-            .hero-section { min-height: 490px; padding: 125px 0 78px; text-align: center }
-            .hero-section .container::before { left: 50%; transform: translateX(-50%) }
-            .hero-section .btn { padding: .85rem 1.1rem !important; font-size: 1rem }
-            .section-white .d-flex.gap-4, .section-white .d-flex.gap-4>div { align-items: flex-start !important }
-            .custom-zoom-card { height: 250px }
+            .hero-section {
+                min-height: 490px;
+                padding: 125px 0 78px;
+                text-align: center
+            }
+
+            .hero-section .container::before {
+                left: 50%;
+                transform: translateX(-50%)
+            }
+
+            .hero-section .btn {
+                padding: .85rem 1.1rem !important;
+                font-size: 1rem
+            }
+
+            .section-white .d-flex.gap-4,
+            .section-white .d-flex.gap-4>div {
+                align-items: flex-start !important
+            }
+
+            .custom-zoom-card {
+                height: 250px
+            }
         }
 
         @media (max-width:575.98px) {
-            .hero-section { min-height: 460px; padding: 112px 0 66px }
-            .hero-section h1 { font-size: clamp(2.35rem, 11vw, 3.2rem) }
-            .hero-section .d-flex.gap-3 { gap: .7rem !important }
-            .hero-section .btn { width: 100% }
-            .section-white .d-flex.gap-4 { flex-direction: column; gap: 1rem !important }
-            .custom-zoom-card { height: 235px }
-            #reviewCarousel .carousel-item { padding: 0 20px }
-            #reviewCarousel .carousel-control-prev { left: -12px }
-            #reviewCarousel .carousel-control-next { right: -12px }
+            .hero-section {
+                min-height: 460px;
+                padding: 112px 0 66px
+            }
+
+            .hero-section h1 {
+                font-size: clamp(2.35rem, 11vw, 3.2rem)
+            }
+
+            .hero-section .d-flex.gap-3 {
+                gap: .7rem !important
+            }
+
+            .hero-section .btn {
+                width: 100%
+            }
+
+            .section-white .d-flex.gap-4 {
+                flex-direction: column;
+                gap: 1rem !important
+            }
+
+            .custom-zoom-card {
+                height: 235px
+            }
+
+            #reviewCarousel .carousel-item {
+                padding: 0 20px
+            }
+
+            #reviewCarousel .carousel-control-prev {
+                left: -12px
+            }
+
+            #reviewCarousel .carousel-control-next {
+                right: -12px
+            }
         }
 
         @media (prefers-reduced-motion:reduce) {
-            .infinite-scroll-content { animation: none !important }
+            .infinite-scroll-content {
+                animation: none !important
+            }
         }
-
-     
     </style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-    
+
     <x-intro />
 
     <!-- NAVBAR -->
@@ -334,7 +635,8 @@
                     <span class="badge mb-3 px-3 py-2 text-uppercase fw-bold">HAZARD PREVENTION PORTAL</span>
                     <h1 class="display-4 fw-bold mb-3">Report City Hazards. Track Fixes in Real-Time.</h1>
                     <p class="lead mb-4 fs-5">
-                        Help keep Panabo City safe, well-lit, and fully functional by connecting directly with field repair crews.
+                        Help keep Panabo City safe, well-lit, and fully functional by connecting directly with field
+                        repair crews.
                     </p>
                     <div class="d-flex gap-3 flex-wrap">
                         {{-- Goes to the report page. In demo mode that page's form posts to /demo/report (session array). --}}
@@ -360,10 +662,14 @@
                         <span class="text-success fw-bold text-uppercase small">About CivicPatrol</span>
                         <h2 class="fw-bold text-dark mb-3 display-6">Empowering Citizens for a Safer Panabo City</h2>
                         <p class="text-secondary fs-6 lead">
-                            CivicPatrol is an official municipal asset management and report tracking platform designed to streamline communication between Panabo City residents and the Local Government Unit (LGU).
+                            CivicPatrol is an official municipal asset management and report tracking platform designed
+                            to streamline communication between Panabo City residents and the Local Government Unit
+                            (LGU).
                         </p>
                         <p class="text-secondary fs-6">
-                            By capturing geo-tagged locations and issue details directly from field submissions, our system accelerates repair dispatch times, tracks resolution SLAs, and enforces LGU accountability through direct proof-of-repair uploads.
+                            By capturing geo-tagged locations and issue details directly from field submissions, our
+                            system accelerates repair dispatch times, tracks resolution SLAs, and enforces LGU
+                            accountability through direct proof-of-repair uploads.
                         </p>
                         <div class="d-flex gap-4 mt-4">
                             <div class="d-flex align-items-center">
@@ -389,10 +695,13 @@
                         <span class="text-success fw-bold text-uppercase small">Why CivicPatrol</span>
                         <h2 class="fw-bold text-dark mb-3 display-6">Focusing on Community Impact & Transparency</h2>
                         <p class="text-secondary fs-6 lead">
-                            CivicPatrol bridges the gap between public vigilance and LGU response. By modernizing issue reporting, we eliminate administrative delays and ensure every barangay concern is logged with complete transparency.
+                            CivicPatrol bridges the gap between public vigilance and LGU response. By modernizing issue
+                            reporting, we eliminate administrative delays and ensure every barangay concern is logged
+                            with complete transparency.
                         </p>
                         <p class="text-secondary fs-6">
-                            By leveraging real-time public feedback and data-driven field dispatch, we aim to build resilient public infrastructure that supports economic progress and elevates civic pride.
+                            By leveraging real-time public feedback and data-driven field dispatch, we aim to build
+                            resilient public infrastructure that supports economic progress and elevates civic pride.
                         </p>
                         <div class="d-flex gap-4 mt-4">
                             <div class="d-flex align-items-center">
@@ -407,8 +716,8 @@
                     </div>
                     <div class="col-lg-6 order-lg-1">
                         <div class="overflow-hidden rounded shadow-lg">
-                            <img src="/images/community.jpg" alt="Panabo City community members at a public gathering" loading="lazy"
-                                class="img-fluid rounded hover-glow w-100 about-img">
+                            <img src="/images/community.jpg" alt="Panabo City community members at a public gathering"
+                                loading="lazy" class="img-fluid rounded hover-glow w-100 about-img">
                         </div>
                     </div>
                 </div>
@@ -421,7 +730,8 @@
                 <div class="text-center mb-5">
                     <span class="text-success fw-bold text-uppercase small">Reporting Categories</span>
                     <h2 class="fw-bold text-white display-6">What Can You Report?</h2>
-                    <p class="text-light opacity-75">Select a category to view the common infrastructure issues we handle.</p>
+                    <p class="text-light opacity-75">Select a category to view the common infrastructure issues we
+                        handle.</p>
                 </div>
 
                 <div class="row g-4">
@@ -430,7 +740,8 @@
                             <img src="/images/streetlight.jpg" alt="Streetlight at night" loading="lazy">
                             <div class="card-img-overlay-custom">
                                 <h5 class="card-title fw-bold"><i class="bi bi-lightbulb me-2"></i>Streetlights</h5>
-                                <p class="card-text small opacity-90">Pole ID tags, broken bulbs, and exposed wiring hazards.</p>
+                                <p class="card-text small opacity-90">Pole ID tags, broken bulbs, and exposed wiring
+                                    hazards.</p>
                             </div>
                         </div>
                     </div>
@@ -440,7 +751,8 @@
                             <img src="/images/cloggeddrainage.jpg" alt="Clogged drainage canal" loading="lazy">
                             <div class="card-img-overlay-custom">
                                 <h5 class="card-title fw-bold"><i class="bi bi-water me-2"></i>Drainage / Floods</h5>
-                                <p class="card-text small opacity-90">Clogged culverts, broken canal covers, and standing water.</p>
+                                <p class="card-text small opacity-90">Clogged culverts, broken canal covers, and
+                                    standing water.</p>
                             </div>
                         </div>
                     </div>
@@ -449,8 +761,10 @@
                         <div class="card custom-zoom-card shadow">
                             <img src="/images/road.jpg" alt="Damaged asphalt road with potholes" loading="lazy">
                             <div class="card-img-overlay-custom">
-                                <h5 class="card-title fw-bold"><i class="bi bi-cone-striped me-2"></i>Damaged Roads</h5>
-                                <p class="card-text small opacity-90">Severe potholes, asphalt cracks, and missing manhole covers.</p>
+                                <h5 class="card-title fw-bold"><i class="bi bi-cone-striped me-2"></i>Damaged Roads
+                                </h5>
+                                <p class="card-text small opacity-90">Severe potholes, asphalt cracks, and missing
+                                    manhole covers.</p>
                             </div>
                         </div>
                     </div>
@@ -460,7 +774,8 @@
                             <img src="/images/trees.jpg" alt="Fallen tree blocking a road" loading="lazy">
                             <div class="card-img-overlay-custom">
                                 <h5 class="card-title fw-bold"><i class="bi bi-tree me-2"></i>Fallen Trees</h5>
-                                <p class="card-text small opacity-90">Obstructive branches, storm-damaged trees, and sidewalk blockages.</p>
+                                <p class="card-text small opacity-90">Obstructive branches, storm-damaged trees, and
+                                    sidewalk blockages.</p>
                             </div>
                         </div>
                     </div>
@@ -469,8 +784,10 @@
                         <div class="card custom-zoom-card shadow">
                             <img src="/images/debris.jpg" alt="Storm debris on a public road" loading="lazy">
                             <div class="card-img-overlay-custom">
-                                <h5 class="card-title fw-bold"><i class="bi bi-trash me-2"></i>Natural Calamity Issues</h5>
-                                <p class="card-text small opacity-90">Landslide debris, post-disaster cleanup, and emergency access hazards.</p>
+                                <h5 class="card-title fw-bold"><i class="bi bi-trash me-2"></i>Natural Calamity Issues
+                                </h5>
+                                <p class="card-text small opacity-90">Landslide debris, post-disaster cleanup, and
+                                    emergency access hazards.</p>
                             </div>
                         </div>
                     </div>
@@ -479,8 +796,10 @@
                         <div class="card custom-zoom-card shadow">
                             <img src="/images/others.jpg" alt="Other public safety hazards" loading="lazy">
                             <div class="card-img-overlay-custom">
-                                <h5 class="card-title fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>Other Hazards</h5>
-                                <p class="card-text small opacity-90">Road debris, public property damage, and safety risks.</p>
+                                <h5 class="card-title fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>Other
+                                    Hazards</h5>
+                                <p class="card-text small opacity-90">Road debris, public property damage, and safety
+                                    risks.</p>
                             </div>
                         </div>
                     </div>
@@ -503,13 +822,15 @@
                     <!-- Left: Solved issues feed -->
                     <div class="col-lg-5">
                         <div class="card shadow-sm border-0 h-100 hover-glow">
-                            <div class="card-header bg-success text-white fw-bold py-3 d-flex align-items-center justify-content-between">
+                            <div
+                                class="card-header bg-success text-white fw-bold py-3 d-flex align-items-center justify-content-between">
                                 <span><i class="bi bi-check-circle-fill me-2"></i>Recently Solved Issues</span>
                                 <span class="badge bg-white text-success">Live Updates</span>
                             </div>
                             <div class="card-body p-3">
                                 {{-- SKELETON: show while ticket data loads --}}
-                                <div id="feedSkeleton" class="state-card" aria-busy="true" aria-label="Loading tickets">
+                                <div id="feedSkeleton" class="state-card" aria-busy="true"
+                                    aria-label="Loading tickets">
                                     <div class="d-flex align-items-center gap-3 mb-3">
                                         <div class="skeleton rounded-circle" style="width:44px;height:44px"></div>
                                         <div class="flex-grow-1">
@@ -524,75 +845,63 @@
 
                                 {{-- REAL FEED: hidden until "loaded" (already an array in the file, no database) --}}
                                 <div id="solvedFeed" class="d-none">
-                                    <div class="infinite-scroll-container">
-                                        <div class="infinite-scroll-content d-flex flex-column gap-3">
-                                            {{-- First half of the loop --}}
-                                            <div>
-                                                @foreach([
-                                                ['barangay' => 'Brgy. Gredu', 'title' => 'Broken Streetlight Repaired', 'date' => 'Sept 18, 2026'],
-                                                ['barangay' => 'Brgy. Sto. Niño', 'title' => 'Clogged Canal Cleaned', 'date' => 'Sept 17, 2026'],
-                                                ['barangay' => 'Brgy. San Francisco', 'title' => 'Pothole Asphalt Sealed', 'date' => 'Sept 16, 2026'],
-                                                ['barangay' => 'Brgy. New Pandan', 'title' => 'Fallen Tree Cleared', 'date' => 'Sept 15, 2026'],
-                                                ['barangay' => 'Brgy. Cacao', 'title' => 'Drainage Cover Replaced', 'date' => 'Sept 14, 2026'],
-                                                ] as $issue)
-                                                <div class="border border-success-subtle rounded p-3 bg-white shadow-sm mb-3">
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <span class="badge bg-success">SOLVED</span>
-                                                        <small class="text-muted fw-bold">{{ $issue['barangay'] }}</small>
+                                    @if ($solved->isEmpty())
+                                        <p class="text-muted text-center my-5">No solved issues yet.</p>
+                                    @else
+                                        <div class="infinite-scroll-container">
+                                            <div class="infinite-scroll-content d-flex flex-column gap-3">
+                                                {{-- Rendered twice: the second copy makes the seamless -50% loop --}}
+                                                @foreach ([0, 1] as $copy)
+                                                    <div @if ($copy) aria-hidden="true" @endif>
+                                                        @foreach ($solved as $issue)
+                                                            <div
+                                                                class="border border-success-subtle rounded p-3 bg-white shadow-sm mb-3">
+                                                                <div
+                                                                    class="d-flex justify-content-between align-items-center mb-1">
+                                                                    <span class="badge bg-success">SOLVED</span>
+                                                                    <small
+                                                                        class="text-muted fw-bold">{{ $issue->barangay ? 'Brgy. ' . $issue->barangay : 'Panabo City' }}</small>
+                                                                </div>
+                                                                <h6 class="fw-bold text-dark mb-1">
+                                                                    {{ $issue->category_label }}</h6>
+                                                                <small class="text-muted d-block"><i
+                                                                        class="bi bi-calendar-check me-1"></i>Fixed on:
+                                                                    {{ $issue->resolved_at->format('M d, Y') }}</small>
+                                                            </div>
+                                                        @endforeach
                                                     </div>
-                                                    <h6 class="fw-bold text-dark mb-1">{{ $issue['title'] }}</h6>
-                                                    <small class="text-muted d-block"><i class="bi bi-calendar-check me-1"></i>Fixed on: {{ $issue['date'] }}</small>
-                                                </div>
                                                 @endforeach
                                             </div>
-                                            {{-- Second half: identical copy for the seamless -50% loop --}}
-                                            <div aria-hidden="true">
-                                                @foreach([
-                                                ['barangay' => 'Brgy. Gredu', 'title' => 'Broken Streetlight Repaired', 'date' => 'Sept 18, 2026'],
-                                                ['barangay' => 'Brgy. Sto. Niño', 'title' => 'Clogged Canal Cleaned', 'date' => 'Sept 17, 2026'],
-                                                ['barangay' => 'Brgy. San Francisco', 'title' => 'Pothole Asphalt Sealed', 'date' => 'Sept 16, 2026'],
-                                                ['barangay' => 'Brgy. New Pandan', 'title' => 'Fallen Tree Cleared', 'date' => 'Sept 15, 2026'],
-                                                ['barangay' => 'Brgy. Cacao', 'title' => 'Drainage Cover Replaced', 'date' => 'Sept 14, 2026'],
-                                                ] as $issue)
-                                                <div class="border border-success-subtle rounded p-3 bg-white shadow-sm mb-3">
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <span class="badge bg-success">SOLVED</span>
-                                                        <small class="text-muted fw-bold">{{ $issue['barangay'] }}</small>
-                                                    </div>
-                                                    <h6 class="fw-bold text-dark mb-1">{{ $issue['title'] }}</h6>
-                                                    <small class="text-muted d-block"><i class="bi bi-calendar-check me-1"></i>Fixed on: {{ $issue['date'] }}</small>
+                                        </div>
+                                    @endif
+                                </div>
+                                <!-- Right: Live map -->
+                                <div class="col-lg-7">
+                                    <div class="card shadow-sm border-0 h-100 hover-glow">
+                                        <div
+                                            class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
+                                            <h5 class="fw-bold mb-0 text-dark">
+                                                <i class="bi bi-map-fill text-success me-2"></i>Panabo City Geolocation
+                                                Map
+                                            </h5>
+                                            <a href="{{ url('/map') }}"
+                                                class="btn btn-sm btn-outline-success fw-bold">Open Full Map</a>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div id="homeMap"></div>
+                                            <noscript>
+                                                <div class="map-fallback">
+                                                    <i class="bi bi-geo-alt-fill text-success display-3 mb-2"></i>
+                                                    <h6 class="fw-bold text-dark mb-1">Map requires JavaScript</h6>
+                                                    <p class="text-muted small mb-0">Enable JavaScript to view the
+                                                        interactive hazard map, or use the Full Map page.</p>
                                                 </div>
-                                                @endforeach
-                                            </div>
+                                            </noscript>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <!-- Right: Live map -->
-                    <div class="col-lg-7">
-                        <div class="card shadow-sm border-0 h-100 hover-glow">
-                            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 border-bottom">
-                                <h5 class="fw-bold mb-0 text-dark">
-                                    <i class="bi bi-map-fill text-success me-2"></i>Panabo City Geolocation Map
-                                </h5>
-                                <a href="{{ url('/map') }}" class="btn btn-sm btn-outline-success fw-bold">Open Full Map</a>
-                            </div>
-                            <div class="card-body p-0">
-                                <div id="homeMap"></div>
-                                <noscript>
-                                    <div class="map-fallback">
-                                        <i class="bi bi-geo-alt-fill text-success display-3 mb-2"></i>
-                                        <h6 class="fw-bold text-dark mb-1">Map requires JavaScript</h6>
-                                        <p class="text-muted small mb-0">Enable JavaScript to view the interactive hazard map, or use the Full Map page.</p>
-                                    </div>
-                                </noscript>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <!-- 4. RESIDENT REVIEWS -->
@@ -602,57 +911,65 @@
                 <div id="reviewCarousel" class="carousel slide" data-bs-ride="carousel">
                     <div class="carousel-inner">
                         @php
-                        $reviews = [
-                        [
-                        'quote' => 'Reported a broken street lamp outside our neighborhood in Brgy. Gredu. The crew arrived and replaced the fixture in less than 48 hours!',
-                        'name' => 'John Mark Genite',
-                        'role' => 'Panabo City Resident',
-                        ],
-                        [
-                        'quote' => 'Tracking the status with my reference code gave me complete peace of mind. You can actually see photo evidence after the fix is completed.',
-                        'name' => 'Alexia Jae S. Dorna',
-                        'role' => 'Local Business Owner',
-                        ],
-                        [
-                        'quote' => 'The clogged canal near our market flooded every rainy season. After reporting it here, the LGU cleared it and the water finally flows properly.',
-                        'name' => 'Jesryl Comeling',
-                        'role' => 'Brgy. Sto. Niño Resident',
-                        ],
-                        [
-                        'quote' => 'As a barangay official, this system cut our complaint log processing time in half. Everything is documented and transparent from day one.',
-                        'name' => 'John Stuart',
-                        'role' => 'Barangay Kagawad',
-                        ],
-                        ];
+                            $reviews = [
+                                [
+                                    'quote' =>
+                                        'Reported a broken street lamp outside our neighborhood in Brgy. Gredu. The crew arrived and replaced the fixture in less than 48 hours!',
+                                    'name' => 'John Mark Genite',
+                                    'role' => 'Panabo City Resident',
+                                ],
+                                [
+                                    'quote' =>
+                                        'Tracking the status with my reference code gave me complete peace of mind. You can actually see photo evidence after the fix is completed.',
+                                    'name' => 'Alexia Jae S. Dorna',
+                                    'role' => 'Local Business Owner',
+                                ],
+                                [
+                                    'quote' =>
+                                        'The clogged canal near our market flooded every rainy season. After reporting it here, the LGU cleared it and the water finally flows properly.',
+                                    'name' => 'Jesryl Comeling',
+                                    'role' => 'Brgy. Sto. Niño Resident',
+                                ],
+                                [
+                                    'quote' =>
+                                        'As a barangay official, this system cut our complaint log processing time in half. Everything is documented and transparent from day one.',
+                                    'name' => 'John Stuart',
+                                    'role' => 'Barangay Kagawad',
+                                ],
+                            ];
                         @endphp
-                        @foreach($reviews as $index => $review)
-                        <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                            <div class="row justify-content-center">
-                                <div class="col-md-8">
-                                    <div class="card text-white border-secondary p-4 text-center hover-glow">
-                                        <div class="mb-3 text-warning">
-                                            <i class="bi bi-star-fill fs-5"></i>
-                                            <i class="bi bi-star-fill fs-5"></i>
-                                            <i class="bi bi-star-fill fs-5"></i>
-                                            <i class="bi bi-star-fill fs-5"></i>
-                                            <i class="bi bi-star-fill fs-5"></i>
+                        @foreach ($reviews as $index => $review)
+                            <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
+                                <div class="row justify-content-center">
+                                    <div class="col-md-8">
+                                        <div class="card text-white border-secondary p-4 text-center hover-glow">
+                                            <div class="mb-3 text-warning">
+                                                <i class="bi bi-star-fill fs-5"></i>
+                                                <i class="bi bi-star-fill fs-5"></i>
+                                                <i class="bi bi-star-fill fs-5"></i>
+                                                <i class="bi bi-star-fill fs-5"></i>
+                                                <i class="bi bi-star-fill fs-5"></i>
+                                            </div>
+                                            <p class="fst-italic text-light fs-6">"{{ $review['quote'] }}"</p>
+                                            <h6 class="fw-bold text-success mb-0">— {{ $review['name'] }}</h6>
+                                            <small class="text-muted">{{ $review['role'] }}</small>
                                         </div>
-                                        <p class="fst-italic text-light fs-6">"{{ $review['quote'] }}"</p>
-                                        <h6 class="fw-bold text-success mb-0">— {{ $review['name'] }}</h6>
-                                        <small class="text-muted">{{ $review['role'] }}</small>
                                     </div>
                                 </div>
                             </div>
-                        </div>
                         @endforeach
                     </div>
 
-                    <button class="carousel-control-prev" type="button" data-bs-target="#reviewCarousel" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon bg-success rounded-circle p-3" aria-hidden="true"></span>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#reviewCarousel"
+                        data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon bg-success rounded-circle p-3"
+                            aria-hidden="true"></span>
                         <span class="visually-hidden">Previous</span>
                     </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#reviewCarousel" data-bs-slide="next">
-                        <span class="carousel-control-next-icon bg-success rounded-circle p-3" aria-hidden="true"></span>
+                    <button class="carousel-control-next" type="button" data-bs-target="#reviewCarousel"
+                        data-bs-slide="next">
+                        <span class="carousel-control-next-icon bg-success rounded-circle p-3"
+                            aria-hidden="true"></span>
                         <span class="visually-hidden">Next</span>
                     </button>
                 </div>
@@ -662,7 +979,8 @@
         <!-- 5. TICKET TRACKER -->
         <section id="tracking-section" class="section-accent-green">
             <div class="container reveal">
-                <div class="card border-0 p-4 bg-dark text-white shadow-lg border-start border-success border-4 hover-glow">
+                <div
+                    class="card border-0 p-4 bg-dark text-white shadow-lg border-start border-success border-4 hover-glow">
                     <div class="card-body">
                         <h5 class="fw-bold mb-3 text-white">
                             <i class="bi bi-search text-success me-2"></i>Already reported an issue?
@@ -671,7 +989,7 @@
                         <form class="row g-3 align-items-center" action="{{ url('/track') }}" method="GET">
                         --}}
                         {{-- DEMO: tracker form pointing at the session-based /demo/track route (GET) --}}
-                        <form class="row g-3 align-items-center" action="{{ url('/demo/track') }}" method="GET">
+                        <form class="row g-3 align-items-center" action="{{ url('/home/track') }}" method="GET">
                             <div class="col-md-9">
                                 <label for="ticket_code" class="visually-hidden">Ticket code</label>
                                 <input type="text" id="ticket_code" name="ticket_code"
@@ -679,7 +997,8 @@
                                     placeholder="Enter Code (e.g., CVC-2026-003)" required>
                             </div>
                             <div class="col-md-3">
-                                <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">Track Status</button>
+                                <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">Track
+                                    Status</button>
                             </div>
                         </form>
 
@@ -688,12 +1007,14 @@
                             <div class="empty-icon"><i class="bi bi-inbox"></i></div>
                             <h5 class="text-white">No Tickets Found</h5>
                             <p>We couldn't find any reports matching that code. Try a different ticket code.</p>
-                            <a href="{{ url('/home') }}" class="btn-reset"><i class="bi bi-arrow-counterclockwise"></i>Reset search</a>
+                            <a href="{{ url('/home') }}" class="btn-reset"><i
+                                    class="bi bi-arrow-counterclockwise"></i>Reset search</a>
                         </div>
 
                         {{-- RESULT STATE: filled in from the tracker lookup --}}
                         <div id="trackResult" class="d-none mt-3">
-                            <div class="border border-success border-opacity-25 rounded p-3" style="background:rgba(255,255,255,.06)">
+                            <div class="border border-success border-opacity-25 rounded p-3"
+                                style="background:rgba(255,255,255,.06)">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <strong class="text-white" id="trackResultCode">—</strong>
                                     <span class="badge bg-warning text-dark" id="trackResultStatus">—</span>
@@ -703,7 +1024,9 @@
                                 <div class="progress" style="height:8px">
                                     <div class="progress-bar bg-success" id="trackResultBar" style="width:0%"></div>
                                 </div>
-                                <small class="text-white-50 d-block mt-2"><i class="bi bi-clock-history me-1"></i><span id="trackResultDate">—</span></small>
+                                <small class="text-white-50 d-block mt-2"><i
+                                        class="bi bi-clock-history me-1"></i><span
+                                        id="trackResultDate">—</span></small>
                             </div>
                         </div>
                     </div>
@@ -869,10 +1192,12 @@
             const el = document.getElementById("homeMap");
             if (!el || typeof L === "undefined") return;
 
-            const DEMO_REPORTS_URL = "{{ url('/demo/reports') }}"; // GET -> list from session array
+            const DEMO_REPORTS_URL = "{{ route('home.map') }}"; // GET -> reports from MySQL
 
             const CITY_HALL = [7.3079, 125.6845]; // Panabo City Hall
-            const map = L.map(el, { scrollWheelZoom: false }).setView(CITY_HALL, 13);
+            const map = L.map(el, {
+                scrollWheelZoom: false
+            }).setView(CITY_HALL, 13);
 
             L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
                 maxZoom: 19,
@@ -901,7 +1226,13 @@
             });
 
             const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c =>
-                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+                ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                } [c]));
 
             const layer = L.layerGroup().addTo(map);
             const markersById = {};
@@ -911,7 +1242,11 @@
 
             async function loadReports() {
                 try {
-                    const res = await fetch(DEMO_REPORTS_URL, { headers: { "Accept": "application/json" } });
+                    const res = await fetch(DEMO_REPORTS_URL, {
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
                     if (!res.ok) throw new Error("Request failed");
                     const reports = await res.json();
 
@@ -927,7 +1262,9 @@
                         const latlng = [lat, lng];
                         bounds.push(latlng);
 
-                        const marker = L.marker(latlng, { icon: statusIcon(r.status) })
+                        const marker = L.marker(latlng, {
+                                icon: statusIcon(r.status)
+                            })
                             .addTo(layer)
                             .bindPopup(`
                                 <b>${escapeHtml(r.title)}</b><br>
@@ -937,6 +1274,7 @@
                                 <a href="#tracking-section" class="cp-track-link" data-ref="${escapeHtml(r.reference)}">Track this ticket</a>
                             `);
                         markersById[String(r.id)] = marker;
+                        markersById[String(r.reference)] = marker;
                     });
 
                     // Deep link: ?report=CODE zooms to that report and opens its popup (only once)
@@ -946,7 +1284,10 @@
                         map.setView(m.getLatLng(), 17);
                         m.openPopup();
                     } else if (bounds.length && firstLoad && !deepLinked) {
-                        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+                        map.fitBounds(bounds, {
+                            padding: [30, 30],
+                            maxZoom: 15
+                        });
                     }
                     firstLoad = false;
                 } catch (e) {
@@ -1000,17 +1341,40 @@
             // DEMO: form.action is now {{ url('/demo/track') }}, so this calls /demo/track/{reference}
             const TRACK_URL = form.action;
             const STATUSES = {
-                pending:     { label: 'Pending Dispatch', badge: 'bg-secondary',         progress: 25 },
-                in_review:   { label: 'In Review',        badge: 'bg-info text-dark',    progress: 40 },
-                in_progress: { label: 'In Progress',      badge: 'bg-warning text-dark', progress: 60 },
-                resolved:    { label: 'Solved',           badge: 'bg-success',           progress: 100 },
-                rejected:    { label: 'Rejected',         badge: 'bg-danger',            progress: 100 }
+                pending: {
+                    label: 'Pending Dispatch',
+                    badge: 'bg-secondary',
+                    progress: 25
+                },
+                in_review: {
+                    label: 'In Review',
+                    badge: 'bg-info text-dark',
+                    progress: 40
+                },
+                in_progress: {
+                    label: 'In Progress',
+                    badge: 'bg-warning text-dark',
+                    progress: 60
+                },
+                resolved: {
+                    label: 'Solved',
+                    badge: 'bg-success',
+                    progress: 100
+                },
+                rejected: {
+                    label: 'Rejected',
+                    badge: 'bg-danger',
+                    progress: 100
+                }
             };
 
             const showEmpty = () => {
                 result.classList.add('d-none');
                 empty.classList.remove('d-none');
-                empty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                empty.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
             };
 
             form.addEventListener('submit', async function(e) {
@@ -1021,33 +1385,50 @@
                 const btn = form.querySelector('button[type="submit"]');
                 const label = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Searching…';
+                btn.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Searching…';
 
                 try {
                     const res = await fetch(TRACK_URL + '/' + encodeURIComponent(code), {
-                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
                     });
                     if (!res.ok) return showEmpty();
 
                     const r = await res.json();
                     if (!r || !r.status) return showEmpty();
 
-                    const s = STATUSES[r.status] || { label: r.status, badge: 'bg-secondary', progress: 0 };
-                    const fmt = d => new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
-                    const date = r.resolved
-                        ? 'Reported ' + fmt(r.submitted) + ' · Fixed ' + fmt(r.resolved)
-                        : 'Reported ' + fmt(r.submitted);
+                    const s = STATUSES[r.status] || {
+                        label: r.status,
+                        badge: 'bg-secondary',
+                        progress: 0
+                    };
+                    const fmt = d => new Date(d).toLocaleDateString('en-PH', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    const date = r.resolved ?
+                        'Reported ' + fmt(r.submitted) + ' · Fixed ' + fmt(r.resolved) :
+                        'Reported ' + fmt(r.submitted);
 
                     empty.classList.add('d-none');
                     document.getElementById('trackResultCode').textContent = r.reference || code;
                     document.getElementById('trackResultStatus').textContent = s.label;
                     document.getElementById('trackResultStatus').className = 'badge ' + s.badge;
-                    document.getElementById('trackResultTitle').textContent = r.category || 'Reported hazard';
-                    document.getElementById('trackResultPlace').textContent = 'Updated ' + fmt(r.updated);
+                    document.getElementById('trackResultTitle').textContent = r.category ||
+                        'Reported hazard';
+                    document.getElementById('trackResultPlace').textContent = 'Updated ' + fmt(r
+                        .updated);
                     document.getElementById('trackResultDate').textContent = date;
                     document.getElementById('trackResultBar').style.width = s.progress + '%';
                     result.classList.remove('d-none');
-                    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    result.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
                 } catch (err) {
                     showEmpty();
                 } finally {

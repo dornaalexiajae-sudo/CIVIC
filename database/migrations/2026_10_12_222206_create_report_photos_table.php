@@ -9,11 +9,11 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-   public function up(): void
+    public function up(): void
 {
     Schema::create('report_photos', function (Blueprint $table) {
         $table->id();
-        $table->foreignId('report_id')->constrained()->cascadeOnDelete();
+        $table->foreignId('report_id')->constrained('reports')->onDelete('cascade');
         $table->string('path');
         $table->timestamps();
     });

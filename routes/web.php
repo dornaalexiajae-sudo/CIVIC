@@ -14,6 +14,7 @@ use App\Http\Controllers\ReportAfterPhotoController;
 use App\Http\Controllers\ReportDetailController;
 use App\Http\Controllers\MapReportController;
 use App\Http\Controllers\DemoMapController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\DemoDashboardController;
 use App\Http\Middleware\DemoAdminOnly;
 use App\Http\Middleware\DemoTechOnly;
@@ -326,13 +327,15 @@ Route::get('/location/check', LocationCheckController::class)
     ->middleware('throttle:60,1')
     ->name('location.check');
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index']);
 
-Route::get('/home', function () {
-    return view('home');
-});
+// Home page data (MySQL)
+Route::get('/home/map-data', [HomeController::class, 'mapData'])
+    ->middleware('throttle:120,1')->name('home.map');
+Route::get('/home/track', [HomeController::class, 'trackRedirect']);
+Route::get('/home/track/{reference}', [HomeController::class, 'track'])
+    ->middleware('throttle:30,1')->name('home.track');
 
 Route::get('/about', function () {
     return view('about');

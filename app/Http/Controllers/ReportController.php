@@ -2,103 +2,109 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreReportRequest;
-use App\Models\Report;
-use App\Services\SmsService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ReportController extends Controller
 {
-    /** Show the report form. */
+    private const OUTSIDE_MSG = 'This location is outside Panabo City. Reports can only be filed inside Panabo City, so this report was not saved.';
+
+    /**
+     * Show the report submission form view.
+     */
     public function create()
     {
-        return view('report'); // resources/views/report.blade.php
+        return view('report'); // Adjust this to match your actual blade file name if needed
     }
 
-    /** Save a new report. Returns JSON for the fetch() wizard, redirect for plain posts. */
-    public function store(StoreReportRequest $request): JsonResponse|RedirectResponse
+    public function store(Request $request): JsonResponse
     {
-        $data = $request->validated();
+        $b = config('panabo.bounds');
 
-        // Extra server-side checks that keep reports inside Panabo City.
-        $extra = $request->validate([
-            'barangay'         => ['nullable', 'string', \Illuminate\Validation\Rule::in(array_filter((array) config('barangays'), 'is_string'))],
-            'latitude'         => ['required', 'numeric', 'between:' . config('panabo.bounds.min_lat') . ',' . config('panabo.bounds.max_lat')],
-            'longitude'        => ['required', 'numeric', 'between:' . config('panabo.bounds.min_lng') . ',' . config('panabo.bounds.max_lng')],
-            'location_details' => ['nullable', 'string', 'max:255', new \App\Rules\WithinPanabo],
-            'landmark'         => ['nullable', 'string', 'max:150', new \App\Rules\WithinPanabo],
+        $data = $request->validate([
+            'category'         => ['required', 'in:streetlight,drainage,road,tree,calamity,other'],
+            'latitude'         => ['required', 'numeric', "between:{$b['min_lat']},{$b['max_lat']}"],
+            'longitude'        => ['required', 'numeric', "between:{$b['min_lng']},{$b['max_lng']}"],
+            'barangay'         => ['nullable', 'string', 'max:100'],
+            'location_details' => ['nullable', 'string', 'max:255'],
+            'landmark'         => ['nullable', 'string', 'max:150'],
+            'asset_tag'        => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9][A-Za-z0-9\-_\/ ]{0,29}$/'],
+            'description'      => ['required', 'string', 'min:10', 'max:1000'],
+            'photo'            => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'full_name'        => ['nullable', 'string', 'min:2', 'max:100', "regex:/^[\\p{L}][\\p{L}\\p{M}\\s.'-]*$/u"],
+            'phone'            => ['nullable', 'regex:/^(?:\+639|639|09)\d{9}$/'],
         ], [
-            'barangay.in'       => 'Choose a barangay from the list. Only Panabo City barangays are accepted.',
-            'latitude.between'  => 'The pin must be inside Panabo City.',
-            'longitude.between' => 'The pin must be inside Panabo City.',
+            'latitude.between'  => self::OUTSIDE_MSG,
+            'longitude.between' => self::OUTSIDE_MSG,
+            'phone.regex'       => 'Enter a valid PH mobile number, e.g. 09XX XXX XXXX or +63 9XX XXX XXXX.',
         ]);
 
-        $barangay = $extra['barangay'] ?? null;
-
-        // Store the photo on the public disk under reports/YYYY/MM/<hashed-name>
-        $photoPath = $request->file('photo')->store('reports/' . now()->format('Y/m'), 'public');
-
-        try {
-            $report = Report::create([
-                'category'         => $data['category'],
-                'latitude'         => $data['latitude'],
-                'longitude'        => $data['longitude'],
-                'location_details' => $data['location_details'] ?? null,
-                'landmark'         => $data['landmark'] ?? null,
-                'barangay'         => $barangay,
-                // Only keep a pole ID for streetlight reports
-                'asset_tag'        => $data['category'] === 'streetlight' ? ($data['asset_tag'] ?? null) : null,
-                'description'      => $data['description'],
-                'photo_path'       => $photoPath,
-                'reporter_name'    => $data['full_name'] ?? null,
-                'reporter_phone'   => $data['phone'] ?? null,
-                'submitted_ip'     => $request->ip(),
-            ]);
-        } catch (\Throwable $e) {
-            // Don't leave orphaned uploads if the insert fails
-            Storage::disk('public')->delete($photoPath);
-            report($e);
-
-            $message = 'We could not save your report. Please try again.';
-            return $request->expectsJson()
-                ? response()->json(['message' => $message], 500)
-                : back()->withInput()->withErrors(['server' => $message]);
+        // Second check: ask OpenStreetMap which city this point is in (fails open if unreachable).
+        if ($this->isOutsidePanabo((float) $data['latitude'], (float) $data['longitude'])) {
+            throw ValidationException::withMessages(['latitude' => self::OUTSIDE_MSG]);
         }
 
-        // Text the reference code (runs after the response, so the form doesn't wait)
-        if ($report->reporter_phone) {
-            $phone = $report->reporter_phone;
-            $text  = "CivicPatrol Panabo: We received your report. Code: {$report->reference_code}. "
-                . "Track it: " . route('track.page') . "?code={$report->reference_code}";
+        $reference = $this->makeReference();
+        $photoPath = $request->file('photo')->store('reports', 'public');
+        $now = now();
 
-            dispatch(fn() => app(SmsService::class)->send($phone, $text))->afterResponse();
-        }
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'message'   => 'Report submitted.',
-                'reference' => $report->reference_code,
-            ], 201);
-        }
-
-        return redirect()->route('reports.create')
-            ->with('reference', $report->reference_code);
-    }
-
-    /** Public status lookup by reference code (no contact info is exposed). */
-    public function track(string $reference)
-    {
-        $report = Report::where('reference_code', $reference)->firstOrFail();
+        DB::table('reports')->insert([
+            'reference_code'   => $reference,
+            'category'         => $data['category'],
+            'status'           => 'pending',
+            'latitude'         => $data['latitude'],
+            'longitude'        => $data['longitude'],
+            'barangay'         => $data['barangay'] ?? null,
+            'location_details' => $data['location_details'] ?? null,
+            'landmark'         => $data['landmark'] ?? null,
+            'asset_tag'        => $data['category'] === 'streetlight' ? ($data['asset_tag'] ?? null) : null,
+            'description'      => $data['description'],
+            'photo_path'       => $photoPath,
+            'reporter_name'    => $data['full_name'] ?? null,
+            'reporter_phone'   => $data['phone'] ?? null,
+            'submitted_ip'     => $request->ip(),
+            'created_at'       => $now,
+            'updated_at'       => $now,
+        ]);
 
         return response()->json([
-            'reference' => $report->reference_code,
-            'status'    => $report->status,
-            'category'  => $report->category_label,
-            'submitted' => $report->created_at,
-            'updated'   => $report->updated_at,
-            'resolved'  => $report->resolved_at,
-        ]);
+            'reference' => $reference,
+            'message'   => 'Report submitted.',
+        ], 201);
+    }
+
+    /** True only when OSM clearly says the point is in another city. */
+    private function isOutsidePanabo(float $lat, float $lng): bool
+    {
+        try {
+            $res = Http::timeout(4)
+                ->withHeaders(['User-Agent' => 'CivicPatrol-Panabo/1.0 (student project)'])
+                ->get('https://nominatim.openstreetmap.org/reverse', [
+                    'format' => 'jsonv2', 'addressdetails' => 1, 'zoom' => 14,
+                    'accept-language' => 'en', 'lat' => $lat, 'lon' => $lng,
+                ]);
+            if (!$res->ok()) return false;
+
+            $a = $res->json('address') ?? [];
+            $city = $a['city'] ?? $a['municipality'] ?? $a['town'] ?? null;
+            if (!$city) return false;
+
+            return !Str::contains(Str::lower($city), 'panabo');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    private function makeReference(): string
+    {
+        do {
+            $ref = 'CVC-' . now()->format('ymd') . '-' . strtoupper(Str::random(5));
+        } while (DB::table('reports')->where('reference_code', $ref)->exists());
+
+        return $ref;
     }
 }
