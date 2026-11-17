@@ -52,11 +52,11 @@
                     @if ($visit->blocked_at && $visit->review_status !== 'submitted')
                         <span class="badge st-blocked">Blocked</span>
                     @elseif ($visit->review_status === 'submitted')
-                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Proof sent</span>
+                        <span class="ov-tag-line"><i class="bi bi-image" aria-hidden="true"></i>Proof sent</span>
                     @elseif ($when->isToday())
-                        <span class="badge bg-success">Today</span>
+                        <span class="badge bg-dark">Today</span>
                     @elseif ($when->isPast())
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Overdue</span>
+                        <span class="ov-tag-line is-danger"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Overdue</span>
                     @endif
                 </div>
             @empty

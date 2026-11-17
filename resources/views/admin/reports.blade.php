@@ -123,9 +123,9 @@
                             @if ($isBlocked)
                             <span class="badge st-blocked"><i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Blocked</span>
                             @elseif ($wo && $report->status === 'in_progress' && $wo->review_status === 'submitted')
-                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Proof to check</span>
+                            <span class="ov-tag-line"><i class="bi bi-image" aria-hidden="true"></i>Proof to check</span>
                             @elseif ($wo && $report->status === 'in_progress' && $wo->review_status === 'rejected')
-                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Redo sent</span>
+                            <span class="ov-tag-line is-dashed"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Redo sent</span>
                             @endif
                         </span>
                         @if ($isBlocked)
