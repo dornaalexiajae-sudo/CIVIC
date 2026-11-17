@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="d-flex flex-column min-vh-100">

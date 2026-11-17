@@ -44,7 +44,7 @@
 }
 
 .job-cal-day {
-    min-height: 104px;
+    min-height: 84px;
     padding: .35rem;
     border-right: 1px solid var(--cal-line);
     border-bottom: 1px solid var(--cal-line);
@@ -90,6 +90,14 @@
 .job-chip.is-redo      { color: var(--st-in_review-ink); background: var(--st-in_review-bg); }
 .job-chip.is-awaiting  { color: var(--st-in_progress-ink); background: var(--st-in_progress-bg); }
 .job-chip.is-done      { color: var(--st-resolved-ink); background: var(--st-resolved-bg); border-color: var(--st-resolved-line); }
+
+/* Open jobs are buttons: they open the ticket popup. */
+button.job-chip { width: 100%; text-align: left; cursor: pointer; transition: filter .15s ease, transform .12s ease-out; }
+button.job-chip:hover { filter: brightness(.92); }
+button.job-chip:active { transform: scale(.97); }
+button.job-chip:focus-visible, button.job-agenda-item:focus-visible { outline: 3px solid rgba(17, 20, 18, .42); outline-offset: 2px; }
+button.job-agenda-item { width: 100%; min-height: 44px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.job-agenda-item:hover { background: #f6f7f5; }
 
 .job-cal-more { font-size: .68rem; color: var(--cal-muted); font-weight: 600; }
 
@@ -535,6 +543,29 @@ body.tech-page main>section.card, body.tech-page main>section.card:hover { box-s
 main>.alert.tp-success { animation: none; }
 .tp-spark { position: absolute; z-index: 1060; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; }
 
+/* Ticket popup quick view: the same pieces as the active job card. */
+.tp-mq-head { align-items: center; padding: 1rem 1.5rem 0; border-bottom: 0; }
+#ticketModal .modal-body { padding: .5rem 1.5rem 1.5rem; }
+.tp-mq .tp-actions { grid-template-columns: 1fr 1fr; }
+.tp-mq .tp-shot[hidden] { display: none; }
+@media (max-width: 575.98px) {
+    .tp-mq-head { padding: .9rem 1rem 0; }
+    #ticketModal .modal-body { padding: .5rem 1rem 1rem; }
+}
+
+/* Technician sub-pages (layouts.tech): a way back to the jobs, then the page title. */
+.tp-back { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-bottom: .1rem; color: var(--tp-ink-2); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.tp-back:hover { color: var(--tp-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tp-page-head { padding: 1rem 0 1.25rem; }
+
+/* My account: flat cards and buttons in both shells. */
+.acct-grid { max-width: 980px; }
+.acct-btn { min-height: 46px; border-radius: var(--b-radius-lg); }
+.tp .acct-grid .stat-card { border: 1px solid var(--tp-line); border-radius: var(--b-radius-lg); box-shadow: none; background: #fff; }
+
+/* Footer: one quiet line on the page background, not a black slab. */
+body.tp > footer.tp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; width: 100%; margin: 0; padding: 1rem 1rem 1.5rem; border-top: 1px solid var(--tp-line); background: transparent !important; color: var(--tp-ink-3); font-size: .8rem; }
+
 /* Phones: the main action stays in reach while the job's buttons are below the fold. */
 .tp-dock { position: fixed; right: 0; bottom: 0; left: 0; z-index: 1030; padding: 1.5rem max(1rem, env(safe-area-inset-right, 0px)) calc(.75rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); background: linear-gradient(to top, rgba(244, 245, 244, .96) 55%, rgba(244, 245, 244, 0)); pointer-events: none; }
 .tp-dock[hidden] { display: none; }
@@ -671,4 +702,35 @@ html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
 @media (max-width: 767.98px) {
     .ov .ov-table.table-stack tr.is-blocked { padding-left: .85rem; box-shadow: inset 3px 0 #b42318; }
     .ov .ov-table.table-stack tr.is-blocked > td:first-child { padding-left: 0; box-shadow: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Overview fits one screen (2026-11-18). On a laptop or desktop screen the page is exactly the
+   window tall: the numbers band keeps its height, the two panel rows share what is left, and
+   the charts and the queue grow or shrink to fill it. Short windows fall back to scrolling.
+   -------------------------------------------------------------------------- */
+.pf-status-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem; }
+.pf-status-body .ov-donut { height: 170px; }
+.pf-status-body .pf-status-list a { min-height: 32px; }
+
+@media (min-width: 992px) and (min-height: 680px) {
+    .main-wrapper:has(> .ov.pf) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .main-wrapper:has(> .ov.pf) > header { flex: none; margin-bottom: 1rem !important; padding-bottom: .9rem; }
+
+    .ov.pf { flex: 1 1 auto; min-height: 0; gap: 1rem; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+    .pf > .pf-row { min-height: 0; gap: 1rem; }
+    .pf > .pf-row > .pf-panel { min-height: 0; padding: 1rem 1.25rem; gap: .75rem; }
+
+    .pf-fig { padding: .8rem 1.25rem; gap: .15rem; }
+    .pf-value { font-size: 1.9rem; }
+
+    /* The queue scrolls inside its panel only if the window is too short for every row. */
+    .pf-panel > .pf-queue { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .pf-queue-row { min-height: 48px; padding: .35rem .75rem; }
+
+    .pf-status-body { flex: 1 1 auto; min-height: 0; }
+    .pf-status-body .ov-donut { height: 100%; max-height: 190px; min-height: 120px; }
+
+    .pf-chart { min-height: 0; }
+    .pf-cats { gap: .55rem; align-content: center; flex: 1 1 auto; }
 }

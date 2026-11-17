@@ -16,6 +16,7 @@
 
     @vite('resources/css/pages/portal.css')
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="portal-page bg-light d-flex flex-column min-vh-100">

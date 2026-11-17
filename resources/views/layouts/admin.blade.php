@@ -13,6 +13,7 @@
 
     @yield('head')
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 <body class="admin-body">
 

@@ -45,4 +45,9 @@ return [
         'queue' => env('SMS_QUEUE', false),
     ],
 
+    'orion' => [
+        // Orion session recording on staff pages; the tag is left out when this is empty.
+        'script_id' => env('ORION_SCRIPT_ID'),
+    ],
+
 ];

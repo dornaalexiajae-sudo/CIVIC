@@ -71,6 +71,7 @@
     @vite('resources/css/pages/map.css')
     <x-basemap-script />
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="d-flex flex-column min-vh-100">

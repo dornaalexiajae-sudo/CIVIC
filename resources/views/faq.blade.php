@@ -17,6 +17,7 @@
     {{-- Brand colors now live once in styles.css (imported by app.css) --}}
     @vite('resources/css/pages/faq.css')
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="d-flex flex-column min-vh-100">

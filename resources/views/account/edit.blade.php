@@ -1,11 +1,12 @@
-@extends('layouts.admin', ['active' => 'account'])
+{{-- Crews keep their own top-bar shell; admins and barangay officials keep the sidebar. --}}
+@extends($user->isTechnician() ? 'layouts.tech' : 'layouts.admin', ['active' => 'account'])
 
 @section('title', 'My account')
 @section('page-title', 'My account')
 @section('page-subtitle', $user->role_label . ($user->isBarangayOfficial() ? ' · Brgy. ' . $user->barangay : ($user->unit ? ' · ' . $user->unit : '')))
 
 @section('content')
-<div class="row g-4 mb-5" style="max-width: 980px;">
+<div class="row g-4 mb-5 acct-grid">
     <section class="col-lg-6" aria-labelledby="profile-title">
         <form method="POST" action="{{ route('account.update') }}" class="stat-card p-4 h-100" novalidate>
             @csrf
@@ -33,7 +34,7 @@
             <p class="small text-muted mb-3">
                 Your role and {{ $user->isBarangayOfficial() ? 'barangay' : 'crew' }} are set by the City admin.
             </p>
-            <button type="submit" class="btn btn-brand rounded-pill px-4 fw-semibold">Save details</button>
+            <button type="submit" class="btn btn-brand px-4 fw-semibold acct-btn">Save details</button>
         </form>
     </section>
 
@@ -60,16 +61,9 @@
                 <label for="password_confirmation" class="form-label small fw-bold">Type it again</label>
                 <input type="password" id="password_confirmation" name="password_confirmation" minlength="8" required autocomplete="new-password" class="form-control">
             </div>
-            <button type="submit" class="btn btn-outline-success rounded-pill px-4 fw-semibold">Change password</button>
+            <button type="submit" class="btn btn-outline-dark px-4 fw-semibold acct-btn">Change password</button>
         </form>
     </section>
 
-    @if ($user->isTechnician())
-    <div class="col-12">
-        <a href="{{ route('tech.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4">
-            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Back to my jobs
-        </a>
-    </div>
-    @endif
 </div>
 @endsection

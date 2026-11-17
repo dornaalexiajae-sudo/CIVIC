@@ -71,7 +71,7 @@
                             Whole city
                         @endif
                     </td>
-                    <td data-label="Phone">{{ $account->phone ?: '—' }}</td>
+                    <td data-label="Phone" data-orion-mask>{{ $account->phone ?: '—' }}</td>
                     <td data-label="Status">
                         @if ($account->is_active)
                         <span class="badge st-resolved">Active</span>

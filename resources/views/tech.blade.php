@@ -28,14 +28,14 @@
         // Barangay names may already carry a "Brgy." prefix; never print it twice.
         $brgy = fn (?string $name) => $name ? 'Brgy. ' . preg_replace('/^(brgy\.?|barangay)\s*/i', '', $name) : 'Unknown barangay';
         $place = fn ($report) => $brgy($report->barangay) . ($report->location_details ? ' (' . $report->location_details . ')' : '');
-        $hazard = fn ($report) => $report->category_label . ($report->asset_tag ? ' (Pole ID: ' . $report->asset_tag . ')' : '');
         // Everything the ticket modal needs, carried on the button that opens it.
         $jobAttrs = fn ($wo, string $view) => new \Illuminate\View\ComponentAttributeBag([
             'data-bs-toggle' => 'modal',
             'data-bs-target' => '#ticketModal',
             'data-id' => $wo->id,
             'data-ticket' => $wo->report->reference_code,
-            'data-hazard' => $hazard($wo->report),
+            'data-hazard' => $wo->report->category_label,
+            'data-asset' => $wo->report->asset_tag,
             'data-location' => $place($wo->report),
             'data-coords' => $wo->report->latitude . ', ' . $wo->report->longitude,
             'data-description' => $wo->report->description,
@@ -45,31 +45,7 @@
         ]);
     @endphp
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-dark bg-theme-black fixed-top border-bottom border-dark-subtle py-2">
-        <div class="container-fluid px-3">
-            <a class="cp-brand" href="{{ url('/') }}" aria-label="CivicPatrol home">
-                <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
-                <span class="cp-brand-word">Civic<em>Patrol</em></span>
-            </a>
-
-            <div class="d-flex align-items-center gap-2">
-                <span class="text-white-50 small fw-semibold d-none d-sm-inline">{{ $user->unit ?? $user->name }}</span>
-                <a href="#schedule" class="btn btn-sm btn-outline-light py-0 px-2" title="Job calendar" aria-label="Job calendar">
-                    <i class="bi bi-calendar3"></i>
-                </a>
-                <a href="{{ route('account.edit') }}" class="btn btn-sm btn-outline-light py-0 px-2" title="My account" aria-label="My account">
-                    <i class="bi bi-person-circle"></i>
-                </a>
-                <form method="POST" action="{{ route('tech.logout') }}" class="d-inline">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-light ms-1 py-0 px-2" title="Logout" aria-label="Logout">
-                        <i class="bi bi-box-arrow-right"></i>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    @include('tech.partials.navbar')
 
     <main class="container-fluid px-3 mb-5 tp-main">
 
@@ -275,64 +251,45 @@
     <div class="modal fade" id="ticketModal" tabindex="-1" aria-label="Ticket actions" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h6 class="fw-bold text-dark mb-0" id="mqTicketId">Ticket #</h6>
-                        <span class="badge bg-secondary" id="mqUrgency">—</span>
-                    </div>
+                <div class="modal-header tp-mq-head">
+                    <p class="tp-meta mb-0"><span id="mqTicketId">#</span><span class="tp-tag" id="mqUrgency" hidden></span></p>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-3">
 
                     <!-- VIEW 1: TICKET QUICK VIEW -->
-                    <div id="viewQuick">
-                        <div class="bg-light p-3 rounded mb-3 border">
-                            <div class="row g-2 mb-2">
-                                <div class="col-md-6">
-                                    <span class="d-block text-muted small fw-semibold">Hazard type</span>
-                                    <strong class="text-dark" id="mqHazard">—</strong>
-                                </div>
-                                <div class="col-md-6">
-                                    <span class="d-block text-muted small fw-semibold">Location</span>
-                                    <strong class="text-dark" id="mqLocation">—</strong>
-                                </div>
-                            </div>
-                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pt-2 border-top">
-                                <span class="small text-muted"><i class="bi bi-crosshair me-1"></i><span id="mqCoords">Coordinates: —</span></span>
-                                <a href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary fw-bold" id="mqMapsLink">
-                                    <i class="bi bi-map-fill me-1"></i>Navigate with Google Maps / Waze
-                                </a>
-                                <a href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary fw-bold" id="mqStreetViewLink">
-                                    <i class="bi bi-person-walking me-1" aria-hidden="true"></i>Street View
-                                </a>
-                            </div>
-                        </div>
+                    <div id="viewQuick" class="tp-mq">
+                        <h2 class="tp-job-title mt-0" id="mqHazard">—<span class="tp-asset" id="mqAsset"></span></h2>
+                        <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span id="mqLocation">—</span></p>
 
-                        <div class="mb-2">
-                            <span class="d-block small fw-bold text-muted mb-1">What the resident reported</span>
-                            <blockquote class="resident-quote mb-2" id="mqDescription">—</blockquote>
-                            <a href="#" target="_blank" rel="noopener" id="mqPhotoLink" class="btn btn-sm btn-link text-theme-green text-decoration-none p-0 fw-semibold">
-                                <i class="bi bi-image me-1"></i>View Initial Reported Photo
+                        <div class="tp-report">
+                            <a href="#" target="_blank" rel="noopener" class="tp-shot" id="mqPhotoLink" aria-label="Open the resident's photo">
+                                <img src="" alt="" width="88" height="88" id="mqPhoto">
                             </a>
+                            <div>
+                                <span class="tp-label">Resident said</span>
+                                <p class="tp-quote" id="mqDescription">—</p>
+                            </div>
                         </div>
 
-                        <hr class="my-3 text-secondary opacity-25">
-
-                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-wrench-adjustable text-theme-green me-1"></i>Field actions</h6>
-                        <div class="d-grid d-sm-flex gap-2">
-                            <button type="button" class="btn btn-theme-green btn-lg fw-bold py-3 flex-fill js-goto-view" data-view-target="complete">
-                                <i class="bi bi-check-circle-fill me-2"></i>Mark as complete
+                        <div class="tp-actions mt-4">
+                            <button type="button" class="btn btn-theme-green btn-lg tp-primary js-goto-view" data-view-target="complete">
+                                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Mark as complete
                             </button>
-                            <button type="button" class="btn btn-outline-danger btn-lg fw-bold py-3 flex-fill js-goto-view" data-view-target="blocked">
-                                <i class="bi bi-exclamation-triangle-fill me-2"></i>Report blocker / escalate
+                            <a href="#" target="_blank" rel="noopener" class="btn btn-outline-dark tp-secondary" id="mqMapsLink" aria-label="Navigate with Google Maps">
+                                <i class="bi bi-sign-turn-right-fill me-2" aria-hidden="true"></i>Navigate
+                            </a>
+                            <a href="#" target="_blank" rel="noopener" class="btn btn-outline-dark tp-secondary" id="mqStreetViewLink" aria-label="See the spot in Google Street View">
+                                <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
+                            </a>
+                            <button type="button" class="btn tp-blocker js-goto-view" data-view-target="blocked">
+                                <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
                             </button>
+                            <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
                         </div>
-                        <small class="text-muted d-block mt-2" style="font-size: 0.74rem;">
-                            <i class="bi bi-shield-check me-1 text-theme-green"></i>Mark as complete submits your repair log with proof photo and sets the ticket to <strong>awaiting admin verification</strong>. Only an admin can verify and close the ticket.
-                        </small>
                     </div>
 
-                    <!-- VIEW 2: COMPLETION FORM -->
+                                        <!-- VIEW 2: COMPLETION FORM -->
                     <div id="viewComplete" hidden>
                         <button type="button" class="btn btn-link btn-sm text-theme-green text-decoration-none p-0 mb-3 js-back-quick">
                             <i class="bi bi-arrow-left me-1"></i>Back to ticket details
@@ -419,19 +376,7 @@
     </div>
 
     <!-- FOOTER -->
-    <footer class="bg-theme-black text-white-50 py-3 mt-auto border-top border-secondary border-opacity-25">
-        <div class="container-fluid px-3 text-center text-md-start">
-            <div class="row align-items-center">
-                <div class="col-md-6 mb-2 mb-md-0">
-                    <p class="mb-0 text-white fw-semibold small">CivicPatrol | Panabo City Public Asset Protection</p>
-                    <small style="font-size: 0.75rem;">Emergency Contacts | Terms of Use | LGU Public Works Department</small>
-                </div>
-                <div class="col-md-6 text-md-end">
-                    <small style="font-size: 0.75rem;">&copy; {{ date('Y') }} Panabo City LGU. All rights reserved.</small>
-                </div>
-            </div>
-        </div>
-    </footer>
+    @include('tech.partials.footer')
 
     <!-- Bootstrap 5 JS (required for modals) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -458,13 +403,14 @@
                 });
                 completeSubmitBtn.hidden = name !== 'complete';
                 blockedSubmitBtn.hidden = name !== 'blocked';
-                cancelBtn.textContent = name === 'quick' ? 'Close' : 'Cancel';
+                cancelBtn.textContent = 'Cancel';
+                cancelBtn.closest('.modal-footer').hidden = name === 'quick';
             }
 
             function urgencyClass(level) {
-                if (level === 'Urgent') return 'bg-danger';
-                if (level === 'High') return 'bg-dark text-white';
-                return 'bg-secondary';
+                if (level === 'Urgent') return 'is-urgent';
+                if (level === 'High') return 'is-high';
+                return '';
             }
 
             // Each opener button carries its job data + the starting view.
@@ -473,29 +419,32 @@
                 completeForm.action = completeForm.dataset.urlTemplate.replace('__ID__', id);
                 blockedForm.action = blockedForm.dataset.urlTemplate.replace('__ID__', id);
 
-                document.getElementById('mqTicketId').textContent = 'Ticket #' + (button.dataset.ticket || '');
-                document.getElementById('mqHazard').textContent = button.dataset.hazard || '—';
+                document.getElementById('mqTicketId').textContent = '#' + (button.dataset.ticket || '');
+                document.getElementById('mqHazard').firstChild.textContent = button.dataset.hazard || '—';
+                document.getElementById('mqAsset').textContent = button.dataset.asset || '';
                 document.getElementById('mqLocation').textContent = button.dataset.location || '—';
 
-                const coords = (button.dataset.coords || '').split(',');
-                document.getElementById('mqCoords').textContent = coords.length === 2
-                    ? 'Coordinates: Lat ' + coords[0].trim() + ', Lng ' + coords[1].trim()
-                    : 'Coordinates: —';
-                document.getElementById('mqMapsLink').href =
-                    'https://www.google.com/maps?q=' + encodeURIComponent((button.dataset.coords || '').replace(/\s/g, ''));
+                const coords = (button.dataset.coords || '').replace(/\s/g, '');
+                const hasCoords = coords.split(',').length === 2;
+                const mapsLink = document.getElementById('mqMapsLink');
+                mapsLink.href = 'https://www.google.com/maps?q=' + encodeURIComponent(coords);
+                mapsLink.title = hasCoords ? 'Lat/Lng ' + coords : '';
                 const streetView = document.getElementById('mqStreetViewLink');
-                streetView.hidden = coords.length !== 2;
-                streetView.href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' +
-                    encodeURIComponent((button.dataset.coords || '').replace(/\s/g, ''));
+                streetView.hidden = !hasCoords;
+                streetView.href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + encodeURIComponent(coords);
 
                 document.getElementById('mqDescription').textContent = '“' + (button.dataset.description || '—') + '”';
                 const photoLink = document.getElementById('mqPhotoLink');
-                photoLink.href = button.dataset.photo || '#';
                 photoLink.hidden = !button.dataset.photo;
+                photoLink.href = button.dataset.photo || '#';
+                document.getElementById('mqPhoto').src = button.dataset.photo || '';
 
+                // Normal priority needs no tag; only High and Urgent are worth a glance.
                 const urgency = document.getElementById('mqUrgency');
-                urgency.textContent = button.dataset.urgency || '—';
-                urgency.className = 'badge ' + urgencyClass(button.dataset.urgency);
+                const level = button.dataset.urgency || '';
+                urgency.hidden = !level || level === 'Normal';
+                urgency.textContent = level;
+                urgency.className = 'tp-tag ' + urgencyClass(level);
             }
 
             document.querySelectorAll('[data-ticket][data-view]').forEach(function (button) {

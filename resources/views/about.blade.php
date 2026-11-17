@@ -18,6 +18,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js', 'resources/js/motion.js'])
 
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="d-flex flex-column min-vh-100">

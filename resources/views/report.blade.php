@@ -16,6 +16,7 @@
     @vite('resources/css/pages/report.css')
     <x-basemap-script />
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body>
@@ -135,7 +136,7 @@
                                     </div>
                                     <div class="coords-row"><span><i
                                                 class="bi bi-pin-map me-1"></i>Coordinates</span><span
-                                            class="coords-value" id="coordinates">7.3061, 125.6836</span></div>
+                                            class="coords-value" id="coordinates" data-orion-mask>7.3061, 125.6836</span></div>
                                 </div>
                                 <div class="nearby-hint" id="nearbyHint" hidden>
                                     <strong><i class="bi bi-info-circle-fill me-1"></i>Already reported nearby?</strong>
@@ -207,7 +208,7 @@
                                         <input class="upload-input" type="file" id="proofPhoto" name="photo"
                                             accept="image/jpeg,image/png,image/webp" required>
                                     </label>
-                                    <div class="photo-preview" id="photoPreview">
+                                    <div class="photo-preview" id="photoPreview" data-orion-mask>
                                         <img class="photo-thumb" id="photoThumb" alt="Selected hazard photo preview">
                                         <div class="photo-meta"><strong id="photoName"></strong><small
                                                 id="photoSize"></small></div>
@@ -275,7 +276,7 @@
                                     <p>Check the information below before sending.</p>
                                 </div>
                             </div>
-                            <ul class="review-list">
+                            <ul class="review-list" data-orion-mask>
                                 <li><span>Hazard</span><strong id="reviewCategory">—</strong></li>
                                 <li><span>Urgent</span><strong id="reviewUrgent">No</strong></li>
                                 <li><span>Location</span><strong id="reviewCoordinates">—</strong></li>

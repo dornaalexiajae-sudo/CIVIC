@@ -240,8 +240,8 @@
 
                         <div class="small mb-2">
                             <strong>Reporter:</strong>
-                            {{ $report->reporter_name ?? ($report->source === 'admin' ? 'Logged by City staff' : 'Anonymous') }}
-                            @if ($report->reporter_phone) · {{ $report->reporter_phone }} @endif
+                            <span data-orion-mask>{{ $report->reporter_name ?? ($report->source === 'admin' ? 'Logged by City staff' : 'Anonymous') }}
+                            @if ($report->reporter_phone) · {{ $report->reporter_phone }} @endif</span>
                         </div>
 
                         <a class="small" target="_blank" rel="noopener"

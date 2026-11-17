@@ -89,7 +89,7 @@ class TechController extends Controller
         $gridStart = $start->copy()->startOfWeek(Carbon::SUNDAY);
         $gridEnd = $start->copy()->endOfMonth()->endOfWeek(Carbon::SATURDAY);
 
-        $jobs = WorkOrder::with('report:id,reference_code,category,barangay,location_details,priority')
+        $jobs = WorkOrder::with('report:id,reference_code,category,asset_tag,barangay,location_details,priority,description,photo_path,latitude,longitude')
             ->where('unit', $unit)
             ->where('status', '!=', WorkOrderStatus::Cancelled->value)
             ->whereRaw('COALESCE(scheduled_at, created_at) BETWEEN ? AND ?', [$gridStart, $gridEnd])

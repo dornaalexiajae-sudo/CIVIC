@@ -25,6 +25,7 @@
     <link rel="preload" as="image" href="/images/cityhall.jpg">
     <x-basemap-script />
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="d-flex flex-column min-vh-100">

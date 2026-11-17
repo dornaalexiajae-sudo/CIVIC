@@ -12,6 +12,8 @@
         if ($wo->report?->priority === 'urgent') return ['is-urgent', 'Urgent'];
         return ['is-scheduled', 'Scheduled'];
     };
+    // Finished or waiting on the City: nothing for the crew to do, so the chip is not a button.
+    $isOpen = fn ($wo) => $wo->report && ! in_array($jobState($wo)[0], ['is-done', 'is-awaiting'], true);
     $month = $calendar['month'];
     $monthJobs = $calendar['jobs']->filter(fn ($rows, $date) => str_starts_with($date, $month->format('Y-m')));
 @endphp
@@ -52,9 +54,15 @@
                         <span class="job-cal-num">{{ $day->day }}</span>
                         @foreach ($dayJobs->take(3) as $wo)
                             @php [$cls, $label] = $jobState($wo); @endphp
+                            @if ($isOpen($wo))
+                            <button type="button" class="job-chip {{ $cls }}" title="{{ $wo->report->reference_code }} · {{ $label }}" {{ $jobAttrs($wo, 'quick') }}>
+                                {{ $wo->report->category_label }}
+                            </button>
+                            @else
                             <span class="job-chip {{ $cls }}" title="{{ $wo->report?->reference_code }} · {{ $wo->report?->category_label }} · {{ $label }}">
                                 {{ $wo->report?->category_label }}
                             </span>
+                            @endif
                         @endforeach
                         @if ($dayJobs->count() > 3)
                             <span class="job-cal-more">+{{ $dayJobs->count() - 3 }} more</span>
@@ -89,13 +97,15 @@
                     </div>
                     @foreach ($rows as $wo)
                         @php [$cls, $label] = $jobState($wo); @endphp
-                        <div class="job-agenda-item">
+                        @php $open = $isOpen($wo); @endphp
+                        <{{ $open ? 'button' : 'div' }} @class(['job-agenda-item', 'is-open' => $open]) @if ($open) type="button" {{ $jobAttrs($wo, 'quick') }} @endif>
                             <span class="job-chip {{ $cls }} mb-0 flex-shrink-0">{{ $label }}</span>
                             <span class="small text-truncate">
                                 <strong>{{ $wo->report?->reference_code }}</strong> · {{ $wo->report?->category_label }}
                                 @if ($wo->report?->barangay) · Brgy. {{ $wo->report->barangay }} @endif
                             </span>
-                        </div>
+                            @if ($open)<i class="bi bi-chevron-right ms-auto tp-chev" aria-hidden="true"></i>@endif
+                        </{{ $open ? 'button' : 'div' }}>
                     @endforeach
                 </div>
             @empty

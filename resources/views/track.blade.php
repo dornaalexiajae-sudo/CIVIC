@@ -12,6 +12,7 @@
 
     @vite('resources/css/pages/track.css')
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body>
