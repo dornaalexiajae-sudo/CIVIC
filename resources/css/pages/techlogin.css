@@ -34,7 +34,7 @@ CivicPatrol shared polish layer
 
      ::-webkit-scrollbar-thumb {
          background: #111412;
-         border-radius: 5px
+         border-radius: var(--b-radius)
      }
 
      ::-webkit-scrollbar-thumb:hover {
@@ -276,7 +276,7 @@ CivicPatrol shared polish layer
          letter-spacing: .12em;
          font-weight: 800;
          padding: .4rem .9rem;
-         border-radius: 50rem;
+         border-radius: var(--b-radius);
          text-transform: uppercase;
      }
 
@@ -309,7 +309,7 @@ CivicPatrol shared polish layer
          align-items: center;
          justify-content: center;
          padding: clamp(1.25rem, 4vw, 3rem) !important;
-         background: radial-gradient(ellipse at 100% 0%, rgba(17, 20, 18, .07), transparent 36%), #f5f6f5
+         background: #f5f6f5
      }
 
      .login-card {
@@ -318,8 +318,8 @@ CivicPatrol shared polish layer
          padding: clamp(1.4rem, 3vw, 2.5rem) !important;
          background: #fff;
          border: 1px solid #e6e7e4;
-         border-radius: 20px;
-         box-shadow: 0 22px 60px rgba(17, 20, 18, .11);
+         border-radius: var(--b-radius-lg);
+         box-shadow: none;
          animation: loginSlideInRight .7s var(--ease-out) .08s both
      }
 
@@ -338,9 +338,9 @@ CivicPatrol shared polish layer
          display: inline-flex;
          align-items: center;
          justify-content: center;
-         background: linear-gradient(145deg, #eff0ef, #e7e9e6);
+         background: #eff0ef;
          border: 1px solid #dee0dd;
-         border-radius: 17px
+         border-radius: var(--b-radius-lg)
      }
 
      .login-card h2 {
@@ -367,11 +367,11 @@ CivicPatrol shared polish layer
          justify-content: center;
          color: #738177 !important;
          background: #f9f9f9 !important;
-         border-radius: 10px 0 0 10px
+         border-radius: var(--b-radius-lg) 0 0 var(--b-radius-lg)
      }
 
      .login-card .input-group .form-control {
-         border-radius: 0 10px 10px 0;
+         border-radius: 0 var(--b-radius-lg) var(--b-radius-lg) 0;
          color: #111412;
          box-shadow: none;
          transition: border-color .2s ease, box-shadow .2s ease
@@ -417,9 +417,9 @@ CivicPatrol shared polish layer
          color: #111412;
          background: var(--brand-lime);
          border: 0;
-         border-radius: 10px;
+         border-radius: var(--b-radius-lg);
          font-weight: 750;
-         box-shadow: 0 7px 17px rgba(17, 20, 18, .13);
+         box-shadow: none;
          transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease
      }
 
@@ -427,11 +427,11 @@ CivicPatrol shared polish layer
          color: #111412;
          background: #ffc414;
          transform: translateY(-1px);
-         box-shadow: 0 10px 22px rgba(17, 20, 18, .19)
+         box-shadow: none
      }
 
      .login-card .alert {
-         border-radius: 10px
+         border-radius: var(--b-radius-lg)
      }
 
      .login-card .alert-danger {
@@ -552,7 +552,7 @@ CivicPatrol shared polish layer
          .login-card {
              margin: auto 0;
              padding: 1.35rem !important;
-             border-radius: 17px
+             border-radius: var(--b-radius-lg)
          }
 
          .login-card>.mb-3 {

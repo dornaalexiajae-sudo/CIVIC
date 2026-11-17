@@ -44,4 +44,5 @@ Dead CSS in `components.css`: `.skeleton`, `.map-loading`, `.drawer*`, theme tog
 - ~~Off-palette leftovers hard-coded in page `<style>` blocks (ADR-0007): green icon tile + green field glow in `auth/adminlogin` / `auth/techlogin`, `.tp` green-tinted inks and the "Active job" pill in `staff.css`/`tech.blade.php`, faint green page backgrounds (`#f1f5f1`, `#f4f7f4`), `--cal-today` in `staff.css`, green scrollbar thumb in `modern.css`.~~ (fixed 2026-11-17: 657 literals rewritten to the palette; status greens kept)
 - Brand overrides in `brand.css` lean on `!important` and `html` prefixes to beat page `<style>` blocks; they can go once those blocks move into `resources/css/`.
 - Dev DB had no barangay accounts (seeded before `BarangaySeeder` existed); ran `db:seed --class=BarangaySeeder` on 2026-11-17. A fresh `migrate:fresh --seed` includes them.
-- ~55 decorative gradients remain in CSS (e.g. login corner tint in `pages/adminlogin.css`), against ADR-0007 "no gradients" (seen 2026-11-17).
+- Staff page titles still Title Case and jargon-y ("Incoming Citizen Hazard Stream", "Civic Operations Control Center", "New Incident"); public + login copy is sentence case since the 2026-11-18 flat pass.
+- `.ov-table tr.is-blocked` red edge uses `box-shadow` on a `<tr>`, which some browsers don't paint (2026-11-18).

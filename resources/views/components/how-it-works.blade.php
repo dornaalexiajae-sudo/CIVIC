@@ -37,7 +37,7 @@
                 @foreach ($stops as $i => $stop)
                     <li class="s-stop {{ $i === 0 ? 'is-active' : '' }}" data-status="{{ $stop['status'] }}"
                         data-label="{{ $labels[$stop['status']] }}">
-                        <button type="button" class="s-stop-pin" style="--pin: var(--st-{{ $stop['status'] }}-pin)"
+                        <button type="button" class="s-stop-pin" style="--pin: var(--st-{{ $stop['status'] }}-pin); --pin-on: var(--st-{{ $stop['status'] }}-on)"
                             aria-label="{{ $stop['title'] }}: {{ $labels[$stop['status']] }}">
                             <i class="bi {{ $stop['icon'] }}" aria-hidden="true"></i>
                         </button>

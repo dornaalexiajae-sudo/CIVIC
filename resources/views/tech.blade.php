@@ -636,7 +636,7 @@
                 var box = anchor.getBoundingClientRect();
                 var cx = box.left + box.width / 2 + window.scrollX;
                 var cy = box.top + box.height / 2 + window.scrollY;
-                var colors = ['#16804a', '#ffc414', '#0f5c36', '#b8e986'];
+                var colors = ['#ffc414', '#111412', '#0f7a43', '#ffffff'];
                 for (var i = 0; i < 14; i++) {
                     var s = document.createElement('span');
                     s.className = 'tp-spark';

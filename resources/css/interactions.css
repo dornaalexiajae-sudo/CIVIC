@@ -206,7 +206,7 @@ html #adminSidebar .nav-link:active { background: rgba(255, 255, 255, .12) !impo
     position: relative;
     overflow: hidden;
     min-height: .75rem;
-    border-radius: 6px;
+    border-radius: var(--b-radius);
     background: var(--ix-skel);
 }
 

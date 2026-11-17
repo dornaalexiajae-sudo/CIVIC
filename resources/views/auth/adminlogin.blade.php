@@ -49,8 +49,7 @@
 
                 <!-- Bottom Footer Tagline -->
                 <div class="w-100 text-white-50 small text-start border-top border-secondary-subtle pt-3">
-                    <i class="bi bi-shield-lock me-1 text-success"></i> Panabo City Central Administration & System
-                    Governance
+                    <i class="bi bi-shield-lock me-1 text-success"></i> City of Panabo · staff only
                 </div>
             </div>
 
@@ -61,7 +60,7 @@
                     <div class="mb-3">
                         <a href="{{ url('/portal') }}"
                             class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 hover-green">
-                            <i class="bi bi-arrow-left"></i> Back to Main Portal
+                            <i class="bi bi-arrow-left"></i> Back to the public site
                         </a>
                     </div>
 
@@ -77,8 +76,8 @@
                         <div class="brand-icon-box mb-3">
                             <i class="bi bi-shield-lock-fill text-success fs-2"></i>
                         </div>
-                        <h2 class="h4 fw-bold text-dark mb-1">Admin Portal Access</h2>
-                        <p class="text-muted small mb-0">Enter your credentials to manage system operations.</p>
+                        <h2 class="h4 fw-bold text-dark mb-1">Sign in</h2>
+                        <p class="text-muted small mb-0">Sign in with your City staff email.</p>
                     </div>
 
                     <!-- Session Status Alert -->
@@ -124,7 +123,7 @@
 
                             <div class="mb-3">
                                 <label for="email" class="form-label small fw-semibold text-secondary">Email
-                                    Address</label>
+                                    </label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light text-muted border-end-0"><i
                                             class="bi bi-envelope"></i></span>
@@ -155,7 +154,7 @@
                             </div>
 
                             <button type="submit" class="btn btn-green w-100 mb-3 shadow-sm">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Admin Panel
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign in
                             </button>
                         </form>
                     @endif
@@ -163,7 +162,7 @@
                     <!-- Footer Note -->
                     <div class="text-center mt-3">
                         <small class="text-muted" style="font-size: 0.75rem;">
-                            <i class="bi bi-lock me-1"></i> Authorized Personnel Only • Protected Area
+                            <i class="bi bi-lock me-1"></i> For City staff only
                         </small>
                     </div>
 

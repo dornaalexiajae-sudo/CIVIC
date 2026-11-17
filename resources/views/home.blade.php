@@ -479,8 +479,7 @@
             const statusIcon = status => L.divIcon({
                 className: "s-pin-hit",
                 html: `<span class="m-pin" style="display:block;width:20px;height:20px;border-radius:50%;
-                       background:${statusColors[status] || "#6c757d"};border:3px solid #fff;
-                       box-shadow:0 2px 6px rgba(17,20,18,.45)"></span>`,
+                       background:${statusColors[status] || "#b4b9b3"};border:2px solid #111412"></span>`,
                 iconSize: [32, 32],
                 iconAnchor: [16, 16]
             });

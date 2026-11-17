@@ -17,7 +17,7 @@
 @section('content')
 @php
     $statusOrder = ['pending', 'in_review', 'in_progress', 'resolved', 'rejected'];
-    $statusPins = ['pending' => '#d92d20', 'in_review' => '#d99500', 'in_progress' => '#0e7fa8', 'resolved' => '#16804a', 'rejected' => '#6b7280'];
+    $statusPins = ['pending' => '#ffffff', 'in_review' => '#111412', 'in_progress' => '#ffc414', 'resolved' => '#0f7a43', 'rejected' => '#b4b9b3'];
     $staffLabels = ['pending' => 'Pending review', 'in_review' => 'Verified', 'in_progress' => 'In progress', 'resolved' => 'Resolved', 'rejected' => 'Rejected'];
     $delta = fn (int $now, int $prev): string => ($now - $prev > 0 ? '+' : '') . ($now - $prev) . ' vs last week';
     $thirtyReported = array_sum($daily['reported']);
@@ -134,8 +134,8 @@
                     <span class="pf-sub">Last 30 days</span>
                 </div>
                 <ul class="pf-keys" aria-label="Totals and legend">
-                    <li><span class="pf-key" style="background: #b87a00"></span><strong>{{ $thirtyReported }}</strong> reported</li>
-                    <li><span class="pf-key" style="background: #16804a"></span><strong>{{ $thirtyResolved }}</strong> resolved</li>
+                    <li><span class="pf-key" style="background: #111412"></span><strong>{{ $thirtyReported }}</strong> reported</li>
+                    <li><span class="pf-key" style="background: #0f7a43"></span><strong>{{ $thirtyResolved }}</strong> resolved</li>
                 </ul>
             </header>
             <div class="pf-chart"><canvas id="trendChart" role="img" aria-label="Reports received and resolved per day over the last 30 days"></canvas></div>
@@ -145,8 +145,8 @@
             <header class="pf-head">
                 <h2 id="pf-cat-title" class="pf-title">By category</h2>
                 <ul class="pf-keys" aria-label="Legend">
-                    <li><span class="pf-key" style="background: #16804a"></span>Resolved</li>
-                    <li><span class="pf-key" style="background: #b87a00"></span>Open</li>
+                    <li><span class="pf-key" style="background: #0f7a43"></span>Resolved</li>
+                    <li><span class="pf-key" style="background: #111412"></span>Open</li>
                 </ul>
             </header>
             @if ($categories->isEmpty())
@@ -158,8 +158,8 @@
                             <span class="pf-cat-name">{{ $c['label'] }}</span>
                             <span class="pf-cat-track" role="img" aria-label="{{ $c['resolved'] }} resolved, {{ $c['active'] }} open">
                                 <span class="pf-cat-bar" style="width: {{ round($c['total'] / $categoryMax * 100) }}%">
-                                    @if ($c['resolved'] > 0)<span style="flex-grow: {{ $c['resolved'] }}; background: #16804a"></span>@endif
-                                    @if ($c['active'] > 0)<span style="flex-grow: {{ $c['active'] }}; background: #b87a00"></span>@endif
+                                    @if ($c['resolved'] > 0)<span style="flex-grow: {{ $c['resolved'] }}; background: #0f7a43"></span>@endif
+                                    @if ($c['active'] > 0)<span style="flex-grow: {{ $c['active'] }}; background: #111412"></span>@endif
                                 </span>
                             </span>
                             <span class="pf-cat-n">{{ $c['total'] }}</span>
@@ -207,7 +207,7 @@
                 type: 'line',
                 data: {
                     labels: daily.labels,
-                    datasets: [line('Reported', daily.reported, '#b87a00'), line('Resolved', daily.resolved, '#16804a')]
+                    datasets: [line('Reported', daily.reported, '#111412'), line('Resolved', daily.resolved, '#0f7a43')]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
@@ -238,7 +238,7 @@
                     datasets: [{
                         data: statusOrder.map(s => statusCounts[s] || 0),
                         backgroundColor: statusOrder.map(s => statusPins[s]),
-                        borderColor: '#ffffff', borderWidth: 2, borderRadius: 4, hoverOffset: 4
+                        borderColor: '#111412', borderWidth: 1.5, borderRadius: 0, hoverOffset: 4
                     }]
                 },
                 options: {

@@ -19,7 +19,7 @@
 }
 
 .section-dark-accent {
-    background: linear-gradient(145deg, #111412 0%, #111412 58%, #111412 100%);
+    background: #111412;
     border-top: 2px solid var(--map-green);
     border-bottom: 2px solid var(--map-green)
 }
@@ -55,7 +55,7 @@
 
 .btn-green {
     min-height: 43px;
-    border-radius: 9px;
+    border-radius: var(--b-radius);
     font-weight: 700;
     background: var(--map-green);
     color: #fff;
@@ -67,7 +67,7 @@
     background: var(--map-green-dark);
     border-color: var(--map-green-dark);
     color: #fff;
-    box-shadow: 0 4px 12px var(--map-green-glow)
+    box-shadow: none
 }
 
 .section-dark-accent.py-5 {
@@ -78,9 +78,9 @@
 .map-wrapper {
     position: relative;
     border: 5px solid rgba(255, 255, 255, .94);
-    border-radius: 18px;
+    border-radius: var(--b-radius-lg);
     background: #eaece9;
-    box-shadow: 0 24px 54px rgba(0, 0, 0, .22) !important;
+    box-shadow: none !important;
     overflow: hidden;
     transition: box-shadow .25s ease
 }
@@ -92,7 +92,7 @@
 #leaflet-map {
     height: clamp(440px, 68vh, 680px);
     width: 100%;
-    border-radius: 13px;
+    border-radius: var(--b-radius-lg);
     background: #e5ece5;
     z-index: 1;
 
@@ -161,11 +161,11 @@
 
 .leaflet-popup-content-wrapper {
     background: #fff;
-    border-radius: 13px;
+    border-radius: var(--b-radius-lg);
     padding: 0;
     overflow: hidden;
     border: 1px solid rgba(0, 0, 0, .1);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, .3)
+    box-shadow: none
 }
 
 .leaflet-popup-content {
@@ -175,7 +175,7 @@
 }
 
 .leaflet-popup-content .card {
-    border-radius: 12px;
+    border-radius: var(--b-radius-lg);
     overflow: hidden
 }
 
@@ -215,11 +215,11 @@
     align-items: center;
     gap: .4rem;
     padding: .4rem .85rem;
-    border-radius: 999px;
+    border-radius: var(--b-radius);
     background: #fff;
     color: #111412;
     border: 2px solid var(--map-green);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+    box-shadow: none;
     font-size: .8rem;
     font-weight: 800;
     line-height: 1.2;
@@ -307,7 +307,7 @@
     color: #708078;
     padding: 4px 6px;
     line-height: 1;
-    border-radius: 6px
+    border-radius: var(--b-radius)
 }
 
 .cp-search-clear:hover {
@@ -367,12 +367,12 @@
     z-index: 1000;
     width: min(300px, calc(100% - 28px));
     padding: 14px 16px 16px;
-    border-radius: 16px;
+    border-radius: var(--b-radius-lg);
     background: rgba(28, 33, 30, .86);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, .14);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+    box-shadow: none;
     color: #fff
 }
 
@@ -405,7 +405,7 @@
     align-items: center;
     gap: .4rem;
     padding: .38rem .8rem;
-    border-radius: 999px;
+    border-radius: var(--b-radius);
     border: 1px solid rgba(255, 255, 255, .18);
     background: rgba(255, 255, 255, .08);
     color: #fff;
@@ -453,7 +453,7 @@
         left: 8px;
         width: calc(100% - 16px);
         padding: 6px;
-        border-radius: 14px
+        border-radius: var(--b-radius-lg)
     }
 
     .cp-qf-head,
@@ -492,12 +492,12 @@
 
     #leaflet-map {
         height: clamp(410px, 64vh, 570px);
-        border-radius: 11px
+        border-radius: var(--b-radius-lg)
     }
 
     .map-wrapper {
         border-width: 4px;
-        border-radius: 15px
+        border-radius: var(--b-radius-lg)
     }
 }
 

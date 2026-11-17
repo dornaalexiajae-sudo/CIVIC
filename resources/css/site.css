@@ -256,7 +256,7 @@ html.js-reveal .rainfall-item,
 }
 
 .s-track-row:focus-within { outline: 3px solid var(--b-green); outline-offset: 2px; }
-.s-track-row .s-btn { min-height: 44px; min-width: 6.75rem; padding: .5rem 1.1rem; border-radius: 5px; }
+.s-track-row .s-btn { min-height: 44px; min-width: 6.75rem; padding: .5rem 1.1rem; border-radius: var(--b-radius); }
 
 .s-input {
     flex: 1 1 auto;
@@ -264,7 +264,7 @@ html.js-reveal .rainfall-item,
     min-height: 44px;
     padding: .5rem .75rem;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--b-radius);
     background: transparent;
     color: var(--s-ink);
     caret-color: var(--b-green);
@@ -285,8 +285,8 @@ html.js-reveal .rainfall-item,
     background: var(--s-paper-2);
 }
 
-.s-track-bar { height: 6px; border-radius: 99px; background: var(--s-line); overflow: hidden; }
-.s-track-bar > div { height: 100%; border-radius: 99px; background: var(--s-green); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--s-ease); }
+.s-track-bar { height: 6px; border-radius: var(--b-radius); background: var(--s-line); overflow: hidden; }
+.s-track-bar > div { height: 100%; border-radius: var(--b-radius); background: var(--s-green); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--s-ease); }
 
 .s-hotline {
     display: flex;
@@ -326,13 +326,16 @@ html.js-reveal .rainfall-item,
 /* --------------------------------------------------------------------------
    Inner page header (about, faq, track, map, report, portal).
    -------------------------------------------------------------------------- */
+/* Compact: the page's task, not its title, is the biggest thing on screen (flat pass, 2026-11-18). */
 .s-page-head {
-    padding: clamp(2.25rem, 5vw, 4rem) 0 clamp(2rem, 4vw, 3rem);
+    padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(1.1rem, 2.5vw, 1.6rem);
     background: var(--s-paper-2);
-    border-bottom: 1px solid var(--s-line);
+    border-bottom: 2px solid var(--b-ink);
 }
 
-.s-page-head .s-lead { margin-bottom: 0; }
+.s-page-head .s-h1 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.35rem); margin-bottom: .4rem; }
+.s-page-head .s-lead { margin-bottom: 0; font-size: 1rem; max-width: 62ch; }
+.s-page-head .s-crumb { margin-bottom: .5rem; }
 
 .s-crumb {
     display: inline-flex;
@@ -392,7 +395,7 @@ html.js-reveal .rainfall-item,
 }
 
 /* The three counts as proportions of everything on the map. */
-.s-board-bar { display: flex; gap: 3px; height: 10px; border-radius: 99px; overflow: hidden; }
+.s-board-bar { display: flex; gap: 3px; height: 10px; border-radius: var(--b-radius); overflow: hidden; }
 .s-board-bar span { flex: 1 1 0; min-width: 0; transition: flex-grow .9s var(--s-ease), opacity .2s ease; }
 .s-board:not(.is-loaded) .s-board-bar span { opacity: .18; }
 .s-board.is-filtered .s-board-bar span:not(.is-on) { opacity: .2; }
@@ -516,7 +519,7 @@ html.js-reveal .rainfall-item,
 .s-split-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Icon tile (portal chooser). */
-.s-promise-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: 14px; background: var(--s-green-tint); color: var(--s-green-ink); font-size: 1.35rem; }
+.s-promise-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: var(--b-radius-lg); background: var(--s-green-tint); color: var(--s-green-ink); font-size: 1.35rem; }
 
 /* "What you can count on" (about): a ledger, not cards. Each group is a row: a heading column on
    the left, its guarantees as hairline-separated lines on the right. */
@@ -578,7 +581,7 @@ html.js-reveal .rainfall-item,
 
 .s-sms-bubble {
     padding: .7rem .95rem;
-    border-radius: 16px 16px 16px 4px;
+    border-radius: var(--b-radius-lg) var(--b-radius-lg) var(--b-radius-lg) var(--b-radius);
     background: var(--s-paper-2);
     color: var(--s-ink) !important;
     font-size: .92rem;
@@ -665,7 +668,7 @@ html.js-reveal .rainfall-item,
    Navbar + footer refinements (components/navbar, components/footer)
    -------------------------------------------------------------------------- */
 .navbar.topbar { background: var(--b-asphalt) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.navbar.topbar.is-scrolled { background: var(--b-asphalt) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 8px 24px rgba(0, 0, 0, .18); }
+.navbar.topbar.is-scrolled { background: var(--b-asphalt) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
 
 /* Lane line under the navbar that fills with the scroll position. Scroll timeline only:
    browsers without it simply do not show the line. */
@@ -692,7 +695,7 @@ html.js-reveal .rainfall-item,
     }
 }
 .topbar .navbar-nav .nav-link { font-weight: 600; }
-.topbar .navbar-nav .nav-link:focus-visible { outline: 3px solid var(--b-signal); outline-offset: 2px; border-radius: 4px; box-shadow: none; }
+.topbar .navbar-nav .nav-link:focus-visible { outline: 3px solid var(--b-signal); outline-offset: 2px; border-radius: var(--b-radius); box-shadow: none; }
 
 .s-footer { background: var(--b-asphalt) !important; background-image: none !important; color: var(--s-band-ink); padding: clamp(3rem, 5vw, 4rem) 0 2rem; margin-top: auto; }
 .s-footer h2 { font-size: 1rem; font-weight: 700; color: #fff; letter-spacing: 0; margin: 0 0 1rem; }
@@ -801,7 +804,7 @@ html.js-reveal .rainfall-item,
     background: var(--s-paper);
 }
 
-.s-sent-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: 10px; background: var(--b-green); color: #fff; font-size: 1.6rem; }
+.s-sent-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: var(--b-radius-lg); background: var(--b-green); color: #fff; font-size: 1.6rem; }
 .s-sent-sub { color: var(--s-ink-2); font-size: 1.05rem; margin: 0 0 1.5rem; }
 .s-sent-label { margin: 0 0 .4rem; font-weight: 700; color: var(--s-ink-2); }
 .s-sent-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
@@ -853,7 +856,7 @@ html.js-reveal .rainfall-item,
 .sms-optin small { display: block; color: var(--b-ink-3); margin-top: .15rem; line-height: 1.45; }
 
 .nearby-hint a small { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--b-ink-2) !important; }
-.nearby-same { margin-left: .35rem; padding: .1em .45em; border-radius: 4px; background: var(--b-asphalt); color: #fff; font-size: .72rem; font-style: normal; font-weight: 700; vertical-align: middle; }
+.nearby-same { margin-left: .35rem; padding: .1em .45em; border-radius: var(--b-radius); background: var(--b-asphalt); color: #fff; font-size: .72rem; font-style: normal; font-weight: 700; vertical-align: middle; }
 .nearby-same { display: inline-block; white-space: nowrap; }
 
 /* --------------------------------------------------------------------------
@@ -869,7 +872,7 @@ html.js-reveal .rainfall-item,
     left: 12.5%;
     right: 12.5%;
     height: 64px;
-    border-radius: 32px;
+    border-radius: var(--b-radius-lg);
     background: var(--b-asphalt);
     box-shadow: inset 0 -3px 0 rgba(255, 255, 255, .06);
 }
@@ -907,10 +910,10 @@ html.js-reveal .rainfall-item,
     place-items: center;
     width: 64px;
     height: 64px;
-    border: 5px solid var(--pin);
+    border: 3px solid var(--b-ink);
     border-radius: 50%;
-    background: #fff;
-    color: var(--pin);
+    background: var(--pin);
+    color: var(--pin-on, var(--b-ink));
     font-size: 1.45rem;
     cursor: pointer;
     transition: transform .35s var(--b-ease), box-shadow .35s var(--b-ease);
@@ -1017,7 +1020,7 @@ html.js-reveal .rainfall-item,
     text-decoration: none;
 }
 
-.s-hazard-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #dfe1de; }
+.s-hazard-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: var(--b-radius-lg); background: #dfe1de; }
 .s-hazard-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .s-hazard-name { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: 1.12rem; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
 .s-hazard-line { font-size: .92rem; line-height: 1.45; color: var(--b-ink-3); }
@@ -1038,7 +1041,7 @@ html.js-reveal .rainfall-item,
 .s-hazard:focus-visible .s-hazard-go { background: var(--b-signal); border-color: var(--b-signal); }
 .s-hazard:hover .s-hazard-go i,
 .s-hazard:focus-visible .s-hazard-go i { transform: translateX(3px); }
-.s-hazard:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 4px; border-radius: 6px; }
+.s-hazard:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 4px; border-radius: var(--b-radius); }
 
 .s-hazard-stage { display: none; }
 
@@ -1160,7 +1163,7 @@ html.js-reveal .rainfall-item,
     min-height: 36px;
     padding: .3rem .7rem;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--b-radius);
     background: transparent;
     color: var(--b-ink);
     font: 700 .85rem/1 var(--b-font-body);
@@ -1215,7 +1218,7 @@ html.js-reveal .rainfall-item,
 .s-lane-load {
     display: block;
     height: 10px;
-    border-radius: 99px;
+    border-radius: var(--b-radius);
     background: var(--b-asphalt) repeating-linear-gradient(90deg, var(--b-signal) 0 14px, transparent 14px 26px) 0 50% / 26px 2px repeat-x;
 }
 
@@ -1248,7 +1251,7 @@ html.js-reveal .rainfall-item,
 .s-map-load.is-failed .s-lane-load { display: none; }
 
 /* Counts before the feed answers: a quiet block where each number will land. */
-.s-board:not(.is-loaded) .s-stat-n { min-width: 1.6ch; border-radius: 6px; background: var(--s-paper-2); color: transparent; }
+.s-board:not(.is-loaded) .s-stat-n { min-width: 1.6ch; border-radius: var(--b-radius); background: var(--s-paper-2); color: transparent; }
 
 /* Proof slider: the reported photo is clipped at the handle; a range input on top drives it. */
 .s-proof {
@@ -1282,7 +1285,7 @@ html.js-reveal .rainfall-item,
     font-size: 1.1rem;
 }
 
-.s-proof-tag { position: absolute; top: .6rem; padding: .2rem .6rem; border: 2px solid var(--b-ink); border-radius: 99px; background: #fff; color: var(--b-ink); font-size: .8rem; font-weight: 700; }
+.s-proof-tag { position: absolute; top: .6rem; padding: .2rem .6rem; border: 2px solid var(--b-ink); border-radius: var(--b-radius); background: #fff; color: var(--b-ink); font-size: .8rem; font-weight: 700; }
 .s-proof-tag.is-l { left: .6rem; }
 .s-proof-tag.is-r { right: .6rem; }
 .s-proof input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
@@ -1297,7 +1300,7 @@ html.js-reveal .rainfall-item,
     background: var(--b-asphalt);
     color: #fff;
     font-size: .95rem;
-    box-shadow: 0 2px 6px rgba(17, 20, 18, .45);
+    box-shadow: none;
 }
 
 #homeMap .leaflet-popup-content-wrapper { border: 2px solid var(--b-ink); border-radius: var(--b-radius); box-shadow: 0 6px 0 -2px rgba(17, 20, 18, .25); }
@@ -1305,7 +1308,7 @@ html.js-reveal .rainfall-item,
 #homeMap .leaflet-popup-content { margin: .85rem 1rem; font: 400 .92rem/1.45 var(--b-font-body); color: var(--b-ink-2); }
 #homeMap .leaflet-popup-content b { display: block; margin-bottom: .15rem; font: 800 1.05rem/1.25 var(--b-font-display); font-stretch: var(--b-display-stretch); color: var(--b-ink); }
 #homeMap .leaflet-popup-content small { font-size: .88rem; }
-#homeMap .leaflet-popup-content .cp-track-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: .55rem; padding: .4rem .85rem; border-radius: 5px; background: var(--b-asphalt); color: #fff; font-weight: 700; text-decoration: none; }
+#homeMap .leaflet-popup-content .cp-track-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: .55rem; padding: .4rem .85rem; border-radius: var(--b-radius); background: var(--b-asphalt); color: #fff; font-weight: 700; text-decoration: none; }
 #homeMap a.leaflet-popup-close-button { top: 4px; right: 4px; color: var(--b-ink); }
 
 /* Hazard stage: the photo names itself and offers the action. */
@@ -1329,7 +1332,7 @@ html.js-reveal .rainfall-item,
 
 .s-stage-cap:hover { color: var(--b-ink); }
 .s-stage-cap strong { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-size: 1.02rem; line-height: 1.2; }
-.s-stage-cap span { flex: none; padding: .4rem .7rem; border-radius: 5px; background: var(--b-signal); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.s-stage-cap span { flex: none; padding: .4rem .7rem; border-radius: var(--b-radius); background: var(--b-signal); font-size: .9rem; font-weight: 700; white-space: nowrap; }
 .s-stage-cap:active { transform: scale(.98); }
 
 /* Phone report bar. */
@@ -1346,7 +1349,7 @@ html.js-reveal .rainfall-item,
         gap: .5rem;
         padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom, 0px));
         background: var(--b-asphalt);
-        box-shadow: 0 -8px 24px rgba(17, 20, 18, .18);
+        box-shadow: none;
         transform: translateY(110%);
         transition: transform .25s var(--s-ease);
     }

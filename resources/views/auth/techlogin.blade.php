@@ -58,7 +58,7 @@
 
                     <div class="mb-3">
                         <a href="{{ url('/portal') }}" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1 hover-green">
-                            <i class="bi bi-arrow-left"></i> Back to Main Portal
+                            <i class="bi bi-arrow-left"></i> Back to the public site
                         </a>
                     </div>
 
@@ -74,7 +74,7 @@
                         <div class="brand-icon-box mb-3">
                             <i class="bi bi-person-badge-fill text-success fs-2"></i>
                         </div>
-                        <h2 class="h4 fw-bold text-dark mb-1">Technician Portal</h2>
+                        <h2 class="h4 fw-bold text-dark mb-1">Sign in</h2>
                         <p class="text-muted small mb-0">Sign in with your crew email.</p>
                     </div>
 
@@ -150,7 +150,7 @@
 
                         <!-- Submit Button -->
                         <button type="submit" class="btn btn-green w-100 mb-3 shadow-sm">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Field Portal
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign in
                         </button>
                     </form>
 

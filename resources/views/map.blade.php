@@ -122,18 +122,18 @@
 
                     <div class="row g-3 align-items-center">
                         <div class="col-lg-6 d-flex flex-wrap align-items-center gap-3">
-                            <span class="fw-bold text-dark small">Filter Status:</span>
+                            <span class="fw-bold text-dark small">Status</span>
                             <div class="form-check form-check-inline mb-0">
                                 <input class="form-check-input" type="radio" name="statusFilter" id="showAll"
                                     value="all" checked>
-                                <label class="form-check-label fw-semibold text-dark" for="showAll">Show All (<span
+                                <label class="form-check-label fw-semibold text-dark" for="showAll">All (<span
                                         data-count="all">0</span>)</label>
                             </div>
                             <div class="form-check form-check-inline mb-0">
                                 <input class="form-check-input" type="radio" name="statusFilter" id="showUnrepaired"
                                     value="unrepaired">
-                                <label class="form-check-label fw-bold text-unrepaired" for="showUnrepaired">
-                                    <i class="bi bi-geo-alt-fill me-1"></i>Unrepaired (<span
+                                <label class="form-check-label fw-bold text-dark" for="showUnrepaired">
+                                    <i class="bi bi-geo-alt-fill me-1"></i>Not fixed yet (<span
                                         data-count="unrepaired">0</span>)
                                 </label>
                             </div>
@@ -141,16 +141,16 @@
                                 <input class="form-check-input" type="radio" name="statusFilter" id="showSolved"
                                     value="solved">
                                 <label class="form-check-label fw-bold text-fixed" for="showSolved">
-                                    <i class="bi bi-patch-check-fill me-1"></i>Solved (<span
+                                    <i class="bi bi-patch-check-fill me-1"></i>Fixed (<span
                                         data-count="solved">0</span>)
                                 </label>
                             </div>
                         </div>
-                        <div class="col-lg-3 d-flex align-items-center gap-2">
+                        <div class="col-lg-6 d-flex align-items-center justify-content-lg-end gap-2">
                             <label for="barangayFilter"
-                                class="fw-bold text-dark small text-nowrap mb-0">Barangay:</label>
+                                class="fw-bold text-dark small text-nowrap mb-0">Barangay</label>
                             <select id="barangayFilter" class="form-select form-select-sm border-secondary-subtle">
-                                <option value="">All Barangays</option>
+                                <option value="">All barangays</option>
                                 @foreach ($barangayList as $name)
                                     <option value="{{ $name }}" @selected(request('barangay') === $name)>{{ $name }}
                                     </option>
@@ -158,11 +158,12 @@
                                 <option value="__none__" @selected(request('barangay') === '__none__')>Barangay not specified</option>
                             </select>
                         </div>
-                        <div class="col-lg-3 d-flex align-items-center gap-2">
+                        {{-- Hazard type is chosen with the chips on the map (#quickFilters); this select only holds the value the filter code and the URL read. --}}
+                        <div class="d-none">
                             <label for="categoryFilter"
                                 class="fw-bold text-dark small text-nowrap mb-0">Category:</label>
                             <select id="categoryFilter" class="form-select form-select-sm border-secondary-subtle">
-                                <option value="">All Categories</option>
+                                <option value="">All hazard types</option>
                                 @foreach ($categoryLabels as $key => $label)
                                     <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}
                                     </option>
@@ -183,7 +184,7 @@
                     <div id="leaflet-map"></div>
                     <div id="quickFilters" class="cp-qf" role="group"
                         aria-label="Quick filters by hazard category">
-                        <div class="cp-qf-head"><i class="bi bi-funnel-fill"></i> Quick Filters</div>
+                        <div class="cp-qf-head"><i class="bi bi-funnel-fill"></i> Hazard type</div>
                         <p id="qfCount" class="cp-qf-count" aria-live="polite">Loading reports...</p>
                         <div class="cp-qf-chips">
                             <button type="button" class="cp-qf-chip is-active" data-cat="" aria-pressed="true">
@@ -480,11 +481,11 @@
             // 2) A dashed green outline. It uses config/panabo.php 'boundary' if you filled it in,
             //    otherwise the same rectangle the report form uses. It never blocks clicks on pins.
             const cityStyle = {
-                color: '#16804a',
+                color: '#111412',
                 weight: 3,
                 dashArray: '8 6',
-                fillColor: '#16804a',
-                fillOpacity: 0.06,
+                fillColor: '#111412',
+                fillOpacity: 0.03,
                 interactive: false
             };
             let cityShape = (Array.isArray(CUSTOM_BORDER) && CUSTOM_BORDER.length > 2) ?

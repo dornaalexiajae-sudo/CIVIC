@@ -41,6 +41,9 @@ next is getting the two UI branches reviewed/merged, then the staff report-histo
 - Interaction states live in `interactions.css`; slow fetches use `window.cpWait(skeletonEl)` + `.ix-skel`.
 - Never put `view-transition-name: cp-topbar|cp-sidebar` on a second element per page.
 - Palette is three colours; green is status-only; uncoloured links need an underline.
+- Flat pass (2026-11-18, [[sessions/2026-11-18-flat-pass]]): radii are `--b-radius` 4px / `--b-radius-lg` 6px only; no soft
+  shadows or decorative gradients. Status = fill, not hue (`status.css`: Received paper+ink edge, Verified ink,
+  Crew working signal, Fixed green); use `--st-*-pin` + `--st-*-on`, and give paper/yellow fills an ink edge.
 - Staff pages use the `.ov` grid with `minmax(0, 1fr)` or phones scroll sideways.
 - Demo logins: `AdminSeeder` (admin@panabocity.gov.ph), `TechnicianSeeder`, `BarangaySeeder` (barangay desks use `/adminlogin`).
 - `playwright-cli`: other CIVIC sessions share the default browser — use `-s=<name>`.

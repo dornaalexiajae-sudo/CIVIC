@@ -8,7 +8,8 @@
    Colour  White and asphalt; signal yellow ONLY for the one main action;
            green for the brand mark, links and "fixed". Status colours live
            in status.css and never change.
-   Shape   8px corners, 2px borders on controls, no decorative shadows.
+   Shape   4px corners (6px on large panels), 2px ink borders on controls,
+           no soft shadows, no gradients (ADR-0007 flat pass, 2026-11-18).
    Motion  Restrained: buttons lift/press, the hero enters once, the tracker
            bar fills, map pins fade in. Nothing moves on scroll.
    ========================================================================== */
@@ -45,8 +46,8 @@
 
     --b-danger: #b42318;
 
-    --b-radius: 8px;
-    --b-radius-lg: 12px;
+    --b-radius: 4px;
+    --b-radius-lg: 6px;
     --b-ease: cubic-bezier(.16, 1, .3, 1);
 
     /* Bootstrap picks these up everywhere it renders text. */

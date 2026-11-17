@@ -23,7 +23,7 @@ html {
 
 ::-webkit-scrollbar-thumb {
     background: #111412;
-    border-radius: 5px
+    border-radius: var(--b-radius)
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -189,7 +189,7 @@ a {
     overflow: hidden;
     padding: 46px 0 38px;
     color: #fff;
-    background: radial-gradient(ellipse at 83% 5%, rgba(255, 196, 20, .16), transparent 31%), linear-gradient(125deg, #111412 0%, #111412 100%)
+    background: #111412
 }
 
 .hero::after {
@@ -260,7 +260,7 @@ a {
 .side-card {
     background: #fff;
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: var(--b-radius-lg);
     box-shadow: var(--shadow)
 }
 
@@ -290,7 +290,7 @@ a {
     min-height: 52px;
     color: var(--ink);
     border-color: #d5d8d3;
-    border-radius: 12px;
+    border-radius: var(--b-radius-lg);
     font-size: 1.05rem;
     font-weight: 650;
     letter-spacing: .06em;
@@ -314,7 +314,7 @@ a {
     color: #fff;
     background: var(--green);
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--b-radius-lg);
     font-weight: 760;
     white-space: nowrap
 }
@@ -330,14 +330,14 @@ a {
 .track-msg {
     margin: 14px 0 0;
     padding: 13px 15px;
-    border-radius: 12px;
+    border-radius: var(--b-radius-lg);
     font-size: .86rem
 }
 
 .track-msg.is-error {
     color: #8a1f1f;
-    background: #fdeeee;
-    border: 1px solid #f3cccc
+    background: #fff;
+    border: 2px solid #b42318
 }
 
 .track-msg.is-info {
@@ -372,7 +372,7 @@ a {
     align-items: center;
     gap: 7px;
     padding: 7px 13px;
-    border-radius: 999px;
+    border-radius: var(--b-radius);
     font-size: .85rem;
     font-weight: 760
 }
@@ -407,7 +407,7 @@ a {
     display: block;
     height: 6px;
     margin-bottom: 7px;
-    border-radius: 99px;
+    border-radius: var(--b-radius);
     background: #e6e8e5;
     content: ""
 }
@@ -431,7 +431,7 @@ a {
     padding: 12px 14px;
     background: #f7f7f7;
     border: 1px solid var(--line);
-    border-radius: 12px
+    border-radius: var(--b-radius-lg)
 }
 
 .facts dt {
@@ -454,7 +454,7 @@ a {
     color: #4b5563;
     background: #f4f5f6;
     border-left: 4px solid #9aa3ad;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .88rem
 }
 
@@ -541,7 +541,7 @@ a {
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--b-radius-lg);
     background: #f0f1f0
 }
 
@@ -567,7 +567,7 @@ a {
     color: var(--green);
     background: #fff;
     border: 1px solid #d7dad5;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .82rem;
     font-weight: 700
 }
@@ -579,7 +579,7 @@ a {
 
 .side-card {
     padding: 19px;
-    box-shadow: 0 10px 28px rgba(17, 20, 18, .045)
+    box-shadow: none
 }
 
 .side-card h3 {
@@ -637,7 +637,7 @@ a {
     color: #fff;
     background: rgba(255, 255, 255, .09);
     border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: 10px
+    border-radius: var(--b-radius-lg)
 }
 
 .hotline:hover {

@@ -41,13 +41,13 @@
 .cp-door-l {
     left: 0;
     border-right: 5px dashed #ffc414;
-    box-shadow: 10px 0 40px rgba(0, 0, 0, .35)
+    box-shadow: none
 }
 
 .cp-door-r {
     right: 0;
     border-left: 5px dashed #ffc414;
-    box-shadow: -10px 0 40px rgba(0, 0, 0, .35)
+    box-shadow: none
 }
 
 #cpIntro.cp-open .cp-door-l {
@@ -138,7 +138,7 @@
     justify-content: center;
     background: #111412;
     border: 3px solid #ffc414;
-    box-shadow: 0 0 0 8px rgba(255, 196, 20, .14), 0 18px 44px rgba(0, 0, 0, .45);
+    box-shadow: 0 0 0 8px rgba(255, 196, 20, .14);
     transform: translate(var(--tx, 0), var(--ty, 0));
     transition: transform .15s ease-out;
     animation: cpDrop .5s cubic-bezier(.2, 1.4, .4, 1) both
@@ -212,7 +212,7 @@
     width: min(260px, 70vw);
     height: 5px;
     margin-top: 1.7rem;
-    border-radius: 99px;
+    border-radius: var(--b-radius);
     background: rgba(255, 255, 255, .15);
     overflow: hidden;
     animation: cpUp .35s ease .24s both
@@ -255,7 +255,7 @@
     color: rgba(255, 255, 255, .6);
     font-size: .8rem;
     padding: .4rem .6rem;
-    border-radius: 8px;
+    border-radius: var(--b-radius);
     transition: opacity .4s ease
 }
 

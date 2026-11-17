@@ -34,7 +34,7 @@ CivicPatrol shared polish layer
 
      ::-webkit-scrollbar-thumb {
          background: #111412;
-         border-radius: 5px
+         border-radius: var(--b-radius)
      }
 
      ::-webkit-scrollbar-thumb:hover {
@@ -185,7 +185,7 @@ CivicPatrol shared polish layer
      .navbar.bg-theme-black {
          min-height: 68px;
          background: rgba(17, 20, 18, .98) !important;
-         box-shadow: 0 7px 24px rgba(0, 0, 0, .12);
+         box-shadow: none;
          animation: techNavEnter .45s var(--ease-out) both
      }
 
@@ -202,7 +202,7 @@ CivicPatrol shared polish layer
      .navbar .badge.bg-success-subtle {
          color: #1c6739 !important;
          background: #e6f4e9 !important;
-         border-radius: 999px
+         border-radius: var(--b-radius)
      }
 
      .navbar .btn-outline-light {
@@ -210,7 +210,7 @@ CivicPatrol shared polish layer
          height: 34px;
          display: grid;
          place-items: center;
-         border-radius: 9px
+         border-radius: var(--b-radius)
      }
 
      .navbar .btn-outline-light:hover {
@@ -220,8 +220,8 @@ CivicPatrol shared polish layer
      }
 
      header.bg-theme-black {
-         background: linear-gradient(115deg, #111412, #111412) !important;
-         box-shadow: 0 5px 18px rgba(17, 20, 18, .08) !important;
+         background: #111412 !important;
+         box-shadow: none !important;
          animation: techDashboardEnter .45s var(--ease-out) .06s both
      }
 
@@ -262,7 +262,7 @@ CivicPatrol shared polish layer
          color: #fff;
          border: 0;
          font-weight: 700;
-         border-radius: 9px;
+         border-radius: var(--b-radius);
          transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease
      }
 
@@ -270,14 +270,14 @@ CivicPatrol shared polish layer
          background: var(--cp-green-dark);
          color: #fff;
          transform: translateY(-1px);
-         box-shadow: 0 6px 14px rgba(17, 20, 18, .2)
+         box-shadow: none
      }
 
      .btn-outline-theme-green {
          color: var(--cp-green);
          border: 1px solid var(--cp-green);
          font-weight: 700;
-         border-radius: 9px;
+         border-radius: var(--b-radius);
          transition: background-color .2s ease, color .2s ease
      }
 
@@ -295,14 +295,14 @@ CivicPatrol shared polish layer
      main>.card {
          overflow: hidden;
          border: 1px solid var(--cp-border) !important;
-         border-radius: 15px;
-         box-shadow: 0 10px 28px rgba(17, 20, 18, .055) !important;
+         border-radius: var(--b-radius-lg);
+         box-shadow: none !important;
          transition: box-shadow .22s ease
      }
 
      .active-ticket-card:hover,
      main>section.card:not(.active-ticket-card):hover {
-         box-shadow: 0 14px 34px rgba(17, 20, 18, .085) !important
+         box-shadow: none !important
      }
 
      .active-ticket-card {
@@ -325,7 +325,7 @@ CivicPatrol shared polish layer
      .active-ticket-card .bg-light.border {
          background: #f8f9f8 !important;
          border-color: #e7e9e6 !important;
-         border-radius: 11px !important
+         border-radius: var(--b-radius-lg) !important
      }
 
      .resident-quote {
@@ -339,12 +339,12 @@ CivicPatrol shared polish layer
      }
 
      .active-ticket-card .badge {
-         border-radius: 7px
+         border-radius: var(--b-radius)
      }
 
      .active-ticket-card .btn,
      .card .btn {
-         border-radius: 9px
+         border-radius: var(--b-radius)
      }
 
      .form-control,
@@ -352,7 +352,7 @@ CivicPatrol shared polish layer
          min-height: 43px;
          color: #1c211e;
          border-color: #dee0dc;
-         border-radius: 9px;
+         border-radius: var(--b-radius);
          box-shadow: none;
          transition: border-color .2s ease, box-shadow .2s ease
      }
@@ -370,7 +370,7 @@ CivicPatrol shared polish layer
      .upload-area {
          background: #f9faf9;
          border: 1.5px dashed #9da498;
-         border-radius: 12px;
+         border-radius: var(--b-radius-lg);
          transition: background-color .2s ease, border-color .2s ease
      }
 
@@ -398,9 +398,9 @@ CivicPatrol shared polish layer
 
      form>.btn[type="submit"] {
          min-height: 52px;
-         border-radius: 10px;
+         border-radius: var(--b-radius-lg);
          letter-spacing: .025em;
-         box-shadow: 0 7px 18px rgba(17, 20, 18, .16) !important
+         box-shadow: none !important
      }
 
      main>section.card:not(.active-ticket-card) .card-header {
@@ -453,8 +453,8 @@ CivicPatrol shared polish layer
      }
 
      .alert.bg-theme-black {
-         background: linear-gradient(105deg, #111412, #111412) !important;
-         border-radius: 13px
+         background: #111412 !important;
+         border-radius: var(--b-radius-lg)
      }
 
      .alert.bg-theme-black .text-theme-green {
@@ -653,7 +653,7 @@ CivicPatrol shared polish layer
          height: 34px;
          background: #ffc414;
          color: #111412;
-         border-radius: 10px;
+         border-radius: var(--b-radius-lg);
          font-size: 1.05rem;
          flex: 0 0 auto
      }
@@ -677,7 +677,7 @@ CivicPatrol shared polish layer
          padding: .45rem .85rem;
          background: #fff;
          border: 1px solid #f0d5d5;
-         border-radius: 99px;
+         border-radius: var(--b-radius);
          color: #b02a37;
          font-size: .78rem;
          font-weight: 700;
@@ -727,7 +727,7 @@ CivicPatrol shared polish layer
          display: inline-block;
          padding: .42rem .95rem;
          border: 1px solid #d9e3da;
-         border-radius: 99px;
+         border-radius: var(--b-radius);
          background: #fff;
          font-size: .8rem !important;
          font-weight: 600 !important;
@@ -744,7 +744,7 @@ CivicPatrol shared polish layer
          background: var(--cp-green);
          border-color: var(--cp-green);
          color: #fff !important;
-         box-shadow: 0 4px 10px rgba(22, 128, 74, .2)
+         box-shadow: none
      }
 
      .status-pill .form-check-input#statusBlocked:checked+.form-check-label {
@@ -766,13 +766,13 @@ CivicPatrol shared polish layer
      /* ---------- action modal: quick view / completion / escalation ---------- */
      .modal-content {
          border: 0;
-         border-radius: 15px;
-         box-shadow: 0 18px 55px rgba(17, 20, 18, .18)
+         border-radius: var(--b-radius-lg);
+         box-shadow: none
      }
 
      .modal-submit-btn {
          min-height: 48px;
-         border-radius: 10px;
+         border-radius: var(--b-radius-lg);
          letter-spacing: .025em
      }
 

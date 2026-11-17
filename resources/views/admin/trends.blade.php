@@ -52,8 +52,8 @@
             <header class="ov-panel-head">
                 <h2 id="trend-title" class="ov-panel-title">Reported vs resolved <span class="ov-muted fw-normal" id="trendChartRangeLabel"></span></h2>
                 <ul class="ov-legend" aria-label="Legend">
-                    <li><span class="ov-swatch ov-swatch-line" style="--c:#b87a00" data-dashed></span>Reported</li>
-                    <li><span class="ov-swatch ov-swatch-line" style="--c:#16804a"></span>Resolved</li>
+                    <li><span class="ov-swatch ov-swatch-line" style="--c:#111412" data-dashed></span>Reported</li>
+                    <li><span class="ov-swatch ov-swatch-line" style="--c:#0f7a43"></span>Resolved</li>
                 </ul>
             </header>
             <div class="ov-chart ov-chart-tall"><canvas id="trendChart" role="img" aria-label="Reports received and resolved over the selected range"></canvas></div>
@@ -81,7 +81,7 @@
 
 @section('scripts')
 <script>
-    const INK = '#5c625d', GRID = '#eceee9', GREEN = '#16804a', AMBER = '#b87a00', BLUE = '#0e7fa8', HOT = '#b42318';
+    const INK = '#5c625d', GRID = '#eceee9', GREEN = '#0f7a43', AMBER = '#111412', BLUE = '#b4b9b3', HOT = '#ffc414';
     Chart.defaults.color = INK;
     Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
     Chart.defaults.font.size = 12;
@@ -129,8 +129,8 @@
 
     const trendCtx = document.getElementById('trendChart').getContext('2d');
     const fade = trendCtx.createLinearGradient(0, 0, 0, 300);
-    fade.addColorStop(0, 'rgba(22,128,74,.16)');
-    fade.addColorStop(1, 'rgba(22,128,74,0)');
+    fade.addColorStop(0, 'rgba(15,122,67,.12)');
+    fade.addColorStop(1, 'rgba(15,122,67,.12)');
 
     const trendChart = new Chart(trendCtx, {
         type: 'line',

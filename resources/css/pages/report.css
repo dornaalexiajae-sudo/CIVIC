@@ -23,7 +23,7 @@ html {
 
 ::-webkit-scrollbar-thumb {
     background: #111412;
-    border-radius: 5px
+    border-radius: var(--b-radius)
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -213,7 +213,7 @@ a {
     overflow: hidden;
     padding: 46px 0 38px;
     color: #fff;
-    background: radial-gradient(ellipse at 83% 5%, rgba(255, 196, 20, .16), transparent 31%), linear-gradient(125deg, #111412 0%, #111412 100%)
+    background: #111412
 }
 
 .hero::after {
@@ -281,8 +281,8 @@ a {
     padding: 15px 20px;
     background: #fff;
     border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(17, 20, 18, .045)
+    border-radius: var(--b-radius-lg);
+    box-shadow: none
 }
 
 .progress-step {
@@ -353,7 +353,7 @@ a {
 .side-card {
     background: #fff;
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: var(--b-radius-lg);
     box-shadow: var(--shadow)
 }
 
@@ -500,7 +500,7 @@ a {
     color: var(--forest);
     background: #fff;
     border: 1px solid #e0e2df;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-weight: 700;
     transition: background-color .2s ease
 }
@@ -550,15 +550,16 @@ a {
     margin-bottom: 16px
 }
 
+/* The 1-2-3 stepper above already numbers the flow; a second set of numbers inside it was noise. */
 .section-number {
-    display: grid;
+    display: none;
     flex: 0 0 29px;
     place-items: center;
     width: 29px;
     height: 29px;
     color: var(--green);
     background: #eff0ef;
-    border-radius: 9px;
+    border-radius: var(--b-radius);
     font-size: .78rem;
     font-weight: 800
 }
@@ -591,7 +592,7 @@ a {
     min-height: 46px;
     color: var(--ink);
     border-color: #e0e2df;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .89rem;
     box-shadow: none !important;
     transition: border-color .2s ease, box-shadow .2s ease
@@ -621,7 +622,7 @@ textarea.form-control {
 .location-panel {
     overflow: hidden;
     border: 1px solid #e4e6e2;
-    border-radius: 14px
+    border-radius: var(--b-radius-lg)
 }
 
 .location-actions {
@@ -648,7 +649,7 @@ textarea.form-control {
     height: 37px;
     color: var(--green);
     background: #eeefed;
-    border-radius: 11px;
+    border-radius: var(--b-radius-lg);
     font-size: 1.05rem
 }
 
@@ -670,7 +671,7 @@ textarea.form-control {
     color: var(--green);
     background: #fff;
     border: 1px solid #d8dad6;
-    border-radius: 9px;
+    border-radius: var(--b-radius);
     font-size: .77rem;
     font-weight: 750;
     transition: background-color .2s ease, color .2s ease, border-color .2s ease
@@ -718,8 +719,8 @@ textarea.form-control {
     color: #fff;
     background: #d84d4d;
     border: 4px solid rgba(255, 255, 255, .85);
-    border-radius: 50% 50% 50% 4px;
-    box-shadow: 0 6px 15px rgba(65, 66, 46, .22);
+    border-radius: 50% 50% 50% var(--b-radius);
+    box-shadow: none;
     transform: rotate(-45deg)
 }
 
@@ -736,7 +737,7 @@ textarea.form-control {
     color: #5a6056;
     background: rgba(255, 255, 255, .9);
     border: 1px solid rgba(225, 227, 223, .9);
-    border-radius: 6px;
+    border-radius: var(--b-radius);
     font-size: .68rem;
     font-weight: 650
 }
@@ -764,7 +765,7 @@ textarea.form-control {
     text-align: center;
     background: #fafbfa;
     border: 1.5px dashed #d2d5d0;
-    border-radius: 13px;
+    border-radius: var(--b-radius-lg);
     cursor: pointer;
     transition: background-color .2s ease, border-color .2s ease
 }
@@ -783,7 +784,7 @@ textarea.form-control {
     margin: 0 auto 9px;
     color: var(--green);
     background: #eeefed;
-    border-radius: 13px;
+    border-radius: var(--b-radius-lg);
     font-size: 1.1rem
 }
 
@@ -822,7 +823,7 @@ textarea.form-control {
     padding: 9px 11px;
     background: #f7f8f7;
     border: 1px solid #e5e7e4;
-    border-radius: 10px
+    border-radius: var(--b-radius-lg)
 }
 
 .photo-preview.visible {
@@ -833,7 +834,7 @@ textarea.form-control {
     width: 42px;
     height: 42px;
     object-fit: cover;
-    border-radius: 8px
+    border-radius: var(--b-radius)
 }
 
 .photo-meta {
@@ -878,7 +879,7 @@ textarea.form-control {
     color: #637166;
     background: #f8f8f8;
     border: 1px solid #eaece9;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .75rem;
     line-height: 1.5
 }
@@ -909,10 +910,10 @@ textarea.form-control {
     color: #fff;
     background: var(--green);
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .88rem;
     font-weight: 760;
-    box-shadow: 0 5px 12px rgba(17, 20, 18, .16);
+    box-shadow: none;
     transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease
 }
 
@@ -929,7 +930,7 @@ textarea.form-control {
 
 .side-card {
     padding: 19px;
-    box-shadow: 0 10px 28px rgba(17, 20, 18, .045)
+    box-shadow: none
 }
 
 .side-card h3 {
@@ -951,9 +952,9 @@ textarea.form-control {
     height: 36px;
     place-items: center;
     margin-bottom: 13px;
-    color: #7a6514;
-    background: #fff5d6;
-    border-radius: 11px;
+    color: var(--b-ink);
+    background: var(--b-signal);
+    border-radius: var(--b-radius-lg);
     font-size: 1rem
 }
 
@@ -1002,7 +1003,7 @@ textarea.form-control {
     color: #fff;
     background: rgba(255, 255, 255, .09);
     border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     transition: background-color .2s ease
 }
 
@@ -1036,7 +1037,7 @@ textarea.form-control {
     line-height: 1.35;
     text-decoration: none;
     background: var(--forest);
-    border-radius: 12px
+    border-radius: var(--b-radius-lg)
 }
 
 .emergency-strip i {
@@ -1081,14 +1082,14 @@ textarea.form-control {
     margin: 0;
     padding: 12px 14px;
     cursor: pointer;
-    background: #fff8eb;
-    border: 2px solid #e0b252;
-    border-radius: 12px;
+    background: #fff;
+    border: 2px solid var(--b-ink, #111412);
+    border-radius: var(--b-radius-lg);
     transition: background-color .2s ease, border-color .2s ease
 }
 
 .urgent-toggle:has(.urgent-input:checked) {
-    background: #fdecea;
+    background: #fff;
     border-color: #b42318
 }
 
@@ -1114,7 +1115,7 @@ textarea.form-control {
 
 .urgent-text small {
     display: block;
-    color: #5b4a2a;
+    color: var(--muted);
     font-size: .82rem
 }
 
@@ -1128,8 +1129,8 @@ textarea.form-control {
     font-size: .92rem;
     font-weight: 600;
     line-height: 1.45;
-    background: #9f1c12;
-    border-radius: 12px
+    background: #b42318;
+    border-radius: var(--b-radius-lg)
 }
 
 .urgent-callout[hidden] {
@@ -1155,7 +1156,7 @@ textarea.form-control {
     font-weight: 800;
     text-decoration: none;
     background: #fff;
-    border-radius: 10px
+    border-radius: var(--b-radius-lg)
 }
 
 .urgent-callout .urgent-call i {
@@ -1166,7 +1167,7 @@ textarea.form-control {
 .urgent-callout .urgent-call:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
-    border-radius: 4px
+    border-radius: var(--b-radius)
 }
 
 .success-message {
@@ -1176,7 +1177,7 @@ textarea.form-control {
     color: #215c35;
     background: #eaf6ec;
     border: 1px solid #cce6d0;
-    border-radius: 12px
+    border-radius: var(--b-radius-lg)
 }
 
 .success-message.show {
@@ -1330,8 +1331,8 @@ textarea.form-control {
 }
 
 .upload-zone.is-invalid {
-    border-color: #d84d4d;
-    background: #fff6f6
+    border-color: #b42318;
+    background: #fff
 }
 
 /* ---------- success: reference code ---------- */
@@ -1353,7 +1354,7 @@ textarea.form-control {
     color: var(--forest);
     background: #fff;
     border: 2px dashed #a7ada3;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: 1.35rem;
     font-weight: 800;
     letter-spacing: .06em
@@ -1365,7 +1366,7 @@ textarea.form-control {
     color: var(--green);
     background: #fff;
     border: 1px solid #c9cdc7;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .85rem;
     font-weight: 700
 }
@@ -1384,7 +1385,7 @@ textarea.form-control {
     padding: 0 16px;
     color: #fff;
     background: var(--green);
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .88rem;
     font-weight: 760
 }
@@ -1412,7 +1413,7 @@ textarea.form-control {
     color: var(--forest);
     background: #f8f8f8;
     border: 1px solid #eaece9;
-    border-radius: 10px;
+    border-radius: var(--b-radius-lg);
     font-size: .75rem;
     line-height: 1.4
 }
@@ -1435,10 +1436,10 @@ textarea.form-control {
 .nearby-hint {
     margin-top: 12px;
     padding: 12px 14px;
-    color: #5a4500;
-    background: #fff8e1;
-    border: 1px solid #f1dd9c;
-    border-radius: 12px;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: var(--b-radius-lg);
     font-size: .8rem
 }
 
@@ -1465,7 +1466,7 @@ textarea.form-control {
     color: #3d3000;
     background: #fff;
     border: 1px solid #f1dd9c;
-    border-radius: 9px;
+    border-radius: var(--b-radius);
     font-weight: 650
 }
 
