@@ -1,8 +1,8 @@
 @extends('layouts.admin', ['active' => 'verification'])
 
-@section('title', 'Verification Queue')
-@section('page-title', 'Photo Proof Verification Queue')
-@section('page-subtitle', 'Review submitted field work photos to mark incidents as resolved.')
+@section('title', 'Check repairs')
+@section('page-title', 'Check finished repairs')
+@section('page-subtitle', 'Look at the after-repair photo from each crew, then close the report or send the job back.')
 
 @section('header-actions')
 <a href="{{ route('admin.verification') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">

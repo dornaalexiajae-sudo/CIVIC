@@ -1,8 +1,8 @@
 @extends('layouts.admin', ['active' => 'trends'])
 
-@section('title', 'Trends & Barangays')
-@section('page-title', 'Trend Analytics & Barangay Hotspots')
-@section('page-subtitle', 'Reports received vs. resolved, and which barangays need the most attention.')
+@section('title', 'Trends')
+@section('page-title', 'Trends and busy barangays')
+@section('page-subtitle', 'How many reports came in and got fixed, and which barangays need the most attention.')
 
 @section('head')
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

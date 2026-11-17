@@ -380,7 +380,7 @@
                             <i class="bi bi-arrow-left me-1"></i>Back to ticket details
                         </button>
                         <h6 class="fw-bold text-dark mb-1"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Report Blocker / Escalate</h6>
-                        <p class="small text-muted mb-3">The admin will see a Blocked flag on this ticket in the Citizen Stream and can reassign, unblock, or escalate it.</p>
+                        <p class="small text-muted mb-3">The admin will see a Blocked flag on this ticket in their Reports list and can reassign, unblock, or escalate it.</p>
 
                         <form id="blockedForm" action="#" method="POST"
                             data-url-template="{{ route('tech.block', ['workOrder' => '__ID__']) }}">

@@ -1,7 +1,7 @@
 @extends('layouts.admin', ['active' => 'accounts'])
 
-@section('title', 'Staff Accounts')
-@section('page-title', 'Staff Accounts')
+@section('title', 'Staff accounts')
+@section('page-title', 'Staff accounts')
 @section('page-subtitle', 'City admins, barangay officials and field technicians who can sign in.')
 
 @section('header-actions')

@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['active' => 'account'])
 
-@section('title', 'My Account')
+@section('title', 'My account')
 @section('page-title', 'My account')
 @section('page-subtitle', $user->role_label . ($user->isBarangayOfficial() ? ' · Brgy. ' . $user->barangay : ($user->unit ? ' · ' . $user->unit : '')))
 

@@ -1,7 +1,7 @@
 @extends('layouts.admin', ['active' => 'technicians'])
 
-@section('title', 'Technicians')
-@section('page-title', 'Technician & Crew Management')
+@section('title', 'Crews')
+@section('page-title', 'Crews and technicians')
 
 @section('content')
 @php

@@ -1,7 +1,7 @@
 @extends('layouts.admin', ['active' => 'performance'])
 
-@section('title', 'Performance')
-@section('page-title', 'Civic Operations Control Center')
+@section('title', 'Overview')
+@section('page-title', 'Overview')
 
 @section('head')
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -10,7 +10,7 @@
 
 @section('header-actions')
     <button type="button" class="btn btn-brand btn-sm rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#newIncidentModal">
-        <i class="bi bi-plus-lg me-1"></i> New Incident
+        <i class="bi bi-plus-lg me-1"></i> Log a report
     </button>
 @endsection
 

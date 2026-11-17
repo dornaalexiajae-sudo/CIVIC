@@ -14,8 +14,8 @@
 
                 <div class="modal-header border-0 pb-0">
                     <div>
-                        <span class="badge bg-dark">Manual Entry</span>
-                        <h6 class="modal-title fw-bold text-dark mt-1" id="newIncidentTitle">Log New Incident</h6>
+                        <span class="badge bg-dark">Logged by staff</span>
+                        <h6 class="modal-title fw-bold text-dark mt-1" id="newIncidentTitle">Log a report</h6>
                         <small class="text-muted">For reports received by phone, walk-in, or spotted in the field. It is saved as verified, ready to dispatch.</small>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

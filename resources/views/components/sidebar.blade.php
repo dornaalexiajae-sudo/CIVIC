@@ -3,21 +3,21 @@
     // [path pattern, route, icon, label] per staff role
     $links = match ($user?->role) {
         'barangay' => [
-            ['barangay', 'barangay.dashboard', 'bi-house-door-fill', 'Barangay Reports'],
+            ['barangay', 'barangay.dashboard', 'bi-house-door-fill', 'Reports'],
         ],
         'technician' => [
             ['tech', 'tech.dashboard', 'bi-tools', 'My Jobs'],
         ],
         default => [
-            ['admin/performance', 'admin.performance', 'bi-speedometer2', 'Performance'],
-            ['admin/trends', 'admin.trends', 'bi-graph-up-arrow', 'Trends & Barangays'],
-            ['admin/reports', 'admin.reports', 'bi-exclamation-triangle-fill', 'Citizen Stream'],
-            ['admin/verification', 'admin.verification', 'bi-patch-check-fill', 'Verification Queue'],
-            ['admin/technicians', 'admin.technicians', 'bi-people-fill', 'Technicians'],
-            ['admin/accounts*', 'admin.accounts.index', 'bi-person-gear', 'Staff Accounts'],
+            ['admin/performance', 'admin.performance', 'bi-speedometer2', 'Overview'],
+            ['admin/trends', 'admin.trends', 'bi-graph-up-arrow', 'Trends'],
+            ['admin/reports', 'admin.reports', 'bi-exclamation-triangle-fill', 'Reports'],
+            ['admin/verification', 'admin.verification', 'bi-patch-check-fill', 'Check repairs'],
+            ['admin/technicians', 'admin.technicians', 'bi-people-fill', 'Crews'],
+            ['admin/accounts*', 'admin.accounts.index', 'bi-person-gear', 'Staff accounts'],
         ],
     };
-    $links[] = ['account', 'account.edit', 'bi-person-circle', 'My Account'];
+    $links[] = ['account', 'account.edit', 'bi-person-circle', 'My account'];
     $logoutRoute = match ($user?->role) {
         'barangay' => 'barangay.logout',
         'technician' => 'tech.logout',
@@ -60,7 +60,7 @@
         <form method="POST" action="{{ route($logoutRoute) }}">
             @csrf
             <button type="submit" class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold">
-                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Log Out
+                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Log out
             </button>
         </form>
     </div>

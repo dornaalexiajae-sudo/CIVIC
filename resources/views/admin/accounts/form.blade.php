@@ -2,7 +2,7 @@
 
 @php $isNew = ! $account->exists; @endphp
 
-@section('title', $isNew ? 'New Account' : 'Edit Account')
+@section('title', $isNew ? 'New account' : 'Edit account')
 @section('page-title', $isNew ? 'New staff account' : 'Edit ' . $account->name)
 @section('page-subtitle', $isNew ? 'Give a City admin, barangay official or technician access to CivicPatrol.' : $account->email)
 
@@ -76,7 +76,7 @@
 
         <h2 class="h6 fw-bold mb-1">{{ $isNew ? 'Password' : 'Reset password' }}</h2>
         <p class="small text-muted mb-3">
-            {{ $isNew ? 'At least 8 characters. Hand it over in person; they can change it under My Account.' : 'Leave blank to keep the current password.' }}
+            {{ $isNew ? 'At least 8 characters. Hand it over in person; they can change it under My account.' : 'Leave blank to keep the current password.' }}
         </p>
         <div class="row g-3">
             <div class="col-md-6">

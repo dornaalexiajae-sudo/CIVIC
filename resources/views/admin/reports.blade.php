@@ -8,11 +8,11 @@
     $actionRoute = fn (string $action, $report) => route(($isBarangay ? 'barangay' : 'admin') . '.reports.' . $action, $report);
 @endphp
 
-@section('title', $isBarangay ? 'Barangay Reports' : 'Citizen Stream')
-@section('page-title', $isBarangay ? 'Brgy. ' . $barangayName : 'Incoming Citizen Hazard Stream')
+@section('title', 'Reports')
+@section('page-title', $isBarangay ? 'Brgy. ' . $barangayName : 'Reports from residents')
 @section('page-subtitle', $isBarangay
     ? 'Reports from your barangay. Verify them, then dispatch a City crew.'
-    : 'Review citizen reports, verify them, and dispatch crews.')
+    : 'Check new reports, confirm they are real, and send a crew.')
 
 @section('header-actions')
 <a href="{{ route($listRoute, array_filter(['status' => $filter])) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
@@ -20,7 +20,7 @@
 </a>
 @unless ($isBarangay)
 <button type="button" class="btn btn-brand btn-sm rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#newIncidentModal">
-    <i class="bi bi-plus-lg me-1"></i> New Incident
+    <i class="bi bi-plus-lg me-1"></i> Log a report
 </button>
 @endunless
 @endsection
