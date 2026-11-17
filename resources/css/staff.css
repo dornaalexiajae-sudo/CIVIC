@@ -758,3 +758,25 @@ html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
     #reports > .ov-pager:not(:has(*)) { display: none; }
     #reports.ov-panel:not(:has(.ov-pager *)) { min-height: 0; }
 }
+
+/* --------------------------------------------------------------------------
+   Trends fits one screen (2026-11-18): the numbers keep their height and the two chart
+   panels fill the rest of the window. Short windows and phones scroll as before.
+   -------------------------------------------------------------------------- */
+/* The range switch sits in the page header, outside .ov, where the --ov-* colours are not defined. */
+.main-wrapper > header .ov-seg { border-color: var(--b-line, #d9dcd5); }
+.main-wrapper > header .ov-seg button { color: var(--b-ink-2, #3b403c); }
+.main-wrapper > header .ov-seg button[aria-pressed="true"] { background: var(--b-ink, #111412); color: #fff; }
+.main-wrapper > header .ov-seg button:focus-visible { outline-color: var(--b-ink, #111412); }
+
+@media (min-width: 992px) and (min-height: 740px) {
+    .main-wrapper:has(> #trends) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .main-wrapper:has(> #trends) > :not(#trends) { flex: none; }
+    .main-wrapper:has(> #trends) > header { margin-bottom: 1rem !important; padding-bottom: .9rem; }
+
+    #trends.ov { flex: 1 1 auto; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+    #trends > .ov-row { min-height: 0; }
+    #trends > .ov-row > .ov-panel { min-height: 0; }
+    #trends .ov-stat { padding: .85rem 1.25rem; gap: .15rem; }
+    #trends .ov-chart, #trends .ov-panel .ov-chart-tall { flex: 1 1 auto; min-height: 0; height: auto; }
+}

@@ -9,6 +9,12 @@
 @endsection
 
 @section('header-actions')
+    {{-- The range switch lives in the header so it doesn't take a row of its own. --}}
+    <div class="ov-seg range-toggle" role="group" aria-label="Time range">
+        <button type="button" data-range="week" aria-pressed="true">Week</button>
+        <button type="button" data-range="month" aria-pressed="false">Month</button>
+        <button type="button" data-range="year" aria-pressed="false">Year</button>
+    </div>
     <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold" onclick="location.reload()">
         <i class="bi bi-arrow-clockwise me-1"></i> Refresh
     </button>
@@ -16,14 +22,6 @@
 
 @section('content')
 <section id="trends" class="ov">
-    <div class="d-flex justify-content-end">
-        <div class="ov-seg range-toggle" role="group" aria-label="Time range">
-            <button type="button" data-range="week" aria-pressed="true">Week</button>
-            <button type="button" data-range="month" aria-pressed="false">Month</button>
-            <button type="button" data-range="year" aria-pressed="false">Year</button>
-        </div>
-    </div>
-
     <div class="ov-stats">
         <div class="ov-card ov-stat">
             <span class="ov-stat-label">Avg reported <span id="trendAvgReportedLabel"></span></span>
