@@ -24,6 +24,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js', 'resources/js/motion.js'])
     <link rel="preload" as="image" href="/images/cityhall.jpg">
     <x-basemap-script />
+    <x-pwa-head />
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -532,7 +533,8 @@
                             <small>${escapeHtml(r.address)}</small><br>
                             <small>Status: ${escapeHtml(r.status_label || r.status)}</small><br>
                             <small>Code: ${escapeHtml(r.reference)}</small><br>
-                            <a href="#tracking-section" class="cp-track-link" data-ref="${escapeHtml(r.reference)}">Track this ticket</a>
+                            <a href="#tracking-section" class="cp-track-link" data-ref="${escapeHtml(r.reference)}">Track this ticket</a> ·
+                            <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View</a>
                         `);
                     markersById[String(r.id)] = marker;
                     markersById[String(r.reference)] = marker;

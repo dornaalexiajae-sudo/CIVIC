@@ -1,0 +1,602 @@
+/* Admin sign-in page (resources/views/auth/adminlogin.blade.php).
+   Moved out of the page's <style> block on 2026-11-17; loaded with @vite in the same place,
+   so it still comes after app.css in the cascade. */
+
+     /* ============================================================
+CivicPatrol shared polish layer
+- Design tokens, one reveal/motion system for every page,
+  hardened footer, scrollbar, focus rings, reduced-motion guard.
+- JS hooks preserved: .reveal/.active, .faq-reveal/.is-visible,
+  .section-reveal/.is-visible, .cascade-item, .rainfall-item,
+  and the --faq-x/--section-x/--cascade-x/--rain-x/--cascade-delay/
+  --rain-delay custom properties.
+- Extract to resources/css/civic-shared.css (imported by app.css)
+  to remove the per-page duplication entirely.
+============================================================ */
+     :root {
+         --ease-out: cubic-bezier(.2, .7, .25, 1);
+         --ease-spring: cubic-bezier(.16, 1, .3, 1);
+         --rv-dur: .68s;
+         --rv-item-dur: .52s;
+     }
+
+     html {
+         scrollbar-gutter: stable
+     }
+
+     ::-webkit-scrollbar {
+         width: 10px
+     }
+
+     ::-webkit-scrollbar-track {
+         background: #111412
+     }
+
+     ::-webkit-scrollbar-thumb {
+         background: #111412;
+         border-radius: 5px
+     }
+
+     ::-webkit-scrollbar-thumb:hover {
+         background: #111412
+     }
+
+     * {
+         scrollbar-width: thin;
+         scrollbar-color: #111412 #111412
+     }
+
+     a,
+     button,
+     [role="button"] {
+         -webkit-tap-highlight-color: transparent
+     }
+
+     a:focus-visible,
+     button:focus-visible,
+     input:focus-visible,
+     select:focus-visible,
+     textarea:focus-visible,
+     [tabindex]:focus-visible {
+         outline: 3px solid rgba(17, 20, 18, .42);
+         outline-offset: 2px;
+     }
+
+     /* ---------- single reveal system (all pages, all hooks) ---------- */
+     .js-reveal .reveal,
+     .js-reveal .faq-reveal,
+     .js-reveal .section-reveal {
+         opacity: 0;
+         transform: translate3d(var(--faq-x, var(--section-x, 0)), 24px, 0) scale(.99);
+         transition: opacity var(--rv-dur) var(--ease-out),
+             transform calc(var(--rv-dur) + .1s) var(--ease-out);
+         will-change: opacity, transform;
+     }
+
+     .js-reveal .reveal.reveal-from-left {
+         transform: translate3d(-34px, 16px, 0)
+     }
+
+     .js-reveal .reveal.reveal-from-right {
+         transform: translate3d(34px, 16px, 0)
+     }
+
+     .js-reveal .reveal.active,
+     .js-reveal .faq-reveal.is-visible,
+     .js-reveal .section-reveal.is-visible {
+         opacity: 1;
+         transform: translate3d(0, 0, 0) scale(1);
+     }
+
+     .js-reveal .cascade-item,
+     .js-reveal .rainfall-item {
+         opacity: 0;
+         transform: translate3d(var(--rain-x, var(--cascade-x, 0)), -18px, 0) scale(.985);
+         transform-origin: center;
+         transition: opacity var(--rv-item-dur) var(--ease-out),
+             transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
+         transition-delay: var(--rain-delay, var(--cascade-delay, 0ms));
+     }
+
+     .js-reveal .reveal.active .cascade-item,
+     .js-reveal .faq-reveal.is-visible .rainfall-item,
+     .js-reveal .section-reveal.is-visible .cascade-item {
+         opacity: 1;
+         transform: translate3d(0, 0, 0) scale(1);
+     }
+
+     /* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
+     body>footer,
+     body>.site-footer,
+     body>.footer {
+         flex-shrink: 0;
+         width: 100%;
+         background: #111412 !important;
+         background-image: none !important;
+         color: rgba(255, 255, 255, .68);
+     }
+
+     body>footer .footer-link,
+     body>.site-footer .footer-link {
+         color: rgba(255, 255, 255, .64);
+         text-decoration: none;
+         transition: color .2s ease;
+     }
+
+     body>footer .footer-link:hover {
+         color: #ffc414
+     }
+
+     body>footer .col-lg-2 .footer-link {
+         text-decoration: none !important
+     }
+
+     /* ---------- reduced motion: single guard for every page ---------- */
+     @media (prefers-reduced-motion:reduce) {
+         html {
+             scroll-behavior: auto
+         }
+
+         *,
+         *::before,
+         *::after {
+             animation-duration: .01ms !important;
+             animation-iteration-count: 1 !important;
+             transition-duration: .01ms !important;
+             transition-delay: 0ms !important;
+         }
+
+         .js-reveal .reveal,
+         .js-reveal .faq-reveal,
+         .js-reveal .section-reveal,
+         .js-reveal .cascade-item,
+         .js-reveal .rainfall-item {
+             opacity: 1 !important;
+             transform: none !important
+         }
+     }
+
+     /* ---------- pages that opt into the navbar offset variable ---------- */
+     @media (max-width:767.98px) {
+         body {
+             padding-top: var(--nav-h-mobile, 66px)
+         }
+     }
+
+     /* ---------- page-specific ---------- */
+     :root {
+         --brand-green: #111412;
+         --brand-dark-green: #111412;
+         --brand-light-green: #eff0ef;
+         --brand-black: #111412;
+         --brand-lime: #ffc414
+     }
+
+     *,
+     *::before,
+     *::after {
+         box-sizing: border-box
+     }
+
+     html,
+     body.admin-login-page,
+     body.tech-login-page {
+         min-height: 100%;
+         margin: 0 !important
+     }
+
+     body.admin-login-page,
+     body.tech-login-page {
+         min-height: 100vh;
+         min-height: 100svh;
+         padding: 0 !important;
+         color: #111412;
+         background: #f5f6f5;
+         line-height: 1.55;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         -webkit-font-smoothing: antialiased;
+         overflow-x: hidden
+     }
+
+     .login-wrapper {
+         min-height: 100vh;
+         min-height: 100svh
+     }
+
+     .hero-section {
+         position: relative;
+         isolation: isolate;
+         overflow: hidden;
+         display: flex;
+         flex-direction: column;
+         justify-content: space-between;
+         padding: clamp(2rem, 4vw, 3.5rem) !important;
+         color: #fff;
+         background-image: linear-gradient(115deg, rgba(17, 20, 18, .91), rgba(17, 20, 18, .58)), url('/images/herofinal.jpg');
+         background-position: center;
+         background-size: cover
+     }
+
+     .hero-section::after {
+         position: absolute;
+         z-index: -1;
+         right: -120px;
+         bottom: -180px;
+         width: 420px;
+         height: 420px;
+         content: "";
+         border: 1px solid rgba(255, 255, 255, .14);
+         border-radius: 50%;
+         box-shadow: 0 0 0 36px rgba(255, 255, 255, .035), 0 0 0 78px rgba(255, 255, 255, .025);
+         pointer-events: none
+     }
+
+     .hero-nav {
+         display: flex;
+         align-items: center;
+
+         width: 100%;
+         animation: loginSlideInLeft .55s var(--ease-out) both
+     }
+
+     .hero-nav .text-success,
+     .hero-section .text-success {
+         color: var(--brand-lime) !important
+     }
+
+     .hero-nav .fw-bold {
+         letter-spacing: .075em
+     }
+
+     .hero-brand {
+         font-weight: 800;
+         font-size: 1.5rem;
+         letter-spacing: .05em;
+         line-height: 1;
+         text-decoration: none;
+     }
+
+     .hero-brand:hover {
+         text-decoration: none;
+     }
+
+     .hero-brand .brand-civic {
+         color: #ffffff;
+     }
+
+     .hero-brand .brand-patrol {
+         color: #111412;
+     }
+
+     /* green "PATROL" like your image */
+
+     .badge-official {
+         color: #111412 !important;
+         background: var(--brand-lime);
+         font-size: .69rem;
+         letter-spacing: .12em;
+         font-weight: 800;
+         padding: .4rem .9rem;
+         border-radius: 50rem;
+         text-transform: uppercase
+     }
+
+     .hero-section h1 {
+         font-size: clamp(2.35rem, 4.1vw, 4rem);
+         line-height: 1.07;
+         letter-spacing: -.045em
+     }
+
+     .hero-section p {
+         color: rgba(255, 255, 255, .79) !important;
+         line-height: 1.75
+     }
+
+     .hero-section .border-top {
+         border-color: rgba(255, 255, 255, .19) !important
+     }
+
+     .hero-section>.my-auto {
+         animation: loginSlideInLeft .65s var(--ease-out) .12s both
+     }
+
+     .hero-section>.w-100 {
+         animation: loginSlideInLeft .55s var(--ease-out) .22s both
+     }
+
+     .form-section {
+         position: relative;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         padding: clamp(1.25rem, 4vw, 3rem) !important;
+         background: radial-gradient(ellipse at 100% 0%, rgba(17, 20, 18, .07), transparent 36%), #f5f6f5
+     }
+
+     .login-card {
+         max-width: 440px;
+         width: 100%;
+         padding: clamp(1.4rem, 3vw, 2.5rem) !important;
+         background: #fff;
+         border: 1px solid #e6e7e4;
+         border-radius: 20px;
+         box-shadow: 0 22px 60px rgba(17, 20, 18, .11);
+         animation: loginSlideInRight .7s var(--ease-out) .08s both
+     }
+
+     .login-card>.mb-3 a {
+         color: #6c7a70 !important;
+         transition: color .2s ease
+     }
+
+     .login-card>.mb-3 a:hover {
+         color: var(--brand-green) !important
+     }
+
+     .brand-icon-box {
+         width: 62px;
+         height: 62px;
+         display: inline-flex;
+         align-items: center;
+         justify-content: center;
+         background: linear-gradient(145deg, #eff0ef, #e7e9e6);
+         border: 1px solid #dee0dd;
+         border-radius: 17px
+     }
+
+     .login-card h2 {
+         letter-spacing: -.025em
+     }
+
+     .login-card .text-muted {
+         color: #748178 !important
+     }
+
+     .login-card .form-label {
+         color: #41453e !important
+     }
+
+     .login-card .form-control,
+     .login-card .input-group-text {
+         min-height: 48px;
+         border-color: #e0e2df;
+         background-color: #fff !important
+     }
+
+     .login-card .input-group-text {
+         min-width: 46px;
+         justify-content: center;
+         color: #738177 !important;
+         background: #f9f9f9 !important;
+         border-radius: 10px 0 0 10px
+     }
+
+     .login-card .input-group .form-control {
+         border-radius: 0 10px 10px 0;
+         color: #111412;
+         box-shadow: none;
+         transition: border-color .2s ease, box-shadow .2s ease
+     }
+
+     .login-card .form-control::placeholder {
+         color: #a0aaa2
+     }
+
+     .login-card .form-control:focus {
+         position: relative;
+         z-index: 3;
+         border-color: #7b8375;
+         box-shadow: 0 0 0 3px rgba(17, 20, 18, .12)
+     }
+
+     .login-card .form-control.is-invalid {
+         background-image: none
+     }
+
+     .login-card .form-check-input {
+         width: 1.05rem;
+         height: 1.05rem;
+         margin-top: .18rem;
+         cursor: pointer
+     }
+
+     .login-card .form-check-input:checked {
+         background-color: var(--brand-green);
+         border-color: var(--brand-green)
+     }
+
+     .login-card .form-check-label {
+         cursor: pointer
+     }
+
+     .login-card .text-success.text-decoration-none {
+         font-weight: 650
+     }
+
+     .btn-green {
+         min-height: 49px;
+         color: #111412;
+         background: var(--brand-lime);
+         border: 0;
+         border-radius: 10px;
+         font-weight: 750;
+         box-shadow: 0 7px 17px rgba(17, 20, 18, .13);
+         transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease
+     }
+
+     .btn-green:hover {
+         color: #111412;
+         background: #ffc414;
+         transform: translateY(-1px);
+         box-shadow: 0 10px 22px rgba(17, 20, 18, .19)
+     }
+
+     .login-card .alert {
+         border-radius: 10px
+     }
+
+     .login-card .alert-danger {
+         color: #842029;
+         background: #fff2f1;
+         border-color: #f0cfcb
+     }
+
+     .login-card .alert-success {
+         color: #245c35;
+         background: #edf7ee;
+         border-color: #d1e8d4
+     }
+
+     .login-card .text-center.mt-3 {
+         padding-top: 1rem;
+         border-top: 1px solid #eff0ee
+     }
+
+     .login-card .text-center.mt-3 small {
+         color: #77847b !important
+     }
+
+     /* signed-in panel links */
+     .demo-hint {
+         background: #f6f7f5;
+         border: 1px dashed #c7cbc5;
+         border-radius: 10px;
+         padding: .65rem .85rem;
+         font-size: .78rem;
+         color: #444941
+     }
+
+     .demo-hint code {
+         color: #111412;
+         background: #ebedea;
+         padding: .05rem .35rem;
+         border-radius: 5px
+     }
+
+     .demo-link {
+         display: flex;
+         align-items: center;
+         gap: .6rem;
+         padding: .7rem .9rem;
+         border: 1px solid #e6e7e4;
+         border-radius: 10px;
+         color: #111412;
+         text-decoration: none;
+         font-weight: 650;
+         transition: background-color .15s ease, border-color .15s ease
+     }
+
+     .demo-link:hover {
+         background: #f4f5f3;
+         border-color: #c7cbc5;
+         color: #111412
+     }
+
+     @keyframes loginSlideInLeft {
+         from {
+             opacity: 0;
+             transform: translate3d(-24px, 0, 0)
+         }
+
+         to {
+             opacity: 1;
+             transform: translate3d(0, 0, 0)
+         }
+     }
+
+     @keyframes loginSlideInRight {
+         from {
+             opacity: 0;
+             transform: translate3d(24px, 10px, 0) scale(.99)
+         }
+
+         to {
+             opacity: 1;
+             transform: translate3d(0, 0, 0) scale(1)
+         }
+     }
+
+     @keyframes loginRainIn {
+         from {
+             opacity: 0;
+             transform: translate3d(0, -10px, 0) scale(.99)
+         }
+
+         to {
+             opacity: 1;
+             transform: translate3d(0, 0, 0) scale(1)
+         }
+     }
+
+     .login-card>.mb-3,
+     .login-card>.text-center,
+     .login-card>form,
+     .login-card>.text-center.mt-3 {
+         animation: loginRainIn .5s var(--ease-out) both
+     }
+
+     .login-card>.mb-3 {
+         animation-delay: .22s
+     }
+
+     .login-card>.text-center.d-lg-none {
+         animation-delay: .28s
+     }
+
+     .login-card>.text-center.mb-4 {
+         animation-delay: .34s
+     }
+
+     .login-card>form {
+         animation-delay: .44s
+     }
+
+     .login-card>.text-center.mt-3 {
+         animation-delay: .56s
+     }
+
+     @media (min-width:992px) {
+         .login-wrapper>.hero-section {
+             flex: 0 0 58.333333%;
+             width: 58.333333%;
+             max-width: 58.333333%
+         }
+
+         .login-wrapper>.form-section {
+             flex: 0 0 41.666667%;
+             width: 41.666667%;
+             max-width: 41.666667%
+         }
+     }
+
+     @media (max-width:991.98px) {
+         .form-section {
+             min-height: 100vh;
+             min-height: 100svh
+         }
+
+         .login-card {
+             max-width: 460px
+         }
+     }
+
+     @media (max-width:575.98px) {
+         .form-section {
+             align-items: flex-start !important;
+             padding: 1.25rem !important
+         }
+
+         .login-card {
+             margin: auto 0;
+             padding: 1.35rem !important;
+             border-radius: 17px
+         }
+
+         .login-card>.mb-3 {
+             margin-bottom: 1.4rem !important
+         }
+
+         .login-card .text-center.mb-4 {
+             margin-bottom: 1.5rem !important
+         }
+     }

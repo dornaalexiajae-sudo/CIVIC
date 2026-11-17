@@ -12,6 +12,7 @@
     @vite(['resources/css/brand.css', 'resources/css/status.css', 'resources/css/staff.css', 'resources/css/interactions.css', 'resources/js/interactions.js'])
 
     @yield('head')
+    <x-pwa-head />
 </head>
 <body class="admin-body">
 

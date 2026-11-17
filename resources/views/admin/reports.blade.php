@@ -232,6 +232,10 @@
                             href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}">
                             <i class="bi bi-geo-alt" aria-hidden="true"></i> View pin on Google Maps
                         </a>
+                        <span class="small text-muted mx-1" aria-hidden="true">·</span>
+                        <x-street-view-link class="small" :lat="$report->latitude" :lng="$report->longitude">
+                            <i class="bi bi-person-walking" aria-hidden="true"></i> See it in Street View
+                        </x-street-view-link>
                     </div>
                 </div>
             </div>

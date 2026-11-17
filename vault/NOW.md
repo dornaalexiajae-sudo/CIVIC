@@ -10,9 +10,10 @@ tags: [now]
 [[decisions/ADR-0007-three-colour-flat-system]]); Wave 3 (SMS, rejection reasons, real stats) is already built and tested; work is committed on `ui/interaction-layer-and-palette`; next is review and merge.
 
 ## Next up
-- [ ] **Push and open a PR** for branch `ui/interaction-layer-and-palette` (3 commits on top of `71a895a`). (needs user)
-- [ ] **Move page `<style>` blocks into `resources/css/`** (AGENTS UI rule), biggest first: `report` (~1.4k lines of
-      CSS), `tech`, `track`, `map`, the two staff logins. Then drop the `!important` overrides in `brand.css` they needed.
+- [ ] **Click "Create pull request"** for `ui/interaction-layer-and-palette` (pushed; prefilled form was opened, `gh` not installed). (needs user)
+- [ ] **Review + commit branch `ui/page-styles-to-css`** (uncommitted): 9 page `<style>` blocks moved to `resources/css/pages/`. (needs user)
+- [ ] **Drop `!important` overrides in `brand.css`** by editing `resources/css/pages/*.css` directly (now possible); re-run the
+      computed-style diff (scratch script pattern in [[sessions/2026-11-17-page-styles-to-css]]) to prove no change.
 - [ ] **Delete dead code:** `layouts/app.blade.php`, old `.skeleton`/`.map-loading`/`.drawer*`/theme-toggle in `components.css`.
 - [ ] **Re-run `composer audit`** and update the 5 packages with advisories (see known-issues). (needs user: dependency change)
 - [ ] Re-verify CDRRMO hotline (084) 822-1198 / 0930-238-5937 before defense. (needs user)
@@ -31,6 +32,8 @@ tags: [now]
 - Palette is three colours: never use green for emphasis (`--b-fixed` is status-only); links without colour need an underline.
 - Demo logins: `AdminSeeder`, `TechnicianSeeder`, `BarangaySeeder` (barangay desks sign in on `/adminlogin`).
 - Staff pages use the `.ov` grid; it must keep `grid-template-columns: minmax(0, 1fr)` or phones scroll sideways.
+- Page CSS lives in `resources/css/pages/<page>.css`, loaded by `@vite` where the old `<style>` was (after app.css);
+  new page CSS file = add it to `input` in `vite.config.js`. No inline `<style>` blocks remain in views.
 - Big views: grep, then read ranges. Full test run takes ~80s.
 
-Last session: [[sessions/2026-11-17-interaction-layer]]
+Last session: [[sessions/2026-11-17-page-styles-to-css]]
