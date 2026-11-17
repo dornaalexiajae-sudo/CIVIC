@@ -1,17 +1,16 @@
 ---
 updated: 2026-11-17
-last-commit: 71a895a
+last-commit: bee2fc5
 tags: [now]
 ---
 
 # NOW
 
 **Focus:** Defense readiness — design system is settled ([[decisions/ADR-0006-interaction-layer]],
-[[decisions/ADR-0007-three-colour-flat-system]]); Wave 3 (SMS, rejection reasons, real stats) is already built and tested; next is committing the large working tree.
+[[decisions/ADR-0007-three-colour-flat-system]]); Wave 3 (SMS, rejection reasons, real stats) is already built and tested; work is committed on `ui/interaction-layer-and-palette`; next is review and merge.
 
 ## Next up
-- [ ] **Commit the working tree** (~135 paths incl. untracked, uncommitted on `main`) — branch first, split into logical commits
-      (demo-layer removal, renames, migrations/seeders, UI, interaction layer + palette). (needs user)
+- [ ] **Push and open a PR** for branch `ui/interaction-layer-and-palette` (3 commits on top of `71a895a`). (needs user)
 - [ ] **Move page `<style>` blocks into `resources/css/`** (AGENTS UI rule), biggest first: `report` (~1.4k lines of
       CSS), `tech`, `track`, `map`, the two staff logins. Then drop the `!important` overrides in `brand.css` they needed.
 - [ ] **Delete dead code:** `layouts/app.blade.php`, old `.skeleton`/`.map-loading`/`.drawer*`/theme-toggle in `components.css`.
@@ -19,7 +18,7 @@ tags: [now]
 - [ ] Re-verify CDRRMO hotline (084) 822-1198 / 0930-238-5937 before defense. (needs user)
 
 ## Blockers / waiting on
-- User approval to commit.
+- User approval to push / merge.
 - Mobbin references are login-gated (403) — user to paste screenshots if wanted.
 
 ## Context the next session needs
