@@ -713,19 +713,20 @@ html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
 .pf-status-body .ov-donut { height: 170px; }
 .pf-status-body .pf-status-list a { min-height: 32px; }
 
-@media (min-width: 992px) and (min-height: 680px) {
+@media (min-width: 992px) and (min-height: 740px) {
     .main-wrapper:has(> .ov.pf) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; }
     .main-wrapper:has(> .ov.pf) > header { flex: none; margin-bottom: 1rem !important; padding-bottom: .9rem; }
 
-    .ov.pf { flex: 1 1 auto; min-height: 0; gap: 1rem; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+    .ov.pf { flex: 1 1 auto; min-height: 0; gap: 1rem; grid-template-rows: auto minmax(0, 1.3fr) minmax(0, 1fr); }
     .pf > .pf-row { min-height: 0; gap: 1rem; }
     .pf > .pf-row > .pf-panel { min-height: 0; padding: 1rem 1.25rem; gap: .75rem; }
 
     .pf-fig { padding: .8rem 1.25rem; gap: .15rem; }
     .pf-value { font-size: 1.9rem; }
 
-    /* The queue scrolls inside its panel only if the window is too short for every row. */
-    .pf-panel > .pf-queue { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    /* The queue shows the rows that fit whole (script in admin/performance); See all links to the rest. */
+    .pf-panel > .pf-queue { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .pf-queue > li.is-past-fold { display: none; }
     .pf-queue-row { min-height: 48px; padding: .35rem .75rem; }
 
     .pf-status-body { flex: 1 1 auto; min-height: 0; }

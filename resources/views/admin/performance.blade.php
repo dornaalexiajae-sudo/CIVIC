@@ -104,6 +104,8 @@
                 <h2 id="pf-status-title" class="pf-title">Status</h2>
                 <a href="{{ route('admin.reports') }}" class="ov-link">All reports</a>
             </header>
+            {{-- Ring and list side by side, so the panel is no taller than the queue next to it. --}}
+            <div class="pf-status-body">
             <div class="ov-donut">
                 <canvas id="statusChart" role="img" aria-label="Reports by status"></canvas>
                 <div class="ov-donut-center">
@@ -122,6 +124,7 @@
                     </li>
                 @endforeach
             </ul>
+            </div>
         </section>
     </div>
 
@@ -259,6 +262,22 @@
             if (!to) return;
             M.animate(0, to, { duration: 0.9, ease, onUpdate: v => { el.textContent = Math.round(v).toLocaleString(); } });
         });
+    })();
+
+    // Needs action: when the page is fitted to the window, show only the rows that fit whole.
+    (function () {
+        const list = document.querySelector('.pf-queue');
+        if (!list) return;
+        const fit = () => {
+            const rows = [...list.children];
+            rows.forEach(li => li.classList.remove('is-past-fold'));
+            const bottom = list.getBoundingClientRect().bottom;
+            const firstCut = rows.findIndex((li, i) => i > 0 && li.getBoundingClientRect().bottom > bottom + 1);
+            if (firstCut > 0) rows.slice(firstCut).forEach(li => li.classList.add('is-past-fold'));
+        };
+        fit();
+        let timer;
+        window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(fit, 120); });
     })();
 </script>
 @endsection
