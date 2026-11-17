@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#10251d">
-    <title>Report an Issue | CivicPatrol Panabo City</title>
+    <title>Report a hazard — CivicPatrol Panabo</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -31,21 +31,21 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #12231b
+            background: #111412
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #16804a;
+            background: #111412;
             border-radius: 5px
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #11663a
+            background: #111412
         }
 
         * {
             scrollbar-width: thin;
-            scrollbar-color: #16804a #12231b
+            scrollbar-color: #111412 #111412
         }
 
         a,
@@ -60,7 +60,7 @@
         select:focus-visible,
         textarea:focus-visible,
         [tabindex]:focus-visible {
-            outline: 3px solid rgba(22, 128, 74, .42);
+            outline: 3px solid rgba(17, 20, 18, .42);
             outline-offset: 2px;
         }
 
@@ -113,7 +113,7 @@
         body>.footer {
             flex-shrink: 0;
             width: 100%;
-            background: #10231a !important;
+            background: #111412 !important;
             background-image: none !important;
             color: rgba(255, 255, 255, .68);
         }
@@ -126,7 +126,7 @@
         }
 
         body>footer .footer-link:hover {
-            color: #b8e986
+            color: #ffc414
         }
 
         body>footer .col-lg-2 .footer-link {
@@ -167,15 +167,15 @@
 
         /* ---------- page-specific ---------- */
         :root {
-            --ink: #15251e;
+            --ink: #111412;
             --muted: #708078;
-            --forest: #123c2c;
-            --forest-deep: #10251d;
-            --green: #16804a;
-            --lime: #b8ed6d;
-            --canvas: #f4f7f3;
-            --line: #e1e9e1;
-            --shadow: 0 18px 55px rgba(22, 52, 36, .08)
+            --forest: #111412;
+            --forest-deep: #111412;
+            --green: #111412;
+            --lime: #ffc414;
+            --canvas: #f5f6f4;
+            --line: #e5e7e3;
+            --shadow: 0 18px 55px rgba(17, 20, 18, .08)
         }
 
         .picker-map {
@@ -226,7 +226,7 @@
             overflow: hidden;
             padding: 46px 0 38px;
             color: #fff;
-            background: radial-gradient(ellipse at 83% 5%, rgba(184, 237, 109, .16), transparent 31%), linear-gradient(125deg, #10251d 0%, #174832 100%)
+            background: radial-gradient(ellipse at 83% 5%, rgba(255, 196, 20, .16), transparent 31%), linear-gradient(125deg, #111412 0%, #111412 100%)
         }
 
         .hero::after {
@@ -259,7 +259,7 @@
             height: 7px;
             border-radius: 50%;
             background: var(--lime);
-            box-shadow: 0 0 0 4px rgba(184, 237, 109, .13)
+            box-shadow: 0 0 0 4px rgba(255, 196, 20, .13)
         }
 
         .hero h1 {
@@ -295,7 +295,7 @@
             background: #fff;
             border: 1px solid var(--line);
             border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(22, 52, 36, .045)
+            box-shadow: 0 8px 24px rgba(17, 20, 18, .045)
         }
 
         .progress-step {
@@ -311,7 +311,7 @@
             flex: 1;
             height: 1px;
             margin: 0 12px;
-            background: #e4ebe4;
+            background: #e7e9e6;
             content: ""
         }
 
@@ -329,7 +329,7 @@
             place-items: center;
             width: 31px;
             height: 31px;
-            border: 1px solid #dce5dc;
+            border: 1px solid #e0e2df;
             border-radius: 50%;
             font-size: .81rem;
             font-weight: 750;
@@ -340,7 +340,7 @@
             color: #fff;
             background: var(--forest);
             border-color: var(--forest);
-            box-shadow: 0 0 0 4px rgba(22, 128, 74, .1)
+            box-shadow: 0 0 0 4px rgba(17, 20, 18, .1)
         }
 
         .progress-step.done .step-circle {
@@ -442,7 +442,7 @@
             justify-content: space-between;
             gap: 20px;
             padding: 25px 28px 21px;
-            border-bottom: 1px solid #edf1ed
+            border-bottom: 1px solid #eff0ee
         }
 
         .form-intro h2 {
@@ -500,7 +500,7 @@
             gap: 12px;
             margin-top: 25px;
             padding-top: 22px;
-            border-top: 1px solid #edf1ed
+            border-top: 1px solid #eff0ee
         }
 
         .wizard-controls .submit-btn {
@@ -512,14 +512,14 @@
             padding: .65rem 1rem;
             color: var(--forest);
             background: #fff;
-            border: 1px solid #dce5dc;
+            border: 1px solid #e0e2df;
             border-radius: 10px;
             font-weight: 700;
             transition: background-color .2s ease
         }
 
         .wizard-back:hover {
-            background: #f5f8f4
+            background: #f6f7f5
         }
 
         .review-list {
@@ -535,7 +535,7 @@
             justify-content: space-between;
             gap: 18px;
             padding: 12px 0;
-            border-bottom: 1px solid #edf1ed
+            border-bottom: 1px solid #eff0ee
         }
 
         .review-list li span:first-child {
@@ -553,7 +553,7 @@
         .form-section+.form-section {
             margin-top: 27px;
             padding-top: 25px;
-            border-top: 1px solid #edf1ed
+            border-top: 1px solid #eff0ee
         }
 
         .section-heading {
@@ -570,7 +570,7 @@
             width: 29px;
             height: 29px;
             color: var(--green);
-            background: #eaf5ed;
+            background: #eff0ef;
             border-radius: 9px;
             font-size: .78rem;
             font-weight: 800
@@ -590,7 +590,7 @@
 
         .form-label {
             margin-bottom: 7px;
-            color: #34453c;
+            color: #1c211e;
             font-size: .81rem;
             font-weight: 700
         }
@@ -603,7 +603,7 @@
         .form-select {
             min-height: 46px;
             color: var(--ink);
-            border-color: #dce5dc;
+            border-color: #e0e2df;
             border-radius: 10px;
             font-size: .89rem;
             box-shadow: none !important;
@@ -617,8 +617,8 @@
 
         .form-control:focus,
         .form-select:focus {
-            border-color: #58a876;
-            box-shadow: 0 0 0 3px rgba(22, 128, 74, .1) !important
+            border-color: #7e8878;
+            box-shadow: 0 0 0 3px rgba(17, 20, 18, .1) !important
         }
 
         .form-control::placeholder {
@@ -633,7 +633,7 @@
 
         .location-panel {
             overflow: hidden;
-            border: 1px solid #dfe9df;
+            border: 1px solid #e4e6e2;
             border-radius: 14px
         }
 
@@ -643,7 +643,7 @@
             justify-content: space-between;
             gap: 12px;
             padding: 14px 15px;
-            background: #f8fbf7
+            background: #f9f9f9
         }
 
         .location-copy {
@@ -660,7 +660,7 @@
             width: 37px;
             height: 37px;
             color: var(--green);
-            background: #e8f4e9;
+            background: #eeefed;
             border-radius: 11px;
             font-size: 1.05rem
         }
@@ -682,7 +682,7 @@
             padding: .63rem .86rem;
             color: var(--green);
             background: #fff;
-            border: 1px solid #cfe1d2;
+            border: 1px solid #d8dad6;
             border-radius: 9px;
             font-size: .77rem;
             font-weight: 750;
@@ -701,8 +701,8 @@
             min-height: 158px;
             overflow: hidden;
             place-items: center;
-            background-color: #edf3eb;
-            background-image: linear-gradient(30deg, transparent 47%, rgba(87, 139, 98, .12) 48%, rgba(87, 139, 98, .12) 51%, transparent 52%), linear-gradient(145deg, transparent 46%, rgba(87, 139, 98, .1) 47%, rgba(87, 139, 98, .1) 50%, transparent 51%), radial-gradient(#b8cdb8 .8px, transparent .8px);
+            background-color: #eff0ee;
+            background-image: linear-gradient(30deg, transparent 47%, rgba(112, 120, 106, .12) 48%, rgba(112, 120, 106, .12) 51%, transparent 52%), linear-gradient(145deg, transparent 46%, rgba(112, 120, 106, .1) 47%, rgba(112, 120, 106, .1) 50%, transparent 51%), radial-gradient(#c2c6bf .8px, transparent .8px);
             background-size: 100% 100%, 100% 100%, 15px 15px
         }
 
@@ -711,7 +711,7 @@
             width: 120%;
             height: 13px;
             background: rgba(255, 255, 255, .78);
-            border: 1px solid rgba(132, 160, 132, .22);
+            border: 1px solid rgba(145, 153, 139, .22);
             transform: rotate(-13deg)
         }
 
@@ -746,9 +746,9 @@
             bottom: 10px;
             z-index: 1;
             padding: 5px 8px;
-            color: #526457;
+            color: #5a6056;
             background: rgba(255, 255, 255, .9);
-            border: 1px solid rgba(219, 231, 219, .9);
+            border: 1px solid rgba(225, 227, 223, .9);
             border-radius: 6px;
             font-size: .68rem;
             font-weight: 650
@@ -775,8 +775,8 @@
             display: block;
             padding: 22px 15px;
             text-align: center;
-            background: #fafcf9;
-            border: 1.5px dashed #cbdacb;
+            background: #fafbfa;
+            border: 1.5px dashed #d2d5d0;
             border-radius: 13px;
             cursor: pointer;
             transition: background-color .2s ease, border-color .2s ease
@@ -784,8 +784,8 @@
 
         .upload-zone:hover,
         .upload-zone.dragover {
-            background: #f2f8f1;
-            border-color: #55a16d
+            background: #f4f5f4;
+            border-color: #7a8274
         }
 
         .upload-icon {
@@ -795,14 +795,14 @@
             place-items: center;
             margin: 0 auto 9px;
             color: var(--green);
-            background: #e8f4e9;
+            background: #eeefed;
             border-radius: 13px;
             font-size: 1.1rem
         }
 
         .upload-zone strong {
             display: block;
-            color: #34453c;
+            color: #1c211e;
             font-size: .84rem
         }
 
@@ -833,8 +833,8 @@
             gap: 11px;
             margin-top: 12px;
             padding: 9px 11px;
-            background: #f6faf5;
-            border: 1px solid #e0ebe0;
+            background: #f7f8f7;
+            border: 1px solid #e5e7e4;
             border-radius: 10px
         }
 
@@ -889,8 +889,8 @@
             margin-top: 15px;
             padding: 12px 13px;
             color: #637166;
-            background: #f7faf6;
-            border: 1px solid #e8eee7;
+            background: #f8f8f8;
+            border: 1px solid #eaece9;
             border-radius: 10px;
             font-size: .75rem;
             line-height: 1.5
@@ -908,7 +908,7 @@
             gap: 14px;
             margin-top: 25px;
             padding-top: 22px;
-            border-top: 1px solid #edf1ed
+            border-top: 1px solid #eff0ee
         }
 
         .form-actions small {
@@ -925,13 +925,13 @@
             border-radius: 10px;
             font-size: .88rem;
             font-weight: 760;
-            box-shadow: 0 5px 12px rgba(22, 128, 74, .16);
+            box-shadow: 0 5px 12px rgba(17, 20, 18, .16);
             transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease
         }
 
         .submit-btn:hover {
             color: #fff;
-            background: #116d3d;
+            background: #111412;
             transform: translateY(-1px)
         }
 
@@ -942,7 +942,7 @@
 
         .side-card {
             padding: 19px;
-            box-shadow: 0 10px 28px rgba(22, 52, 36, .045)
+            box-shadow: 0 10px 28px rgba(17, 20, 18, .045)
         }
 
         .side-card h3 {
@@ -982,7 +982,7 @@
             display: flex;
             align-items: flex-start;
             gap: 9px;
-            color: #5f6f64;
+            color: #666d61;
             font-size: .77rem;
             line-height: 1.45
         }
@@ -1035,6 +1035,151 @@
             display: block;
             color: rgba(255, 255, 255, .65);
             font-size: .67rem
+        }
+
+        .emergency-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 48px;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: .88rem;
+            line-height: 1.35;
+            text-decoration: none;
+            background: var(--forest);
+            border-radius: 12px
+        }
+
+        .emergency-strip i {
+            flex: 0 0 auto;
+            color: var(--lime);
+            font-size: 1.1rem
+        }
+
+        .emergency-strip strong {
+            color: var(--lime)
+        }
+
+        .emergency-strip:hover,
+        .emergency-strip:focus-visible {
+            color: #fff;
+            background: var(--forest-deep)
+        }
+
+        .emergency-strip:focus-visible {
+            outline: 3px solid var(--lime);
+            outline-offset: 2px
+        }
+
+        /* From 768px the sidebar sits beside the form: lead it with the hotline card so it is the one
+           call prompt above the fold (the .emergency-strip covers phones, where the sidebar stacks below). */
+        @media (min-width:768px) {
+            .sidebar .emergency-card {
+                order: -1
+            }
+        }
+
+        /* Urgent flag (step 1): big tap target + high-contrast hotline callout */
+        .urgent-block {
+            margin-bottom: 22px
+        }
+
+        .urgent-toggle {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-height: 56px;
+            margin: 0;
+            padding: 12px 14px;
+            cursor: pointer;
+            background: #fff8eb;
+            border: 2px solid #e0b252;
+            border-radius: 12px;
+            transition: background-color .2s ease, border-color .2s ease
+        }
+
+        .urgent-toggle:has(.urgent-input:checked) {
+            background: #fdecea;
+            border-color: #b42318
+        }
+
+        .urgent-toggle:has(.urgent-input:focus-visible) {
+            outline: 3px solid #b42318;
+            outline-offset: 2px
+        }
+
+        .urgent-input {
+            flex: 0 0 auto;
+            width: 26px;
+            height: 26px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #b42318
+        }
+
+        .urgent-text {
+            color: var(--ink);
+            font-size: .95rem;
+            line-height: 1.35
+        }
+
+        .urgent-text small {
+            display: block;
+            color: #5b4a2a;
+            font-size: .82rem
+        }
+
+        .urgent-callout {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: .92rem;
+            font-weight: 600;
+            line-height: 1.45;
+            background: #9f1c12;
+            border-radius: 12px
+        }
+
+        .urgent-callout[hidden] {
+            display: none
+        }
+
+        .urgent-callout i {
+            flex: 0 0 auto;
+            margin-top: 2px;
+            color: #ffd6d1
+        }
+
+        .urgent-callout .urgent-call {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: fit-content;
+            min-height: 44px;
+            margin-top: 10px;
+            padding: 8px 16px;
+            color: #9f1c12;
+            font-weight: 800;
+            text-decoration: none;
+            background: #fff;
+            border-radius: 10px
+        }
+
+        .urgent-callout .urgent-call i {
+            margin: 0;
+            color: #9f1c12
+        }
+
+        .urgent-callout .urgent-call:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 2px;
+            border-radius: 4px
         }
 
         .success-message {
@@ -1140,11 +1285,7 @@
                 font-size: .73rem
             }
 
-            .step-label {
-                max-width: 67px;
-                overflow: hidden;
-                text-overflow: ellipsis
-            }
+            /* Single-word labels fit at 320px; no truncation needed. */
 
             .progress-step:not(:last-child)::after {
                 margin: 0 5px
@@ -1206,80 +1347,190 @@
             background: #fff6f6
         }
 
-        /* ---------- DEMO: session reports card ---------- */
-        .demo-list {
-            display: grid;
+        /* ---------- success: reference code ---------- */
+        .success-message .success-sub {
+            display: block;
+            font-size: .85rem
+        }
+
+        .ref-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             gap: 10px;
+            margin: 10px 0 8px
+        }
+
+        .ref-code {
+            padding: 8px 14px;
+            color: var(--forest);
+            background: #fff;
+            border: 2px dashed #a7ada3;
+            border-radius: 10px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: .06em
+        }
+
+        .ref-copy {
+            min-height: 44px;
+            padding: 0 14px;
+            color: var(--green);
+            background: #fff;
+            border: 1px solid #c9cdc7;
+            border-radius: 10px;
+            font-size: .85rem;
+            font-weight: 700
+        }
+
+        .ref-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 14px
+        }
+
+        .ref-track {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 16px;
+            color: #fff;
+            background: var(--green);
+            border-radius: 10px;
+            font-size: .88rem;
+            font-weight: 760
+        }
+
+        .ref-track:hover {
+            color: #fff;
+            background: #111412
+        }
+
+        /* ---------- your recent reports (this device) ---------- */
+        .recent-list {
+            display: grid;
+            gap: 8px;
             margin: 0;
             padding: 0;
             list-style: none;
-            max-height: 260px;
+            max-height: 300px;
             overflow-y: auto
         }
 
-        .demo-list li {
-            padding: 10px 12px;
-            background: #f7faf6;
-            border: 1px solid #e8eee7;
+        .recent-list a {
+            display: block;
+            min-height: 44px;
+            padding: 9px 12px;
+            color: var(--forest);
+            background: #f8f8f8;
+            border: 1px solid #eaece9;
             border-radius: 10px;
             font-size: .75rem;
-            line-height: 1.45
+            line-height: 1.4
         }
 
-        .demo-list li strong {
+        .recent-list a:hover {
+            border-color: #c9cdc7
+        }
+
+        .recent-list strong {
             display: block;
-            color: var(--forest);
-            font-size: .78rem
+            font-size: .82rem;
+            letter-spacing: .03em
         }
 
-        .demo-list li span {
+        .recent-list span {
             color: var(--muted)
         }
 
-        .demo-badge {
-            display: inline-block;
-            margin-left: 6px;
-            padding: 1px 7px;
+        /* ---------- duplicate hint under the map ---------- */
+        .nearby-hint {
+            margin-top: 12px;
+            padding: 12px 14px;
+            color: #5a4500;
+            background: #fff8e1;
+            border: 1px solid #f1dd9c;
+            border-radius: 12px;
+            font-size: .8rem
+        }
+
+        .nearby-hint p {
+            margin: 4px 0 8px
+        }
+
+        .nearby-hint ul {
+            display: grid;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none
+        }
+
+        .nearby-hint a {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px 10px;
+            min-height: 44px;
+            align-items: center;
+            padding: 8px 10px;
+            color: #3d3000;
+            background: #fff;
+            border: 1px solid #f1dd9c;
+            border-radius: 9px;
+            font-weight: 650
+        }
+
+        .nearby-hint a small {
             color: #7a6514;
-            background: #fff5d6;
-            border-radius: 20px;
-            font-size: .65rem;
-            font-weight: 700
+            font-weight: 500
         }
     </style>
+    <x-basemap-script />
 </head>
 
 <body>
     <!-- NAVBAR -->
     <x-navbar />
 
-    <header class="hero">
-        <div class="container position-relative" style="z-index:1">
-            <div class="eyebrow"><span class="eyebrow-dot"></span> CivicPatrol · Panabo City</div>
-            <h1>Help make our streets<br class="d-none d-sm-block"> safer for everyone.</h1>
-            <p>Report a public hazard or damaged infrastructure. Your report helps city teams find the issue and respond
-                faster.</p>
+    <section class="s-page-head" data-enter>
+        <div class="container">
+            <div>
+                <nav class="s-crumb" aria-label="Breadcrumb"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Report a hazard</span></nav>
+                <h1 class="s-h1">Report a hazard</h1>
+                <p class="s-lead">Tell the City what is broken and where. Your report helps the right crew find it and fix it.</p>
+            </div>
         </div>
-    </header>
+    </section>
 
     <main class="page-wrap">
         <div class="container">
             <div class="progress-shell" aria-label="Report progress">
-                <div class="progress-step active"><span class="step-circle">1</span><span class="step-label">Report
-                        details</span></div>
-                <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Your
-                        contact</span></div>
-                <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review &amp;
-                        send</span></div>
+                <div class="progress-step active" aria-current="step"><span class="step-circle">1</span><span class="step-label">Details</span><span class="visually-hidden step-state"></span></div>
+                <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Contact</span><span class="visually-hidden step-state"></span></div>
+                <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review</span><span class="visually-hidden step-state"></span></div>
             </div>
 
-            <div class="success-message" id="successMessage" role="status" aria-live="polite">
-                <strong><i class="bi bi-check-circle-fill me-1"></i> Report submitted. Thank you!</strong>
-                Your reference code is <b id="referenceCode">—</b>. Keep it to follow updates on your report.
-                <a href="{{ route('track.page') }}" id="trackLink" class="fw-bold">Track your report</a>
+            <div class="success-message" id="successMessage" role="status" aria-live="polite" tabindex="-1">
+                <strong><i class="bi bi-check-circle-fill me-1"></i> Report sent. Thank you!</strong>
+                <span class="success-sub">Save this reference code. You need it to follow your report.</span>
+                <div class="ref-row">
+                    <code class="ref-code" id="referenceCode">—</code>
+                    <button type="button" class="ref-copy" id="copyReference"><i class="bi bi-clipboard me-1"></i><span>Copy</span></button>
+                </div>
+                <div class="ref-actions">
+                    <a href="{{ route('track.page') }}" id="trackLink" class="ref-track"><i class="bi bi-search me-1"></i> Track this report</a>
+                    <span class="hint mb-0">It is also saved on this phone under "Your recent reports".</span>
+                </div>
             </div>
 
             <div class="alert alert-danger d-none" id="errorMessage" role="alert"></div>
+
+            <a class="emergency-strip d-md-none" href="tel:+63848221198">
+                <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+                <span>Someone in danger right now? <strong>Call CDRRMO (084) 822-1198</strong></span>
+            </a>
 
             <div class="layout">
                 <section class="form-card" aria-labelledby="formTitle">
@@ -1292,16 +1543,27 @@
                         <div class="required-note"><b>*</b> Required fields</div>
                     </div>
 
-                    {{-- ORIGINAL (database-connected) form tag - commented out, kept for later use:
-                    <form class="form-body" id="reportForm" action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data" novalidate data-bounds="{{ json_encode(config('panabo.bounds')) }}">
-                    --}}
-
-                    {{-- DEMO: posts to the session-array route instead of the database --}}
-                    <form class="form-body" id="reportForm" action="{{ route('demo.reports.store') }}" method="POST"
+                    <form class="form-body" id="reportForm" action="{{ route('reports.store') }}" method="POST"
                         enctype="multipart/form-data" novalidate
                         data-bounds="{{ json_encode(config('panabo.bounds')) }}">
                         @csrf
                         <div class="wizard-panel is-entering" data-wizard-panel="1">
+                            <div class="urgent-block">
+                                <label class="urgent-toggle" for="urgentFlag">
+                                    <input class="urgent-input" type="checkbox" id="urgentFlag" name="urgent"
+                                        value="1" aria-controls="urgentCallout">
+                                    <span class="urgent-text"><strong>This could hurt someone soon</strong>
+                                        <small>e.g. live wire, deep flood, blocked road</small></span>
+                                </label>
+                                <div class="urgent-callout" id="urgentCallout" role="status" hidden>
+                                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                                    <span>If someone is in danger now, call CDRRMO (084) 822-1198. You can still
+                                        send this report.
+                                        <a class="urgent-call" href="tel:+63848221198"><i
+                                                class="bi bi-telephone-fill" aria-hidden="true"></i> Call (084)
+                                            822-1198</a></span>
+                                </div>
+                            </div>
                             <div class="form-section">
                                 <div class="section-heading"><span class="section-number">1</span>
                                     <div>
@@ -1346,6 +1608,12 @@
                                     <div class="coords-row"><span><i
                                                 class="bi bi-pin-map me-1"></i>Coordinates</span><span
                                             class="coords-value" id="coordinates">7.3061, 125.6836</span></div>
+                                </div>
+                                <div class="nearby-hint" id="nearbyHint" hidden>
+                                    <strong><i class="bi bi-info-circle-fill me-1"></i>Already reported nearby?</strong>
+                                    <p>These open reports are close to your pin. If one is the same hazard, you can
+                                        track it instead. If not, just continue.</p>
+                                    <ul id="nearbyList"></ul>
                                 </div>
                                 <input type="hidden" name="latitude" id="latitude" value="7.3061">
                                 <input type="hidden" name="longitude" id="longitude" value="125.6836">
@@ -1450,6 +1718,13 @@
                                             maxlength="20" inputmode="tel" autocomplete="tel"
                                             placeholder="+63 9XX XXX XXXX"></div>
                                 </div>
+                                <label class="sms-optin" for="smsUpdates">
+                                    <input class="form-check-input" type="checkbox" id="smsUpdates" name="sms_updates"
+                                        value="1">
+                                    <span><strong>Text me when the status changes</strong>
+                                        <small>One SMS each time your report moves (received, verified, crew working, fixed).
+                                            Needs your mobile number.</small></span>
+                                </label>
                                 <div class="privacy-note"><i class="bi bi-shield-lock-fill"></i><span>Your contact
                                         information is used for report updates and is not shown publicly on the hazard
                                         map.</span></div>
@@ -1474,6 +1749,7 @@
                             </div>
                             <ul class="review-list">
                                 <li><span>Hazard</span><strong id="reviewCategory">—</strong></li>
+                                <li><span>Urgent</span><strong id="reviewUrgent">No</strong></li>
                                 <li><span>Location</span><strong id="reviewCoordinates">—</strong></li>
                                 <li><span>Barangay</span><strong id="reviewBarangay">—</strong></li>
                                 <li><span>Location details</span><strong id="reviewLocationDetails">—</strong></li>
@@ -1515,31 +1791,23 @@
                                     class="bi bi-arrow-up-right ms-1"></i></a></div>
                     </section>
 
-                    {{-- DEMO: reports saved in the session array (GET side) --}}
+                    {{-- Reference codes sent from this device (localStorage only, nothing personal) --}}
                     <section class="side-card">
-                        <h3><i class="bi bi-collection me-1"></i>Reports <span class="demo-badge"></span></h3>
-                        <p id="demoEmpty" @if (count(session('civic_demo_reports', [])) > 0) style="display:none" @endif>No reports
-                            submitted yet in this session.</p>
-                        <ul class="demo-list" id="demoList">
-                            @foreach (session('civic_demo_reports', []) as $r)
-                                @if (is_array($r))
-                                    <li>
-                                        <strong>{{ $r['reference'] ?? '—' }} ·
-                                            {{ ucfirst($r['category'] ?? 'unknown') }}</strong>
-                                        <span>{{ \Illuminate\Support\Str::limit($r['description'] ?? '', 70) }}</span><br>
-                                        <span>{{ $r['status'] ?? 'Pending' }} · {{ $r['created_at'] ?? '' }}</span>
-                                    </li>
-                                @endif
-                            @endforeach
-                        </ul>
+                        <h3><i class="bi bi-clock-history me-1"></i>Your recent reports</h3>
+                        <p id="recentEmpty">Reports you send from this phone will be listed here so you can track
+                            them later.</p>
+                        <ul class="recent-list" id="recentList"></ul>
                     </section>
 
                     <section class="side-card emergency-card">
                         <h3><i class="bi bi-telephone-outbound me-1"></i> Immediate danger?</h3>
                         <p>For urgent hazards or emergencies, call the city response hotline directly.</p>
-                        <a class="hotline" href="tel:+63846281234"><i
-                                class="bi bi-telephone-fill"></i><span><strong>(084) 628-1234</strong><small>CDRRMO
-                                    Hotline</small></span></a>
+                        <a class="hotline" href="tel:+63848221198"><i
+                                class="bi bi-telephone-fill"></i><span><strong>(084) 822-1198</strong><small>CDRRMO
+                                    Hotline (landline)</small></span></a>
+                        <a class="hotline" href="tel:+639302385937"><i
+                                class="bi bi-phone-fill"></i><span><strong>0930-238-5937</strong><small>CDRRMO
+                                    Hotline (mobile)</small></span></a>
                     </section>
                 </aside>
             </div>
@@ -1557,13 +1825,9 @@
         // ---------- Safe setup ----------
         const reportForm = document.getElementById('reportForm');
 
-        // DEMO endpoints (session array)
-        const DEMO_POST_URL = reportForm.action; // POST -> demo.reports.store
-        const DEMO_GET_URL = "{{ route('demo.reports.index') }}"; // GET  -> demo.reports.index
-
-        /* ORIGINAL (database-connected) submit URL - commented out, kept for later use:
-        const DB_POST_URL = "{{ route('reports.store') }}";
-        */
+        const POST_URL = reportForm.action; // POST /reports (reports.store)
+        const TRACK_URL = @json(route('track.page'));
+        const NEARBY_URL = @json(route('map.nearby'));
 
         // HTML escape helper (defined early so every function can use it)
         const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({
@@ -1600,6 +1864,10 @@
         const assetField = document.getElementById('assetField');
         const assetTagInput = document.getElementById('assetTag');
         category.addEventListener('change', () => {
+            // Re-rank the "already reported nearby?" list for the new hazard type.
+            if (nearbyHint && !nearbyHint.hidden) {
+                scheduleNearbyCheck(parseFloat(latInput.value), parseFloat(lngInput.value));
+            }
             assetField.hidden = category.value !== 'streetlight';
             if (assetField.hidden) {
                 assetTagInput.value = '';
@@ -1664,7 +1932,7 @@
                 const v = f.value.trim();
                 if (v.length > 255) return 'Location details must be 255 characters or fewer.';
                 if (CONTROL_CHARS_RE.test(v)) return 'Location details contain invalid characters.';
-                // Demo-only: warn about places outside Panabo
+                // Client-side hint: warn about places outside Panabo
                 const OUTSIDE = ['davao city', 'tagum', 'mati', 'digos', 'samal', 'igacos',
                     'bukidnon', 'cotabato', 'agusan', 'surigao', 'compostela', 'nabunturan',
                     'maco', 'mawab', 'lupon', 'banaybanay', 'san isidro', 'tarragona'
@@ -1714,7 +1982,8 @@
             },
             phone(f) {
                 const v = f.value.trim();
-                if (!v) return '';
+                if (!v) return document.getElementById('smsUpdates')?.checked ?
+                    'Add your mobile number so we can text you updates, or untick the box.' : '';
                 const compact = v.replace(/[\s\-().]/g, '');
                 if (!PH_MOBILE_RE.test(compact))
                     return 'Enter a valid PH mobile number, e.g. 09XX XXX XXXX or +63 9XX XXX XXXX.';
@@ -1750,7 +2019,7 @@
         const mapReady = typeof L !== 'undefined';
         let pickerMap, pin, lastValid = DEFAULT_POS;
 
-        function placePin(lat, lng, message) {
+        function placePin(lat, lng, message, quiet) {
             if (!inPanabo(lat, lng)) return; // never write an invalid coordinate
             lastValid = [lat, lng];
             pin.setLatLng(lastValid);
@@ -1759,11 +2028,13 @@
             coordsText.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
             clearFieldError(latInput);
             if (message) locationStatus.textContent = message;
+            if (!quiet) scheduleNearbyCheck(lat, lng);
         }
 
         function resetPicker() {
+            hideNearby();
             if (mapReady) {
-                placePin(DEFAULT_POS[0], DEFAULT_POS[1], 'Tap the map or drag the pin to set the exact spot.');
+                placePin(DEFAULT_POS[0], DEFAULT_POS[1], 'Tap the map or drag the pin to set the exact spot.', true);
                 pickerMap.setView(DEFAULT_POS, 15);
             } else {
                 latInput.value = '';
@@ -1785,6 +2056,8 @@
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 maxZoom: 19
             }).addTo(pickerMap);
+            // Satellite helps residents pin the exact spot (a canal, a pole, a corner).
+            if (window.cpBasemap) window.cpBasemap(pickerMap, tiles);
             let tileErrorShown = false;
             tiles.on('tileerror', () => {
                 if (tileErrorShown) return;
@@ -1995,6 +2268,13 @@
                 item.classList.toggle('done', number < step);
                 const circle = item.querySelector('.step-circle');
                 circle.innerHTML = number < step ? '<i class="bi bi-check2"></i>' : String(number);
+                if (number === step) {
+                    item.setAttribute('aria-current', 'step');
+                } else {
+                    item.removeAttribute('aria-current');
+                }
+                const state = item.querySelector('.step-state');
+                if (state) state.textContent = number < step ? ' (completed)' : '';
             });
         }
 
@@ -2078,9 +2358,18 @@
             return validateStep(currentStep);
         }
 
+        // Urgent flag: show the hotline callout while checked; the box itself is sent as `urgent=1` via FormData.
+        const urgentFlag = document.getElementById('urgentFlag');
+        const urgentCallout = document.getElementById('urgentCallout');
+        const syncUrgent = () => { urgentCallout.hidden = !urgentFlag.checked; };
+        urgentFlag.addEventListener('change', syncUrgent);
+        reportForm.addEventListener('reset', () => setTimeout(syncUrgent, 0));
+
         function updateReview() {
             const selectedCategory = category.options[category.selectedIndex];
             document.getElementById('reviewCategory').textContent = selectedCategory?.text || '—';
+            document.getElementById('reviewUrgent').textContent = urgentFlag.checked ?
+                'Yes, could hurt someone soon' : 'No';
             document.getElementById('reviewCoordinates').textContent = document.getElementById('coordinates').textContent;
             document.getElementById('reviewLocationDetails').textContent = document.getElementById('locationDetails').value
                 .trim() || '—';
@@ -2114,40 +2403,215 @@
             });
         });
 
-        // ---------- DEMO: session reports list (GET) ----------
-        const demoList = document.getElementById('demoList');
-        const demoEmpty = document.getElementById('demoEmpty');
+        // ---------- Your recent reports (reference codes kept on this device only) ----------
+        const RECENT_KEY = 'cp_recent_reports';
+        const recentList = document.getElementById('recentList');
+        const recentEmpty = document.getElementById('recentEmpty');
 
-        function demoItemHtml(r) {
-            const desc = String(r.description || '');
-            const short = desc.length > 70 ? desc.slice(0, 70) + '…' : desc;
-            const cat = String(r.category || 'unknown');
-            return `<li>
-        <strong>${escapeHtml(r.reference || '—')} · ${escapeHtml(cat.charAt(0).toUpperCase() + cat.slice(1))}</strong>
-        <span>${escapeHtml(short)}</span><br>
-        <span>${escapeHtml(r.status || 'Pending')} · ${escapeHtml(r.created_at || '')}</span>
-    </li>`;
+        function readRecent() {
+            try {
+                const rows = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+                return Array.isArray(rows) ? rows.filter(r => r && /^CP-[A-Z0-9]{8}$/.test(r.ref)) : [];
+            } catch (e) {
+                return [];
+            }
         }
 
-        // GET the full array from the session and re-render the demo card.
-        async function loadDemoReports() {
+        function renderRecent() {
+            const rows = readRecent();
+            recentList.innerHTML = rows.map(r => {
+                const when = r.at ? new Date(r.at).toLocaleDateString('en-PH', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                }) : '';
+                return `<li><a href="${TRACK_URL}?code=${encodeURIComponent(r.ref)}">
+                    <strong>${escapeHtml(r.ref)}</strong>
+                    <span>${escapeHtml(r.label || 'Report')}${when ? ' · ' + escapeHtml(when) : ''}</span></a></li>`;
+            }).join('');
+            recentEmpty.hidden = rows.length > 0;
+        }
+
+        function rememberReport(ref, label) {
             try {
-                const res = await fetch(DEMO_GET_URL, {
-                    method: 'GET',
+                const rows = readRecent().filter(r => r.ref !== ref);
+                rows.unshift({
+                    ref,
+                    label,
+                    at: new Date().toISOString()
+                });
+                localStorage.setItem(RECENT_KEY, JSON.stringify(rows.slice(0, 10)));
+            } catch (e) {
+                /* private mode or storage blocked: the success box still shows the code */
+            }
+            renderRecent();
+        }
+
+        renderRecent();
+
+        document.getElementById('copyReference').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            const code = document.getElementById('referenceCode').textContent.trim();
+            let ok = false;
+            try {
+                await navigator.clipboard.writeText(code);
+                ok = true;
+            } catch (err) {
+                const range = document.createRange();
+                range.selectNodeContents(document.getElementById('referenceCode'));
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                try {
+                    ok = document.execCommand('copy');
+                } catch (err2) {}
+            }
+            btn.querySelector('span').textContent = ok ? 'Copied' : 'Select and copy';
+            setTimeout(() => {
+                btn.querySelector('span').textContent = 'Copy';
+            }, 2000);
+        });
+
+        // ---------- "Already reported nearby?" hint (open reports within 150 m of the pin) ----------
+        const nearbyHint = document.getElementById('nearbyHint');
+        const nearbyList = document.getElementById('nearbyList');
+        let nearbyTimer = null;
+        let nearbyRequest = 0;
+
+        function hideNearby() {
+            clearTimeout(nearbyTimer);
+            nearbyRequest++;
+            nearbyHint.hidden = true;
+            nearbyList.innerHTML = '';
+        }
+
+        function scheduleNearbyCheck(lat, lng) {
+            clearTimeout(nearbyTimer);
+            nearbyTimer = setTimeout(() => checkNearby(lat, lng), 500);
+        }
+
+        async function checkNearby(lat, lng) {
+            const mine = ++nearbyRequest;
+            try {
+                const res = await fetch(NEARBY_URL + '?latitude=' + lat.toFixed(6) + '&longitude=' + lng.toFixed(6), {
                     headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'Accept': 'application/json'
                     },
                     credentials: 'same-origin'
                 });
-                if (!res.ok) return;
-                const reports = await res.json();
-                if (!Array.isArray(reports)) return;
-                demoList.innerHTML = reports.map(demoItemHtml).join('');
-                demoEmpty.style.display = reports.length ? 'none' : '';
+                if (!res.ok || mine !== nearbyRequest) return;
+                const picked = category.value;
+                const STATUS_KEYS = ['pending', 'in_review', 'in_progress', 'resolved', 'rejected'];
+                // Same hazard type first (most likely the same problem), then by distance.
+                const rows = ((await res.json()).data || [])
+                    .map(r => ({ ...r, same: !!picked && r.category === picked }))
+                    .sort((a, b) => (b.same - a.same) || (a.distance_m - b.distance_m))
+                    .slice(0, 3);
+                if (mine !== nearbyRequest) return;
+                nearbyList.innerHTML = rows.map(r => {
+                    const st = STATUS_KEYS.includes(r.status) ? r.status : 'pending';
+                    return `<li><a href="${TRACK_URL}?code=${encodeURIComponent(r.reference_code)}" target="_blank" rel="noopener">
+                    <span>${escapeHtml(r.category_label || 'Report')}${r.same ? ' <em class="nearby-same">Same type</em>' : ''}</span>
+                    <small><span class="st-tag st-${st}">${escapeHtml(r.status_label || '')}</span> about ${Number(r.distance_m) || 0} m away · Track it</small></a></li>`;
+                }).join('');
+                nearbyHint.hidden = rows.length === 0;
             } catch (e) {
-                /* demo card is optional; ignore */
+                /* optional hint: ignore network errors */
             }
+        }
+
+        // ---------- Arriving from "Start from where I am now" on the home page (/report?locate=1) ----------
+        if (new URLSearchParams(window.location.search).get('locate') === '1') {
+            document.getElementById('detectLocation')?.click();
+        }
+
+        // ---------- Arriving from a hazard photo on the home page (/report?category=road) ----------
+        (function() {
+            const preset = new URLSearchParams(window.location.search).get('category');
+            if (preset && [...category.options].some(o => o.value === preset)) {
+                category.value = preset;
+                category.dispatchEvent(new Event('change'));
+            }
+        })();
+
+        // ---------- Photo compression before upload ----------
+        const MAX_EDGE = 1600;
+
+        async function compressPhoto(file) {
+            try {
+                if (!file || !ALLOWED_TYPES.includes(file.type) || !window.HTMLCanvasElement) return file;
+                let source;
+                let objectUrl = null;
+                if ('createImageBitmap' in window) {
+                    try {
+                        source = await createImageBitmap(file, {
+                            imageOrientation: 'from-image'
+                        });
+                    } catch (e) {
+                        source = await createImageBitmap(file);
+                    }
+                } else {
+                    objectUrl = URL.createObjectURL(file);
+                    source = await new Promise((resolve, reject) => {
+                        const img = new Image();
+                        img.onload = () => resolve(img);
+                        img.onerror = reject;
+                        img.src = objectUrl;
+                    });
+                }
+                const w = source.width || source.naturalWidth;
+                const h = source.height || source.naturalHeight;
+                const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(w * scale));
+                canvas.height = Math.max(1, Math.round(h * scale));
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff'; // flatten PNG transparency
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+                if (source.close) source.close();
+                if (objectUrl) URL.revokeObjectURL(objectUrl);
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+                if (!blob || blob.size === 0 || blob.size >= file.size) return file;
+                const name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+                return new File([blob], name, {
+                    type: 'image/jpeg'
+                });
+            } catch (e) {
+                return file;
+            }
+        }
+
+        // POST with upload progress (fetch cannot report upload progress).
+        function sendForm(url, formData, onProgress) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', url);
+                xhr.setRequestHeader('Accept', 'application/json');
+                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                xhr.timeout = 90000; // slow 3G with a photo
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable) onProgress(e.loaded / e.total);
+                };
+                xhr.onload = () => {
+                    let data = {};
+                    try {
+                        data = JSON.parse(xhr.responseText || '{}');
+                    } catch (e) {}
+                    resolve({
+                        status: xhr.status,
+                        ok: xhr.status >= 200 && xhr.status < 300,
+                        data
+                    });
+                };
+                xhr.onerror = () => reject(new Error('network'));
+                xhr.ontimeout = () => {
+                    const err = new Error('timeout');
+                    err.name = 'AbortError';
+                    reject(err);
+                };
+                xhr.send(formData);
+            });
         }
 
         // ---------- Submit ----------
@@ -2221,9 +2685,6 @@
                 '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Sending…';
             errorBox.classList.add('d-none');
 
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 30000);
-
             try {
                 const formData = new FormData(reportForm);
                 // Send trimmed text values.
@@ -2234,19 +2695,21 @@
                     });
                 if (category.value !== 'streetlight') formData.delete('asset_tag');
 
-                // DEMO: POST goes to the session-array route (demo.reports.store)
-                // ORIGINAL (database): would use DB_POST_URL (reports.store) - commented out above.
-                const response = await fetch(DEMO_POST_URL, {
-                    method: 'POST',
-                    body: formData,
-                    signal: controller.signal,
-                    credentials: 'same-origin',
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                // Shrink big phone photos before upload (falls back to the original on any error).
+                if (fileInput.files[0]) {
+                    submitBtn.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Preparing photo…';
+                    const photo = await compressPhoto(fileInput.files[0]);
+                    formData.set('photo', photo, photo.name);
+                }
+
+                const response = await sendForm(POST_URL, formData, (fraction) => {
+                    const pct = Math.round(fraction * 100);
+                    submitBtn.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Sending… ' +
+                        pct + '%';
                 });
-                const data = await response.json().catch(() => ({}));
+                const data = response.data;
 
                 if (response.status === 422) {
                     applyServerErrors(data.errors);
@@ -2276,9 +2739,15 @@
                     return;
                 }
 
+                const categoryLabel = category.options[category.selectedIndex]?.text || '';
                 document.getElementById('referenceCode').textContent = data.reference;
-                document.getElementById('trackLink').href =
-                    "{{ route('track.page') }}?code=" + encodeURIComponent(data.reference);
+                document.getElementById('trackLink').href = TRACK_URL + '?code=' + encodeURIComponent(data.reference);
+                rememberReport(data.reference, categoryLabel);
+                // Confirmation page: big code, copy, what happens next (bookmarkable).
+                if (data.confirm_url) {
+                    window.location.assign(data.confirm_url);
+                    return;
+                }
                 successBox.classList.add('show');
                 reportForm.reset();
                 clearPhoto();
@@ -2289,10 +2758,12 @@
                 locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Use my location';
                 resetPicker();
                 renderStep(1);
-                loadDemoReports(); // DEMO: refresh the list from the session array (GET)
                 successBox.scrollIntoView({
                     behavior: 'smooth',
                     block: 'center'
+                });
+                successBox.focus({
+                    preventScroll: true
                 });
             } catch (err) {
                 if (err && err.name === 'AbortError') {
@@ -2301,7 +2772,6 @@
                     showErrors(['Network error. Check your connection and try again.']);
                 }
             } finally {
-                clearTimeout(timeout);
                 isSubmitting = false;
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalLabel;

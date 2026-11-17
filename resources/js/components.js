@@ -1,13 +1,3 @@
-import './report-drawer.js';
-laravel({
-    input: [
-        'resources/css/app.css',
-        'resources/js/app.js',
-        'resources/js/components.js',
-    ],
-    refresh: true,
-}),
-
 /* CivicPatrol UI components — vanilla JS, no dependencies.
    Load after Bootstrap on every page that uses the components. */
 (function () {
@@ -38,54 +28,7 @@ laravel({
     }
     window.cpMapLoaded = cpMapLoaded;
 
-    /* ---------- 4. Slide-over drawer ---------- */
-    var lastFocus = null;
-    function cpOpenDrawer() {
-        var drawer = document.getElementById('cpDrawer');
-        var backdrop = document.getElementById('cpDrawerBackdrop');
-        if (!drawer) return;
-        lastFocus = document.activeElement;
-        drawer.classList.add('open');
-        if (backdrop) backdrop.classList.add('open');
-        drawer.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        var closeBtn = drawer.querySelector('.drawer-close');
-        if (closeBtn) closeBtn.focus();
-    }
-    function cpCloseDrawer() {
-        var drawer = document.getElementById('cpDrawer');
-        var backdrop = document.getElementById('cpDrawerBackdrop');
-        if (!drawer) return;
-        drawer.classList.remove('open');
-        if (backdrop) backdrop.classList.remove('open');
-        drawer.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        if (lastFocus) lastFocus.focus();
-    }
-    window.cpOpenDrawer = cpOpenDrawer;
-    window.cpCloseDrawer = cpCloseDrawer;
-
-    function initDrawer() {
-        var drawer = document.getElementById('cpDrawer');
-        if (!drawer) return;
-        var backdrop = document.getElementById('cpDrawerBackdrop');
-        var closeBtn = drawer.querySelector('.drawer-close');
-        if (closeBtn) closeBtn.addEventListener('click', cpCloseDrawer);
-        if (backdrop) backdrop.addEventListener('click', cpCloseDrawer);
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && drawer.classList.contains('open')) cpCloseDrawer();
-        });
-        // Any element with [data-cp-open-drawer] opens the drawer (ticket cards, map pins)
-        document.querySelectorAll('[data-cp-open-drawer]').forEach(function (el) {
-            el.addEventListener('click', cpOpenDrawer);
-            el.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cpOpenDrawer(); }
-            });
-        });
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
         initGlassPills();
-        initDrawer();
     });
 })();

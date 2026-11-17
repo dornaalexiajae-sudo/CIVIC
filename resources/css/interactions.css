@@ -1,0 +1,270 @@
+/* ==========================================================================
+   CivicPatrol — interaction layer (ADR-0006, 2026-11-17)
+   One place for how things respond: hover, press, focus, busy, loading and
+   the change between pages. Loaded last by app.css (public, technician) and
+   by layouts/admin (staff), so it applies on every screen.
+
+   Budget   press 120ms · hover 160ms · reveal 220ms · nothing over 300ms.
+   Rules    Only transform/scale/translate, opacity and colour animate.
+            Hover effects only where a pointer can hover (a tap must not
+            leave things stuck raised). Under prefers-reduced-motion all
+            movement stops; colour feedback stays.
+   Note     Presses use the `scale` / `translate` properties, not
+            `transform`, so they add to older per-page transforms instead of
+            fighting them.
+   ========================================================================== */
+
+:root {
+    --ix-ease: cubic-bezier(.23, 1, .32, 1);
+    --ix-press: .12s;
+    --ix-hover: .16s;
+    --ix-reveal: .22s;
+    --ix-edge: var(--b-ink, #111412);
+    --ix-skel: #e7e9e3;
+    --ix-skel-shine: rgba(255, 255, 255, .75);
+}
+
+/* On asphalt the plate edge is dark yellow, or it would vanish into the surface. */
+.topbar, #adminSidebar, .admin-topbar, .s-band, .s-footer, .section-dark-accent, .bg-theme-black { --ix-edge: #8a6a00; }
+
+a, button, .btn, [role="button"], summary, label { touch-action: manipulation; }
+
+/* --------------------------------------------------------------------------
+   1. The main action: a road-sign plate standing on its edge. It lifts on
+      hover and presses flat on click.
+   -------------------------------------------------------------------------- */
+html :is(.s-btn.s-btn-primary, .s-btn.s-btn-light, .btn-success, .btn-brand, .btn-green, .btn-theme-green, .submit-btn, .ov-btn.ov-btn-primary) {
+    box-shadow: 0 3px 0 var(--ix-edge) !important;
+}
+
+html :is(.btn-success, .btn-green, .ov-btn-primary).btn-sm { box-shadow: 0 2px 0 var(--ix-edge) !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html :is(.s-btn.s-btn-primary, .s-btn.s-btn-light, .btn-success, .btn-brand, .btn-green, .btn-theme-green, .submit-btn, .ov-btn.ov-btn-primary) {
+        transition: transform var(--ix-press) var(--ix-ease), box-shadow var(--ix-press) var(--ix-ease),
+            background-color var(--ix-hover) ease, border-color var(--ix-hover) ease, color var(--ix-hover) ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        html :is(.s-btn.s-btn-primary, .s-btn.s-btn-light, .btn-success, .btn-brand, .btn-green, .btn-theme-green, .submit-btn, .ov-btn.ov-btn-primary):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 var(--ix-edge) !important;
+        }
+    }
+
+    html :is(.s-btn.s-btn-primary, .s-btn.s-btn-light, .btn-success, .btn-brand, .btn-green, .btn-theme-green, .submit-btn, .ov-btn.ov-btn-primary):active {
+        transform: translateY(3px);
+        box-shadow: 0 0 0 var(--ix-edge) !important;
+    }
+
+    html :is(.btn-success, .btn-green, .ov-btn-primary).btn-sm:active { transform: translateY(2px); }
+}
+
+html :is(.s-btn.s-btn-primary, .s-btn.s-btn-light, .btn-success, .btn-brand, .btn-green, .btn-theme-green, .submit-btn, .ov-btn.ov-btn-primary):is(:disabled, .disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    transform: none;
+    box-shadow: 0 3px 0 var(--ix-edge) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Everything else you can press gives a little under the finger.
+      Wide rows are left out (a full-width row shrinking looks broken); they
+      answer with colour instead, in section 4.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+    html .btn { transition: scale var(--ix-press) var(--ix-ease), color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+
+    :where(button, .btn, [role="button"], .page-link, .ov-btn, .ov-tab, .cp-qf-chip, .glass-pill, .nav-portal-btn, .hotline) {
+        transition: scale var(--ix-press) var(--ix-ease), background-color var(--ix-hover) ease, border-color var(--ix-hover) ease, color var(--ix-hover) ease;
+    }
+
+    :where(button, .btn, [role="button"], .page-link, .ov-btn, .ov-tab, .cp-qf-chip, .glass-pill, .nav-portal-btn, .hotline):where(:not(:disabled):not(.disabled):not([aria-busy="true"])):where(:not(.s-btn):not(.btn-success):not(.btn-brand):not(.btn-green):not(.btn-theme-green):not(.submit-btn):not(.ov-btn-primary):not(.accordion-button):not(.list-group-item):not(.report-item):not(.tp-row):not(.tp-dock-btn):not(.btn-close):not(.navbar-toggler)):active {
+        scale: .97;
+    }
+
+    :where(.cp-qf-chip, .glass-pill, .ov-tab, .btn-check + .btn):active { scale: .95; }
+
+    /* Checkboxes, radios and switches. */
+    .form-check-input { transition: scale var(--ix-press) var(--ix-ease), background-color var(--ix-hover) ease, border-color var(--ix-hover) ease, background-position .15s ease-in-out; }
+    .form-check-input:active { scale: .9; }
+
+    /* Arrows lean the way the link goes. */
+    :where(.bi-arrow-right, .bi-chevron-right) { transition: translate .2s var(--ix-ease); }
+
+    @media (hover: hover) and (pointer: fine) {
+        :where(a, button):where(:not(.s-btn):not(.pf-queue-row):not(.tp-row):not(.portal-menu-item)):hover > :where(.bi-arrow-right, .bi-chevron-right) { translate: 3px 0; }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. Navigation: lane paint marks where you are heading.
+   -------------------------------------------------------------------------- */
+html .topbar .navbar-nav .nav-link::after {
+    height: 3px;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, var(--b-signal) 0 10px, transparent 10px 16px);
+    transition: transform var(--ix-reveal) var(--ix-ease);
+}
+
+html .topbar .navbar-nav .nav-link:active { color: var(--b-signal) !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html #adminSidebar .nav-link i { transition: translate .2s var(--ix-ease); }
+
+    @media (hover: hover) and (pointer: fine) {
+        html #adminSidebar .nav-link:hover:not(.active) i { translate: 2px 0; }
+    }
+}
+
+html #adminSidebar .nav-link:active { background: rgba(255, 255, 255, .12) !important; }
+
+/* Links inside running text: the underline firms up, as .s-link already does. */
+:where(main, .main-wrapper) :where(p, li, dd) > a:where(:not([class])) {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: .2em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color var(--ix-hover) ease;
+}
+
+:where(main, .main-wrapper) :where(p, li, dd) > a:where(:not([class])):hover { text-decoration-color: currentColor; }
+
+/* --------------------------------------------------------------------------
+   4. Rows you can open: a signal bar on the leading edge, darker on press.
+   -------------------------------------------------------------------------- */
+:is(.report-item, .list-group-item-action, .pf-queue-row, button.tp-row, .ov-status-list a, .pf-status-list a) {
+    transition: background-color var(--ix-hover) ease, box-shadow var(--ix-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is(.report-item, .list-group-item-action, .pf-queue-row, button.tp-row):hover { box-shadow: inset 4px 0 var(--b-signal); }
+}
+
+:is(.report-item, .list-group-item-action, .pf-queue-row, button.tp-row):focus-visible { box-shadow: inset 4px 0 var(--b-signal); }
+:is(.report-item, .list-group-item-action, .pf-queue-row, button.tp-row, .ov-status-list a, .pf-status-list a):active { background-color: var(--ix-skel); }
+
+/* Panels that only hold content must not rise as if they were buttons. */
+:is(div, section, article).interactive-card:hover,
+:is(div, section, article).hover-card:hover { transform: none; }
+
+/* --------------------------------------------------------------------------
+   5. Things that appear: menus open from their trigger, messages rise once,
+      a field with an error nudges so the eye finds it.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+    .dropdown-menu.show { animation: ix-menu var(--ix-hover) var(--ix-ease); transform-origin: top; }
+    .dropdown-menu-end.show { transform-origin: top right; }
+    .alert, .ix-loaded { animation: ix-rise .26s var(--ix-ease) both; }
+    .form-control.is-invalid, .form-select.is-invalid { animation: ix-nudge .3s var(--ix-ease) .15s 1; }
+
+    @keyframes ix-menu {
+        from { opacity: 0; scale: .96; }
+    }
+
+    @keyframes ix-rise {
+        from { opacity: 0; translate: 0 6px; }
+    }
+
+    @keyframes ix-nudge {
+        25% { translate: -4px 0; }
+        75% { translate: 4px 0; }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   6. Busy: the label stays, a spinner joins it, a second press does nothing.
+      Set by resources/js/interactions.js when a form is really being sent.
+   -------------------------------------------------------------------------- */
+:is(button, .btn)[aria-busy="true"] { pointer-events: none; cursor: progress; }
+
+:is(button, .btn)[aria-busy="true"]::before {
+    content: "";
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    margin-right: .5em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -.15em;
+    animation: ix-spin .6s linear infinite;
+}
+
+@keyframes ix-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   7. Skeletons: paper-grey blocks in the shape of what is coming.
+      .ix-skel            one block (size it with width/height or utilities)
+      .ix-skel-late       page-load skeletons: stay invisible for the first
+                          250ms so a fast connection never sees a flash
+      [data-skeleton]     a group shown/hidden by window.cpWait()
+   -------------------------------------------------------------------------- */
+.ix-skel {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    min-height: .75rem;
+    border-radius: 6px;
+    background: var(--ix-skel);
+}
+
+.ix-skel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, var(--ix-skel-shine) 50%, transparent 80%);
+    transform: translateX(-100%);
+}
+
+[data-skeleton][hidden] { display: none !important; }
+
+.ix-skel-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .5rem; border-bottom: 1px solid var(--b-line, #d9dcd5); }
+.ix-skel-row:last-child { border-bottom: 0; }
+.ix-skel-stack { display: flex; flex-direction: column; gap: .45rem; flex: 1 1 auto; min-width: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .ix-skel::after { animation: ix-sweep 1.4s linear infinite; }
+    .ix-skel-late { animation: ix-fade .2s ease .25s both; }
+
+    @keyframes ix-sweep {
+        to { transform: translateX(100%); }
+    }
+
+    @keyframes ix-fade {
+        from { opacity: 0; }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   8. Between pages: the browser's own cross-document view transition.
+      Loading starts on the tap (no script holding the link). The navbar and
+      the staff sidebar hold still; the new page opens from the centre line,
+      the same doors as before. Chrome/Edge 126+, Safari 18.2+; other
+      browsers keep the older doors script in components/navbar.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    .navbar.topbar { view-transition-name: cp-topbar; }
+    #adminSidebar { view-transition-name: cp-sidebar; }
+
+    ::view-transition-old(root) { animation: none; }
+    ::view-transition-new(root) { animation: ix-doors .26s var(--ix-ease) both; }
+    ::view-transition-group(cp-topbar), ::view-transition-group(cp-sidebar) { animation-duration: .2s; }
+
+    @keyframes ix-doors {
+        from { clip-path: inset(0 50%); opacity: .4; }
+        to { clip-path: inset(0 0); opacity: 1; }
+    }
+}
+
+/* Staff main actions (Approve & close, Dispatch) are the same plate: give them its ink border. */
+html .ov-btn.ov-btn-primary, html .ov-btn.ov-btn-primary:hover { border: 2px solid var(--b-ink); }
+
+/* The staff sidebar is held in place by the view transition above; its old slide-in on
+   every page load would make it flicker between pages. */
+html #adminSidebar { animation: none; }

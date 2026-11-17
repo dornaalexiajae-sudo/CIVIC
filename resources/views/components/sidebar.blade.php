@@ -1,64 +1,67 @@
-<aside class="sidebar p-3 d-flex flex-column">
-    <div class="d-flex align-items-center mb-4 px-2">
+@php
+    $user = auth()->user();
+    // [path pattern, route, icon, label] per staff role
+    $links = match ($user?->role) {
+        'barangay' => [
+            ['barangay', 'barangay.dashboard', 'bi-house-door-fill', 'Barangay Reports'],
+        ],
+        'technician' => [
+            ['tech', 'tech.dashboard', 'bi-tools', 'My Jobs'],
+        ],
+        default => [
+            ['admin/performance', 'admin.performance', 'bi-speedometer2', 'Performance'],
+            ['admin/trends', 'admin.trends', 'bi-graph-up-arrow', 'Trends & Barangays'],
+            ['admin/reports', 'admin.reports', 'bi-exclamation-triangle-fill', 'Citizen Stream'],
+            ['admin/verification', 'admin.verification', 'bi-patch-check-fill', 'Verification Queue'],
+            ['admin/technicians', 'admin.technicians', 'bi-people-fill', 'Technicians'],
+            ['admin/accounts*', 'admin.accounts.index', 'bi-person-gear', 'Staff Accounts'],
+        ],
+    };
+    $links[] = ['account', 'account.edit', 'bi-person-circle', 'My Account'];
+    $logoutRoute = match ($user?->role) {
+        'barangay' => 'barangay.logout',
+        'technician' => 'tech.logout',
+        default => 'admin.logout',
+    };
+@endphp
+<aside class="sidebar p-3 d-flex flex-column offcanvas-lg offcanvas-start" id="adminSidebar" tabindex="-1" aria-label="Staff navigation">
+    <div class="d-flex align-items-center justify-content-between mb-4 px-2">
         <a href="{{ url('/') }}" class="cp-brand cp-brand-sm" aria-label="CivicPatrol home">
             <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
-            <span class="cp-brand-word">CIVIC<em>PATROL</em></span>
+            <span class="cp-brand-word">Civic<em>Patrol</em></span>
         </a>
+        <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Close menu"></button>
     </div>
 
     <ul class="nav nav-pills flex-column mb-auto">
-        <li class="nav-item">
-            <a class="nav-link {{ request()->is('admin/performance') ? 'active' : '' }}"
-                href="{{ url('/admin/performance') }}"
-                @if(request()->is('admin/performance')) aria-current="page" @endif>
-                <i class="bi bi-speedometer2 me-2" aria-hidden="true"></i> Performance
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ request()->is('admin/trends') ? 'active' : '' }}"
-                href="{{ url('/admin/trends') }}"
-                @if(request()->is('admin/trends')) aria-current="page" @endif>
-                <i class="bi bi-graph-up-arrow me-2" aria-hidden="true"></i> Trends &amp; Barangays
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ request()->is('admin/reports') ? 'active' : '' }}"
-                href="{{ url('/admin/reports') }}"
-                @if(request()->is('admin/reports')) aria-current="page" @endif>
-                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i> Citizen Stream
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ request()->is('admin/verification') ? 'active' : '' }}"
-                href="{{ url('/admin/verification') }}"
-                @if(request()->is('admin/verification')) aria-current="page" @endif>
-                <i class="bi bi-patch-check-fill me-2" aria-hidden="true"></i> Verification Queue
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link {{ request()->is('admin/technicians') ? 'active' : '' }}"
-                href="{{ url('/admin/technicians') }}"
-                @if(request()->is('admin/technicians')) aria-current="page" @endif>
-                <i class="bi bi-people-fill me-2" aria-hidden="true"></i> Technicians
-            </a>
-        </li>
+        @foreach ($links as [$path, $route, $icon, $label])
+            <li class="nav-item">
+                <a class="nav-link {{ request()->is($path) ? 'active' : '' }}" href="{{ route($route) }}"
+                    @if (request()->is($path)) aria-current="page" @endif>
+                    <i class="bi {{ $icon }} me-2" aria-hidden="true"></i> {{ $label }}
+                </a>
+            </li>
+        @endforeach
     </ul>
 
     <div class="border-top border-secondary border-opacity-25 pt-3 mt-auto">
         <div class="d-flex align-items-center text-white px-2 mb-2">
             <i class="bi bi-person-circle fs-4 me-2 text-secondary" aria-hidden="true"></i>
-            <div class="lh-1">
-                <strong class="d-block small">{{ auth()->user()->name ?? 'Control Center Admin' }}</strong>
-                <small class="text-secondary" style="font-size: 0.75rem;">{{ auth()->user()->email ?? 'admin@civicpatrol.gov' }}</small>
+            <div class="lh-1 text-truncate">
+                <strong class="d-block small text-truncate">{{ $user?->name }}</strong>
+                <small class="text-secondary text-truncate d-block" style="font-size: 0.75rem;">{{ $user?->email }}</small>
+                @if ($user?->isBarangayOfficial() || $user?->unit)
+                <small class="text-secondary text-truncate d-block mt-1" style="font-size: 0.75rem;">
+                    {{ $user->isBarangayOfficial() ? 'Brgy. ' . $user->barangay : $user->unit }}
+                </small>
+                @endif
             </div>
         </div>
-        {{--
-            No 'logout' route exists yet (no auth scaffolding installed),
-            so this sends the admin back to the login screen. Swap for a
-            POST form to a real logout route once session-based auth is added.
-        --}}
-        <a href="{{ url('/adminlogin') }}" class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold">
-            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Log Out
-        </a>
+        <form method="POST" action="{{ route($logoutRoute) }}">
+            @csrf
+            <button type="submit" class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold">
+                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Log Out
+            </button>
+        </form>
     </div>
 </aside>

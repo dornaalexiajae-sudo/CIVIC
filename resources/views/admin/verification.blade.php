@@ -11,90 +11,82 @@
 @endsection
 
 @section('content')
-<section id="verification" class="mb-5">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
-                <i class="bi bi-camera-fill text-success"></i> Photo Proof Verification Queue
-            </h5>
-            <small class="text-muted">High Priority — Review submitted field work photos to mark incidents as resolved.</small>
-        </div>
-        <span class="badge bg-danger rounded-pill px-3 py-2 fw-semibold">
-            <i class="bi bi-clock-history me-1"></i> {{ $pendingReviews ?? 0 }} Pending Reviews
-        </span>
+<section id="verification" class="ov">
+    <p class="ov-muted mb-0">
+        <strong class="text-dark">{{ $pendingReviews }} {{ Str::plural('proof', $pendingReviews) }} waiting.</strong>
+        Compare the before and after photos, then approve to resolve the report or send it back to the crew.
+    </p>
+
+    @if ($verificationQueue->isEmpty())
+    <div class="ov-card ov-panel text-center py-5">
+        <p class="ov-muted mb-0"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>No proofs waiting for review.</p>
     </div>
+    @else
+    <div class="ov-proofs">
+        @foreach ($verificationQueue as $item)
+        @php
+            $report = $item->report;
+            $afterUrl = \App\Support\PhotoStore::url($item->proof_photo_path);
+            $beforeUrl = $report->photo_url;
+            $title = $report->category_label . ($report->asset_tag ? ' (Pole ' . $report->asset_tag . ')' : '');
+            $submitted = $item->proof_submitted_at;
+        @endphp
+        <article class="ov-card ov-panel">
+            <header>
+                <h2 class="ov-panel-title">{{ $title }}</h2>
+                <span class="ov-cell-meta">
+                    <span class="ov-code">{{ $report->reference_code }}</span> · {{ $report->location_label }}
+                </span>
+            </header>
 
-    <div class="row g-3">
-        @forelse ($verificationQueue ?? [] as $item)
-        <div class="col-lg-6">
-            <div class="verification-card p-3">
-
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="badge bg-dark">{{ $item->reference }}</span>
-                            <span class="badge badge-green-subtle"><i class="bi bi-hourglass-split me-1"></i>Review Needed</span>
-                        </div>
-                        <h6 class="fw-bold text-dark mb-1">{{ $item->title }}</h6>
-                        <small class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ $item->location }}</small>
-                    </div>
-                </div>
-
-                <hr class="my-2 border-secondary opacity-25">
-
-                <div class="d-flex gap-3 align-items-center my-3">
-                    <div class="thumb-container"
-                         data-reference="{{ $item->reference }}"
-                         data-title="{{ $item->title }}"
-                         data-photo="{{ $item->photo_url }}"
-                         data-note="{{ $item->field_note }}">
-                        <img src="{{ $item->photo_url }}" alt="Proof Photo">
-                        <div class="thumb-overlay">
-                            <span class="small fw-semibold"><i class="bi bi-arrows-angle-expand me-1"></i>Inspect</span>
-                        </div>
-                    </div>
-
-                    <div class="flex-grow-1">
-                        <span class="d-block text-uppercase text-muted fw-bold mb-1" style="font-size: 0.725rem; letter-spacing: 0.5px;">Technician Field Log</span>
-                        <div class="p-2 rounded bg-light border mb-2 text-dark" style="font-size: 0.875rem;">"{{ $item->field_note }}"</div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge badge-dark-subtle"><i class="bi bi-person-badge text-success me-1"></i>{{ $item->technician }}</span>
-                            <span class="badge badge-dark-subtle"><i class="bi bi-clock me-1"></i>{{ $item->submitted_at }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-2 pt-1">
-                    <div class="col-9">
-                        <form method="POST" action="{{ route('admin.proofs.approve', $item->id) }}">
-                            @csrf
-                            <button type="submit" class="btn btn-brand btn-sm w-100 py-2">
-                                <i class="bi bi-check-circle-fill me-1"></i> Approve Photo &amp; Close Ticket
-                            </button>
-                        </form>
-                    </div>
-                    <div class="col-3">
-                        <form method="POST" action="{{ route('admin.proofs.reject', $item->id) }}" class="js-reject-form">
-                            @csrf
-                            <input type="hidden" name="review_note" value="">
-                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2">
-                                <i class="bi bi-x-circle me-1"></i> Reject
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
+            <div class="ov-proof-photos">
+                @foreach ([['Before · resident photo', $beforeUrl], ['After · crew proof', $afterUrl]] as [$caption, $url])
+                <figure>
+                    @if ($url)
+                    <button type="button" class="ov-proof-photo js-inspect"
+                        data-reference="{{ $report->reference_code }}"
+                        data-title="{{ $caption }}"
+                        data-photo="{{ $url }}"
+                        data-note="{{ $item->field_log }}"
+                        aria-label="Inspect {{ Str::lower($caption) }}">
+                        <img src="{{ $url }}" alt="" loading="lazy">
+                    </button>
+                    @else
+                    <div class="ov-proof-empty">No photo</div>
+                    @endif
+                    <figcaption>{{ $caption }}</figcaption>
+                </figure>
+                @endforeach
             </div>
-        </div>
-        @empty
-        <div class="col-12">
-            <div class="text-center text-muted py-5">
-                <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
-                No proofs waiting for review.
+
+            <div>
+                <span class="ov-quote-label">Crew's field log</span>
+                <blockquote class="ov-quote">{{ $item->field_log }}</blockquote>
+                <span class="ov-cell-meta mt-2">
+                    {{ $item->unit }}@if ($item->technician) · {{ $item->technician->name }}@endif
+                    @if ($submitted)
+                    · {{ $submitted->isToday() ? 'Today, ' . $submitted->format('g:i A') : $submitted->format('M j, g:i A') }}
+                    @endif
+                </span>
             </div>
-        </div>
-        @endforelse
+
+            <div class="ov-proof-foot">
+                <form method="POST" action="{{ route('admin.proofs.approve', $item) }}">
+                    @csrf
+                    <button type="submit" class="btn ov-btn ov-btn-primary">
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Approve &amp; close
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('admin.proofs.reject', $item) }}" class="js-reject-form">
+                    @csrf
+                    <input type="hidden" name="review_note" value="">
+                    <button type="submit" class="btn ov-btn ov-btn-danger">Send back</button>
+                </form>
+            </div>
+        </article>
+        @endforeach
     </div>
+    @endif
 </section>
 @endsection
 
@@ -110,7 +102,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-3">
-                <img id="modalImage" src="" class="img-fluid rounded mb-3 border" style="max-height: 380px; width: 100%; object-fit: cover;" alt="Field Proof Photo">
+                <img id="modalImage" class="img-fluid rounded mb-3 border" style="max-height: 380px; width: 100%; object-fit: cover;" alt="Field Proof Photo">
                 <div class="bg-light p-3 rounded border">
                     <p class="small text-dark mb-0" id="modalFieldNote">No additional notes.</p>
                 </div>
@@ -139,25 +131,16 @@
             photoModal.show();
         }
 
-        document.querySelectorAll('.thumb-container').forEach(function (thumb) {
-            thumb.tabIndex = 0;
-            thumb.setAttribute('role', 'button');
-            thumb.setAttribute('aria-label', 'Inspect field proof photo');
+        document.querySelectorAll('.js-inspect').forEach(function (thumb) {
             thumb.addEventListener('click', function () {
                 openPhotoModal(thumb);
-            });
-            thumb.addEventListener('keydown', function (event) {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openPhotoModal(thumb);
-                }
             });
         });
 
         // Reject: ask for a reason, then submit it with the form
         document.querySelectorAll('.js-reject-form').forEach(function (form) {
             form.addEventListener('submit', function (event) {
-                var note = window.prompt('Reason for rejection (shown to the technician):');
+                var note = window.prompt('What should the crew fix? (shown to the technician)');
                 if (note === null || note.trim() === '') {
                     event.preventDefault();
                     return;

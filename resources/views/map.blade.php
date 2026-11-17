@@ -17,10 +17,7 @@
         sort($barangayList);
     }
 
-    // ORIGINAL (database model constant) - commented out for the demo:
-    // $categoryLabels = \App\Models\Report::CATEGORIES;
-
-    // DEMO: same keys as the database categories, but a plain array (no model needed).
+    // Short names for filters and pins (same keys as Report::CATEGORIES).
     $categoryLabels = [
         'streetlight' => 'Streetlight',
         'drainage' => 'Drainage',
@@ -41,50 +38,12 @@
     ];
 
     // Backend values shared with the script below.
-    $statusLabels = [
-        'pending' => 'Pending review',
-        'in_review' => 'Under review',
-        'in_progress' => 'In progress',
-        'resolved' => 'Resolved',
-        'rejected' => 'Rejected',
-    ];
+    $statusLabels = \App\Models\Report::STATUS_LABELS; // resident wording: Received, Verified by City, ...
     $panaboBounds = (array) config('panabo.bounds', []); // min_lat, max_lat, min_lng, max_lng
     $panaboBoundary = config('panabo.boundary'); // optional list of [lat, lng] points tracing the city border (or null)
 
-    // ORIGINAL data url (kept, commented out):
-    // $dataUrl = \Illuminate\Support\Facades\Route::has('map.data') ? route('map.data') : url('/map/data');
-
-    // DEMO: GET reads the session array, POST routes write to it.
-    $dataUrl = route('map.data'); // GET  /map/data
-    $demoStoreUrl = route('map.demo.store'); // POST /map/demo/reports
-    $demoStatusBase = url('/map/demo/reports'); // POST /map/demo/reports/{id}/status
-    $demoResetUrl = route('map.demo.reset'); // POST /map/demo/reset
-
-    // =====================================================================
-    //  EDIT HERE: YOUR OWN BEFORE / AFTER PHOTOS
-    // =====================================================================
-    //  1. Copy your image files into:  public/images/demo/
-    //  2. Type the file names below (one before + one after per category).
-    //  3. Leave a name as '' to use the photo from /map/data instead.
-    //  Example: public/images/demo/road-before.jpg  ->  'road-before.jpg'
-    $photoFolder = 'images/';
-    $demoPhotos = [
-        'streetlight' => ['before' => 'demo/streetlight.jpg', 'after' => 'demo/after.jpg'],
-        'drainage' => ['before' => 'cloggeddrainage.jpg', 'after' => 'demo/after.jpg'],
-        'road' => ['before' => '', 'after' => ''],
-        'tree' => ['before' => '', 'after' => ''],
-        'calamity' => ['before' => 'debris.jpg', 'after' => ''],
-        'other' => ['before' => 'others.jpg', 'after' => ''],
-    ];
-
-    // Turn the file names into full URLs for the script below.
-    $photoUrls = [];
-    foreach ($demoPhotos as $cat => $pair) {
-        $photoUrls[$cat] = [
-            'before' => !empty($pair['before']) ? asset($photoFolder . $pair['before']) : null,
-            'after' => !empty($pair['after']) ? asset($photoFolder . $pair['after']) : null,
-        ];
-    }
+    $dataUrl = route('map.data'); // GET /map/data (public pins)
+    $detailUrl = url('/map/reports/:id'); // GET /map/reports/{id} (photos + public timeline)
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -93,7 +52,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title> HAZARD & REPAIR MAP | CivicPatrol Panabo City Hazard & Repair Tracker</title>
+    <title>Hazard &amp; repair map — CivicPatrol Panabo</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -112,10 +71,10 @@
     <style>
         /* Map-only rules. Shared rules (body, scrollbar, buttons, forms, navbar, footer, reveal) live in styles.css */
         :root {
-            --map-green: #16804a;
-            --map-green-dark: #11663a;
-            --map-green-glow: rgba(22, 128, 74, .17);
-            --map-transition: all .25s cubic-bezier(.2, .7, .25, 1)
+            --map-green: #111412;
+            --map-green-dark: #111412;
+            --map-green-glow: rgba(17, 20, 18, .17);
+            --map-transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.2, .7, .25, 1)
         }
 
         .section-light {
@@ -123,11 +82,11 @@
         }
 
         .section-gray {
-            background: #f2f6f2
+            background: #f4f5f3
         }
 
         .section-dark-accent {
-            background: linear-gradient(145deg, #14271e 0%, #19372a 58%, #183e2b 100%);
+            background: linear-gradient(145deg, #111412 0%, #111412 58%, #111412 100%);
             border-top: 2px solid var(--map-green);
             border-bottom: 2px solid var(--map-green)
         }
@@ -142,7 +101,8 @@
             padding: 1.25rem !important
         }
 
-        .section-light h4 {
+        .section-light h4,
+        .section-light h1.h4 {
             letter-spacing: -.025em
         }
 
@@ -186,7 +146,7 @@
             position: relative;
             border: 5px solid rgba(255, 255, 255, .94);
             border-radius: 18px;
-            background: #e7eee7;
+            background: #eaece9;
             box-shadow: 0 24px 54px rgba(0, 0, 0, .22) !important;
             overflow: hidden;
             transition: box-shadow .25s ease
@@ -239,6 +199,27 @@
         .leaflet-control-zoom a:hover {
             color: #fff !important;
             background: var(--map-green) !important
+        }
+
+        /* Touch: 44px tap targets for zoom buttons and quick-filter chips (audit U13). */
+        @media (pointer: coarse) {
+            .leaflet-touch .leaflet-control-zoom a {
+                width: 44px;
+                height: 44px;
+                line-height: 44px;
+                font-size: 22px
+            }
+
+            .cp-qf-chip {
+                min-height: 44px;
+                padding-top: .5rem;
+                padding-bottom: .5rem
+            }
+        }
+
+        /* Bootstrap's .text-warning (#ffc107) is ~1.6:1 on white; amber-700 is ~5:1. */
+        .text-unrepaired {
+            color: #b45309
         }
 
         .leaflet-control-attribution {
@@ -303,7 +284,7 @@
             padding: .4rem .85rem;
             border-radius: 999px;
             background: #fff;
-            color: #14271e;
+            color: #111412;
             border: 2px solid var(--map-green);
             box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
             font-size: .8rem;
@@ -337,7 +318,7 @@
         }
 
         .section-gray .list-group-item {
-            border-color: #edf1ed
+            border-color: #eff0ee
         }
 
         .section-gray .list-group-item:last-child {
@@ -345,7 +326,7 @@
         }
 
         .section-gray .list-group-item h6 {
-            color: #223329
+            color: #111412
         }
 
         .section-gray .badge {
@@ -365,7 +346,7 @@
 
         .report-item:hover,
         .report-item:focus-visible {
-            background: #f2f6f2;
+            background: #f4f5f3;
             outline: none
         }
 
@@ -397,8 +378,8 @@
         }
 
         .cp-search-clear:hover {
-            color: #15251e;
-            background: #eef3ee
+            color: #111412;
+            background: #f0f1f0
         }
 
         /* Before / after photos in the details modal */
@@ -406,7 +387,43 @@
             width: 100%;
             aspect-ratio: 4 / 3;
             object-fit: cover;
-            background: #eef3ee
+            background: #f0f1f0
+        }
+
+        .dm-timeline {
+            position: relative;
+            padding-left: 1.25rem;
+        }
+
+        .dm-timeline::before {
+            content: "";
+            position: absolute;
+            left: .35rem;
+            top: .35rem;
+            bottom: .35rem;
+            width: 2px;
+            background: #d9dbd7;
+        }
+
+        .dm-tl-item {
+            position: relative;
+            padding-bottom: .75rem;
+        }
+
+        .dm-tl-item::before {
+            content: "";
+            position: absolute;
+            left: -1.15rem;
+            top: .3rem;
+            width: .7rem;
+            height: .7rem;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #111412;
+        }
+
+        .dm-tl-item.is-current::before {
+            background: #111412;
         }
 
         /* Quick Filters overlay on the map */
@@ -418,7 +435,7 @@
             width: min(300px, calc(100% - 28px));
             padding: 14px 16px 16px;
             border-radius: 16px;
-            background: rgba(48, 64, 55, .86);
+            background: rgba(28, 33, 30, .86);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, .14);
@@ -435,7 +452,7 @@
         }
 
         .cp-qf-head i {
-            color: #a3e635
+            color: #ffc414
         }
 
         .cp-qf-count {
@@ -471,14 +488,14 @@
         }
 
         .cp-qf-chip:focus-visible {
-            outline: 2px solid #a3e635;
+            outline: 2px solid #ffc414;
             outline-offset: 2px
         }
 
         .cp-qf-chip.is-active {
-            background: #a3e635;
-            border-color: #a3e635;
-            color: #14271e
+            background: #ffc414;
+            border-color: #ffc414;
+            color: #111412
         }
 
         .cp-qf-chip.is-empty:not(.is-active) {
@@ -491,16 +508,33 @@
             opacity: .75
         }
 
+        .cp-more-filters {
+            min-height: 44px;
+            font-weight: 600
+        }
+
         @media (max-width:575.98px) {
+            /* Phones: only the chip row sits on the map, so most of the map stays visible. */
             .cp-qf {
-                top: 10px;
-                left: 10px;
-                width: calc(100% - 20px);
-                padding: 10px 12px 12px
+                top: 8px;
+                left: 8px;
+                width: calc(100% - 16px);
+                padding: 6px;
+                border-radius: 14px
+            }
+
+            .cp-qf-head,
+            .cp-city-badge {
+                display: none
             }
 
             .cp-qf-count {
-                margin-bottom: .5rem
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap
             }
 
             .cp-qf-chips {
@@ -592,13 +626,14 @@
         /* When the details modal opens, Bootstrap hides the page scrollbar and its slot turns
            into a bright empty strip on the right. Paint that slot the same dark green as the scrollbar track. */
         html:has(body.modal-open) {
-            background-color: #12231b;
+            background-color: #111412;
         }
 
         body.modal-open {
             padding-right: 0 !important;
         }
     </style>
+    <x-basemap-script />
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -614,14 +649,13 @@
                 <div class="card interactive-card shadow-sm border-0 p-3 bg-white">
                     <div class="row g-3 align-items-center">
                         <div class="col-md-4">
-                            <h4 class="fw-bold text-dark mb-1">Panabo City Live Map</h4>
-                            <p class="text-muted small mb-0">Visual transparency across active & resolved public assets.
-                            </p>
+                            <h1 class="h4 fw-bold text-dark mb-1">Hazard and repair map</h1>
+                            <p class="text-muted small mb-0">Every reported hazard in Panabo City, from first report to confirmed fix.</p>
                         </div>
                         <div class="col-md-8">
                             <form id="searchForm" class="row g-2 align-items-center" action="#" method="GET"
                                 role="search">
-                                <div class="col-sm-8">
+                                <div class="col-8">
                                     <div class="position-relative">
                                         <input type="text" id="searchInput" class="form-control pe-5"
                                             placeholder="Search street, landmark, or barangay (e.g. Cacao)..."
@@ -630,7 +664,7 @@
                                             aria-label="Clear search"><i class="bi bi-x-lg"></i></button>
                                     </div>
                                 </div>
-                                <div class="col-sm-4">
+                                <div class="col-4">
                                     <button type="submit" class="btn btn-green w-100 fw-semibold">
                                         <i class="bi bi-search me-1"></i> Search
                                     </button>
@@ -639,6 +673,14 @@
                         </div>
                     </div>
 
+                    <!-- Phones: status/barangay/category fold away so the map is reachable; always open from md up. -->
+                    <button class="btn btn-outline-secondary w-100 mt-3 d-md-none cp-more-filters" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#mapMoreFilters" aria-expanded="false"
+                        aria-controls="mapMoreFilters">
+                        <i class="bi bi-sliders me-1"></i> More filters
+                    </button>
+
+                    <div class="collapse d-md-block" id="mapMoreFilters">
                     <hr class="my-3 text-secondary opacity-25">
 
                     <div class="row g-3 align-items-center">
@@ -653,7 +695,7 @@
                             <div class="form-check form-check-inline mb-0">
                                 <input class="form-check-input" type="radio" name="statusFilter" id="showUnrepaired"
                                     value="unrepaired">
-                                <label class="form-check-label fw-bold text-warning" for="showUnrepaired">
+                                <label class="form-check-label fw-bold text-unrepaired" for="showUnrepaired">
                                     <i class="bi bi-geo-alt-fill me-1"></i>Unrepaired (<span
                                         data-count="unrepaired">0</span>)
                                 </label>
@@ -661,7 +703,7 @@
                             <div class="form-check form-check-inline mb-0">
                                 <input class="form-check-input" type="radio" name="statusFilter" id="showSolved"
                                     value="solved">
-                                <label class="form-check-label fw-bold text-success" for="showSolved">
+                                <label class="form-check-label fw-bold text-fixed" for="showSolved">
                                     <i class="bi bi-patch-check-fill me-1"></i>Solved (<span
                                         data-count="solved">0</span>)
                                 </label>
@@ -690,6 +732,7 @@
                                 @endforeach
                             </select>
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -733,23 +776,23 @@
                             <ul class="list-group list-group-flush small">
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
                                     <i class="bi bi-geo-alt-fill text-danger fs-5 me-3"></i>
-                                    <div><strong>Red Pin:</strong> New report, waiting for Admin review</div>
+                                    <div><strong>Red pin:</strong> Received (waiting for City review)</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
                                     <i class="bi bi-geo-alt-fill text-warning fs-5 me-3"></i>
-                                    <div><strong>Amber Pin:</strong> Reported and under review</div>
+                                    <div><strong>Amber pin:</strong> Verified by City</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
                                     <i class="bi bi-geo-alt-fill text-info fs-5 me-3"></i>
-                                    <div><strong>Blue Pin:</strong> Repair in progress</div>
+                                    <div><strong>Blue pin:</strong> Crew working on it</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-patch-check-fill text-success fs-5 me-3"></i>
-                                    <div><strong>Green Check:</strong> Resolved</div>
+                                    <i class="bi bi-patch-check-fill text-fixed fs-5 me-3"></i>
+                                    <div><strong>Green check:</strong> Fixed</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-bounding-box text-success fs-5 me-3"></i>
-                                    <div><strong>Green Dashed Outline:</strong> Panabo City area</div>
+                                    <i class="bi bi-bounding-box text-fixed fs-5 me-3"></i>
+                                    <div><strong>Green dashed outline:</strong> Panabo City area</div>
                                 </li>
                             </ul>
                         </div>
@@ -766,7 +809,18 @@
                             <p id="mapStatus" class="text-muted small map-status mb-1" aria-live="polite">Loading
                                 reports...</p>
                             <p id="lastUpdated" class="text-muted small mb-2"></p>
-                            <div id="reportList" class="list-group list-group-flush small report-list"></div>
+                            {{-- Skeleton rows until the first /map/data answer; the list script replaces them. --}}
+                            <div id="reportList" class="list-group list-group-flush small report-list">
+                                @for ($i = 0; $i < 5; $i++)
+                                    <div class="ix-skel-row ix-skel-late" aria-hidden="true">
+                                        <div class="ix-skel-stack">
+                                            <span class="ix-skel" style="width: {{ 38 + ($i % 3) * 9 }}%; height: 1rem"></span>
+                                            <span class="ix-skel" style="width: {{ 55 - ($i % 2) * 12 }}%"></span>
+                                        </div>
+                                        <span class="ix-skel" style="width: 5.5rem; height: 1.4rem"></span>
+                                    </div>
+                                @endfor
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -801,7 +855,7 @@
                                 alt="Photo before the repair">
                         </div>
                         <div class="col-md-6">
-                            <p class="fw-bold small text-success text-uppercase mb-1">
+                            <p class="fw-bold small text-fixed text-uppercase mb-1">
                                 <i class="bi bi-patch-check-fill me-1"></i>After
                             </p>
                             <img id="dmAfter" class="dm-photo img-fluid rounded border d-none"
@@ -809,7 +863,7 @@
                             <div id="dmAfterNone"
                                 class="d-none d-flex align-items-center justify-content-center text-center text-muted small border rounded bg-light p-3"
                                 style="min-height: 220px;">
-                                The after photo will appear here once the repair is finished and approved.
+                                <span id="dmAfterText">The after photo will appear here once the repair is finished and approved.</span>
                             </div>
                         </div>
                     </div>
@@ -825,10 +879,21 @@
                         <dd class="col-sm-9" id="dmResolved">-</dd>
                         <dt class="col-sm-3">Repair crew</dt>
                         <dd class="col-sm-9" id="dmCrew">-</dd>
-                        <dt class="col-sm-3">Crew note</dt>
-                        <dd class="col-sm-9 mb-0" id="dmNote">-</dd>
+                        <dt class="col-sm-3">Tracking code</dt>
+                        <dd class="col-sm-9 mb-0"><a id="dmTrack" class="fw-semibold text-success" href="#">-</a></dd>
                     </dl>
-                    <p class="text-muted small mt-3 mb-0">Sample photos shown for demonstration.</p>
+
+                    <hr>
+
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Public timeline</h6>
+                    <p id="dmLoading" class="small text-muted mb-2" aria-live="polite">Loading details...</p>
+                    <div id="dmSkel" class="ix-skel-stack" data-skeleton hidden aria-hidden="true">
+                        <span class="ix-skel" style="width: 45%; height: 1rem"></span>
+                        <span class="ix-skel" style="width: 70%"></span>
+                        <span class="ix-skel mt-2" style="width: 38%; height: 1rem"></span>
+                        <span class="ix-skel" style="width: 62%"></span>
+                    </div>
+                    <ol id="dmTimeline" class="dm-timeline list-unstyled small mb-0"></ol>
                 </div>
 
                 <div class="modal-footer">
@@ -886,7 +951,7 @@
         });
     </script>
 
-    <!-- Map: DEMO data from the session via GET /map/data, new reports sent with POST -->
+    <!-- Map: public report pins from GET /map/data -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // If the Leaflet library did not load, say so instead of failing silently.
@@ -897,15 +962,11 @@
                 return;
             }
 
-            const DATA_URL = @json($dataUrl); // GET  (session array)
-            const DEMO_STORE_URL = @json($demoStoreUrl); // POST (add report)
-            const DEMO_STATUS_BASE = @json($demoStatusBase); // POST (change status)
-            const DEMO_RESET_URL = @json($demoResetUrl); // POST (reset sample data)
-            const CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            const DATA_URL = @json($dataUrl); // GET public pins
+            const DETAIL_URL = @json($detailUrl); // GET one report (replace :id)
+            const TRACK_URL = @json(route('track.page'));
             const CATEGORY_LABELS = @json($categoryLabels);
             const STATUS_LABELS = @json($statusLabels);
-            const PHOTOS =
-                @json($photoUrls); // your own before/after images (set at the top of this file)
             // Shown if an image file is missing or the name is wrong.
             const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
                 '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">' +
@@ -946,6 +1007,8 @@
             tileLayer.on('load', () => {
                 if (window.cpMapLoaded) window.cpMapLoaded();
             });
+            // Bottom-left: the quick-filter chips cover the top edge on phones.
+            if (window.cpBasemap) window.cpBasemap(map, tileLayer, 'bottomleft');
 
             // Do not let people zoom out past the city view.
             const lockZoom = () => {
@@ -1044,11 +1107,10 @@
                 .replace(/[^a-z0-9]+/g, ' ')
                 .trim();
 
-            // If your /map/data uses different field names, change them here only.
             const normalize = (r, i) => {
                 const category = r.category ?? 'other';
-                const own = PHOTOS[category] || {};
                 const row = {
+                    reference: r.reference_code ?? '',
                     id: r.id ?? i,
                     category: category,
                     status: r.status ?? 'in_review',
@@ -1058,12 +1120,7 @@
                     details: r.location_details ?? '',
                     landmark: r.landmark ?? '',
                     createdAt: r.created_at ?? r.reported_at ?? null,
-                    resolvedAt: r.resolved_at ?? null,
-                    // Your own images (top of this file) win; otherwise use what /map/data sent.
-                    beforePhoto: own.before || r.before_photo || null,
-                    afterPhoto: own.after || r.after_photo || null,
-                    crew: r.assigned_unit ?? '',
-                    fieldNote: r.field_note ?? ''
+                    resolvedAt: r.resolved_at ?? null
                 };
                 // Searchable text, built once per report. "hayCompact" lets "jplaurel" match "J.P. Laurel".
                 row.hay = normText([row.barangay, row.details, row.landmark, CATEGORY_LABELS[row.category],
@@ -1073,14 +1130,13 @@
                 return row;
             };
 
+            // Colours live in resources/css/status.css (same on every screen).
+            const STATUS_KEYS = ['pending', 'in_review', 'in_progress', 'resolved', 'rejected'];
+            const statusTag = (status) => 'st-tag st-' + (STATUS_KEYS.includes(status) ? status : 'in_review');
+
             const iconFor = (status) => {
-                const html = status === 'resolved' ?
-                    '<i class="bi bi-patch-check-fill text-success fs-1"></i>' :
-                    status === 'in_progress' ?
-                    '<i class="bi bi-geo-alt-fill text-info fs-1"></i>' :
-                    status === 'pending' ?
-                    '<i class="bi bi-geo-alt-fill text-danger fs-1"></i>' :
-                    '<i class="bi bi-geo-alt-fill text-warning fs-1"></i>';
+                const icon = status === 'resolved' ? 'bi-patch-check-fill' : 'bi-geo-alt-fill';
+                const html = `<i class="bi ${icon} st-pin-${STATUS_KEYS.includes(status) ? status : 'in_review'} fs-1"></i>`;
                 return L.divIcon({
                     className: 'custom-pin',
                     html,
@@ -1090,22 +1146,13 @@
                 });
             };
 
-            // DEMO: next status in the workflow (used by the "Advance status" button in the popup).
-            const NEXT_STATUS = {
-                pending: 'in_review',
-                in_review: 'in_progress',
-                in_progress: 'resolved'
-            };
-
             const popupFor = (r) => {
                 const catLabel = CATEGORY_LABELS[r.category] || 'Other';
-                const badge = r.status === 'resolved' ? 'bg-success' : (r.status === 'in_progress' ?
-                    'bg-info text-dark' : (r.status === 'pending' ? 'bg-danger' : 'bg-warning text-dark'));
+                const badge = statusTag(r.status);
                 const place = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(Boolean).map(esc).join(
                     '<br>');
                 const reported = fmtDate(r.createdAt);
                 const resolved = fmtDate(r.resolvedAt);
-                const next = NEXT_STATUS[r.status];
                 return `
                 <div class="card border-0">
                     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 border-bottom border-success">
@@ -1118,9 +1165,7 @@
                         ${reported ? `<p class="small mb-1 text-muted"><strong>Reported:</strong> ${esc(reported)}</p>` : ''}
                         ${resolved ? `<p class="small mb-1 text-muted"><strong>Resolved:</strong> ${esc(resolved)}</p>` : ''}
                         <button type="button" class="btn btn-sm btn-outline-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                            onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View Details (before / after)</button>
-                        ${next ? `<button type="button" class="btn btn-sm btn-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                                    onclick="window.cpDemoAdvance(${Number(r.id)})">Demo: move to "${esc(STATUS_LABELS[next])}"</button>` : ''}
+                            onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View details and timeline</button>
                     </div>
                 </div>`;
             };
@@ -1265,13 +1310,7 @@
                         'list-group-item report-item px-2 py-2 d-flex justify-content-between align-items-center';
                     row.tabIndex = 0;
                     row.setAttribute('role', 'button');
-                    const badge = r.status === 'resolved' ?
-                        'bg-success-subtle text-success border border-success' :
-                        (r.status === 'in_progress' ?
-                            'bg-info-subtle text-info-emphasis border border-info' : (r.status ===
-                                'pending' ?
-                                'bg-danger-subtle text-danger-emphasis border border-danger' :
-                                'bg-warning-subtle text-warning-emphasis border border-warning'));
+                    const badge = statusTag(r.status);
                     row.innerHTML = `
                         <div>
                             <h6 class="mb-0 fw-bold">${esc(CATEGORY_LABELS[r.category] || 'Other')}</h6>
@@ -1374,7 +1413,7 @@
                 render();
             });
 
-            // ---------- Load reports: GET /map/data (session array in demo mode) ----------
+            // ---------- Load reports: GET /map/data ----------
             let lastSignature = null;
 
             const loadReports = (isFirst) => fetch(DATA_URL, {
@@ -1410,99 +1449,16 @@
                 .catch((err) => {
                     console.error('Map data failed to load', err);
                     if (isFirst) {
+                        els.list.innerHTML = '';
                         els.qfCount.textContent = 'Reports could not be loaded.';
                         els.status.textContent = 'The map data could not be loaded (' + err.message +
                             '). Open /map/data in the browser to see the error.';
                     }
                 });
 
-            // ---------- DEMO: POST helpers (session array) ----------
-            const postJson = (url, body) => fetch(url, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': CSRF
-                },
-                body: JSON.stringify(body || {})
-            }).then(async (res) => {
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    const firstError = json.errors ? Object.values(json.errors)[0][0] : null;
-                    throw new Error(firstError || json.message || ('HTTP ' + res.status));
-                }
-                return json;
-            });
-
-            // The "add a demo report" form is not on this page any more, so every lookup below
-            // can be null. (Before, a missing element stopped the whole script, so reports never loaded.)
-            const demoForm = document.getElementById('demoReportForm');
-            const demoMsg = document.getElementById('demoMsg');
-            const demoLat = document.getElementById('demoLat');
-            const demoLng = document.getElementById('demoLng');
-            const demoResetBtn = document.getElementById('demoReset');
-            let pickMarker = null;
-
-            const demoSay = (text, ok) => {
-                if (!demoMsg) return; // no message box on this page
-                demoMsg.textContent = text;
-                demoMsg.className = 'small mb-0 mt-2 ' + (ok ? 'text-success' : 'text-danger');
-            };
-
-            // Click on the map -> fill coordinates for the new report (only if the form exists).
-            map.on('click', (e) => {
-                if (!demoLat || !demoLng) return;
-                demoLat.value = e.latlng.lat.toFixed(6);
-                demoLng.value = e.latlng.lng.toFixed(6);
-                if (pickMarker) pickMarker.setLatLng(e.latlng);
-                else pickMarker = L.circleMarker(e.latlng, {
-                    radius: 8,
-                    color: '#16804a',
-                    fillColor: '#a3e635',
-                    fillOpacity: .9,
-                    weight: 2
-                }).addTo(map);
-                demoSay('Location picked. Fill in the form and submit.', true);
-            });
-
-            // POST: add a report to the session array, then GET the fresh list.
-            if (demoForm) demoForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const payload = {
-                    category: document.getElementById('demoCategory').value,
-                    barangay: document.getElementById('demoBarangay').value,
-                    landmark: document.getElementById('demoLandmark').value.trim(),
-                    location_details: document.getElementById('demoDetails').value.trim(),
-                    latitude: demoLat.value.trim(),
-                    longitude: demoLng.value.trim()
-                };
-                if (!payload.latitude || !payload.longitude) {
-                    demoSay('Click the map to choose a location first.', false);
-                    return;
-                }
-                postJson(DEMO_STORE_URL, payload)
-                    .then((res) => {
-                        demoForm.reset();
-                        if (pickMarker) {
-                            map.removeLayer(pickMarker);
-                            pickMarker = null;
-                        }
-                        demoSay('Report added to the demo session.', true);
-                        return loadReports(false).then(() => {
-                            const m = markers.get(res.data.id);
-                            if (m) {
-                                map.setView(m.getLatLng(), 16);
-                                m.openPopup();
-                            }
-                        });
-                    })
-                    .catch((err) => demoSay('Could not save: ' + err.message, false));
-            });
-
-            // ---------- Details modal with the before / after photos ----------
-            // Photos come from the PHOTOS list at the top of this file (or from GET /map/data as a fallback).
+            // ---------- Details modal: GET /map/reports/{id} (photos + public timeline) ----------
             const detailsModalEl = document.getElementById('detailsModal');
+            let detailRequest = 0;
 
             // Set an image source, and show a "Photo not available" picture if the file is missing.
             const setPhoto = (img, src) => {
@@ -1513,71 +1469,97 @@
                 img.src = src || NO_IMAGE;
             };
 
+            const badgeClass = statusTag;
+
             window.cpOpenDetails = (id) => {
                 const r = all.find(x => Number(x.id) === Number(id));
                 if (!r || !detailsModalEl || typeof bootstrap === 'undefined') return;
                 const q = (sel) => detailsModalEl.querySelector(sel);
-                const resolved = r.status === 'resolved';
+                const mine = ++detailRequest;
 
+                // Fill what the map already knows, then load photos + timeline.
                 q('#dmTitle').textContent = (CATEGORY_LABELS[r.category] || 'Other') + ' - ' + (r.barangay ||
                     NO_BARANGAY);
-
                 const badge = q('#dmStatus');
                 badge.textContent = STATUS_LABELS[r.status] || r.status;
-                badge.className = 'badge mt-1 ' + (resolved ? 'bg-success' : (r.status === 'in_progress' ?
-                    'bg-info text-dark' : (r.status === 'pending' ? 'bg-danger' :
-                        'bg-warning text-dark')));
-
-                setPhoto(q('#dmBefore'), r.beforePhoto);
-
-                const after = q('#dmAfter');
-                const none = q('#dmAfterNone');
-                if (resolved && r.afterPhoto) {
-                    setPhoto(after, r.afterPhoto);
-                    after.classList.remove('d-none');
-                    none.classList.add('d-none');
-                } else {
-                    after.removeAttribute('src');
-                    after.classList.add('d-none');
-                    none.classList.remove('d-none');
-                }
-
-                q('#dmLocation').textContent = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(
-                        Boolean)
+                badge.className = 'badge mt-1 ' + badgeClass(r.status);
+                q('#dmLocation').textContent = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(Boolean)
                     .join(' - ') || 'Panabo City';
                 q('#dmReported').textContent = fmtDate(r.createdAt) || '-';
-                q('#dmResolved').textContent = resolved ? (fmtDate(r.resolvedAt) || '-') : 'Not yet';
-                q('#dmCrew').textContent = r.crew || '-';
-                q('#dmNote').textContent = (resolved && r.fieldNote) ? r.fieldNote : 'No repair notes yet.';
+                q('#dmResolved').textContent = r.status === 'resolved' ? (fmtDate(r.resolvedAt) || '-') : 'Not yet';
+                q('#dmCrew').textContent = '-';
+                const track = q('#dmTrack');
+                track.textContent = r.reference || '-';
+                track.href = r.reference ? TRACK_URL + '?code=' + encodeURIComponent(r.reference) : '#';
+                q('#dmBefore').removeAttribute('src');
+                q('#dmAfter').classList.add('d-none');
+                q('#dmAfterNone').classList.remove('d-none');
+                q('#dmTimeline').innerHTML = '';
+                const loading = q('#dmLoading');
+                const skel = q('#dmSkel');
+                // The words are for screen readers; everyone else sees the timeline skeleton.
+                loading.textContent = 'Loading details...';
+                loading.classList.remove('d-none');
+                loading.classList.add('visually-hidden');
+                skel.hidden = false;
+                const settle = () => {
+                    skel.hidden = true;
+                    loading.classList.remove('visually-hidden');
+                };
 
                 bootstrap.Modal.getOrCreateInstance(detailsModalEl).show();
-            };
 
-            // POST: move a report to its next status (called from the popup button).
-            window.cpDemoAdvance = (id) => {
-                const r = all.find(x => Number(x.id) === Number(id));
-                if (!r || !NEXT_STATUS[r.status]) return;
-                postJson(DEMO_STATUS_BASE + '/' + Number(id) + '/status', {
-                        status: NEXT_STATUS[r.status]
+                fetch(DETAIL_URL.replace(':id', Number(id)), {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin'
                     })
-                    .then(() => loadReports(false))
-                    .then(() => {
-                        const m = markers.get(Number(id));
-                        if (m) m.openPopup();
+                    .then((res) => {
+                        if (!res.ok) throw new Error(res.status === 404 ? 'This report is no longer public.' :
+                            'Could not load details (HTTP ' + res.status + ').');
+                        return res.json();
                     })
-                    .catch((err) => demoSay('Could not update: ' + err.message, false));
-            };
+                    .then((d) => {
+                        if (mine !== detailRequest) return;
+                        settle();
+                        setPhoto(q('#dmBefore'), d.photos && d.photos.before);
+                        const after = q('#dmAfter');
+                        const none = q('#dmAfterNone');
+                        if (d.photos && d.photos.after) {
+                            setPhoto(after, d.photos.after);
+                            after.classList.remove('d-none');
+                            none.classList.add('d-none');
+                        } else {
+                            q('#dmAfterText').textContent = d.after_state === 'awaiting_verification' ?
+                                'The crew sent a repair photo. It will appear here once the City verifies it.' :
+                                'The after photo will appear here once the repair is finished and verified.';
+                        }
+                        q('#dmCrew').textContent = d.assigned_unit || 'Not yet assigned';
 
-            // POST: restore the sample data (only if a reset button exists on the page).
-            if (demoResetBtn) demoResetBtn.addEventListener('click', () => {
-                postJson(DEMO_RESET_URL)
-                    .then(() => {
-                        lastSignature = null;
-                        return loadReports(false);
+                        const list = q('#dmTimeline');
+                        const rows = d.timeline || [];
+                        list.innerHTML = '';
+                        rows.forEach((u, i) => {
+                            const li = document.createElement('li');
+                            li.className = 'dm-tl-item' + (i === rows.length - 1 ? ' is-current' : '');
+                            const title = document.createElement('div');
+                            title.className = 'fw-semibold text-dark';
+                            title.textContent = u.title || (STATUS_LABELS[u.status] || 'Update');
+                            const meta = document.createElement('div');
+                            meta.className = 'text-muted';
+                            meta.textContent = fmtDate(u.created_at) + (u.note ? ' - ' + u.note : '');
+                            li.append(title, meta);
+                            list.appendChild(li);
+                        });
+                        loading.textContent = 'No updates yet.';
+                        loading.classList.toggle('d-none', rows.length > 0);
                     })
-                    .then(() => demoSay('Demo data reset.', true))
-                    .catch((err) => demoSay('Could not reset: ' + err.message, false));
-            });
+                    .catch((err) => {
+                        if (mine !== detailRequest) return;
+                        settle();
+                        setPhoto(q('#dmBefore'), null);
+                        loading.textContent = err.message;
+                    });
+            };
 
             readUrl();
             loadReports(true);
@@ -1590,8 +1572,6 @@
         });
     </script>
 
-    <!-- SLIDE-OVER DETAIL DRAWER -->
-    <x-detail-drawer />
 </body>
 
 </html>

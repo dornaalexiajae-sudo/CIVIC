@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ | CivicPatrol Panabo City Hazard & Repair Tracker</title>
+    <title>FAQ — CivicPatrol Panabo</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -35,13 +35,13 @@
 }
 html{scrollbar-gutter:stable}
 ::-webkit-scrollbar{width:10px}
-::-webkit-scrollbar-track{background:#12231b}
-::-webkit-scrollbar-thumb{background:#16804a;border-radius:5px}
-::-webkit-scrollbar-thumb:hover{background:#11663a}
-*{scrollbar-width:thin;scrollbar-color:#16804a #12231b}
+::-webkit-scrollbar-track{background:#111412}
+::-webkit-scrollbar-thumb{background:#111412;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#111412}
+*{scrollbar-width:thin;scrollbar-color:#111412 #111412}
 a,button,[role="button"]{-webkit-tap-highlight-color:transparent}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
-  outline:3px solid rgba(22,128,74,.42);outline-offset:2px;
+  outline:3px solid rgba(17, 20, 18,.42);outline-offset:2px;
 }
 /* ---------- single reveal system (all pages, all hooks) ---------- */
 .js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal{
@@ -53,6 +53,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .js-reveal .reveal.reveal-from-left{transform:translate3d(-34px,16px,0)}
 .js-reveal .reveal.reveal-from-right{transform:translate3d(34px,16px,0)}
+/* Side-entering reveals start off-canvas; clip so they never cause sideways scroll on phones. */
+main{overflow-x:clip}
 .js-reveal .reveal.active,.js-reveal .faq-reveal.is-visible,.js-reveal .section-reveal.is-visible{
   opacity:1;transform:translate3d(0,0,0) scale(1);
 }
@@ -72,14 +74,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
 body>footer,body>.site-footer,body>.footer{
   flex-shrink:0;width:100%;
-  background:#10231a!important;background-image:none!important;
+  background:#111412!important;background-image:none!important;
   color:rgba(255,255,255,.68);
 }
 body>footer .footer-link,body>.site-footer .footer-link{
   color:rgba(255,255,255,.64);text-decoration:none;
   transition:color .2s ease;
 }
-body>footer .footer-link:hover{color:#b8e986}
+body>footer .footer-link:hover{color:#ffc414}
 body>footer .col-lg-2 .footer-link{text-decoration:none!important}
 /* ---------- reduced motion: single guard for every page ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -96,16 +98,16 @@ body>footer .col-lg-2 .footer-link{text-decoration:none!important}
 /* ---------- pages that opt into the navbar offset variable ---------- */
 @media (max-width:767.98px){body{padding-top:var(--nav-h-mobile,66px)}}
 /* ---------- page-specific ---------- */
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;color:#1b2a21;background-color:var(--brand-offwhite,#f4f7f4)!important;padding-top:var(--nav-h,76px);line-height:1.65;-webkit-font-smoothing:antialiased}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;color:#111412;background-color:var(--brand-offwhite,#f5f6f5)!important;padding-top:var(--nav-h,76px);line-height:1.65;-webkit-font-smoothing:antialiased}
 main{flex:1 0 auto;width:100%}
-header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(184,233,134,.16),transparent 32%),linear-gradient(125deg,#10251d,#194a33);border-bottom:1px solid rgba(184,233,134,.19)}
-.accordion-button:not(.collapsed){color:var(--brand-green-dark,#11663a);background-color:#eaf5ed;box-shadow:none}
-.accordion-button:focus{box-shadow:0 0 0 .25rem rgba(22,128,74,.25)}
-.category-header{border-left:4px solid var(--brand-green,#16804a);padding-left:.75rem}
+header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(255, 196, 20,.16),transparent 32%),linear-gradient(125deg,#111412,#111412);border-bottom:1px solid rgba(255, 196, 20,.19)}
+.accordion-button:not(.collapsed){color:var(--brand-green-dark,#111412);background-color:#eff0ef;box-shadow:none}
+.accordion-button:focus{box-shadow:0 0 0 .25rem rgba(17, 20, 18,.25)}
+.category-header{letter-spacing:-.01em}
 .js-reveal .faq-reveal .accordion-item.is-appeared{position:relative;transition:transform .2s ease,box-shadow .2s ease}
-.js-reveal .faq-reveal .accordion-item.is-appeared:hover,.js-reveal .faq-reveal .accordion-item.is-appeared:focus-within{z-index:1;transform:translate3d(0,-2px,0);box-shadow:0 7px 16px rgba(18,35,27,.1)}
+.js-reveal .faq-reveal .accordion-item.is-appeared:hover,.js-reveal .faq-reveal .accordion-item.is-appeared:focus-within{z-index:1;transform:translate3d(0,-2px,0);box-shadow:0 7px 16px rgba(17, 20, 18,.1)}
 .faq-reveal .accordion-button{transition:color .2s ease,background-color .2s ease}
-.faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,.faq-reveal .accordion-item.is-appeared:focus-within .accordion-button.collapsed{background-color:#f7faf7}
+.faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,.faq-reveal .accordion-item.is-appeared:focus-within .accordion-button.collapsed{background-color:#f8f9f8}
 </style>
 </head>
 
@@ -113,27 +115,29 @@ header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(184,233,134,.16
     <!-- NAVBAR -->
     <x-navbar />
 
-    <!-- PAGE HEADER -->
-    <header class="bg-dark text-white py-4 mb-4">
-        <div class="container text-center">
-            <h1 class="h3 fw-bold mb-1"><i class="bi bi-question-circle me-2"></i>Frequently Asked Questions</h1>
-            <p class="text-white-50 small mb-0">Find quick answers about reporting hazards, tracking repairs, and portal access.</p>
+    <section class="s-page-head" data-enter>
+        <div class="container">
+            <div>
+                <nav class="s-crumb" aria-label="Breadcrumb"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">FAQs</span></nav>
+                <h1 class="s-h1">Frequently asked questions</h1>
+                <p class="s-lead">Quick answers about reporting hazards, tracking repairs and staff access.</p>
+            </div>
         </div>
-    </header>
+    </section>
 
-    <main class="container mb-5 flex-grow-1" style="max-width: 900px;">
+    <main class="container my-5 flex-grow-1" style="max-width: 900px;">
 
         <!-- SEARCH BAR (Optional Wireframe Element) -->
         <div class="card shadow-sm border-0 p-3 mb-4 bg-white">
             <div class="input-group">
                 <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                <input type="text" class="form-control border-start-0 bg-light" placeholder="Search questions (e.g., ticket ID, status, account)...">
+                <input type="text" aria-label="Search frequently asked questions" class="form-control border-start-0 bg-light" placeholder="Search questions (e.g., ticket ID, status, account)...">
             </div>
         </div>
 
         <!-- CATEGORY 1: PUBLIC & RESIDENTS -->
         <div class="mb-4">
-            <h2 class="h5 fw-bold text-dark category-header mb-3">Public Reporting & Tracking</h2>
+            <h2 class="h5 fw-bold text-dark category-header mb-3">Reporting and tracking</h2>
             <div class="accordion shadow-sm" id="publicFaqAccordion">
 
                 <div class="accordion-item border-0 mb-2 rounded overflow-hidden">
@@ -180,13 +184,13 @@ header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(184,233,134,.16
 
         <!-- CATEGORY 2: STAFF & PORTAL ACCESS -->
         <div class="mb-4">
-            <h2 class="h5 fw-bold text-dark category-header mb-3">Portal & Account Access</h2>
+            <h2 class="h5 fw-bold text-dark category-header mb-3">Staff portal and accounts</h2>
             <div class="accordion shadow-sm" id="staffFaqAccordion">
 
                 <div class="accordion-item border-0 mb-2 rounded overflow-hidden">
                     <h3 class="accordion-header">
                         <button class="accordion-button fw-semibold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
-                            Who can log in to the Administrative & Technician Portals?
+                            Who can sign in to the admin and technician portals?
                         </button>
                     </h3>
                     <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#staffFaqAccordion">
@@ -218,8 +222,8 @@ header.bg-dark{background:radial-gradient(ellipse at 85% 0%,rgba(184,233,134,.16
             <h3 class="h5 fw-bold mb-1">Still have questions?</h3>
             <p class="text-muted small mb-3">If you need immediate assistance regarding a severe hazard or emergency, please contact the City Disaster Risk Reduction Management Office (CDRRMO).</p>
             <div>
-                <a href="/report" class="btn btn-success fw-semibold btn-sm me-2"><i class="bi bi-plus-circle me-1"></i>File a Report</a>
-                <a href="mailto:support@panabocity.gov.ph" class="btn btn-outline-secondary fw-semibold btn-sm"><i class="bi bi-envelope me-1"></i>Contact Support</a>
+                <a href="{{ url('/report') }}" class="s-btn s-btn-primary me-2 mb-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Report a hazard</a>
+                <a href="tel:+63848221198" class="s-btn s-btn-secondary mb-2"><i class="bi bi-telephone-fill" aria-hidden="true"></i>Call CDRRMO (084) 822-1198</a>
             </div>
         </div>
 

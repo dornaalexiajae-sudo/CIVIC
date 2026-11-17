@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADMIN LOGIN | CivicPatrol Panabo City Hazard & Repair Tracker </title>
+    <title>Admin login — CivicPatrol Panabo</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <!-- App CSS (Vite) -->
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/interactions.js'])
 
     <style>
         /* ============================================================
@@ -42,21 +42,21 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #12231b
+            background: #111412
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #16804a;
+            background: #111412;
             border-radius: 5px
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #11663a
+            background: #111412
         }
 
         * {
             scrollbar-width: thin;
-            scrollbar-color: #16804a #12231b
+            scrollbar-color: #111412 #111412
         }
 
         a,
@@ -71,7 +71,7 @@
         select:focus-visible,
         textarea:focus-visible,
         [tabindex]:focus-visible {
-            outline: 3px solid rgba(22, 128, 74, .42);
+            outline: 3px solid rgba(17, 20, 18, .42);
             outline-offset: 2px;
         }
 
@@ -124,7 +124,7 @@
         body>.footer {
             flex-shrink: 0;
             width: 100%;
-            background: #10231a !important;
+            background: #111412 !important;
             background-image: none !important;
             color: rgba(255, 255, 255, .68);
         }
@@ -137,7 +137,7 @@
         }
 
         body>footer .footer-link:hover {
-            color: #b8e986
+            color: #ffc414
         }
 
         body>footer .col-lg-2 .footer-link {
@@ -178,11 +178,11 @@
 
         /* ---------- page-specific ---------- */
         :root {
-            --brand-green: #16804a;
-            --brand-dark-green: #11663a;
-            --brand-light-green: #eaf5ed;
-            --brand-black: #12231b;
-            --brand-lime: #b8e986
+            --brand-green: #111412;
+            --brand-dark-green: #111412;
+            --brand-light-green: #eff0ef;
+            --brand-black: #111412;
+            --brand-lime: #ffc414
         }
 
         *,
@@ -203,8 +203,8 @@
             min-height: 100vh;
             min-height: 100svh;
             padding: 0 !important;
-            color: #1b2a21;
-            background: #f4f7f4;
+            color: #111412;
+            background: #f5f6f5;
             line-height: 1.55;
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -225,7 +225,7 @@
             justify-content: space-between;
             padding: clamp(2rem, 4vw, 3.5rem) !important;
             color: #fff;
-            background-image: linear-gradient(115deg, rgba(12, 29, 21, .91), rgba(12, 29, 21, .58)), url('/images/herofinal.jpg');
+            background-image: linear-gradient(115deg, rgba(17, 20, 18, .91), rgba(17, 20, 18, .58)), url('/images/herofinal.jpg');
             background-position: center;
             background-size: cover
         }
@@ -278,13 +278,13 @@
         }
 
         .hero-brand .brand-patrol {
-            color: #2ea765;
+            color: #111412;
         }
 
         /* green "PATROL" like your image */
 
         .badge-official {
-            color: #10251a !important;
+            color: #111412 !important;
             background: var(--brand-lime);
             font-size: .69rem;
             letter-spacing: .12em;
@@ -323,7 +323,7 @@
             align-items: center;
             justify-content: center;
             padding: clamp(1.25rem, 4vw, 3rem) !important;
-            background: radial-gradient(ellipse at 100% 0%, rgba(22, 128, 74, .07), transparent 36%), #f4f7f4
+            background: radial-gradient(ellipse at 100% 0%, rgba(17, 20, 18, .07), transparent 36%), #f5f6f5
         }
 
         .login-card {
@@ -331,9 +331,9 @@
             width: 100%;
             padding: clamp(1.4rem, 3vw, 2.5rem) !important;
             background: #fff;
-            border: 1px solid #e2eae2;
+            border: 1px solid #e6e7e4;
             border-radius: 20px;
-            box-shadow: 0 22px 60px rgba(18, 47, 29, .11);
+            box-shadow: 0 22px 60px rgba(17, 20, 18, .11);
             animation: loginSlideInRight .7s var(--ease-out) .08s both
         }
 
@@ -352,8 +352,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(145deg, #eaf5ed, #dff0e3);
-            border: 1px solid #d4e9d9;
+            background: linear-gradient(145deg, #eff0ef, #e7e9e6);
+            border: 1px solid #dee0dd;
             border-radius: 17px
         }
 
@@ -366,13 +366,13 @@
         }
 
         .login-card .form-label {
-            color: #394a3e !important
+            color: #41453e !important
         }
 
         .login-card .form-control,
         .login-card .input-group-text {
             min-height: 48px;
-            border-color: #dce5dc;
+            border-color: #e0e2df;
             background-color: #fff !important
         }
 
@@ -380,13 +380,13 @@
             min-width: 46px;
             justify-content: center;
             color: #738177 !important;
-            background: #f8faf8 !important;
+            background: #f9f9f9 !important;
             border-radius: 10px 0 0 10px
         }
 
         .login-card .input-group .form-control {
             border-radius: 0 10px 10px 0;
-            color: #1b2a21;
+            color: #111412;
             box-shadow: none;
             transition: border-color .2s ease, box-shadow .2s ease
         }
@@ -398,8 +398,8 @@
         .login-card .form-control:focus {
             position: relative;
             z-index: 3;
-            border-color: #55a372;
-            box-shadow: 0 0 0 3px rgba(22, 128, 74, .12)
+            border-color: #7b8375;
+            box-shadow: 0 0 0 3px rgba(17, 20, 18, .12)
         }
 
         .login-card .form-control.is-invalid {
@@ -428,20 +428,20 @@
 
         .btn-green {
             min-height: 49px;
-            color: #10251a;
+            color: #111412;
             background: var(--brand-lime);
             border: 0;
             border-radius: 10px;
             font-weight: 750;
-            box-shadow: 0 7px 17px rgba(22, 128, 74, .13);
+            box-shadow: 0 7px 17px rgba(17, 20, 18, .13);
             transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease
         }
 
         .btn-green:hover {
-            color: #10251a;
-            background: #c9f39f;
+            color: #111412;
+            background: #ffc414;
             transform: translateY(-1px);
-            box-shadow: 0 10px 22px rgba(22, 128, 74, .19)
+            box-shadow: 0 10px 22px rgba(17, 20, 18, .19)
         }
 
         .login-card .alert {
@@ -462,26 +462,26 @@
 
         .login-card .text-center.mt-3 {
             padding-top: 1rem;
-            border-top: 1px solid #edf1ed
+            border-top: 1px solid #eff0ee
         }
 
         .login-card .text-center.mt-3 small {
             color: #77847b !important
         }
 
-        /* DEMO: signed-in panel + demo credentials hint */
+        /* signed-in panel links */
         .demo-hint {
-            background: #f3f9f4;
-            border: 1px dashed #b7d9c2;
+            background: #f6f7f5;
+            border: 1px dashed #c7cbc5;
             border-radius: 10px;
             padding: .65rem .85rem;
             font-size: .78rem;
-            color: #365443
+            color: #444941
         }
 
         .demo-hint code {
-            color: #11663a;
-            background: #e4f3ea;
+            color: #111412;
+            background: #ebedea;
             padding: .05rem .35rem;
             border-radius: 5px
         }
@@ -491,18 +491,18 @@
             align-items: center;
             gap: .6rem;
             padding: .7rem .9rem;
-            border: 1px solid #e2eae2;
+            border: 1px solid #e6e7e4;
             border-radius: 10px;
-            color: #1b2a21;
+            color: #111412;
             text-decoration: none;
             font-weight: 650;
             transition: background-color .15s ease, border-color .15s ease
         }
 
         .demo-link:hover {
-            background: #f2f6f2;
-            border-color: #b7d9c2;
-            color: #11663a
+            background: #f4f5f3;
+            border-color: #c7cbc5;
+            color: #111412
         }
 
         @keyframes loginSlideInLeft {
@@ -630,22 +630,18 @@
                     <div class="fw-bold fs-5 tracking-wide">
                         <a href="{{ url('/') }}" class="cp-brand" aria-label="CivicPatrol home">
                             <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
-                            <span class="cp-brand-word">CIVIC<em>PATROL</em></span>
+                            <span class="cp-brand-word">Civic<em>Patrol</em></span>
                         </a>
                     </div>
                 </div>
 
                 <!-- Main Hero Headline Content -->
                 <div class="my-auto text-center px-4 py-5">
-                    <div class="mb-3">
-                        <span class="badge badge-official fw-bold">ADMIN PORTAL ACCESS</span>
-                    </div>
                     <h1 class="display-5 fw-bold text-white mb-3 lh-tight">
-                        Central Command.<br>Operations & Oversight.
+                        Admin sign-in
                     </h1>
                     <p class="text-white-50 mx-auto fs-6 max-w-lg mb-0" style="max-width: 580px;">
-                        Manage civic reports, dispatch field repair teams, oversee asset maintenance, and analyze
-                        city-wide infrastructure performance in real-time.
+                        Review residents’ reports, dispatch repair crews, check proof photos and close fixed reports.
                     </p>
                 </div>
 
@@ -670,7 +666,7 @@
                     <!-- Mobile Header (visible only on mobile) -->
                     <div class="text-center d-lg-none mb-3">
                         <span class="fw-bold fs-4 text-dark">
-                            CIVIC<span class="text-success">PATROL</span>
+                            Civic<span>Patrol</span>
                         </span>
                     </div>
 
@@ -702,13 +698,11 @@
                         </div>
                     @endif
 
-                    @if (session('demo_admin'))
-                        {{-- DEMO: signed-in panel (session) --}}
+                    @if (auth()->check() && auth()->user()->isAdmin())
                         <div class="mb-3">
                             <p class="small text-muted mb-1">Signed in as</p>
-                            <p class="fw-bold mb-0">{{ session('demo_admin.name') }}</p>
-                            <p class="small text-muted mb-0">{{ session('demo_admin.email') }} &bull;
-                                {{ session('demo_admin.logged_in_at') }}</p>
+                            <p class="fw-bold mb-0">{{ auth()->user()->name }}</p>
+                            <p class="small text-muted mb-0">{{ auth()->user()->email }}</p>
                         </div>
 
                         <div class="d-flex flex-column gap-2 mb-3">
@@ -716,17 +710,14 @@
                                     class="bi bi-speedometer2 text-success"></i> Open the Admin Dashboard</a>
                             <a href="{{ url('/map') }}" class="demo-link"><i
                                     class="bi bi-geo-alt-fill text-success"></i> Open the Live Map</a>
-                            <a href="{{ url('/demo/reset') }}" class="demo-link"><i
-                                    class="bi bi-arrow-counterclockwise text-success"></i> Reset demo data</a>
                         </div>
 
-                        <form method="POST" action="{{ route('demo.adminlogout') }}">
+                        <form method="POST" action="{{ route('admin.logout') }}">
                             @csrf
                             <button type="submit" class="btn btn-outline-secondary">Sign out</button>
                         </form>
                     @else
-                        {{-- DEMO: login form (session + array) --}}
-                        <form method="POST" action="{{ route('demo.adminlogin.submit') }}">
+                        <form method="POST" action="{{ route('adminlogin') }}">
                             @csrf
 
                             <div class="mb-3">
@@ -738,7 +729,7 @@
                                     <input type="email"
                                         class="form-control border-start-0 @error('email') is-invalid @enderror"
                                         id="email" name="email" value="{{ old('email') }}"
-                                        placeholder="admin@panabocity.gov.ph" required autofocus>
+                                        placeholder="name@panabocity.gov.ph" autocomplete="username" required autofocus>
                                 </div>
                             </div>
 
@@ -750,7 +741,7 @@
                                             class="bi bi-key"></i></span>
                                     <input type="password"
                                         class="form-control border-start-0 @error('password') is-invalid @enderror"
-                                        id="password" name="password" placeholder="••••••••" required>
+                                        id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
                                 </div>
                             </div>
 
@@ -761,77 +752,11 @@
                                     on this device</label>
                             </div>
 
-                            <div class="demo-hint mb-3">
-                                <i class="bi bi-info-circle me-1"></i> Demo login:
-                                <code>admin@panabocity.gov.ph</code> / <code>admin123</code>
-                            </div>
-
                             <button type="submit" class="btn btn-green w-100 mb-3 shadow-sm">
                                 <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Admin Panel
                             </button>
                         </form>
                     @endif
-
-                    {{-- ===================== ORIGINAL DATABASE LOGIN FORM (commented out, kept) =====================
-                    <!-- Login Form -->
-                    <form method="POST" action="{{ route('adminlogin') }}">
-                        @csrf
-
-                        <!-- Email Input -->
-                        <div class="mb-3">
-                            <label for="email" class="form-label small fw-semibold text-secondary">Email Address</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0">
-                                    <i class="bi bi-envelope"></i>
-                                </span>
-                                <input
-                                    type="email"
-                                    class="form-control border-start-0 @error('email') is-invalid @enderror"
-                                    id="email"
-                                    name="email"
-                                    value="{{ old('email') }}"
-                                    placeholder="admin@panabocity.gov.ph"
-                                    required
-                                    autofocus>
-                            </div>
-                        </div>
-
-                        <!-- Password Input -->
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label for="password" class="form-label small fw-semibold text-secondary mb-0">Password</label>
-                                @if (Route::has('password.request'))
-                                <a href="{{ route('password.request') }}" class="small text-success text-decoration-none">Forgot?</a>
-                                @endif
-                            </div>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-muted border-end-0">
-                                    <i class="bi bi-key"></i>
-                                </span>
-                                <input
-                                    type="password"
-                                    class="form-control border-start-0 @error('password') is-invalid @enderror"
-                                    id="password"
-                                    name="password"
-                                    placeholder="••••••••"
-                                    required>
-                            </div>
-                        </div>
-
-                        <!-- Remember Me Checkbox -->
-                        <div class="form-check mb-4">
-                            <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                            <label class="form-check-label small text-secondary" for="remember">
-                                Keep me signed in on this device
-                            </label>
-                        </div>
-
-                        <!-- Submit Button -->
-                        <button type="submit" class="btn btn-green w-100 mb-3 shadow-sm">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Admin Panel
-                        </button>
-                    </form>
-                    ===================== END ORIGINAL DATABASE LOGIN FORM ===================== --}}
 
                     <!-- Footer Note -->
                     <div class="text-center mt-3">

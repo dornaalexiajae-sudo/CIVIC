@@ -1,8 +1,8 @@
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top topbar">
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top topbar" aria-label="Main">
     <div class="container">
         <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold fs-4" href="{{ url('/') }}" aria-label="CivicPatrol home">
             <span class="brand-mark d-inline-flex align-items-center justify-content-center"><i class="bi bi-shield-check"></i></span>
-            <span class="brand-word">CIVIC<span>PATROL</span></span>
+            <span class="brand-word">Civic<span>Patrol</span></span>
         </a>
 
 
@@ -33,7 +33,7 @@
 
             <div class="topbar-actions d-flex align-items-center gap-3 py-3 py-lg-0">
                 <a class="btn-brand" href="{{ url('/report') }}">
-                    <i class="bi bi-plus-circle" aria-hidden="true"></i> Report an issue
+                    <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Report a hazard
                 </a>
 
                 <div class="dropdown ms-lg-2">
@@ -46,7 +46,7 @@
                         aria-haspopup="true"
                         title="Portal access for authorized admins and technicians">
                         <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
-                        <span>Login</span>
+                        <span>Staff login</span>
                     </button>
 
                     <ul class="dropdown-menu dropdown-menu-end portal-menu shadow-lg mt-2"
@@ -85,7 +85,12 @@
             </div>
         </div>
     </div>
+    {{-- Lane line that fills with the scroll position (CSS scroll timeline; hidden where unsupported). --}}
+    <span class="s-progress" aria-hidden="true"></span>
 </nav>
+
+{{-- Busy buttons, skeleton timing (window.cpWait) and touch press: every public page has the navbar. --}}
+@vite('resources/js/interactions.js')
 
 {{-- Shared behavior: scrolled-state shadow and close the mobile menu after navigation. --}}
 <script>
@@ -101,6 +106,49 @@
             onScroll();
             window.addEventListener('scroll', onScroll, {
                 passive: true
+            });
+        }
+
+        // Doors between pages: the entrance doors close on the way out and open on the way in.
+        // Same-site links only; never with reduced motion, a modifier key, a new tab or a download.
+        // Browsers with cross-document view transitions open the doors themselves while the next
+        // page loads (resources/css/interactions.css), so this script is only the fallback.
+        var nativeDoors = 'CSSViewTransitionRule' in window;
+        if (!nativeDoors && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var doors = document.createElement('div');
+            doors.className = 's-doors';
+            doors.setAttribute('aria-hidden', 'true');
+            var arriving = false;
+            try {
+                var stamp = Number(sessionStorage.getItem('cpDoors'));
+                sessionStorage.removeItem('cpDoors');
+                arriving = stamp > 0 && Date.now() - stamp < 4000;
+            } catch (e) {}
+            if (arriving && !document.getElementById('cpIntro')) doors.classList.add('is-closed');
+            document.body.appendChild(doors);
+            if (doors.classList.contains('is-closed')) {
+                setTimeout(function() { doors.classList.remove('is-closed'); }, 80);
+            }
+
+            document.addEventListener('click', function(event) {
+                if (event.defaultPrevented || event.button !== 0) return;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                var a = event.target.closest('a[href]');
+                if (!a || a.hasAttribute('download') || a.dataset.bsToggle) return;
+                if (a.target && a.target !== '_self') return;
+                var url;
+                try { url = new URL(a.href, window.location.href); } catch (e) { return; }
+                if (url.origin !== window.location.origin) return;
+                if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+                event.preventDefault();
+                try { sessionStorage.setItem('cpDoors', String(Date.now())); } catch (e) {}
+                doors.classList.add('is-closed');
+                setTimeout(function() { window.location.href = a.href; }, 300);
+            });
+
+            // Coming back with the browser's Back button restores the page as it was: make sure it is open.
+            window.addEventListener('pageshow', function(event) {
+                if (event.persisted) doors.classList.remove('is-closed');
             });
         }
 

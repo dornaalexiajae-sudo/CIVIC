@@ -1,64 +1,145 @@
 @extends('layouts.admin', ['active' => 'reports'])
 
-@section('title', 'Citizen Stream')
-@section('page-title', 'Incoming Citizen Hazard Stream')
-@section('page-subtitle', 'Review citizen reports, verify them, and dispatch crews.')
+@php
+    // Shared by the City admin stream and the barangay portal (Barangay\DashboardController).
+    $portal ??= 'admin';
+    $isBarangay = $portal === 'barangay';
+    $listRoute = $isBarangay ? 'barangay.dashboard' : 'admin.reports';
+    $actionRoute = fn (string $action, $report) => route(($isBarangay ? 'barangay' : 'admin') . '.reports.' . $action, $report);
+@endphp
+
+@section('title', $isBarangay ? 'Barangay Reports' : 'Citizen Stream')
+@section('page-title', $isBarangay ? 'Brgy. ' . $barangayName : 'Incoming Citizen Hazard Stream')
+@section('page-subtitle', $isBarangay
+    ? 'Reports from your barangay. Verify them, then dispatch a City crew.'
+    : 'Review citizen reports, verify them, and dispatch crews.')
 
 @section('header-actions')
-<a href="{{ route('admin.reports') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+<a href="{{ route($listRoute, array_filter(['status' => $filter])) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
     <i class="bi bi-arrow-clockwise me-1"></i> Refresh
 </a>
+@unless ($isBarangay)
 <button type="button" class="btn btn-brand btn-sm rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#newIncidentModal">
     <i class="bi bi-plus-lg me-1"></i> New Incident
 </button>
+@endunless
 @endsection
+
+@php
+    $tabs = [
+        null => ['All', $counts->sum()],
+        'urgent' => ['Urgent', $urgentCount],
+        'pending' => ['Pending review', $counts['pending'] ?? 0],
+        'in_review' => ['Verified', $counts['in_review'] ?? 0],
+        'in_progress' => ['In progress', $counts['in_progress'] ?? 0],
+        'blocked' => ['Blocked', $blockedCount],
+        'resolved' => ['Resolved', $counts['resolved'] ?? 0],
+        'rejected' => ['Rejected', $counts['rejected'] ?? 0],
+    ];
+@endphp
 
 @section('content')
 
-@if ($errors->any())
+@if ($errors->hasAny(['rejection_reason', 'assigned_unit', 'note', 'scheduled_for']))
 <div class="alert alert-danger alert-dismissible fade show small" role="alert">
     <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-    {{ $errors->first() }}
+    {{ $errors->first('rejection_reason') ?: ($errors->first('assigned_unit') ?: ($errors->first('note') ?: $errors->first('scheduled_for'))) }}
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 @endif
 
-<section id="reports" class="mb-5">
-    <div class="stat-card p-3">
-        <div class="table-responsive">
-            <table class="table align-middle table-hover mb-0">
-                <thead class="table-light small text-uppercase">
-                    <tr>
-                        <th>Incident ID</th>
-                        <th>Category Field</th>
-                        <th>Location</th>
-                        <th>Assigned Unit</th>
-                        <th>Status</th>
-                        <th class="text-end">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($reports as $report)
-                    <tr>
-                        <td class="fw-bold">#{{ $report->reference_code }}</td>
-                        <td><span class="badge bg-light text-dark border">{{ $report->category_label }}</span></td>
-                        <td>{{ $report->location_label }}</td>
-                        <td>
-                            @if ($report->assigned_unit)
-                            <i class="bi bi-person-badge text-success me-1"></i>{{ $report->assigned_unit }}
-                            @else
-                            <span class="text-muted">Unassigned</span>
+<div class="ov">
+@if ($blockedCount > 0 && $filter !== 'blocked')
+<div class="ov-alert" role="status">
+    <span><i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>
+        <strong>{{ $blockedCount }} {{ Str::plural('job', $blockedCount) }} blocked</strong> — a crew can't finish and needs your help.</span>
+    <a href="{{ route($listRoute, ['status' => 'blocked']) }}" class="btn btn-sm ov-btn ov-btn-danger">Show blocked</a>
+</div>
+@endif
+
+@if ($isBarangay)
+    @include('barangay.partials.summary')
+@endif
+
+<nav class="ov-tabs" aria-label="Filter reports by status">
+    @foreach ($tabs as $key => [$label, $count])
+        @php $isActive = ($filter ?? '') === ($key ?? ''); @endphp
+        <a href="{{ route($listRoute, array_filter(['status' => $key])) }}"
+            @class(['ov-tab', 'is-alert' => in_array($key, ['blocked', 'urgent'], true) && $count])
+            @if ($isActive) aria-current="page" @endif>
+            {{ $label }} <span class="ov-tab-n">{{ $count }}</span>
+        </a>
+    @endforeach
+</nav>
+
+<section id="reports" class="ov-card ov-panel">
+    <div class="table-responsive">
+        <table class="ov-table table-stack">
+            <thead>
+                <tr>
+                    <th>Report</th>
+                    <th>Crew</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($reports as $report)
+                @php
+                    $wo = $report->latestWorkOrder;
+                    $isBlocked = $wo && $wo->blocked_at && $wo->status !== 'completed' && $wo->review_status !== 'submitted';
+                @endphp
+                <tr @class(['is-blocked' => $isBlocked])>
+                    <td data-label="Report">
+                        <span class="ov-cell-title">
+                            {{ $report->category_label }}
+                            @if ($report->priority === 'urgent')
+                            <span class="ov-urgent" title="Marked urgent: handle first">Urgent</span>
                             @endif
-                        </td>
-                        <td><span class="badge {{ $report->status_class }}">{{ $report->status_label }}</span></td>
-                        <td class="text-end">
-                            @if ($report->status === 'pending')
-                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                            @if ($report->source === 'admin')
+                            <span class="ov-tag" title="Logged by City staff">Staff</span>
+                            @endif
+                        </span>
+                        <span class="ov-cell-meta">
+                            <span class="ov-code">{{ $report->reference_code }}</span>
+                            · {{ $report->location_label }} · {{ $report->created_at->diffForHumans(short: true) }}
+                        </span>
+                    </td>
+                    <td data-label="Crew">
+                        @if ($report->assigned_unit)
+                        {{ $report->assigned_unit }}
+                        @else
+                        <span class="ov-muted">Unassigned</span>
+                        @endif
+                    </td>
+                    <td data-label="Status">
+                        <span class="d-inline-flex flex-wrap gap-1">
+                            @include('admin.partials.status-badge', ['status' => $report->status])
+                            @if ($isBlocked)
+                            <span class="badge st-blocked"><i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Blocked</span>
+                            @elseif ($wo && $report->status === 'in_progress' && $wo->review_status === 'submitted')
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Proof to check</span>
+                            @elseif ($wo && $report->status === 'in_progress' && $wo->review_status === 'rejected')
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Redo sent</span>
+                            @endif
+                        </span>
+                        @if ($isBlocked)
+                        <span class="ov-note">{{ $blockReasons[$wo->blocked_reason] ?? 'Blocked' }}@if ($wo->blocked_note) — {{ $wo->blocked_note }}@endif</span>
+                        @endif
+                    </td>
+                    <td class="text-end">
+                        @if ($report->status === 'pending')
+                        <button type="button" class="btn btn-sm ov-btn"
+                            data-bs-toggle="modal" data-bs-target="#review-{{ $report->id }}">
+                            Review
+                        </button>
+                        @elseif ($report->status === 'in_review')
+                        <div class="ov-actions">
+                            <button type="button" class="btn btn-sm ov-btn"
                                 data-bs-toggle="modal" data-bs-target="#review-{{ $report->id }}">
-                                Review
+                                Details
                             </button>
-                            @elseif ($report->status === 'verified')
-                            <button type="button" class="btn btn-success btn-sm rounded-pill px-3 dispatch-btn"
+                            <button type="button" class="btn btn-sm ov-btn ov-btn-primary dispatch-btn"
                                 data-id="{{ $report->id }}"
                                 data-ref="{{ $report->reference_code }}"
                                 data-category="{{ $report->category }}"
@@ -67,91 +148,110 @@
                                 data-bs-toggle="modal" data-bs-target="#dispatchModal">
                                 Dispatch
                             </button>
-                            @elseif ($report->status === 'rejected' && $report->admin_notes)
-                            <span class="small text-muted" title="{{ $report->admin_notes }}">
-                                <i class="bi bi-info-circle"></i> Reason
-                            </span>
-                            @endif
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" class="text-center text-muted py-5">No reports yet.</td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                        </div>
+                        @elseif ($report->status === 'in_progress' && $wo && $wo->review_status === 'submitted')
+                        @if ($isBarangay)
+                        <span class="small ov-muted">City is checking the repair</span>
+                        @else
+                        <a href="{{ route('admin.verification') }}" class="btn btn-sm ov-btn">Check proof</a>
+                        @endif
+                        @elseif ($report->status === 'in_progress' && $wo && ! $isBlocked)
+                        <span class="small ov-muted text-nowrap">
+                            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Visit {{ ($wo->scheduled_at ?? $wo->created_at)->format('M j') }}
+                        </span>
+                        @elseif ($report->status === 'rejected' && $report->rejection_reason)
+                        <span class="small ov-muted d-inline-block text-truncate" style="max-width: 220px;" title="{{ $report->rejection_reason }}">
+                            {{ $report->rejection_reason }}
+                        </span>
+                        @endif
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="4" class="text-center ov-muted py-5">No reports here yet.</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-        <div class="mt-3">
-            {{ $reports->links('pagination::bootstrap-5') }}
-        </div>
+    <div class="ov-pager">
+        {{ $reports->links('pagination::bootstrap-5') }}
     </div>
 </section>
+</div>
 @endsection
 
 @section('modals')
 
-{{-- ============ Review modals (one per pending report) ============ --}}
-@foreach ($reports->where('status', 'pending') as $report)
-<div class="modal fade" id="review-{{ $report->id }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+{{-- ============ Review modals (pending: verify or reject; verified: reject) ============ --}}
+@foreach ($reports->whereIn('status', ['pending', 'in_review']) as $report)
+<div class="modal fade" id="review-{{ $report->id }}" tabindex="-1" aria-labelledby="review-title-{{ $report->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow">
             <div class="modal-header">
                 <div>
-                    <span class="badge bg-dark text-white">#{{ $report->reference_code }}</span>
-                    <h6 class="modal-title fw-bold text-dark mt-1">{{ $report->category_label }}</h6>
+                    <span class="badge bg-dark text-white">{{ $report->reference_code }}</span>
+                    @include('admin.partials.status-badge', ['status' => $report->status])
+                    <h6 class="modal-title fw-bold text-dark mt-1" id="review-title-{{ $report->id }}">{{ $report->category_label }}</h6>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <div class="modal-body row g-3">
-                <div class="col-md-5">
-                    <a href="{{ asset('storage/' . $report->photo_path) }}" target="_blank" rel="noopener">
-                        <img src="{{ asset('storage/' . $report->photo_path) }}"
-                            class="img-fluid rounded border" alt="Citizen report photo"
-                            onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'text-muted small p-4 text-center border rounded',textContent:'Photo not available'}))">
-                    </a>
-                </div>
-                <div class="col-md-7">
-                    <div class="small text-muted mb-2">
-                        {{ $report->location_label }} · {{ $report->created_at->diffForHumans() }}
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        @if ($report->photo_url)
+                        <a href="{{ $report->photo_url }}" target="_blank" rel="noopener">
+                            <img src="{{ $report->photo_url }}" class="img-fluid rounded border" alt="Resident photo of the hazard" loading="lazy">
+                        </a>
+                        @else
+                        <div class="text-muted small p-4 text-center border rounded">No photo attached</div>
+                        @endif
                     </div>
-                    <p class="mb-2">{{ $report->description }}</p>
+                    <div class="col-md-7">
+                        <div class="small text-muted mb-2">
+                            {{ $report->location_label }} · {{ $report->created_at->format('M j, Y g:i A') }}
+                        </div>
+                        <p class="mb-2">{{ $report->description }}</p>
 
-                    @if ($report->landmark)
-                    <div class="small"><strong>Landmark:</strong> {{ $report->landmark }}</div>
-                    @endif
-                    @if ($report->asset_tag)
-                    <div class="small"><strong>Pole / Asset ID:</strong> {{ $report->asset_tag }}</div>
-                    @endif
+                        @if ($report->landmark)
+                        <div class="small"><strong>Landmark:</strong> {{ $report->landmark }}</div>
+                        @endif
+                        @if ($report->asset_tag)
+                        <div class="small"><strong>Pole / Asset ID:</strong> {{ $report->asset_tag }}</div>
+                        @endif
 
-                    <div class="small mb-2">
-                        <strong>Reporter:</strong>
-                        {{ $report->reporter_name ?? 'Anonymous' }}
-                        @if ($report->reporter_phone) · {{ $report->reporter_phone }} @endif
+                        <div class="small mb-2">
+                            <strong>Reporter:</strong>
+                            {{ $report->reporter_name ?? ($report->source === 'admin' ? 'Logged by City staff' : 'Anonymous') }}
+                            @if ($report->reporter_phone) · {{ $report->reporter_phone }} @endif
+                        </div>
+
+                        <a class="small" target="_blank" rel="noopener"
+                            href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i> View pin on Google Maps
+                        </a>
                     </div>
-
-                    <a class="small" target="_blank" rel="noopener"
-                        href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}">
-                        <i class="bi bi-geo-alt"></i> View pin on map
-                    </a>
                 </div>
             </div>
 
-            <div class="modal-footer d-flex justify-content-between align-items-start">
-                <form method="POST" action="{{ route('admin.reports.reject', $report) }}" class="d-flex gap-2 flex-grow-1 me-3">
+            <div class="modal-footer d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-start gap-2">
+                <form method="POST" action="{{ $actionRoute('reject', $report) }}" class="d-flex gap-2 flex-grow-1">
                     @csrf
-                    <input type="text" name="note" class="form-control form-control-sm"
-                        placeholder="Reason for rejecting" maxlength="500" required>
+                    <label class="visually-hidden" for="reject-reason-{{ $report->id }}">Reason for rejecting</label>
+                    <input type="text" id="reject-reason-{{ $report->id }}" name="rejection_reason" class="form-control form-control-sm"
+                        placeholder="Reason for rejecting (resident sees this)" minlength="3" maxlength="255" required>
                     <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Reject</button>
                 </form>
-                <form method="POST" action="{{ route('admin.reports.verify', $report) }}">
+                @if ($report->status === 'pending')
+                <form method="POST" action="{{ $actionRoute('verify', $report) }}">
                     @csrf
-                    <button type="submit" class="btn btn-success btn-sm px-3">
-                        <i class="bi bi-check-circle me-1"></i> Verify as valid
+                    <button type="submit" class="btn btn-success btn-sm px-3 w-100">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i> Verify as valid
                     </button>
                 </form>
+                @endif
             </div>
         </div>
     </div>
@@ -159,34 +259,40 @@
 @endforeach
 
 {{-- ============ Dispatch modal (single, filled by JS) ============ --}}
-<div class="modal fade" id="dispatchModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="dispatchModal" tabindex="-1" aria-labelledby="dispatchModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="dispatchForm" action="#" class="modal-content border-0 shadow"
-            data-url-template="{{ route('admin.reports.dispatch', ['report' => '__ID__']) }}"
+            data-url-template="{{ $actionRoute('dispatch', ['report' => '__ID__']) }}"
             data-units="{{ json_encode($units) }}">
             @csrf
             <div class="modal-header border-0 pb-0">
                 <div>
                     <span class="badge bg-dark text-white" id="dispatchTicketId">#</span>
-                    <h6 class="modal-title fw-bold text-dark mt-1">Dispatch Technician</h6>
+                    <h6 class="modal-title fw-bold text-dark mt-1" id="dispatchModalTitle">Dispatch a crew</h6>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
                 <div class="mb-3">
-                    <label class="form-label small text-muted fw-bold mb-1">Issue Category Field</label>
+                    <label for="dispatchCategory" class="form-label small text-muted fw-bold mb-1">Issue category</label>
                     <input type="text" class="form-control bg-light" id="dispatchCategory" readonly>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small text-muted fw-bold mb-1">Incident Location</label>
+                    <label for="dispatchLocation" class="form-label small text-muted fw-bold mb-1">Location</label>
                     <input type="text" class="form-control bg-light" id="dispatchLocation" readonly>
                 </div>
                 <div class="mb-3">
-                    <label for="technicianSelect" class="form-label small text-muted fw-bold mb-1">Available Technician Teams</label>
+                    <label for="technicianSelect" class="form-label small text-muted fw-bold mb-1">Crew / unit</label>
                     <select class="form-select fw-semibold" id="technicianSelect" name="assigned_unit" required></select>
                 </div>
                 <div class="mb-3">
-                    <label for="dispatchNotes" class="form-label small text-muted fw-bold mb-1">Dispatch Instructions</label>
+                    <label for="dispatchDate" class="form-label small text-muted fw-bold mb-1">Crew visit date</label>
+                    <input type="date" class="form-control" id="dispatchDate" name="scheduled_for"
+                        value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(60)->toDateString() }}" required>
+                    <div class="form-text">Shows on the crew's job calendar.</div>
+                </div>
+                <div class="mb-3">
+                    <label for="dispatchNotes" class="form-label small text-muted fw-bold mb-1">Instructions for the crew <span class="fw-normal">(staff only)</span></label>
                     <textarea class="form-control" id="dispatchNotes" name="note" rows="3" maxlength="500"
                         placeholder="Add specific details or field notes..."></textarea>
                 </div>
@@ -247,11 +353,12 @@
 
     document.querySelectorAll('.dispatch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.getElementById('dispatchForm').action = dispatchUrlTemplate.replace('__ID__', btn.dataset.id);
-            document.getElementById('dispatchTicketId').textContent = '#' + btn.dataset.ref;
+            dispatchForm.action = dispatchUrlTemplate.replace('__ID__', btn.dataset.id);
+            document.getElementById('dispatchTicketId').textContent = btn.dataset.ref;
             document.getElementById('dispatchCategory').value = btn.dataset.categoryLabel;
             document.getElementById('dispatchLocation').value = btn.dataset.location;
             document.getElementById('dispatchNotes').value = '';
+            document.getElementById('dispatchDate').value = document.getElementById('dispatchDate').min;
             fillUnitSelect(btn.dataset.category);
         });
     });
