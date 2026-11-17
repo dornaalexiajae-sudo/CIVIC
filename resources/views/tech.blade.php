@@ -16,6 +16,7 @@
 
     @vite('resources/css/pages/tech.css')
     <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="tech-page tp d-flex flex-column min-vh-100">
@@ -90,30 +91,32 @@
         </div>
         @endif
 
-        <!-- WHO AND WHERE: one quiet line, the crew name is already in the bar above -->
-        <header class="tp-head">
-            <h1 class="tp-title">Your jobs</h1>
-            <p class="tp-sub">
-                <span id="tpGreet">Hello</span>, <strong>{{ $user->name }}</strong>
-                @if ($zone->isNotEmpty())· Zone: {{ $zone->map($brgy)->implode(' & ') }}@endif
-            </p>
-        </header>
+        <!-- WHO AND WHERE, with the day's numbers beside it -->
+        <div class="tp-top">
+            <header class="tp-head">
+                <h1 class="tp-title">Your jobs</h1>
+                <p class="tp-sub">
+                    <span id="tpGreet">Hello</span>, <strong>{{ $user->name }}</strong>
+                    @if ($zone->isNotEmpty())<span class="tp-zone">Zone: {{ $zone->map($brgy)->implode(' & ') }}</span>@endif
+                </p>
+            </header>
 
-        <!-- 1. DAY AT A GLANCE (assigned = to do + awaiting admin, so it is not shown separately) -->
-        <section class="tp-band" aria-label="Today at a glance">
-            <div class="tp-fig">
-                <span class="tp-label">To do</span>
-                <span class="tp-value is-go" data-count="{{ $stats['in_progress'] }}">{{ $stats['in_progress'] }}</span>
-            </div>
-            <div class="tp-fig">
-                <span class="tp-label">Awaiting admin</span>
-                <span class="tp-value" data-count="{{ $stats['pending'] }}">{{ $stats['pending'] }}</span>
-            </div>
-            <div class="tp-fig">
-                <span class="tp-label">Closed today</span>
-                <span class="tp-value" data-count="{{ $stats['completed'] }}">{{ $stats['completed'] }}</span>
-            </div>
-        </section>
+            <!-- 1. DAY AT A GLANCE (assigned = to do + awaiting admin, so it is not shown separately) -->
+            <section class="tp-band" aria-label="Today at a glance">
+                <div class="tp-fig">
+                    <span class="tp-value is-go" data-count="{{ $stats['in_progress'] }}">{{ $stats['in_progress'] }}</span>
+                    <span class="tp-label">To do</span>
+                </div>
+                <div class="tp-fig">
+                    <span class="tp-value" data-count="{{ $stats['pending'] }}">{{ $stats['pending'] }}</span>
+                    <span class="tp-label">Awaiting admin</span>
+                </div>
+                <div class="tp-fig">
+                    <span class="tp-value" data-count="{{ $stats['completed'] }}">{{ $stats['completed'] }}</span>
+                    <span class="tp-label">Closed today</span>
+                </div>
+            </section>
+        </div>
 
         <!-- 2. ACTIVE WORK ORDER -->
         @if ($active)
@@ -123,63 +126,61 @@
             $isRejected = $active->review_status === 'rejected';
         @endphp
         <section class="tp-panel tp-job" aria-labelledby="tp-job-title">
-            <div class="tp-job-top">
-                @if ($isRejected)
+            @if ($isRejected)
+            <div class="tp-flag is-redo" role="note">
                 <span class="tp-chip is-redo"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Proof rejected · redo</span>
-                @elseif ($isBlocked)
-                <span class="tp-chip is-blocked"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Blocked / escalated</span>
-                @else
-                <span class="tp-chip is-active"><i class="bi bi-pin-map-fill" aria-hidden="true"></i>Active job</span>
-                @endif
-                <span class="tp-meta">
-                    Ticket #{{ $r->reference_code }}@if ($r->dispatched_at) · Dispatched {{ $r->dispatched_at->diffForHumans() }}@endif
-                </span>
+                @if ($active->review_note)<p class="tp-flag-note">{{ $active->review_note }}</p>@endif
             </div>
-
-            <h2 id="tp-job-title" class="tp-job-title">
-                {{ $r->category_label }}@if ($r->asset_tag)<span class="tp-asset">{{ $r->asset_tag }}</span>@endif
-            </h2>
-            <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>{{ $place($r) }}@if ($r->landmark), {{ $r->landmark }}@endif</p>
-
-            @if ($isRejected && $active->review_note)
-            <div class="tp-note" role="note">
-                <strong>Admin note:</strong> {{ $active->review_note }}
-            </div>
-            @endif
-            @if ($isBlocked)
-            <div class="tp-note is-red" role="note">
-                <strong>Escalated:</strong> {{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}
-                @if ($active->blocked_note) — {{ $active->blocked_note }} @endif
+            @elseif ($isBlocked)
+            <div class="tp-flag is-blocked" role="note">
+                <span class="tp-chip is-blocked"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Escalated</span>
+                <p class="tp-flag-note">{{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}@if ($active->blocked_note) — {{ $active->blocked_note }}@endif</p>
             </div>
             @endif
 
-            <div class="tp-report">
-                <span class="tp-label">What the resident reported</span>
-                <p class="tp-quote">&ldquo;{{ $r->description }}&rdquo;</p>
-                @if ($r->photo_url)
-                <a href="{{ $r->photo_url }}" target="_blank" rel="noopener" class="tp-link"><i class="bi bi-image" aria-hidden="true"></i>View reported photo</a>
-                @else
-                <span class="tp-meta"><i class="bi bi-image me-1" aria-hidden="true"></i>No photo from the resident</span>
-                @endif
-            </div>
+            <div class="tp-job-body">
+                <div class="tp-job-info">
+                    <p class="tp-meta">
+                        @unless ($isRejected || $isBlocked)<span class="tp-chip is-active"><i class="bi bi-pin-map-fill" aria-hidden="true"></i>Active job</span>@endunless
+                        <span>#{{ $r->reference_code }}@if ($r->dispatched_at) · Dispatched {{ $r->dispatched_at->diffForHumans() }}@endif</span>
+                    </p>
+                    <h2 id="tp-job-title" class="tp-job-title">
+                        {{ $r->category_label }}@if ($r->asset_tag)<span class="tp-asset">{{ $r->asset_tag }}</span>@endif
+                    </h2>
+                    <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>{{ $place($r) }}@if ($r->landmark), {{ $r->landmark }}@endif</span></p>
 
-            <div class="tp-actions">
-                <button type="button" class="btn btn-theme-green btn-lg tp-primary" {{ $jobAttrs($active, 'complete') }}>
-                    <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Mark as complete
-                </button>
-                <a href="https://www.google.com/maps?q={{ $r->latitude }},{{ $r->longitude }}" target="_blank" rel="noopener"
-                    class="btn btn-outline-dark btn-lg" aria-label="Navigate with Google Maps" title="Lat {{ $r->latitude }}, Lng {{ $r->longitude }}">
-                    <i class="bi bi-map-fill me-2" aria-hidden="true"></i>Navigate
-                </a>
-                <x-street-view-link class="btn btn-outline-dark btn-lg" :lat="$r->latitude" :lng="$r->longitude"
-                    aria-label="See the spot in Google Street View">
-                    <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
-                </x-street-view-link>
-                <button type="button" class="btn btn-outline-danger btn-lg" {{ $jobAttrs($active, 'blocked') }}>
-                    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>Report blocker
-                </button>
+                    <div class="tp-report">
+                        @if ($r->photo_url)
+                        <a href="{{ $r->photo_url }}" target="_blank" rel="noopener" class="tp-shot" aria-label="Open the resident's photo">
+                            <img src="{{ $r->photo_url }}" alt="" width="88" height="88" loading="lazy" decoding="async">
+                        </a>
+                        @endif
+                        <div>
+                            <span class="tp-label">Resident said</span>
+                            <p class="tp-quote">&ldquo;{{ $r->description }}&rdquo;</p>
+                            @unless ($r->photo_url)<span class="tp-meta">No photo from the resident</span>@endunless
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-actions">
+                    <button type="button" class="btn btn-theme-green btn-lg tp-primary" {{ $jobAttrs($active, 'complete') }}>
+                        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Mark as complete
+                    </button>
+                    <a href="https://www.google.com/maps?q={{ $r->latitude }},{{ $r->longitude }}" target="_blank" rel="noopener"
+                        class="btn btn-outline-dark tp-secondary" aria-label="Navigate with Google Maps" title="Lat {{ $r->latitude }}, Lng {{ $r->longitude }}">
+                        <i class="bi bi-sign-turn-right-fill me-2" aria-hidden="true"></i>Navigate
+                    </a>
+                    <x-street-view-link class="btn btn-outline-dark tp-secondary" :lat="$r->latitude" :lng="$r->longitude"
+                        aria-label="See the spot in Google Street View">
+                        <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
+                    </x-street-view-link>
+                    <button type="button" class="btn tp-blocker" {{ $jobAttrs($active, 'blocked') }}>
+                        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
+                    </button>
+                    <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
+                </div>
             </div>
-            <p class="tp-hint">Completing sends your proof photo to an admin, who verifies and closes the ticket.</p>
         </section>
         @else
         <section class="tp-panel tp-empty">
@@ -663,7 +664,7 @@
             if (clear) drawCheck(clear.parentElement, 0.5);
 
             /* The page settles in: frame first, then the job's parts one after another. */
-            M.animate('.tp-head, .tp-band, .tp-panel:not(.tp-job)', { y: [10, 0] }, { delay: M.stagger(0.05), duration: 0.6, ease: ease });
+            M.animate('.tp-top, .tp-panel:not(.tp-job)', { y: [10, 0] }, { delay: M.stagger(0.05), duration: 0.6, ease: ease });
             M.animate('.tp-job > *', { opacity: [0, 1], y: [8, 0] }, { delay: M.stagger(0.06, { startDelay: 0.2 }), duration: 0.55, ease: ease });
             M.animate('.tp-job-title', { filter: ['blur(6px)', 'blur(0px)'] }, { duration: 0.7, delay: 0.3, ease: ease });
 
