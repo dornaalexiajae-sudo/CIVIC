@@ -11,7 +11,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
  * Put this on the latitude field. It reads the longitude from the same request
  * and checks the pair with PanaboLocationChecker.
  */
-class InsidePanabo implements ValidationRule, DataAwareRule
+class InsidePanabo implements DataAwareRule, ValidationRule
 {
     protected array $data = [];
 
@@ -28,6 +28,7 @@ class InsidePanabo implements ValidationRule, DataAwareRule
 
         if (! is_numeric($value) || ! is_numeric($lng)) {
             $fail('Set the hazard location on the map.');
+
             return;
         }
 

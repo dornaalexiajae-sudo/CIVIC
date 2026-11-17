@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class SmsService
 {
@@ -12,37 +13,53 @@ class SmsService
     {
         $n = preg_replace('/\D+/', '', (string) $raw);
 
-        if (preg_match('/^09\d{9}$/', $n)) return '63' . substr($n, 1);
-        if (preg_match('/^639\d{9}$/', $n)) return $n;
+        if (preg_match('/^09\d{9}$/', $n)) {
+            return '63'.substr($n, 1);
+        }
+        if (preg_match('/^639\d{9}$/', $n)) {
+            return $n;
+        }
 
         return null;
+    }
+
+    /** Hides the middle digits for logs, e.g. 639171234678 -> 6391*****678. */
+    public static function mask(string $number): string
+    {
+        return strlen($number) <= 7 ? str_repeat('*', strlen($number)) : substr($number, 0, 4).str_repeat('*', strlen($number) - 7).substr($number, -3);
     }
 
     public function send(?string $phone, string $message): bool
     {
         $number = self::normalize($phone);
-        if (! $number) return false;
+        if (! $number) {
+            return false;
+        }
 
         if (! config('services.sms.enabled')) {
-            Log::info("SMS (disabled) to {$number}: {$message}");
+            Log::info('SMS (disabled) to '.self::mask($number).": {$message}");
+
             return true;
         }
 
         try {
             $response = Http::asForm()->timeout(10)->post(config('services.sms.url'), array_filter([
-                'apikey'     => config('services.sms.key'),
-                'number'     => $number,
-                'message'    => $message,
+                'apikey' => config('services.sms.key'),
+                'number' => $number,
+                'message' => $message,
                 'sendername' => config('services.sms.sender'),
             ]));
 
             if ($response->failed()) {
-                Log::warning('SMS failed', ['status' => $response->status(), 'body' => $response->body()]);
+                Log::warning('SMS failed to '.self::mask($number), ['status' => $response->status(), 'body' => str_replace($number, self::mask($number), Str::limit($response->body(), 300))]);
+
                 return false;
             }
+
             return true;
         } catch (\Throwable $e) {
-            Log::warning('SMS error: ' . $e->getMessage());
+            Log::warning('SMS error to '.self::mask($number).': '.$e->getMessage());
+
             return false;
         }
     }

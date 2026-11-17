@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -23,21 +24,22 @@ class HomeController extends Controller
     public function mapData()
     {
         $reports = Report::select(
-                'id', 'reference_code', 'category', 'barangay',
-                'location_details', 'latitude', 'longitude', 'status'
-            )
+            'id', 'reference_code', 'category', 'barangay',
+            'location_details', 'latitude', 'longitude', 'status'
+        )
             ->where('status', '!=', 'rejected')
             ->latest()
             ->limit(500)
             ->get()
             ->map(fn (Report $r) => [
-                'id'        => $r->id,
+                'id' => $r->id,
                 'reference' => $r->reference_code,
-                'title'     => $r->category_label,
-                'address'   => $r->location_label,
-                'latitude'  => $r->latitude,
+                'title' => $r->category_label,
+                'address' => $r->location_label,
+                'latitude' => $r->latitude,
                 'longitude' => $r->longitude,
-                'status'    => $r->status,
+                'status' => $r->status,
+                'status_label' => $r->public_status_label,
             ])
             ->values();
 
@@ -49,23 +51,35 @@ class HomeController extends Controller
     {
         $report = Report::where('reference_code', strtoupper(trim($reference)))->first();
 
-        if (!$report) {
+        if (! $report) {
             return response()->json(['message' => 'Ticket not found'], 404);
         }
 
+        // Public timeline only: staff identities and reporter details are never included.
+        $timeline = $report->publicTimeline();
+        $after = $report->publicAfterPhoto();
+
         return response()->json([
             'reference' => $report->reference_code,
-            'category'  => $report->category_label,
-            'status'    => $report->status,
+            'category' => $report->category_label,
+            'status' => $report->status,
+            'status_label' => $report->public_status_label,
+            'rejection_reason' => $report->status === 'rejected' ? $report->rejection_reason : null,
             'submitted' => $report->created_at,
-            'updated'   => $report->updated_at,
-            'resolved'  => $report->resolved_at,
+            'updated' => $report->updated_at,
+            'resolved' => $report->resolved_at,
+            'before_photo_url' => $report->photo_url,
+            'after_photo_url' => $after['url'],
+            'after_state' => $after['state'],
+            'timeline' => $timeline,
         ]);
     }
 
-    /** GET /home/track?ticket_code=XXX: fallback if JavaScript is off */
-    public function trackRedirect(Request $request)
+    /** GET /home/track?ticket_code=XXX: old no-JavaScript link, now opens the tracker page */
+    public function trackRedirect(Request $request): RedirectResponse
     {
-        return redirect('/?code=' . urlencode((string) $request->query('ticket_code')) . '#tracking-section');
+        $code = (string) ($request->query('code') ?? $request->query('ticket_code'));
+
+        return redirect()->route('track.page', ['code' => strtoupper(trim($code))]);
     }
 }

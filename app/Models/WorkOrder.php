@@ -2,18 +2,23 @@
 
 namespace App\Models;
 
+use Database\Factories\WorkOrderFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WorkOrder extends Model
 {
+    /** @use HasFactory<WorkOrderFactory> */
+    use HasFactory;
 
     public const BLOCK_REASONS = [
-        'no_materials'     => 'Materials or equipment unavailable',
-        'access_denied'    => 'Site not accessible',
-        'safety_risk'      => 'Unsafe conditions on site',
+        'no_materials' => 'Materials or equipment unavailable',
+        'access_denied' => 'Site not accessible',
+        'safety_risk' => 'Unsafe conditions on site',
         'needs_specialist' => 'Needs a specialist or other crew',
-        'wrong_location'   => 'Location or hazard not found',
-        'other'            => 'Other (explain in details)',
+        'wrong_location' => 'Location or hazard not found',
+        'other' => 'Other (explain in details)',
     ];
 
     protected $fillable = [
@@ -30,48 +35,30 @@ class WorkOrder extends Model
         'proof_submitted_at',
         'review_status',
         'review_note',
+        'blocked_at',
+        'blocked_reason',
+        'blocked_note',
     ];
 
     protected $casts = [
-        'scheduled_at'       => 'datetime',
-        'completed_at'       => 'datetime',
+        'scheduled_at' => 'datetime',
+        'completed_at' => 'datetime',
         'proof_submitted_at' => 'datetime',
-        'blocked_at'         => 'datetime',
+        'blocked_at' => 'datetime',
     ];
 
-    public function report()
+    public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class);
     }
 
-    public function technician()
+    public function technician(): BelongsTo
     {
         return $this->belongsTo(User::class, 'technician_id');
     }
-    public function approveProof(Request $request, WorkOrder $workOrder)
+
+    public function assigner(): BelongsTo
     {
-        abort_unless($workOrder->review_status === 'submitted', 422, 'No proof is waiting for review.');
-
-        $workOrder->update(['review_status' => 'approved']);
-
-        // Close the citizen report using your existing status helper
-        $this->changeStatus($request, $workOrder->report, 'resolved', 'Proof verified by admin. Ticket closed.');
-
-        return back()->with('success', '#' . $workOrder->report->reference_code . ' verified and closed.');
-    }
-
-    public function rejectProof(Request $request, WorkOrder $workOrder)
-    {
-        abort_unless($workOrder->review_status === 'submitted', 422, 'No proof is waiting for review.');
-
-        $data = $request->validate(['review_note' => ['required', 'string', 'max:500']]);
-
-        $workOrder->update([
-            'review_status' => 'rejected',
-            'status'        => 'in_progress',
-            'review_note'   => $data['review_note'],
-        ]);
-
-        return back()->with('success', 'Proof rejected. The crew will see it as a redo.');
+        return $this->belongsTo(User::class, 'assigned_by');
     }
 }

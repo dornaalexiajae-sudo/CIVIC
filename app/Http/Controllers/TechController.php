@@ -2,404 +2,143 @@
 
 namespace App\Http\Controllers;
 
-// Kept: only the BLOCK_REASONS constant is read from it (no database query happens).
+use App\Http\Requests\Tech\BlockWorkOrderRequest;
+use App\Http\Requests\Tech\SubmitProofRequest;
+use App\Models\ReportUpdate;
 use App\Models\WorkOrder;
-use Carbon\Carbon;
-use Illuminate\Contracts\Routing\UrlRoutable;
+use App\Support\PhotoStore;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-
-// ORIGINAL imports (database version) - commented out for the demo:
-// use App\Models\ReportUpdate;
-// use Illuminate\Support\Facades\DB;
-// use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 /**
- * DEMO ONLY: technician jobs live in the session as plain arrays.
- * Nothing active in this file touches the database.
- *
- * Session keys used:
- *   "demo_tech"       -> the signed-in demo technician (set in routes/web.php)
- *   "demo_tech_jobs"  -> the work orders (seeded the first time)
- *
- * The ORIGINAL database methods are kept below as comments.
+ * Technician field portal. A crew sees the work orders dispatched to its unit
+ * (users.unit == work_orders.unit) that are not completed yet.
  */
 class TechController extends Controller
 {
-    private const JOBS = 'demo_tech_jobs';
-
-    private const LABELS = [
-        'streetlight' => 'Streetlights',
-        'drainage'    => 'Drainage / Floods',
-        'road'        => 'Damaged Roads',
-        'tree'        => 'Fallen Trees',
-        'calamity'    => 'Natural Calamity Issues',
-        'other'       => 'Other Hazards',
-    ];
-
-    // ====================================================================
-    // DEMO (session arrays) - ACTIVE
-    // ====================================================================
-
-    /** GET /tech  (technician dashboard) */
-    public function index(Request $request)
-    {
-        $unit = session('demo_tech.unit');
-
-        // This crew's jobs, wrapped so the Blade view can use them like models
-        $jobs = collect($this->loadJobs())
-            ->filter(fn ($j) => $j['unit'] === $unit)
-            ->map(fn ($j) => $this->wrapJob($j))
-            ->values();
-
-        // This crew's open jobs, plus anything submitted today
-        $all = $jobs->filter(fn ($wo) =>
-            in_array($wo->status, ['assigned', 'in_progress'], true)
-            || ($wo->proof_submitted_at && $wo->proof_submitted_at->isToday())
-        );
-
-        $open = $all->filter(fn ($wo) =>
-            in_array($wo->status, ['assigned', 'in_progress'], true)
-            && $wo->review_status !== 'approved'
-        );
-
-        // Jobs the crew still has to act on (not yet waiting on admin)
-        // Order: redo first, then normal jobs, then blocked ones, oldest first within each
-        $todo = $open
-            ->filter(fn ($wo) => in_array($wo->review_status, [null, 'none', 'rejected'], true))
-            ->sortBy(function ($wo) {
-                $blocked = $wo->blocked_at && $wo->review_status !== 'rejected';
-                $rank = $wo->review_status === 'rejected' ? 0 : ($blocked ? 2 : 1);
-                return $rank * 10_000_000_000 + $wo->created_at->timestamp;
-            })
-            ->values();
-
-        $recent = $all
-            ->filter(fn ($wo) => $wo->proof_submitted_at && $wo->proof_submitted_at->isToday())
-            ->sortByDesc('proof_submitted_at')
-            ->values();
-
-        return view('tech', [
-            'active' => $todo->first(),
-            'queue'  => $todo->slice(1)->values(),
-            'recent' => $recent,
-            'zone'   => $todo->map(fn ($wo) => $wo->report->barangay)->filter()->unique()->values(),
-            'stats'  => [
-                'assigned'    => $open->count(),
-                'in_progress' => $todo->count(),
-                'completed'   => $recent->where('review_status', 'approved')->count(),
-                'pending'     => $open->where('review_status', 'submitted')->count(),
-            ],
-        ]);
-    }
-
-    /** POST /tech/jobs/{workOrder}/proof */
-    public function submitProof(Request $request, int $workOrder)
-    {
-        $job = $this->findJob($workOrder);
-
-        abort_if($job === null, 404);
-        abort_unless($job['unit'] === session('demo_tech.unit'), 403);
-        abort_unless(in_array($job['review_status'], ['none', 'rejected'], true), 422, 'Proof already submitted.');
-
-        $data = $request->validate([
-            'proof_photo'  => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'action_taken' => ['required', 'string', 'min:5', 'max:1000'],
-        ]);
-
-        // The photo itself is NOT stored in demo mode, only its file name.
-        $photoName = $request->file('proof_photo')->getClientOriginalName();
-
-        $this->mutateJob($workOrder, fn ($j) => array_merge($j, [
-            'proof_photo_name'   => $photoName,
-            'field_log'          => $data['action_taken'],
-            'proof_submitted_at' => now()->toIso8601String(),
-            'review_status'      => 'submitted',
-            'status'             => 'in_progress',
-            'blocked_at'         => null,   // a submitted job is no longer blocked
-            'blocked_reason'     => null,
-            'blocked_note'       => null,
-        ]));
-
-        return redirect()->route('tech.dashboard')
-            ->with('success', 'Proof submitted. The admin will review it shortly.');
-    }
-
-    /** POST /tech/jobs/{workOrder}/block */
-    public function block(Request $request, int $workOrder)
-    {
-        $job = $this->findJob($workOrder);
-
-        abort_if($job === null, 404);
-        abort_unless($job['unit'] === session('demo_tech.unit'), 403);
-        abort_unless(in_array($job['review_status'], [null, 'none', 'rejected'], true), 422, 'This job is already submitted.');
-
-        $data = $request->validate([
-            'block_reason' => ['required', 'in:' . implode(',', array_keys(WorkOrder::BLOCK_REASONS))],
-            'block_note'   => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $this->mutateJob($workOrder, fn ($j) => array_merge($j, [
-            'blocked_at'     => now()->toIso8601String(),
-            'blocked_reason' => $data['block_reason'],
-            'blocked_note'   => $data['block_note'] ?? null,
-        ]));
-
-        return redirect()->route('tech.dashboard')->with('success', 'Ticket escalated to admin.');
-    }
-
-    // -------------------------------------------------------------- helpers
-    // (names differ from the public actions on purpose: PHP cannot have two methods with one name)
-
-    private function loadJobs(): array
-    {
-        if (!session()->has(self::JOBS)) {
-            session([self::JOBS => $this->seedJobs()]);
-        }
-
-        return session(self::JOBS, []);
-    }
-
-    private function findJob(int $id): ?array
-    {
-        foreach ($this->loadJobs() as $j) {
-            if ((int) $j['id'] === $id) {
-                return $j;
-            }
-        }
-
-        return null;
-    }
-
-    /** Change one job in the session. Returns the updated row (or null). */
-    private function mutateJob(int $id, callable $fn): ?array
-    {
-        $all = $this->loadJobs();
-        $hit = null;
-
-        foreach ($all as $i => $j) {
-            if ((int) $j['id'] === $id) {
-                $all[$i] = $hit = $fn($j);
-                break;
-            }
-        }
-
-        if ($hit !== null) {
-            session([self::JOBS => $all]);
-        }
-
-        return $hit;
-    }
-
-    /**
-     * Turns a session row into an object the Blade view can use like a WorkOrder model
-     * ($wo->report->barangay, $wo->created_at->diffForHumans(), route('tech.proof', $wo), ...).
-     */
-    private function wrapJob(array $j): object
-    {
-        $parse = fn ($v) => $v ? Carbon::parse($v) : null;
-
-        $j['created_at']         = Carbon::parse($j['created_at']);
-        $j['proof_submitted_at'] = $parse($j['proof_submitted_at'] ?? null);
-        $j['blocked_at']         = $parse($j['blocked_at'] ?? null);
-
-        $r = $j['report'];
-        $r['category_label'] = self::LABELS[$r['category']] ?? 'Other Hazards';
-        $r['created_at']     = Carbon::parse($r['created_at']);
-
-        $j['report'] = new class($r) {
-            public function __construct(private array $d) {}
-            public function __get($key) { return $this->d[$key] ?? null; }
-            public function __isset($key) { return isset($this->d[$key]); }
-        };
-
-        return new class($j) implements UrlRoutable {
-            public function __construct(private array $d) {}
-            public function __get($key) { return $this->d[$key] ?? null; }
-            public function __isset($key) { return isset($this->d[$key]); }
-            public function getKey() { return $this->d['id']; }
-            public function getRouteKey() { return $this->d['id']; }
-            public function getRouteKeyName() { return 'id'; }
-            public function resolveRouteBinding($value, $field = null) { return null; }
-            public function resolveChildRouteBinding($childType, $value, $field) { return null; }
-        };
-    }
-
-    private function seedJobs(): array
-    {
-        $blockKey = array_key_first(WorkOrder::BLOCK_REASONS);
-
-        $job = function (int $id, string $unit, string $cat, string $brgy, string $details,
-                         ?string $landmark, string $desc, int $hoursAgo, array $over = []) {
-            $created = now()->subHours($hoursAgo)->toIso8601String();
-
-            return array_merge([
-                'id'                 => $id,
-                'unit'               => $unit,
-                'status'             => 'assigned',
-                'review_status'      => 'none',
-                'review_note'        => null,
-                'created_at'         => $created,
-                'proof_photo_name'   => null,
-                'proof_photo_path'   => null,
-                'field_log'          => null,
-                'proof_submitted_at' => null,
-                'blocked_at'         => null,
-                'blocked_reason'     => null,
-                'blocked_note'       => null,
-                'report'             => [
-                    'id'               => 100 + $id,
-                    'reference_code'   => sprintf('CVC-2026-%03d', 10 + $id),
-                    'category'         => $cat,
-                    'description'      => $desc,
-                    'location_details' => $details,
-                    'barangay'         => $brgy,
-                    'landmark'         => $landmark,
-                    'location_label'   => implode(', ', array_filter([$details, $brgy])),
-                    'asset_tag'        => $cat === 'streetlight' ? 'POLE-' . (200 + $id) : null,
-                    'latitude'         => 7.2900 + ($id * 0.0035),
-                    'longitude'        => 125.6700 + ($id * 0.0040),
-                    'photo_path'       => 'demo/none.jpg',
-                    'status'           => 'dispatched',
-                    'created_at'       => $created,
-                ],
-            ], $over);
-        };
-
-        return [
-            // Electrical Crew A (the main demo account): one redo, one normal, one blocked,
-            // one waiting for admin review, one already approved today
-            $job(1, 'Electrical Crew A', 'streetlight', 'Brgy. Poblacion', 'Main road', 'City Hall',
-                 'Streetlight is flickering all night near the gate.', 6),
-            $job(2, 'Electrical Crew A', 'streetlight', 'Brgy. Gredu', 'Corner street', 'Chapel',
-                 'Lamp post is out.', 30, [
-                     'status'        => 'in_progress',
-                     'review_status' => 'rejected',
-                     'review_note'   => 'The photo is too dark. Please retake it.',
-                 ]),
-            $job(3, 'Electrical Crew A', 'streetlight', 'Brgy. San Francisco', 'Near the plaza', 'Basketball court',
-                 'Two lamps are out on the same pole.', 20, [
-                     'blocked_at'     => now()->subHours(2)->toIso8601String(),
-                     'blocked_reason' => $blockKey,
-                     'blocked_note'   => 'Needs a taller ladder truck.',
-                 ]),
-            $job(4, 'Electrical Crew A', 'streetlight', 'Brgy. Poblacion', 'Beside the school', 'Elementary School',
-                 'Broken streetlight near the school entrance.', 12, [
-                     'status'             => 'in_progress',
-                     'review_status'      => 'submitted',
-                     'proof_photo_name'   => 'lamp-fixed.jpg',
-                     'field_log'          => 'Replaced the lamp and tested it at night.',
-                     'proof_submitted_at' => now()->subHour()->toIso8601String(),
-                 ]),
-            $job(5, 'Electrical Crew A', 'streetlight', 'Brgy. New Pandan', 'Highway', 'Gas Station',
-                 'Dim light on the highway curve.', 40, [
-                     'status'             => 'in_progress',
-                     'review_status'      => 'approved',
-                     'proof_photo_name'   => 'highway-light.jpg',
-                     'field_log'          => 'Swapped the bulb and cleaned the cover.',
-                     'proof_submitted_at' => now()->subHours(3)->toIso8601String(),
-                 ]),
-
-            // Other crews
-            $job(6, 'Electrical Crew B', 'streetlight', 'Brgy. Sto. Niño', 'Market road', 'Public Market',
-                 'Streetlight keeps turning off by itself.', 9),
-            $job(7, 'Drainage & Flood Unit', 'drainage', 'Brgy. San Francisco', 'Beside market', 'Public Market',
-                 'Clogged canal, floods whenever it rains.', 14, ['status' => 'in_progress']),
-            $job(8, 'Road Repair Team', 'road', 'Brgy. Gredu', 'Highway', 'Gas Station',
-                 'Large pothole on the highway.', 26),
-            $job(9, 'Forestry Response Unit', 'tree', 'Brgy. New Pandan', 'School entrance', 'Elementary School',
-                 'Fallen branch blocking the sidewalk.', 18),
-        ];
-    }
-
-    // ====================================================================
-    // ORIGINAL (database version) - commented out for the demo, not deleted
-    // ====================================================================
-
-    /*
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $unit = $request->user()->unit;
 
         // This crew's open jobs, plus anything submitted today
         $all = WorkOrder::with('report')
             ->where('unit', $unit)
-            ->where(function ($q) {
+            ->where(function (Builder $q) {
                 $q->whereIn('status', ['assigned', 'in_progress'])
-                  ->orWhereDate('proof_submitted_at', today());
+                    ->orWhereDate('proof_submitted_at', today());
             })
             ->get();
 
-        $open = $all->filter(fn ($wo) =>
-            in_array($wo->status, ['assigned', 'in_progress'], true)
+        $open = $all->filter(fn (WorkOrder $wo) => in_array($wo->status, ['assigned', 'in_progress'], true)
             && $wo->review_status !== 'approved'
         );
 
-        // Jobs the crew still has to act on (not yet waiting on admin)
-        // Order: redo first, then normal jobs, then blocked ones, oldest first within each
+        // Jobs the crew still has to act on (not yet waiting on admin).
+        // Order: redo first, then normal jobs, then blocked ones; urgent reports first, then oldest, within each.
         $todo = $open
-            ->filter(fn ($wo) => in_array($wo->review_status, [null, 'none', 'rejected'], true))
-            ->sortBy(function ($wo) {
+            ->filter(fn (WorkOrder $wo) => in_array($wo->review_status, [null, 'none', 'rejected'], true))
+            ->sortBy(function (WorkOrder $wo) {
                 $blocked = $wo->blocked_at && $wo->review_status !== 'rejected';
                 $rank = $wo->review_status === 'rejected' ? 0 : ($blocked ? 2 : 1);
-                return $rank * 10_000_000_000 + $wo->created_at->timestamp;
+
+                $urgent = $wo->report?->priority === 'urgent' ? 0 : 1;
+
+                return $rank * 100_000_000_000 + $urgent * 10_000_000_000 + $wo->created_at->timestamp;
             })
             ->values();
 
         $recent = $all
-            ->filter(fn ($wo) => $wo->proof_submitted_at?->isToday())
+            ->filter(fn (WorkOrder $wo) => $wo->proof_submitted_at?->isToday())
             ->sortByDesc('proof_submitted_at')
             ->values();
 
         return view('tech', [
             'active' => $todo->first(),
-            'queue'  => $todo->slice(1)->values(),
+            'queue' => $todo->slice(1)->values(),
             'recent' => $recent,
-            'zone'   => $todo->pluck('report.barangay')->filter()->unique()->values(),
-            'stats'  => [
-                'assigned'    => $open->count(),
+            'zone' => $todo->pluck('report.barangay')->filter()->unique()->values(),
+            'stats' => [
+                'assigned' => $open->count(),
                 'in_progress' => $todo->count(),
-                'completed'   => $recent->where('review_status', 'approved')->count(),
-                'pending'     => $open->where('review_status', 'submitted')->count(),
+                'completed' => $recent->where('review_status', 'approved')->count(),
+                'pending' => $open->where('review_status', 'submitted')->count(),
             ],
+            'calendar' => $this->calendar($unit, $request->query('month')),
         ]);
     }
 
-    public function submitProof(Request $request, WorkOrder $workOrder)
+    /**
+     * Month calendar of this crew's work orders, placed on their scheduled day
+     * (or the dispatch day for older orders without a schedule).
+     *
+     * @return array{month: Carbon, prev: string, next: string, weeks: array<int, array<int, Carbon>>, jobs: Collection<string, Collection<int, WorkOrder>>}
+     */
+    private function calendar(?string $unit, mixed $month): array
     {
-        abort_unless($workOrder->unit === $request->user()->unit, 403);
-        abort_unless(in_array($workOrder->review_status, ['none', 'rejected'], true), 422, 'Proof already submitted.');
+        $start = is_string($month) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)
+            ? Carbon::createFromFormat('!Y-m', $month)
+            : now()->startOfMonth();
 
-        $data = $request->validate([
-            'proof_photo'  => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'action_taken' => ['required', 'string', 'min:5', 'max:1000'],
-        ]);
+        $gridStart = $start->copy()->startOfWeek(Carbon::SUNDAY);
+        $gridEnd = $start->copy()->endOfMonth()->endOfWeek(Carbon::SATURDAY);
 
-        $path = $request->file('proof_photo')->store('proofs/' . now()->format('Y/m'), 'public');
+        $jobs = WorkOrder::with('report:id,reference_code,category,barangay,location_details,priority')
+            ->where('unit', $unit)
+            ->where('status', '!=', 'cancelled')
+            ->whereRaw('COALESCE(scheduled_at, created_at) BETWEEN ? AND ?', [$gridStart, $gridEnd])
+            ->orderByRaw('COALESCE(scheduled_at, created_at)')
+            ->get()
+            ->groupBy(fn (WorkOrder $wo) => ($wo->scheduled_at ?? $wo->created_at)->toDateString());
 
-        DB::transaction(function () use ($request, $workOrder, $data, $path) {
+        $weeks = [];
+        for ($day = $gridStart->copy(), $i = 0; $day->lte($gridEnd); $day->addDay(), $i++) {
+            $weeks[intdiv($i, 7)][] = $day->copy();
+        }
+
+        return [
+            'month' => $start,
+            'prev' => $start->copy()->subMonth()->format('Y-m'),
+            'next' => $start->copy()->addMonth()->format('Y-m'),
+            'weeks' => $weeks,
+            'jobs' => $jobs,
+        ];
+    }
+
+    /** POST /tech/jobs/{workOrder}/proof — repair done, photo sent for the City to check. */
+    public function submitProof(SubmitProofRequest $request, WorkOrder $workOrder): RedirectResponse
+    {
+        if (! in_array($workOrder->review_status, [null, 'none', 'rejected'], true) || $workOrder->status === 'completed') {
+            return back()->withErrors(['proof_photo' => 'Proof was already submitted for this job.']);
+        }
+
+        $path = PhotoStore::save($request->file('proof_photo'), 'proofs');
+        $user = $request->user();
+
+        DB::transaction(function () use ($user, $workOrder, $request, $path) {
             $oldPhoto = $workOrder->proof_photo_path;
 
             $workOrder->update([
-                'proof_photo_path'   => $path,
-                'field_log'          => $data['action_taken'],
+                'technician_id' => $workOrder->technician_id ?? $user->id,
+                'proof_photo_path' => $path,
+                'field_log' => $request->validated('action_taken'),
                 'proof_submitted_at' => now(),
-                'review_status'      => 'submitted',
-                'status'             => 'in_progress',
-                'blocked_at'         => null,   // a submitted job is no longer blocked
-                'blocked_reason'     => null,
-                'blocked_note'       => null,
+                'review_status' => 'submitted',
+                'status' => 'in_progress',
+                'blocked_at' => null,   // a submitted job is no longer blocked
+                'blocked_reason' => null,
+                'blocked_note' => null,
             ]);
 
-            ReportUpdate::create([
-                'report_id'  => $workOrder->report_id,
-                'user_id'    => $request->user()->id,
-                'old_status' => 'in_progress',
-                'new_status' => 'in_progress',
-                'note'       => 'Proof of work submitted by ' . $request->user()->unit . '.',
-            ]);
+            $this->logUpdate($workOrder, $user->id, 'Repair done — waiting for City check',
+                'The crew finished the repair and sent a photo. The City will check it soon.');
 
-            if ($oldPhoto) {
-                Storage::disk('public')->delete($oldPhoto);
+            if ($oldPhoto && $oldPhoto !== $path) {
+                DB::afterCommit(fn () => PhotoStore::delete($oldPhoto));
             }
         });
 
@@ -407,34 +146,44 @@ class TechController extends Controller
             ->with('success', 'Proof submitted. The admin will review it shortly.');
     }
 
-    public function block(Request $request, WorkOrder $workOrder)
+    /** POST /tech/jobs/{workOrder}/block — crew can't finish; the admin sees it as Blocked. */
+    public function block(BlockWorkOrderRequest $request, WorkOrder $workOrder): RedirectResponse
     {
-        abort_unless($workOrder->unit === $request->user()->unit, 403);
-        abort_unless(in_array($workOrder->review_status, [null, 'none', 'rejected'], true), 422, 'This job is already submitted.');
+        if (! in_array($workOrder->review_status, [null, 'none', 'rejected'], true) || $workOrder->status === 'completed') {
+            return back()->withErrors(['block_reason' => 'This job is already submitted.']);
+        }
 
-        $data = $request->validate([
-            'block_reason' => ['required', 'in:' . implode(',', array_keys(WorkOrder::BLOCK_REASONS))],
-            'block_note'   => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
+        $user = $request->user();
 
-        DB::transaction(function () use ($request, $workOrder, $data) {
+        DB::transaction(function () use ($user, $workOrder, $data) {
             $workOrder->update([
-                'blocked_at'     => now(),
+                'technician_id' => $workOrder->technician_id ?? $user->id,
+                'blocked_at' => now(),
                 'blocked_reason' => $data['block_reason'],
-                'blocked_note'   => $data['block_note'] ?? null,
+                'blocked_note' => $data['block_note'] ?? null,
             ]);
 
-            ReportUpdate::create([
-                'report_id'  => $workOrder->report_id,
-                'user_id'    => $request->user()->id,
-                'old_status' => $workOrder->status,
-                'new_status' => $workOrder->status,
-                'note'       => 'Blocker reported by ' . $request->user()->unit . ': '
-                                . WorkOrder::BLOCK_REASONS[$data['block_reason']],
-            ]);
+            // Resident-facing wording stays general; the reason itself is on the work order for staff.
+            $this->logUpdate($workOrder, $user->id, 'Crew reported a delay',
+                'The crew hit a problem on site. The City is sorting it out.');
         });
 
         return redirect()->route('tech.dashboard')->with('success', 'Ticket escalated to admin.');
     }
-    */
+
+    private function logUpdate(WorkOrder $workOrder, int $userId, string $title, string $note): void
+    {
+        $status = $workOrder->report->status;
+
+        ReportUpdate::create([
+            'report_id' => $workOrder->report_id,
+            'user_id' => $userId,
+            'title' => $title,
+            'note' => $note,
+            'status' => $status,
+            'old_status' => $status,
+            'new_status' => $status,
+        ]);
+    }
 }

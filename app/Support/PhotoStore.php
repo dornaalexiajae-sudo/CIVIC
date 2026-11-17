@@ -17,7 +17,9 @@ use Illuminate\Validation\ValidationException;
 class PhotoStore
 {
     public const DISK = 'public';
+
     public const MAX_SIDE = 1600;            // longest edge in pixels after resizing
+
     public const MAX_SOURCE_PIXELS = 24_000_000; // GD needs ~4 bytes/pixel of RAM to decode
 
     /** Saves an uploaded image and returns its path relative to the disk, e.g. reports/after/ab12.jpg */
@@ -36,8 +38,9 @@ class PhotoStore
         $dir = trim($dir, '/');
         $bytes = self::reencode($file->getRealPath(), $info['mime']);
         if ($bytes !== null) {
-            $path = $dir . '/' . Str::random(24) . '.jpg';
+            $path = $dir.'/'.Str::random(24).'.jpg';
             Storage::disk(self::DISK)->put($path, $bytes);
+
             return $path;
         }
 
@@ -47,8 +50,9 @@ class PhotoStore
         if ($ext === null) {
             throw ValidationException::withMessages(['photo' => 'Only JPEG, PNG or WebP photos are allowed.']);
         }
-        $path = $dir . '/' . Str::random(24) . '.' . $ext;
+        $path = $dir.'/'.Str::random(24).'.'.$ext;
         Storage::disk(self::DISK)->putFileAs($dir, $file, basename($path));
+
         return $path;
     }
 
@@ -61,17 +65,21 @@ class PhotoStore
         }
     }
 
-    /** Public URL for a stored path, or null when there is no photo / the file is missing. */
+    /**
+     * Root-relative public URL ("/storage/reports/a.jpg") for a stored path, or null when there is
+     * no photo / the file is missing. Root-relative so photos load on any host/port, not only APP_URL.
+     */
     public static function url(?string $path): ?string
     {
         if ($path !== null && preg_match('#^https?://#i', $path)) {
             return $path;
         }
         $path = self::normalize($path);
-        if ($path === null || !Storage::disk(self::DISK)->exists($path)) {
+        if ($path === null || ! Storage::disk(self::DISK)->exists($path)) {
             return null;
         }
-        return Storage::disk(self::DISK)->url($path);
+
+        return '/storage/'.$path;
     }
 
     /** Accepts "reports/a.jpg", "/storage/reports/a.jpg" or "public/reports/a.jpg". */
@@ -82,6 +90,7 @@ class PhotoStore
         }
         $path = ltrim(trim($path), '/');
         $path = preg_replace('#^(storage|public)/#', '', $path);
+
         return str_contains($path, '..') ? null : $path; // never let a stored value escape the disk
     }
 
@@ -91,14 +100,14 @@ class PhotoStore
      */
     public static function reencode(string $file, string $mime): ?string
     {
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             return null;
         }
         $img = match ($mime) {
             'image/jpeg' => @imagecreatefromjpeg($file),
-            'image/png'  => @imagecreatefrompng($file),
+            'image/png' => @imagecreatefrompng($file),
             'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file) : false,
-            default      => false,
+            default => false,
         };
         if ($img === false) {
             return null;
@@ -127,6 +136,7 @@ class PhotoStore
         ob_start();
         $ok = imagejpeg($out, null, 82);
         $bytes = ob_get_clean();
+
         return $ok && $bytes !== false && $bytes !== '' ? $bytes : null;
     }
 }

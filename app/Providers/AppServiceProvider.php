@@ -16,9 +16,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Max 5 reports per hour per IP (stops spam and photo-upload abuse)
+        // Max 20 reports per hour per IP: stops spam and photo-upload abuse, but leaves room for
+        // several residents behind one shared barangay/mobile-carrier IP during a calamity.
         RateLimiter::for('report-submissions', function (Request $request) {
-            return Limit::perHour(5)->by($request->ip());
+            return Limit::perHour(20)->by($request->ip());
         });
     }
 }
