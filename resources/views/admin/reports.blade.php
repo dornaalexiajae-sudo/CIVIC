@@ -101,7 +101,8 @@
                             @endif
                         </span>
                         <span class="ov-cell-meta">
-                            <span class="ov-code">{{ $report->reference_code }}</span>
+                            <a href="{{ $actionRoute('show', $report) }}" class="ov-code ov-code-link"
+                                title="Who did what on this report">{{ $report->reference_code }}<span class="visually-hidden"> history</span></a>
                             · {{ $report->location_label }} · {{ $report->created_at->diffForHumans(short: true) }}
                         </span>
                     </td>

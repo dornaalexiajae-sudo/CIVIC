@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ReviewStatus;
 use App\Enums\WorkOrderStatus;
+use App\Support\PhotoStore;
 use Database\Factories\WorkOrderFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -71,6 +72,12 @@ class WorkOrder extends Model
         $query->whereNotNull('blocked_at')
             ->whereNotIn('status', WorkOrderStatus::closedValues())
             ->where('review_status', '!=', ReviewStatus::Submitted->value);
+    }
+
+    /** Public URL of the crew's after-repair proof photo, or null. */
+    public function getProofPhotoUrlAttribute(): ?string
+    {
+        return PhotoStore::url($this->proof_photo_path);
     }
 
     public function report(): BelongsTo

@@ -250,6 +250,15 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** Staff history of one report: every timeline row with who did it, and each crew job. */
+    public function showReport(Report $report): View
+    {
+        return view('admin.report-history', [
+            'report' => $report->loadHistory(),
+            'blockReasons' => WorkOrder::BLOCK_REASONS,
+        ]);
+    }
+
     /** Admin confirms a citizen report is real (pending -> in_review). */
     public function verifyReport(Request $request, Report $report): RedirectResponse
     {

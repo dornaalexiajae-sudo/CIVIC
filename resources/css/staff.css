@@ -587,3 +587,53 @@ body.admin-body { padding-top: 0; }
 html .stat-card, html .verification-card, html .category-card { box-shadow: none; border-color: var(--b-line, #d9dcd5); }
 html .stat-card:hover { transform: none; box-shadow: none; }
 html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
+
+/* --------------------------------------------------------------------------
+   Report history (admin/report-history.blade.php): summary, activity log, crew jobs.
+   -------------------------------------------------------------------------- */
+.rh-summary { flex-direction: row; align-items: flex-start; gap: 1.25rem; }
+.rh-photo { flex: 0 0 9rem; display: block; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--b-paper-2, #f1f2ee); }
+.rh-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rh-facts { min-width: 0; flex: 1 1 auto; }
+.rh-desc { margin: .6rem 0 .75rem; max-width: 70ch; color: var(--ov-ink); }
+
+.rh-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem 1.25rem; margin: 0; font-size: .85rem; }
+.rh-meta dt { font-weight: 600; color: var(--ov-ink-3); font-size: .75rem; }
+.rh-meta dd { margin: 0; color: var(--ov-ink-2); overflow-wrap: anywhere; }
+
+.rh-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+
+/* Activity: a vertical rail; each entry's marker takes the colour of the status it led to. */
+.rh-log { list-style: none; margin: 0; padding: 0 0 0 1.5rem; position: relative; }
+.rh-log::before { content: ""; position: absolute; left: .4rem; top: .4rem; bottom: .4rem; width: 2px; background: var(--ov-line); }
+.rh-entry { position: relative; padding-bottom: 1.25rem; }
+.rh-entry:last-child { padding-bottom: 0; }
+.rh-entry::before { content: ""; position: absolute; left: -1.5rem; top: .3rem; width: .85rem; height: .85rem; border-radius: 50%; background: var(--pin); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ov-line); }
+
+.rh-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.rh-entry-head time { font-size: .8rem; color: var(--ov-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rh-actor { margin-top: .15rem; font-size: .85rem; color: var(--ov-ink-2); }
+.rh-change { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; color: var(--ov-ink-3); }
+.rh-note { margin: .4rem 0 0; font-size: .88rem; color: var(--ov-ink-2); max-width: 65ch; }
+.rh-public { display: inline-block; margin-top: .35rem; font-size: .72rem; color: var(--ov-ink-3); }
+
+/* Crew jobs: one block per work order; cancelled ones stay visible but recede. */
+.rh-job + .rh-job { padding-top: 1rem; border-top: 1px solid var(--ov-line); }
+.rh-job .rh-meta { margin-top: .5rem; }
+.rh-job.is-cancelled > :not(.rh-entry-head) { opacity: .7; }
+.rh-flag { display: flex; gap: .5rem; margin-top: .75rem; padding: .6rem .75rem; border-radius: 10px; background: #fdecec; color: #8a1f17; font-size: .85rem; }
+.rh-proof { display: flex; gap: .75rem; margin-top: .75rem; font-size: .85rem; }
+.rh-proof img { width: 5.5rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; }
+
+@media (max-width: 991.98px) {
+    .rh-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 575.98px) {
+    .rh-summary { flex-direction: column; }
+    .rh-photo { flex-basis: auto; width: 100%; }
+}
+
+/* Reference code in the stream links to the report's history. */
+.ov-code-link { color: var(--ov-ink); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--ov-line); }
+.ov-code-link:hover { text-decoration-color: currentColor; }

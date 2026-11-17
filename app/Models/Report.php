@@ -202,6 +202,18 @@ class Report extends Model
             && ($this->latestWorkOrder?->isBlocked() ?? false);
     }
 
+    /**
+     * Loads what the staff history page shows: every timeline row with the staff member who wrote
+     * it, and every work order with its crew members, oldest first.
+     */
+    public function loadHistory(): static
+    {
+        return $this->load([
+            'updates' => fn ($query) => $query->oldest()->oldest('id')->with('user:id,name,role'),
+            'workOrders' => fn ($query) => $query->oldest('id')->with(['technician:id,name', 'assigner:id,name']),
+        ]);
+    }
+
     /* ------------------------------------------------------------
      | Query scopes
      * ------------------------------------------------------------ */

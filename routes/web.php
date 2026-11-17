@@ -143,6 +143,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/trends', [DashboardController::class, 'trends'])->name('trends');
     Route::get('/technicians', [DashboardController::class, 'technicians'])->name('technicians');
     Route::get('/reports', [DashboardController::class, 'reports'])->name('reports');
+    Route::get('/reports/{report}', [DashboardController::class, 'showReport'])->whereNumber('report')->name('reports.show');
     Route::get('/verification', [DashboardController::class, 'verification'])->name('verification');
 
     Route::middleware('throttle:60,1')->group(function () {
@@ -177,6 +178,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 */
 Route::prefix('barangay')->name('barangay.')->middleware(['auth', 'role:barangay'])->group(function () {
     Route::get('/', [BarangayDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/reports/{report}', [BarangayDashboardController::class, 'showReport'])->whereNumber('report')->name('reports.show');
     Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
 
     Route::middleware('throttle:60,1')->group(function () {

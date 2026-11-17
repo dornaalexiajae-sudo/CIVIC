@@ -72,6 +72,18 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** Staff history of one report in this barangay (same page as the City admin's). */
+    public function showReport(Request $request, Report $report): View
+    {
+        $this->ensureInBarangay($request, $report);
+
+        return view('admin.report-history', [
+            'portal' => 'barangay',
+            'report' => $report->loadHistory(),
+            'blockReasons' => WorkOrder::BLOCK_REASONS,
+        ]);
+    }
+
     /** Barangay confirms a report in its area is real (pending -> in_review). */
     public function verifyReport(Request $request, Report $report): RedirectResponse
     {
