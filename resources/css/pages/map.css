@@ -90,7 +90,7 @@
 }
 
 #leaflet-map {
-    height: clamp(440px, 68vh, 680px);
+    height: var(--map-fit, clamp(440px, 68vh, 680px));
     width: 100%;
     border-radius: var(--b-radius-lg);
     background: #e5ece5;
@@ -491,7 +491,7 @@
     }
 
     #leaflet-map {
-        height: clamp(410px, 64vh, 570px);
+        height: var(--map-fit, clamp(410px, 64vh, 570px));
         border-radius: var(--b-radius-lg)
     }
 
@@ -515,7 +515,7 @@
     }
 
     #leaflet-map {
-        height: clamp(390px, 59vh, 500px)
+        height: var(--map-fit, clamp(390px, 59vh, 500px))
     }
 
     .leaflet-popup-content {

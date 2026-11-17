@@ -31,6 +31,8 @@
     <main class="page-wrap">
         <div class="container">
             <div class="layout">
+                {{-- Main column: the search, then the status guide in the space under it, so the page fits one screen. --}}
+                <div class="track-main">
                 <section class="track-card" aria-labelledby="trackTitle">
                     <h2 id="trackTitle">Find a report</h2>
                     <p class="lead-note">No account needed. Anyone with the code can see its public progress.</p>
@@ -127,9 +129,8 @@
                     </div>
                 </section>
 
-                <aside class="sidebar" aria-label="Tracking help">
-                    <section class="side-card">
-                        <h3>What the statuses mean</h3>
+                    <section class="side-card legend-card" aria-labelledby="legendTitle">
+                        <h3 id="legendTitle">What the statuses mean</h3>
                         <ul class="legend-list">
                             <li><span class="status-badge st-pending">Received</span><br>We got your report. The City will check it soon.</li>
                             <li><span class="status-badge st-in_review">Verified by City</span><br>The City confirmed the hazard and is planning the repair.</li>
@@ -137,6 +138,9 @@
                             <li><span class="status-badge st-resolved">Fixed</span><br>The repair is done and checked.</li>
                         </ul>
                     </section>
+                </div>
+
+                <aside class="sidebar" aria-label="Tracking help">
                     <section class="side-card">
                         <h3>Lost your code?</h3>
                         <p>Reports sent from this phone are listed on the report page under "Your recent reports". You can also find open reports on the <a href="{{ route('map.page') }}" style="color:var(--green)" class="fw-bold">hazard map</a>.</p>

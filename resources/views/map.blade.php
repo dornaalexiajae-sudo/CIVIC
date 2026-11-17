@@ -209,28 +209,27 @@
                 <div class="row g-4">
                     <div class="col-md-5">
                         <div class="card interactive-card shadow-sm border-0 h-100 bg-white p-3">
-                            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle text-success me-2"></i>Map
-                                Legend</h5>
+                            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle text-success me-2"></i>Map legend</h5>
                             <ul class="list-group list-group-flush small">
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill text-danger fs-5 me-3"></i>
-                                    <div><strong>Red pin:</strong> Received (waiting for City review)</div>
+                                    <i class="bi bi-geo-alt-fill st-pin-pending fs-5 me-3"></i>
+                                    <div><strong>White pin:</strong> Received (waiting for City review)</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill text-warning fs-5 me-3"></i>
-                                    <div><strong>Amber pin:</strong> Verified by City</div>
+                                    <i class="bi bi-geo-alt-fill st-pin-in_review fs-5 me-3"></i>
+                                    <div><strong>Black pin:</strong> Verified by City</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill text-info fs-5 me-3"></i>
-                                    <div><strong>Blue pin:</strong> Crew working on it</div>
+                                    <i class="bi bi-geo-alt-fill st-pin-in_progress fs-5 me-3"></i>
+                                    <div><strong>Yellow pin:</strong> Crew working on it</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-patch-check-fill text-fixed fs-5 me-3"></i>
+                                    <i class="bi bi-patch-check-fill st-pin-resolved fs-5 me-3"></i>
                                     <div><strong>Green check:</strong> Fixed</div>
                                 </li>
                                 <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-bounding-box text-fixed fs-5 me-3"></i>
-                                    <div><strong>Green dashed outline:</strong> Panabo City area</div>
+                                    <i class="bi bi-bounding-box fs-5 me-3"></i>
+                                    <div><strong>Black dashed outline:</strong> Panabo City area</div>
                                 </li>
                             </ul>
                         </div>
@@ -240,7 +239,7 @@
                         <div class="card interactive-card shadow-sm border-0 h-100 bg-white p-3">
                             <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
                                 <h5 class="fw-bold text-dark mb-0"><i
-                                        class="bi bi-list-ul text-success me-2"></i>Reports on the Map</h5>
+                                        class="bi bi-list-ul text-success me-2"></i>Reports on the map</h5>
                                 <button type="button" id="resetFilters" class="btn-reset small d-none">Clear
                                     filters</button>
                             </div>
@@ -436,6 +435,20 @@
             L.control.zoom({
                 position: 'bottomright'
             }).addTo(map);
+
+            // The map fills the rest of the first screen, so nobody has to scroll to see it whole.
+            const mapEl = document.getElementById('leaflet-map');
+            const fitMapToScreen = () => {
+                const top = mapEl.getBoundingClientRect().top + window.scrollY;
+                const fit = Math.round(Math.min(900, Math.max(360, window.innerHeight - top - 24)));
+                if (mapEl.style.getPropertyValue('--map-fit') !== fit + 'px') {
+                    mapEl.style.setProperty('--map-fit', fit + 'px');
+                    map.invalidateSize();
+                }
+            };
+            fitMapToScreen();
+            let fitTimer;
+            window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitMapToScreen, 150); });
 
             // OpenStreetMap tiles: free, no API key. (CARTO's old raster URL now asks for a key.)
             const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
