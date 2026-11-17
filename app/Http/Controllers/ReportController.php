@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReportStatus;
 use App\Http\Requests\StoreReportRequest;
 use App\Models\Report;
 use App\Services\PanaboLocationChecker;
@@ -54,7 +55,7 @@ class ReportController extends Controller
 
         $report = Report::create([
             'category' => $data['category'],
-            'status' => 'pending',
+            'status' => ReportStatus::Pending->value,
             'source' => 'resident',
             'priority' => $request->boolean('urgent') || $data['category'] === 'calamity' ? 'urgent' : 'normal',
             'latitude' => $data['latitude'],

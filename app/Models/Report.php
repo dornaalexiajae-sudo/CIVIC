@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\ReportStatus;
+use App\Enums\ReviewStatus;
 use App\Jobs\SendReportStatusSms;
 use App\Support\PhotoStore;
 use Database\Factories\ReportFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,16 +30,26 @@ class Report extends Model
         'other' => 'Other hazard or concern',
     ];
 
-    public const STATUSES = ['pending', 'in_review', 'in_progress', 'resolved', 'rejected'];
+    /** All status values, in lifecycle order (see App\Enums\ReportStatus). */
+    public const STATUSES = [
+        ReportStatus::Pending->value,
+        ReportStatus::InReview->value,
+        ReportStatus::InProgress->value,
+        ReportStatus::Resolved->value,
+        ReportStatus::Rejected->value,
+    ];
 
     /** Resident-facing wording for each status (tracker, timeline, public map). */
     public const STATUS_LABELS = [
-        'pending' => 'Received',
-        'in_review' => 'Verified by City',
-        'in_progress' => 'Crew working on it',
-        'resolved' => 'Fixed',
-        'rejected' => 'Not accepted',
+        ReportStatus::Pending->value => 'Received',
+        ReportStatus::InReview->value => 'Verified by City',
+        ReportStatus::InProgress->value => 'Crew working on it',
+        ReportStatus::Resolved->value => 'Fixed',
+        ReportStatus::Rejected->value => 'Not accepted',
     ];
+
+    /** Extra Citizen Stream filters on top of the statuses. */
+    public const STREAM_FILTERS = ['blocked', 'urgent'];
 
     /** Field crews a report can be dispatched to (also users.unit for technicians). */
     public const UNITS = [
@@ -85,7 +98,7 @@ class Report extends Model
     protected static function booted(): void
     {
         static::creating(function (Report $report) {
-            $report->status ??= 'pending';
+            $report->status ??= ReportStatus::Pending->value;
             do {
                 $code = 'CP-'.strtoupper(Str::random(8));
             } while (static::where('reference_code', $code)->exists());
@@ -95,8 +108,8 @@ class Report extends Model
             $report->updates()->create([
                 'title' => 'Report received',
                 'note' => 'Your report was logged and is waiting for review.',
-                'status' => 'pending',
-                'new_status' => 'pending',
+                'status' => ReportStatus::Pending->value,
+                'new_status' => ReportStatus::Pending->value,
             ]);
             $report->notifyResident();
         });
@@ -108,10 +121,10 @@ class Report extends Model
 
         // Stamp the resolved date automatically when staff mark a report resolved.
         static::saving(function (Report $report) {
-            if ($report->status === 'resolved' && ! $report->resolved_at) {
+            if ($report->status === ReportStatus::Resolved->value && ! $report->resolved_at) {
                 $report->resolved_at = now();
             }
-            if ($report->status !== 'resolved') {
+            if ($report->status !== ReportStatus::Resolved->value) {
                 $report->resolved_at = null;
             }
         });
@@ -121,9 +134,10 @@ class Report extends Model
      * Queues the "received / status changed" SMS for the resident, when they left a phone number
      * and ticked "Text me when the status changes" (sms_updates).
      *
-     * Uses dispatch()->afterResponse() so the text is sent right after the page responds, with no
-     * queue worker needed (see SendReportStatusSms). Skipped for artisan commands such as db:seed
-     * so demo data never texts real numbers; tests still run it.
+     * By default the text is sent right after the page responds (dispatch()->afterResponse()), with
+     * no queue worker needed. With config('services.sms.queue') on, it goes to the queue so a
+     * worker can retry failures (see SendReportStatusSms). Skipped for artisan commands such as
+     * db:seed so demo data never texts real numbers; tests still run it.
      */
     public function notifyResident(): void
     {
@@ -134,7 +148,10 @@ class Report extends Model
             return;
         }
 
-        SendReportStatusSms::dispatch($this->id, (string) $this->status)->afterResponse();
+        $pending = SendReportStatusSms::dispatch($this->id, (string) $this->status);
+        if (! config('services.sms.queue')) {
+            $pending->afterResponse();
+        }
     }
 
     public function updates(): HasMany
@@ -156,6 +173,81 @@ class Report extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /* ------------------------------------------------------------
+     | Workflow rules (shared by the City admin and barangay portals)
+     * ------------------------------------------------------------ */
+
+    public function canBeVerified(): bool
+    {
+        return $this->status === ReportStatus::Pending->value;
+    }
+
+    /** Only reports that have not been dispatched yet. */
+    public function canBeRejected(): bool
+    {
+        return in_array($this->status, ReportStatus::triageValues(), true);
+    }
+
+    public function canBeDispatched(): bool
+    {
+        return $this->status === ReportStatus::InReview->value;
+    }
+
+    /** In progress and the crew's current work order is flagged as blocked. */
+    public function canBeReassigned(): bool
+    {
+        return $this->status === ReportStatus::InProgress->value
+            && ($this->latestWorkOrder?->isBlocked() ?? false);
+    }
+
+    /* ------------------------------------------------------------
+     | Query scopes
+     * ------------------------------------------------------------ */
+
+    /** Reports that still need work from the City. */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereIn('status', ReportStatus::activeValues());
+    }
+
+    /** Urgent and still open. */
+    public function scopeUrgentOpen(Builder $query): void
+    {
+        $query->where('priority', 'urgent')->active();
+    }
+
+    /** Urgent reports first, then newest. */
+    public function scopeUrgentFirst(Builder $query): void
+    {
+        $query->orderByRaw("CASE WHEN priority = 'urgent' THEN 0 ELSE 1 END")->latest();
+    }
+
+    /** Reports whose crew flagged a blocked, still-open work order. */
+    public function scopeBlocked(Builder $query): void
+    {
+        $query->whereHas('workOrders', fn (Builder $workOrders) => $workOrders->blocked());
+    }
+
+    /**
+     * Citizen Stream tab: a status, "blocked", "urgent", or null for all.
+     * Unknown values are ignored (see normalizeStreamFilter()).
+     */
+    public function scopeStreamFilter(Builder $query, ?string $filter): void
+    {
+        match ($filter) {
+            null => null,
+            'blocked' => $query->blocked(),
+            'urgent' => $query->urgentOpen(),
+            default => $query->where('status', $filter),
+        };
+    }
+
+    /** Returns the filter if it is a valid Citizen Stream tab, otherwise null. */
+    public static function normalizeStreamFilter(mixed $filter): ?string
+    {
+        return in_array($filter, [...self::STATUSES, ...self::STREAM_FILTERS], true) ? $filter : null;
     }
 
     /** Resident-facing status wording, e.g. "Crew working on it". */
@@ -190,7 +282,7 @@ class Report extends Model
     public function publicAfterPhoto(): array
     {
         $approved = $this->workOrders()
-            ->where('review_status', 'approved')
+            ->where('review_status', ReviewStatus::Approved->value)
             ->whereNotNull('proof_photo_path')
             ->orderByDesc('proof_submitted_at')
             ->orderByDesc('id')
@@ -198,7 +290,7 @@ class Report extends Model
 
         $url = $approved ? PhotoStore::url($approved->proof_photo_path) : null;
 
-        if ($url === null && $this->status === 'resolved') {
+        if ($url === null && $this->status === ReportStatus::Resolved->value) {
             $url = $this->after_photo_url;
         }
 
@@ -206,7 +298,7 @@ class Report extends Model
             return ['url' => $url, 'state' => 'verified'];
         }
 
-        $awaiting = $this->workOrders()->where('review_status', 'submitted')->exists();
+        $awaiting = $this->workOrders()->where('review_status', ReviewStatus::Submitted->value)->exists();
 
         return ['url' => null, 'state' => $awaiting ? 'awaiting_verification' : 'none'];
     }

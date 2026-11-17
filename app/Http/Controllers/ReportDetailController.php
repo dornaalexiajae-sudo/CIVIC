@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReportStatus;
 use App\Models\Report;
 use Illuminate\Http\JsonResponse;
 
@@ -16,7 +17,7 @@ class ReportDetailController extends Controller
     public function show(Report $report): JsonResponse
     {
         // Rejected reports (spam, duplicates) are not public.
-        abort_if($report->status === 'rejected', 404);
+        abort_if($report->status === ReportStatus::Rejected->value, 404);
 
         $after = $report->publicAfterPhoto();
 

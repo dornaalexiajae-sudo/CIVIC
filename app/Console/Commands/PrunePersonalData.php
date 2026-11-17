@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\ReportStatus;
 use App\Models\Report;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -31,8 +32,8 @@ class PrunePersonalData extends Command
         $contacts = Report::query()
             ->where(fn ($q) => $q->whereNotNull('reporter_name')->orWhereNotNull('reporter_phone'))
             ->where(fn ($q) => $q
-                ->where(fn ($r) => $r->where('status', 'resolved')->where('resolved_at', '<', $cutoff))
-                ->orWhere(fn ($r) => $r->where('status', 'rejected')->where('updated_at', '<', $cutoff)))
+                ->where(fn ($r) => $r->where('status', ReportStatus::Resolved->value)->where('resolved_at', '<', $cutoff))
+                ->orWhere(fn ($r) => $r->where('status', ReportStatus::Rejected->value)->where('updated_at', '<', $cutoff)))
             ->toBase()->update(['reporter_name' => null, 'reporter_phone' => null]);
 
         $this->info("Cleared submitter IP on {$ips} report(s) and name/phone on {$contacts} report(s).");

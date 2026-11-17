@@ -146,4 +146,61 @@ class ReportSmsTest extends TestCase
         Log::shouldHaveReceived('info')->withArgs(fn (string $line) => str_contains($line, '6391*****678')
             && ! str_contains($line, '639171234678'))->once();
     }
+
+    public function test_with_sms_queue_on_texts_go_to_the_queue_instead_of_after_the_response(): void
+    {
+        config(['services.sms.queue' => true]);
+        Bus::fake([SendReportStatusSms::class]);
+
+        $this->submitReport(['phone' => '09175550101', 'sms_updates' => '1'])->assertCreated();
+
+        Bus::assertDispatched(SendReportStatusSms::class);
+        Bus::assertNotDispatchedAfterResponse(SendReportStatusSms::class);
+    }
+
+    public function test_job_on_a_queue_worker_throws_when_the_provider_fails_so_it_is_retried(): void
+    {
+        Http::fake(['sms.test/*' => Http::response('down', 500)]);
+        config(['services.sms.enabled' => true, 'services.sms.url' => 'https://sms.test/send']);
+        $report = Report::factory()->create(['reporter_phone' => '09175550101', 'sms_updates' => true]);
+
+        $job = (new SendReportStatusSms($report->id, 'in_review'))->withFakeQueueInteractions();
+
+        $this->assertSame(3, $job->tries);
+        $this->expectException(\RuntimeException::class);
+        $job->handle(app(SmsService::class));
+    }
+
+    public function test_job_after_the_response_does_not_throw_when_the_provider_fails(): void
+    {
+        Http::fake(['sms.test/*' => Http::response('down', 500)]);
+        config(['services.sms.enabled' => true, 'services.sms.url' => 'https://sms.test/send']);
+        $report = Report::factory()->create(['reporter_phone' => '09175550101', 'sms_updates' => true]);
+
+        // Not on a worker (sync / after response): nothing would retry it, so it only logs.
+        (new SendReportStatusSms($report->id, 'in_review'))->handle(app(SmsService::class));
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_job_does_not_retry_an_invalid_phone_number(): void
+    {
+        Http::fake();
+        config(['services.sms.enabled' => true, 'services.sms.url' => 'https://sms.test/send']);
+        $report = Report::factory()->create(['reporter_phone' => '12345', 'sms_updates' => true]);
+
+        (new SendReportStatusSms($report->id, 'in_review'))->withFakeQueueInteractions()->handle(app(SmsService::class));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_job_logs_when_it_gives_up(): void
+    {
+        Log::spy();
+
+        (new SendReportStatusSms(42, 'in_review'))->failed(new \RuntimeException('provider down'));
+
+        Log::shouldHaveReceived('error')->withArgs(fn (string $line) => str_contains($line, 'report 42')
+            && str_contains($line, 'provider down'))->once();
+    }
 }

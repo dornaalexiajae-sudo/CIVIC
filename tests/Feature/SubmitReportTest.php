@@ -80,4 +80,20 @@ class SubmitReportTest extends TestCase
         $response->assertUnprocessable()->assertJsonValidationErrors(['photo']);
         $this->assertDatabaseCount('reports', 0);
     }
+
+    public function test_barangay_must_be_one_of_panabos_barangays(): void
+    {
+        $response = $this->postJson(route('reports.store'), $this->validPayload(['barangay' => 'Gredu']));
+
+        $response->assertUnprocessable()->assertJsonValidationErrors(['barangay']);
+        $this->assertDatabaseCount('reports', 0);
+    }
+
+    public function test_barangay_can_be_left_blank(): void
+    {
+        $response = $this->postJson(route('reports.store'), $this->validPayload(['barangay' => '']));
+
+        $response->assertCreated();
+        $this->assertNull(Report::sole()->barangay);
+    }
 }

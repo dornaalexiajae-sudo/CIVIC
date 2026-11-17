@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReportStatus;
 use App\Models\Report;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ class HomeController extends Controller
     /** GET / and /home: page + "Recently Solved Issues" feed */
     public function index()
     {
-        $solved = Report::where('status', 'resolved')
+        $solved = Report::where('status', ReportStatus::Resolved->value)
             ->whereNotNull('resolved_at')
             ->orderByDesc('resolved_at')
             ->limit(5)
@@ -27,7 +28,7 @@ class HomeController extends Controller
             'id', 'reference_code', 'category', 'barangay',
             'location_details', 'latitude', 'longitude', 'status'
         )
-            ->where('status', '!=', 'rejected')
+            ->where('status', '!=', ReportStatus::Rejected->value)
             ->latest()
             ->limit(500)
             ->get()
@@ -64,7 +65,7 @@ class HomeController extends Controller
             'category' => $report->category_label,
             'status' => $report->status,
             'status_label' => $report->public_status_label,
-            'rejection_reason' => $report->status === 'rejected' ? $report->rejection_reason : null,
+            'rejection_reason' => $report->status === ReportStatus::Rejected->value ? $report->rejection_reason : null,
             'submitted' => $report->created_at,
             'updated' => $report->updated_at,
             'resolved' => $report->resolved_at,

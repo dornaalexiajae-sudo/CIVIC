@@ -87,7 +87,7 @@
                 @forelse ($reports as $report)
                 @php
                     $wo = $report->latestWorkOrder;
-                    $isBlocked = $wo && $wo->blocked_at && $wo->status !== 'completed' && $wo->review_status !== 'submitted';
+                    $isBlocked = $wo?->isBlocked() ?? false;
                 @endphp
                 <tr @class(['is-blocked' => $isBlocked])>
                     <td data-label="Report">
@@ -155,6 +155,17 @@
                         @else
                         <a href="{{ route('admin.verification') }}" class="btn btn-sm ov-btn">Check proof</a>
                         @endif
+                        @elseif ($report->status === 'in_progress' && $isBlocked)
+                        <button type="button" class="btn btn-sm ov-btn ov-btn-primary dispatch-btn"
+                            data-mode="reassign"
+                            data-url="{{ $actionRoute('reassign', $report) }}"
+                            data-ref="{{ $report->reference_code }}"
+                            data-category="{{ $report->category }}"
+                            data-category-label="{{ $report->category_label }}"
+                            data-location="{{ $report->location_label }}"
+                            data-bs-toggle="modal" data-bs-target="#dispatchModal">
+                            Reassign
+                        </button>
                         @elseif ($report->status === 'in_progress' && $wo && ! $isBlocked)
                         <span class="small ov-muted text-nowrap">
                             <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Visit {{ ($wo->scheduled_at ?? $wo->created_at)->format('M j') }}
@@ -302,7 +313,7 @@
                 </div>
                 <div class="d-flex justify-content-end gap-2 pt-2">
                     <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-brand btn-sm rounded-pill px-4">Dispatch</button>
+                    <button type="submit" class="btn btn-brand btn-sm rounded-pill px-4" id="dispatchSubmit">Dispatch</button>
                 </div>
             </div>
         </form>
@@ -357,7 +368,11 @@
 
     document.querySelectorAll('.dispatch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            dispatchForm.action = dispatchUrlTemplate.replace('__ID__', btn.dataset.id);
+            // Same modal for a first dispatch and for reassigning a job a crew flagged as blocked.
+            const reassign = btn.dataset.mode === 'reassign';
+            dispatchForm.action = reassign ? btn.dataset.url : dispatchUrlTemplate.replace('__ID__', btn.dataset.id);
+            document.getElementById('dispatchModalTitle').textContent = reassign ? 'Reassign blocked job' : 'Dispatch a crew';
+            document.getElementById('dispatchSubmit').textContent = reassign ? 'Reassign' : 'Dispatch';
             document.getElementById('dispatchTicketId').textContent = btn.dataset.ref;
             document.getElementById('dispatchCategory').value = btn.dataset.categoryLabel;
             document.getElementById('dispatchLocation').value = btn.dataset.location;

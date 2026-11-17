@@ -28,7 +28,7 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-        'slack' => [
+    'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
@@ -37,9 +37,12 @@ return [
 
     'sms' => [
         'enabled' => env('SMS_ENABLED', false),
-        'url'     => env('SMS_URL', 'https://api.semaphore.co/api/v4/messages'),
-        'key'     => env('SMS_API_KEY'),
-        'sender'  => env('SMS_SENDER'),
+        'url' => env('SMS_URL', 'https://api.semaphore.co/api/v4/messages'),
+        'key' => env('SMS_API_KEY'),
+        'sender' => env('SMS_SENDER'),
+        // false: send right after the response (no worker needed, no retries).
+        // true: push to the queue; run `php artisan queue:work` so failures are retried.
+        'queue' => env('SMS_QUEUE', false),
     ],
 
 ];

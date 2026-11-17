@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ReviewStatus;
+use App\Enums\WorkOrderStatus;
 use Database\Factories\WorkOrderFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +49,29 @@ class WorkOrder extends Model
         'proof_submitted_at' => 'datetime',
         'blocked_at' => 'datetime',
     ];
+
+    /** The crew flagged a problem and the job is still open (not done, cancelled or waiting on proof review). */
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null
+            && ! in_array($this->status, WorkOrderStatus::closedValues(), true)
+            && $this->review_status !== ReviewStatus::Submitted->value;
+    }
+
+    /** The crew can still submit proof or flag a problem (not closed, not waiting on the City). */
+    public function acceptsCrewUpdates(): bool
+    {
+        return ! in_array($this->status, WorkOrderStatus::closedValues(), true)
+            && in_array($this->review_status, ReviewStatus::crewActionableValues(), true);
+    }
+
+    /** Same rule as isBlocked(), as a query. */
+    public function scopeBlocked(Builder $query): void
+    {
+        $query->whereNotNull('blocked_at')
+            ->whereNotIn('status', WorkOrderStatus::closedValues())
+            ->where('review_status', '!=', ReviewStatus::Submitted->value);
+    }
 
     public function report(): BelongsTo
     {

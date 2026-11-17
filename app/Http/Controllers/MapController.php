@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReportStatus;
 use App\Http\Requests\NearbyReportsRequest;
 use App\Models\Report;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +16,7 @@ class MapController extends Controller
     public function data(): JsonResponse
     {
         $reports = Report::query()
-            ->where('status', '!=', 'rejected')
+            ->where('status', '!=', ReportStatus::Rejected->value)
             ->latest()
             ->limit(2000)
             ->get([
@@ -52,7 +53,7 @@ class MapController extends Controller
         $dLng = $dLat / max(cos(deg2rad($lat)), 0.01);
 
         $reports = Report::query()
-            ->whereIn('status', ['pending', 'in_review', 'in_progress'])
+            ->active()
             ->whereBetween('latitude', [$lat - $dLat, $lat + $dLat])
             ->whereBetween('longitude', [$lng - $dLng, $lng + $dLng])
             ->limit(50)

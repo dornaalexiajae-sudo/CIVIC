@@ -7,7 +7,6 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\TechLoginController;
 use App\Http\Controllers\Barangay\DashboardController as BarangayDashboardController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\LocationCheckController;
 use App\Http\Controllers\MapController;
 use App\Http\Controllers\ReportAfterPhotoController;
 use App\Http\Controllers\ReportController;
@@ -82,10 +81,6 @@ Route::get('/map/reports/{report}', [ReportDetailController::class, 'show'])
     ->middleware('throttle:120,1')
     ->name('map.report');
 
-Route::get('/location/check', LocationCheckController::class)
-    ->middleware('throttle:60,1')
-    ->name('location.check');
-
 Route::get('/about', function () {
     return view('about');
 });
@@ -154,6 +149,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
         Route::post('/reports/{report}/verify', [DashboardController::class, 'verifyReport'])->whereNumber('report')->name('reports.verify');
         Route::post('/reports/{report}/reject', [DashboardController::class, 'rejectReport'])->whereNumber('report')->name('reports.reject');
         Route::post('/reports/{report}/dispatch', [DashboardController::class, 'dispatchReport'])->whereNumber('report')->name('reports.dispatch');
+        Route::post('/reports/{report}/reassign', [DashboardController::class, 'reassignReport'])->whereNumber('report')->name('reports.reassign');
 
         Route::post('/proofs/{workOrder}/approve', [DashboardController::class, 'approveProof'])->whereNumber('workOrder')->name('proofs.approve');
         Route::post('/proofs/{workOrder}/reject', [DashboardController::class, 'rejectProof'])->whereNumber('workOrder')->name('proofs.reject');
@@ -187,6 +183,7 @@ Route::prefix('barangay')->name('barangay.')->middleware(['auth', 'role:barangay
         Route::post('/reports/{report}/verify', [BarangayDashboardController::class, 'verifyReport'])->whereNumber('report')->name('reports.verify');
         Route::post('/reports/{report}/reject', [BarangayDashboardController::class, 'rejectReport'])->whereNumber('report')->name('reports.reject');
         Route::post('/reports/{report}/dispatch', [BarangayDashboardController::class, 'dispatchReport'])->whereNumber('report')->name('reports.dispatch');
+        Route::post('/reports/{report}/reassign', [BarangayDashboardController::class, 'reassignReport'])->whereNumber('report')->name('reports.reassign');
     });
 });
 

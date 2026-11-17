@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ReportStatus;
+use App\Enums\ReviewStatus;
+use App\Enums\WorkOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DispatchReportRequest;
 use App\Http\Requests\Admin\RejectProofRequest;
@@ -28,9 +31,6 @@ use Illuminate\View\View;
  */
 class DashboardController extends Controller
 {
-    /** Statuses that still need work from the City. */
-    private const ACTIVE = ['pending', 'in_review', 'in_progress'];
-
     public function __construct(private ReportWorkflow $workflow) {}
 
     /* ------------------------------------------------------------
@@ -47,34 +47,34 @@ class DashboardController extends Controller
         $categoryBreakdown = collect(Report::CATEGORIES)->map(fn (string $label, string $key) => [
             'key' => $key,
             'label' => $label,
-            'resolved' => (int) $byCategoryStatus->where('category', $key)->where('status', 'resolved')->sum('total'),
-            'active' => (int) $byCategoryStatus->where('category', $key)->whereIn('status', self::ACTIVE)->sum('total'),
+            'resolved' => (int) $byCategoryStatus->where('category', $key)->where('status', ReportStatus::Resolved->value)->sum('total'),
+            'active' => (int) $byCategoryStatus->where('category', $key)->whereIn('status', ReportStatus::activeValues())->sum('total'),
         ])->values();
 
         $statusCounts = collect(Report::STATUSES)
             ->mapWithKeys(fn (string $status) => [$status => (int) $byCategoryStatus->where('status', $status)->sum('total')]);
 
         // Hours from "report received" to "crew dispatched" (or resolved, if it never went through dispatch).
-        $responseHours = Report::query()
+        $response = Report::query()
             ->where(fn (Builder $q) => $q->whereNotNull('dispatched_at')->orWhereNotNull('resolved_at'))
-            ->get(['created_at', 'dispatched_at', 'resolved_at'])
-            ->map(fn (Report $r) => $r->created_at->diffInMinutes($r->dispatched_at ?? $r->resolved_at) / 60)
-            ->filter(fn (float $hours) => $hours >= 0);
+            ->whereRaw('COALESCE(dispatched_at, resolved_at) >= created_at')
+            ->toBase()
+            ->selectRaw('AVG(TIMESTAMPDIFF(SECOND, created_at, COALESCE(dispatched_at, resolved_at))) / 3600 AS hours, COUNT(*) AS sample')
+            ->first();
 
         return view('admin.performance', [
             'totalReports' => (int) $byCategoryStatus->sum('total'),
-            'awaitingDispatch' => $statusCounts['pending'] + $statusCounts['in_review'],
+            'awaitingDispatch' => $statusCounts[ReportStatus::Pending->value] + $statusCounts[ReportStatus::InReview->value],
             'resolvedToday' => Report::whereDate('resolved_at', today())->count(),
-            'urgentOpen' => Report::query()->where('priority', 'urgent')->whereIn('status', self::ACTIVE)->count(),
-            'avgResponseHours' => $responseHours->isEmpty() ? null : round($responseHours->avg(), 1),
-            'responseSample' => $responseHours->count(),
+            'urgentOpen' => Report::query()->urgentOpen()->count(),
+            'avgResponseHours' => $response->hours === null ? null : round((float) $response->hours, 1),
+            'responseSample' => (int) $response->sample,
             'categoryBreakdown' => $categoryBreakdown,
             'statusCounts' => $statusCounts,
             ...$this->lastThirtyDays(),
             'needsAction' => Report::query()
-                ->whereIn('status', ['pending', 'in_review'])
-                ->orderByRaw("CASE WHEN priority = 'urgent' THEN 0 ELSE 1 END")
-                ->latest()
+                ->whereIn('status', ReportStatus::triageValues())
+                ->urgentFirst()
                 ->limit(6)
                 ->get(['id', 'reference_code', 'category', 'barangay', 'status', 'priority', 'created_at']),
         ]);
@@ -90,15 +90,13 @@ class DashboardController extends Controller
         $today = now()->startOfDay();
         $start = $today->copy()->subDays(29);
 
-        $reports = Report::query()
-            ->where(fn (Builder $q) => $q->where('created_at', '>=', $start)->orWhere('resolved_at', '>=', $start))
-            ->get(['created_at', 'resolved_at']);
+        $reportedPerDay = $this->countPerDay('created_at', $start);
+        $resolvedPerDay = $this->countPerDay('resolved_at', $start);
 
         $days = collect(range(0, 29))->map(fn (int $i) => $start->copy()->addDays($i));
-        $countOn = fn (string $column, Carbon $day) => $reports->filter(fn (Report $r) => $r->{$column}?->isSameDay($day))->count();
 
-        $reported = $days->map(fn (Carbon $d) => $countOn('created_at', $d));
-        $resolved = $days->map(fn (Carbon $d) => $countOn('resolved_at', $d));
+        $reported = $days->map(fn (Carbon $d) => $reportedPerDay[$d->toDateString()] ?? 0);
+        $resolved = $days->map(fn (Carbon $d) => $resolvedPerDay[$d->toDateString()] ?? 0);
 
         return [
             'daily' => [
@@ -124,9 +122,11 @@ class DashboardController extends Controller
         $now = now();
         $earliest = $now->copy()->startOfMonth()->subMonths(23);
 
-        $reports = Report::query()
-            ->where(fn (Builder $q) => $q->where('created_at', '>=', $earliest)->orWhere('resolved_at', '>=', $earliest))
-            ->get(['id', 'category', 'barangay', 'created_at', 'resolved_at']);
+        // Per-day counts for the last 24 months (at most ~730 rows each), bucketed below.
+        $reports = [
+            'reported' => $this->countPerDay('created_at', $earliest),
+            'resolved' => $this->countPerDay('resolved_at', $earliest),
+        ];
 
         $ranges = [
             'week' => $this->trendRange($reports, 'per day', '— last 7 days', 7, fn (int $i) => [
@@ -153,28 +153,37 @@ class DashboardController extends Controller
     /**
      * Buckets reports into $count periods ending now, plus the same-length period before it.
      *
-     * @param  Collection<int, Report>  $reports
+     * @param  array{reported: Collection<string, int>, resolved: Collection<string, int>}  $reports  per-day counts keyed 'Y-m-d'
      * @param  callable(int): array{0: Carbon, 1: Carbon}  $bucket
      * @param  callable(Carbon): string  $label
      * @return array{trend: array<string, mixed>, barangays: array<string, mixed>}
      */
-    private function trendRange(Collection $reports, string $unit, string $rangeLabel, int $count, callable $bucket, callable $label): array
+    private function trendRange(array $reports, string $unit, string $rangeLabel, int $count, callable $bucket, callable $label): array
     {
         $buckets = collect(range(0, $count - 1))->map($bucket);
         $start = $buckets->first()[0];
         $end = $buckets->last()[1];
         $prevStart = $start->copy()->sub($start->diff($end));
 
-        $between = fn (?Carbon $at, Carbon $from, Carbon $to) => $at !== null && $at->between($from, $to);
+        // Buckets are whole days, so summing per-day counts between two dates is exact.
+        $sum = fn (Collection $perDay, Carbon $from, Carbon $to) => $perDay
+            ->filter(fn (int $n, string $day) => $day >= $from->toDateString() && $day <= $to->toDateString())
+            ->sum();
 
-        $reported = $buckets->map(fn (array $b) => $reports->filter(fn (Report $r) => $between($r->created_at, $b[0], $b[1]))->count());
-        $resolved = $buckets->map(fn (array $b) => $reports->filter(fn (Report $r) => $between($r->resolved_at, $b[0], $b[1]))->count());
-        $prevReported = $reports->filter(fn (Report $r) => $between($r->created_at, $prevStart, $start->copy()->subSecond()))->count();
-        $prevResolved = $reports->filter(fn (Report $r) => $between($r->resolved_at, $prevStart, $start->copy()->subSecond()))->count();
+        $reported = $buckets->map(fn (array $b) => $sum($reports['reported'], $b[0], $b[1]));
+        $resolved = $buckets->map(fn (array $b) => $sum($reports['resolved'], $b[0], $b[1]));
+        $prevReported = $sum($reports['reported'], $prevStart, $start->copy()->subSecond());
+        $prevResolved = $sum($reports['resolved'], $prevStart, $start->copy()->subSecond());
 
-        $inRange = $reports->filter(fn (Report $r) => $between($r->created_at, $start, $end));
-        $barangays = $inRange->groupBy(fn (Report $r) => $r->barangay ?: 'Unknown')
-            ->sortByDesc(fn (Collection $rows) => $rows->count())
+        // Top 8 barangays by reports in the range, with a count per category.
+        $barangays = Report::query()
+            ->whereBetween('created_at', [$start, $end])
+            ->toBase()
+            ->selectRaw("COALESCE(NULLIF(barangay, ''), 'Unknown') AS name, category, COUNT(*) AS total")
+            ->groupBy('name', 'category')
+            ->get()
+            ->groupBy('name')
+            ->sortByDesc(fn (Collection $rows) => $rows->sum('total'))
             ->take(8);
 
         return [
@@ -190,10 +199,27 @@ class DashboardController extends Controller
             'barangays' => [
                 'labels' => $barangays->keys()->values(),
                 'categories' => collect(Report::CATEGORIES)->mapWithKeys(fn (string $catLabel, string $key) => [
-                    $key => $barangays->map(fn (Collection $rows) => $rows->where('category', $key)->count())->values(),
+                    $key => $barangays->map(fn (Collection $rows) => (int) $rows->where('category', $key)->sum('total'))->values(),
                 ]),
             ],
         ];
+    }
+
+    /**
+     * Number of reports per calendar day for a timestamp column, from $from onwards.
+     *
+     * @param  'created_at'|'resolved_at'  $column
+     * @return Collection<string, int> keyed 'Y-m-d'
+     */
+    private function countPerDay(string $column, Carbon $from): Collection
+    {
+        return Report::query()
+            ->where($column, '>=', $from)
+            ->toBase()
+            ->selectRaw("DATE({$column}) AS day, COUNT(*) AS total")
+            ->groupBy('day')
+            ->pluck('total', 'day')
+            ->map(fn ($total) => (int) $total);
     }
 
     /* ------------------------------------------------------------
@@ -202,19 +228,12 @@ class DashboardController extends Controller
 
     public function reports(Request $request): View
     {
-        $filter = $request->query('status');
-        $filters = [...Report::STATUSES, 'blocked', 'urgent'];
-        if (! in_array($filter, $filters, true)) {
-            $filter = null;
-        }
+        $filter = Report::normalizeStreamFilter($request->query('status'));
 
         $reports = Report::query()
             ->with('latestWorkOrder')
-            ->when($filter === 'blocked', fn (Builder $q) => $q->whereHas('workOrders', fn (Builder $w) => $this->blockedScope($w)))
-            ->when($filter === 'urgent', fn (Builder $q) => $q->where('priority', 'urgent')->whereIn('status', self::ACTIVE))
-            ->when($filter && ! in_array($filter, ['blocked', 'urgent'], true), fn (Builder $q) => $q->where('status', $filter))
-            ->orderByRaw("CASE WHEN priority = 'urgent' THEN 0 ELSE 1 END")
-            ->latest()
+            ->streamFilter($filter)
+            ->urgentFirst()
             ->paginate(15)
             ->withQueryString();
 
@@ -225,8 +244,8 @@ class DashboardController extends Controller
             'units' => Report::UNITS,
             'filter' => $filter,
             'counts' => $counts,
-            'urgentCount' => Report::query()->where('priority', 'urgent')->whereIn('status', self::ACTIVE)->count(),
-            'blockedCount' => WorkOrder::query()->where(fn (Builder $w) => $this->blockedScope($w))->distinct()->count('report_id'),
+            'urgentCount' => Report::query()->urgentOpen()->count(),
+            'blockedCount' => Report::query()->blocked()->count(),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
         ]);
     }
@@ -234,7 +253,7 @@ class DashboardController extends Controller
     /** Admin confirms a citizen report is real (pending -> in_review). */
     public function verifyReport(Request $request, Report $report): RedirectResponse
     {
-        if ($report->status !== 'pending') {
+        if (! $report->canBeVerified()) {
             return back()->withErrors(['report' => 'Only reports waiting for review can be verified.']);
         }
 
@@ -246,7 +265,7 @@ class DashboardController extends Controller
     /** Admin rejects a citizen report (pending|in_review -> rejected) with a reason the resident sees. */
     public function rejectReport(RejectReportRequest $request, Report $report): RedirectResponse
     {
-        if (! in_array($report->status, ['pending', 'in_review'], true)) {
+        if (! $report->canBeRejected()) {
             return back()->withErrors(['report' => 'Only reports that have not been dispatched can be rejected.']);
         }
 
@@ -258,7 +277,7 @@ class DashboardController extends Controller
     /** Admin assigns a crew to a verified report (in_review -> in_progress) and opens a work order. */
     public function dispatchReport(DispatchReportRequest $request, Report $report): RedirectResponse
     {
-        if ($report->status !== 'in_review') {
+        if (! $report->canBeDispatched()) {
             return back()->withErrors(['report' => 'Verify this report before dispatching a crew.']);
         }
 
@@ -268,6 +287,19 @@ class DashboardController extends Controller
         return back()->with('success', "{$report->reference_code} dispatched to {$data['assigned_unit']}.");
     }
 
+    /** A crew flagged the job as blocked: send it to the same or another crew on a new day. */
+    public function reassignReport(DispatchReportRequest $request, Report $report): RedirectResponse
+    {
+        if (! $report->canBeReassigned()) {
+            return back()->withErrors(['report' => 'Only jobs a crew has flagged as blocked can be reassigned.']);
+        }
+
+        $data = $request->validated();
+        $this->workflow->reassign($report, $report->latestWorkOrder, $request->user(), $data['assigned_unit'], $data['note'] ?? null, $data['scheduled_for'] ?? null);
+
+        return back()->with('success', "{$report->reference_code} reassigned to {$data['assigned_unit']}.");
+    }
+
     /* ------------------------------------------------------------
      | Verification Queue (technician proof of work)
      * ------------------------------------------------------------ */
@@ -275,7 +307,7 @@ class DashboardController extends Controller
     public function verification(): View
     {
         $queue = WorkOrder::with(['report', 'technician'])
-            ->where('review_status', 'submitted')
+            ->where('review_status', ReviewStatus::Submitted->value)
             ->latest('proof_submitted_at')
             ->get();
 
@@ -288,29 +320,12 @@ class DashboardController extends Controller
     /** Proof accepted: close the work order and resolve the report. */
     public function approveProof(Request $request, WorkOrder $workOrder): RedirectResponse
     {
-        if ($workOrder->review_status !== 'submitted') {
+        if ($workOrder->review_status !== ReviewStatus::Submitted->value) {
             return back()->withErrors(['proof' => 'This proof is not waiting for review.']);
         }
 
         $report = $workOrder->report;
-
-        DB::transaction(function () use ($request, $workOrder, $report) {
-            $workOrder->update([
-                'review_status' => 'approved',
-                'status' => 'completed',
-                'completed_at' => now(),
-            ]);
-
-            $old = $report->status;
-            $report->status = 'resolved'; // resolved_at is stamped by the model
-            if (! $report->after_photo_path && $workOrder->proof_photo_path) {
-                $report->after_photo_path = $workOrder->proof_photo_path;
-            }
-            $report->save();
-
-            $this->workflow->logUpdate($report, $request->user(), 'Repair confirmed',
-                'The City checked the repair photo and closed this report. Thank you for reporting!', $old, 'resolved');
-        });
+        $this->workflow->approveProof($workOrder, $request->user());
 
         return back()->with('success', "{$report->reference_code} approved and closed as resolved.");
     }
@@ -318,22 +333,12 @@ class DashboardController extends Controller
     /** Proof rejected: send the job back to the crew with a note. The report stays in progress. */
     public function rejectProof(RejectProofRequest $request, WorkOrder $workOrder): RedirectResponse
     {
-        if ($workOrder->review_status !== 'submitted') {
+        if ($workOrder->review_status !== ReviewStatus::Submitted->value) {
             return back()->withErrors(['proof' => 'This proof is not waiting for review.']);
         }
 
         $report = $workOrder->report;
-
-        DB::transaction(function () use ($request, $workOrder, $report) {
-            $workOrder->update([
-                'review_status' => 'rejected',
-                'review_note' => $request->validated('review_note'),
-                'status' => 'in_progress',
-            ]);
-
-            $this->workflow->logUpdate($report, $request->user(), 'Repair needs another look',
-                'The City asked the crew to redo or re-photograph the repair.', $report->status, $report->status);
-        });
+        $this->workflow->rejectProof($workOrder, $request->user(), $request->validated('review_note'));
 
         return back()->with('success', "Proof for {$report->reference_code} sent back to {$workOrder->unit}.");
     }
@@ -349,7 +354,7 @@ class DashboardController extends Controller
         $report = DB::transaction(function () use ($request, $data) {
             $report = Report::create([
                 'category' => $data['category'],
-                'status' => 'pending',
+                'status' => ReportStatus::Pending->value,
                 'source' => 'admin',
                 'priority' => $data['priority'],
                 'latitude' => $data['latitude'],
@@ -366,7 +371,7 @@ class DashboardController extends Controller
             return $report;
         });
 
-        return redirect()->route('admin.reports', ['status' => 'in_review'])
+        return redirect()->route('admin.reports', ['status' => ReportStatus::InReview->value])
             ->with('success', "Incident logged as {$report->reference_code}. It is verified and ready to dispatch.");
     }
 
@@ -376,14 +381,14 @@ class DashboardController extends Controller
 
     public function technicians(): View
     {
-        $orders = WorkOrder::query()->where('status', '!=', 'cancelled')->get(['unit', 'status', 'review_status', 'blocked_at']);
+        $orders = WorkOrder::query()->where('status', '!=', WorkOrderStatus::Cancelled->value)->get(['unit', 'status', 'review_status', 'blocked_at']);
         $technicians = User::query()->where('role', 'technician')->orderBy('name')->get(['id', 'name', 'email', 'unit', 'is_active']);
 
         $units = collect(Report::UNITS)->map(function (string $unit) use ($orders, $technicians) {
             $mine = $orders->where('unit', $unit);
-            $notDone = $mine->where('status', '!=', 'completed');
-            $blocked = $notDone->filter(fn (WorkOrder $w) => $w->blocked_at && $w->review_status !== 'submitted')->count();
-            $awaiting = $notDone->where('review_status', 'submitted')->count();
+            $notDone = $mine->where('status', '!=', WorkOrderStatus::Completed->value);
+            $blocked = $notDone->filter(fn (WorkOrder $w) => $w->isBlocked())->count();
+            $awaiting = $notDone->where('review_status', ReviewStatus::Submitted->value)->count();
 
             return [
                 'name' => $unit,
@@ -391,7 +396,7 @@ class DashboardController extends Controller
                 'open' => $notDone->count() - $awaiting - $blocked,
                 'blocked' => $blocked,
                 'awaiting' => $awaiting,
-                'completed' => $mine->where('status', 'completed')->count(),
+                'completed' => $mine->where('status', WorkOrderStatus::Completed->value)->count(),
             ];
         });
 
@@ -400,17 +405,5 @@ class DashboardController extends Controller
             'technicianCount' => $technicians->count(),
             'activeTechnicians' => $technicians->where('is_active', true)->count(),
         ]);
-    }
-
-    /* ------------------------------------------------------------
-     | Helpers
-     * ------------------------------------------------------------ */
-
-    /** Work orders a crew has flagged as blocked and not yet resolved or resubmitted. */
-    private function blockedScope(Builder $query): Builder
-    {
-        return $query->whereNotNull('blocked_at')
-            ->where('status', '!=', 'completed')
-            ->where('review_status', '!=', 'submitted');
     }
 }

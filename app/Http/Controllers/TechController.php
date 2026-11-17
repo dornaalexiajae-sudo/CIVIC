@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReviewStatus;
+use App\Enums\WorkOrderStatus;
 use App\Http\Requests\Tech\BlockWorkOrderRequest;
 use App\Http\Requests\Tech\SubmitProofRequest;
 use App\Models\ReportUpdate;
@@ -29,22 +31,22 @@ class TechController extends Controller
         $all = WorkOrder::with('report')
             ->where('unit', $unit)
             ->where(function (Builder $q) {
-                $q->whereIn('status', ['assigned', 'in_progress'])
+                $q->whereIn('status', WorkOrderStatus::openValues())
                     ->orWhereDate('proof_submitted_at', today());
             })
             ->get();
 
-        $open = $all->filter(fn (WorkOrder $wo) => in_array($wo->status, ['assigned', 'in_progress'], true)
-            && $wo->review_status !== 'approved'
+        $open = $all->filter(fn (WorkOrder $wo) => in_array($wo->status, WorkOrderStatus::openValues(), true)
+            && $wo->review_status !== ReviewStatus::Approved->value
         );
 
         // Jobs the crew still has to act on (not yet waiting on admin).
         // Order: redo first, then normal jobs, then blocked ones; urgent reports first, then oldest, within each.
         $todo = $open
-            ->filter(fn (WorkOrder $wo) => in_array($wo->review_status, [null, 'none', 'rejected'], true))
+            ->filter(fn (WorkOrder $wo) => in_array($wo->review_status, ReviewStatus::crewActionableValues(), true))
             ->sortBy(function (WorkOrder $wo) {
-                $blocked = $wo->blocked_at && $wo->review_status !== 'rejected';
-                $rank = $wo->review_status === 'rejected' ? 0 : ($blocked ? 2 : 1);
+                $blocked = $wo->blocked_at && $wo->review_status !== ReviewStatus::Rejected->value;
+                $rank = $wo->review_status === ReviewStatus::Rejected->value ? 0 : ($blocked ? 2 : 1);
 
                 $urgent = $wo->report?->priority === 'urgent' ? 0 : 1;
 
@@ -65,8 +67,8 @@ class TechController extends Controller
             'stats' => [
                 'assigned' => $open->count(),
                 'in_progress' => $todo->count(),
-                'completed' => $recent->where('review_status', 'approved')->count(),
-                'pending' => $open->where('review_status', 'submitted')->count(),
+                'completed' => $recent->where('review_status', ReviewStatus::Approved->value)->count(),
+                'pending' => $open->where('review_status', ReviewStatus::Submitted->value)->count(),
             ],
             'calendar' => $this->calendar($unit, $request->query('month')),
         ]);
@@ -89,7 +91,7 @@ class TechController extends Controller
 
         $jobs = WorkOrder::with('report:id,reference_code,category,barangay,location_details,priority')
             ->where('unit', $unit)
-            ->where('status', '!=', 'cancelled')
+            ->where('status', '!=', WorkOrderStatus::Cancelled->value)
             ->whereRaw('COALESCE(scheduled_at, created_at) BETWEEN ? AND ?', [$gridStart, $gridEnd])
             ->orderByRaw('COALESCE(scheduled_at, created_at)')
             ->get()
@@ -112,7 +114,10 @@ class TechController extends Controller
     /** POST /tech/jobs/{workOrder}/proof — repair done, photo sent for the City to check. */
     public function submitProof(SubmitProofRequest $request, WorkOrder $workOrder): RedirectResponse
     {
-        if (! in_array($workOrder->review_status, [null, 'none', 'rejected'], true) || $workOrder->status === 'completed') {
+        if ($workOrder->status === WorkOrderStatus::Cancelled->value) {
+            return back()->withErrors(['proof_photo' => 'This job was reassigned by the City and is no longer yours.']);
+        }
+        if (! $workOrder->acceptsCrewUpdates()) {
             return back()->withErrors(['proof_photo' => 'Proof was already submitted for this job.']);
         }
 
@@ -127,8 +132,8 @@ class TechController extends Controller
                 'proof_photo_path' => $path,
                 'field_log' => $request->validated('action_taken'),
                 'proof_submitted_at' => now(),
-                'review_status' => 'submitted',
-                'status' => 'in_progress',
+                'review_status' => ReviewStatus::Submitted->value,
+                'status' => WorkOrderStatus::InProgress->value,
                 'blocked_at' => null,   // a submitted job is no longer blocked
                 'blocked_reason' => null,
                 'blocked_note' => null,
@@ -149,7 +154,10 @@ class TechController extends Controller
     /** POST /tech/jobs/{workOrder}/block — crew can't finish; the admin sees it as Blocked. */
     public function block(BlockWorkOrderRequest $request, WorkOrder $workOrder): RedirectResponse
     {
-        if (! in_array($workOrder->review_status, [null, 'none', 'rejected'], true) || $workOrder->status === 'completed') {
+        if ($workOrder->status === WorkOrderStatus::Cancelled->value) {
+            return back()->withErrors(['block_reason' => 'This job was reassigned by the City and is no longer yours.']);
+        }
+        if (! $workOrder->acceptsCrewUpdates()) {
             return back()->withErrors(['block_reason' => 'This job is already submitted.']);
         }
 
