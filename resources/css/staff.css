@@ -780,3 +780,23 @@ html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
     #trends .ov-stat { padding: .85rem 1.25rem; gap: .15rem; }
     #trends .ov-chart, #trends .ov-panel .ov-chart-tall { flex: 1 1 auto; min-height: 0; height: auto; }
 }
+
+/* --------------------------------------------------------------------------
+   Check repairs fits one screen (2026-11-18): as many proof cards per row as fit (three on
+   a wide screen), and on a laptop or desktop window the cards scroll inside the page while
+   the header and the "N proofs waiting" line stay put. Short windows and phones scroll as before.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1200px) {
+    #verification > .ov-proofs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
+}
+
+@media (min-width: 992px) and (min-height: 740px) {
+    .main-wrapper:has(> #verification) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .main-wrapper:has(> #verification) > :not(#verification) { flex: none; }
+    .main-wrapper:has(> #verification) > header { margin-bottom: 1rem !important; padding-bottom: .9rem; }
+
+    #verification.ov { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    #verification > :not(.ov-proofs) { flex: none; }
+    /* position: relative keeps absolutely placed children inside the scroller. */
+    #verification > .ov-proofs { position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; scrollbar-gutter: stable; }
+}
