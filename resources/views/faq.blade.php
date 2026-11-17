@@ -27,8 +27,8 @@
     <section class="s-page-head" data-enter>
         <div class="container">
             <div>
-                <nav class="s-crumb" aria-label="Breadcrumb"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">FAQs</span></nav>
-                <h1 class="s-h1">Frequently asked questions</h1>
+                <p class="s-page-kicker">FAQs</p>
+                <h1 class="s-h1">Your questions, <span class="s-mark">answered</span></h1>
                 <p class="s-lead">Quick answers about reporting hazards, tracking repairs and staff access.</p>
             </div>
         </div>

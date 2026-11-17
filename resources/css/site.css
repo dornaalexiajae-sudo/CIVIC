@@ -160,8 +160,8 @@ html.js-reveal .rainfall-item,
 
 .s-btn:active { transform: scale(.97); }
 .s-btn .bi-arrow-right { transition: transform .2s var(--s-ease); }
-.s-btn-dark { background: var(--b-asphalt); color: #fff; border-color: var(--b-asphalt); }
-.s-btn-dark:hover, .s-btn-dark:focus-visible { background: var(--b-asphalt-2); border-color: var(--b-asphalt-2); color: #fff; }
+.s-btn-dark { background: var(--b-green); color: #fff; border-color: var(--b-green); }
+.s-btn-dark:hover, .s-btn-dark:focus-visible { background: var(--b-green-hover); border-color: var(--b-green-hover); color: #fff; }
 .s-btn-lg { min-height: 56px; padding: .85rem 1.6rem; font-size: 1.0625rem; }
 
 .s-btn-primary { background: var(--b-signal); color: var(--b-signal-ink); border-color: var(--b-ink); }
@@ -192,7 +192,7 @@ html.js-reveal .rainfall-item,
    Sections: one rhythm — white, soft grey, white … one green band, footer.
    -------------------------------------------------------------------------- */
 .s-section { padding: var(--s-section-y) 0; background: var(--s-paper); }
-.s-section-alt { background: var(--s-paper-2); }
+.s-section-alt { background: var(--b-green-wash); }
 .s-section-head { max-width: 46rem; margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
 .s-section-head .s-lead { margin-bottom: 0; }
 .s-section-head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
@@ -282,7 +282,7 @@ html.js-reveal .rainfall-item,
     margin-top: .75rem;
     padding: .9rem 1rem;
     border-radius: var(--s-radius-sm);
-    background: var(--s-paper-2);
+    background: var(--b-green-tint);
 }
 
 .s-track-bar { height: 6px; border-radius: var(--b-radius); background: var(--s-line); overflow: hidden; }
@@ -328,14 +328,20 @@ html.js-reveal .rainfall-item,
    -------------------------------------------------------------------------- */
 /* Compact: the page's task, not its title, is the biggest thing on screen (flat pass, 2026-11-18). */
 .s-page-head {
-    padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(1.1rem, 2.5vw, 1.6rem);
-    background: var(--s-paper-2);
-    border-bottom: 2px solid var(--b-ink);
+    padding: clamp(1.75rem, 4vw, 2.75rem) 0;
+    background: var(--b-green-deep);
+    color: #fff;
 }
 
-.s-page-head .s-h1 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.35rem); margin-bottom: .4rem; }
-.s-page-head .s-lead { margin-bottom: 0; font-size: 1rem; max-width: 62ch; }
-.s-page-head .s-crumb { margin-bottom: .5rem; }
+.s-page-head .s-h1 { font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.35rem); margin-bottom: .4rem; color: #fff; }
+.s-page-head .s-lead { margin-bottom: 0; font-size: 1rem; max-width: 62ch; color: rgba(255, 255, 255, .84); }
+.s-page-head .s-lead strong { color: var(--b-signal); }
+/* On the dark band the highlight is yellow text: a yellow bar behind white letters would lose contrast. */
+.s-page-head .s-mark, .s-page-head .m-word.is-mark .m-word-in { background: none; color: var(--b-signal); }
+.s-page-kicker { margin: 0 0 .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+.s-page-head-split { padding: clamp(2rem, 5vw, 3.5rem) 0; }
+.s-page-head-split .s-h1 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); line-height: 1.05; margin-bottom: 1rem; }
+.s-page-head-split .s-lead { font-size: 1.075rem; }
 
 .s-crumb {
     display: inline-flex;
@@ -560,7 +566,7 @@ html.js-reveal .rainfall-item,
     width: 2.5rem;
     height: 2.5rem;
     border-radius: var(--s-radius-sm);
-    background: var(--s-paper-2);
+    background: var(--b-green-tint);
     color: var(--s-ink);
     font-size: 1.15rem;
 }
@@ -582,7 +588,7 @@ html.js-reveal .rainfall-item,
 .s-sms-bubble {
     padding: .7rem .95rem;
     border-radius: var(--b-radius-lg) var(--b-radius-lg) var(--b-radius-lg) var(--b-radius);
-    background: var(--s-paper-2);
+    background: var(--b-green-tint);
     color: var(--s-ink) !important;
     font-size: .92rem;
     line-height: 1.5;
@@ -762,17 +768,10 @@ html.js-reveal .rainfall-item,
 /* --------------------------------------------------------------------------
    Staff portal chooser
    -------------------------------------------------------------------------- */
-.s-portal-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--s-line);
-    border-radius: var(--s-radius);
-    background: var(--s-green-tint);
-}
+.s-portal-main { max-width: 960px; padding-block: clamp(2rem, 5vw, 3.5rem); }
+.s-portal-head { margin-bottom: 1.75rem; }
+.s-portal-head .s-h1 { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.5rem); margin-bottom: .35rem; }
+.s-portal-aside { margin: 1.5rem 0 0; text-align: center; }
 
 .s-portals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 
@@ -788,8 +787,8 @@ html.js-reveal .rainfall-item,
 .s-portal ul { margin: .5rem 0 1.5rem; padding-left: 1.1rem; color: var(--s-ink-2); line-height: 1.7; flex: 1; }
 
 @media (max-width: 767.98px) {
-    .s-portals { grid-template-columns: minmax(0, 1fr); }
-    .s-portal-note .s-btn { width: 100%; }
+    .s-portals { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .s-portal-aside { text-align: left; }
 }
 
 /* --------------------------------------------------------------------------

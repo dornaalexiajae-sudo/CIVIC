@@ -27,35 +27,17 @@
 
     <main id="main">
 
-        <section class="s-page-head" data-enter aria-labelledby="about-title">
-            <div class="container">
-                <div>
-                    <nav class="s-crumb" aria-label="Breadcrumb"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">About</span></nav>
-                    <h1 id="about-title" class="s-h1" data-split>About CivicPatrol</h1>
-                    <p class="s-lead">CivicPatrol is how Panabo City residents report street hazards and follow each
-                        repair, from the first photo to the City’s confirmation.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="s-section" aria-labelledby="mission-title">
+        <section class="s-page-head s-page-head-split" data-enter aria-labelledby="about-title">
             <div class="container">
                 <div class="s-split">
                     <div>
-                        <h2 id="mission-title" class="s-h2">One place between residents and repair crews</h2>
-                        <p class="s-body">
-                            CivicPatrol connects residents with the City’s field crews. Every report carries an exact
-                            location, a photo and its own reference code, so the right crew can find the hazard and you
-                            can see what happens next.
-                        </p>
-                        <p class="s-body mb-0">
-                            City staff use that to send the right crew. The crew uploads proof when the job is done, and
-                            the City checks it before the report is closed. Everyone can see the progress on the public
-                            map.
-                        </p>
+                        <p class="s-page-kicker">About CivicPatrol</p>
+                        <h1 id="about-title" class="s-h1" data-split>One place between residents and <span class="s-mark">repair crews</span></h1>
+                        <p class="s-lead">Every report carries an exact location, a photo and its own reference code,
+                            so the right crew finds the hazard and you can see what happens next.</p>
                     </div>
                     <figure class="s-split-media">
-                        <img src="/images/panabo.jpg" width="572" height="349" loading="lazy"
+                        <img src="/images/panabo.jpg" width="572" height="349" fetchpriority="high"
                             alt="Aerial view of Panabo City streets and rooftops">
                     </figure>
                 </div>

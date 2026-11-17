@@ -22,8 +22,8 @@
     <section class="s-page-head" data-enter>
         <div class="container">
             <div>
-                <nav class="s-crumb" aria-label="Breadcrumb"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Track a report</span></nav>
-                <h1 class="s-h1">Track your report</h1>
+                <p class="s-page-kicker">Track your report</p>
+                <h1 class="s-h1">Where is my <span class="s-mark">repair</span>?</h1>
                 <p class="s-lead">Enter the reference code you got after sending your report. It starts with <strong>CP-</strong>.</p>
             </div>
         </div>

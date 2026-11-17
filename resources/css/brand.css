@@ -33,12 +33,14 @@
     --b-asphalt-2: #1c211e;
     --b-on-asphalt: rgba(255, 255, 255, .82);
 
-    /* ADR-0007: three colours. Green is no longer a brand colour; these old names now point at ink
-       so every existing use follows. --b-fixed is the one green left: the "Fixed" status. */
+    /* Green is the brand colour again (2026-11-18, supersedes ADR-0007's ink alias): links, focus,
+       icon tiles and the inner page header. It is deeper than --b-fixed so "Fixed" still reads as a status. */
     --b-fixed: #0f7a43;
-    --b-green: var(--b-ink);
-    --b-green-hover: var(--b-ink-2);
-    --b-green-tint: var(--b-paper-2);
+    --b-green: #0b5134;
+    --b-green-hover: #083d27;
+    --b-green-tint: #e2efe6;
+    --b-green-deep: #0a3f29;
+    --b-green-wash: #ecf4ee;
 
     --b-signal: #ffc414;
     --b-signal-hover: #ffb300;
@@ -54,9 +56,9 @@
     --bs-body-font-family: var(--b-font-body);
     --bs-body-color: var(--b-ink);
     --bs-link-color: var(--b-green);
-    --bs-link-color-rgb: 17, 20, 18;
+    --bs-link-color-rgb: 11, 81, 52;
     --bs-link-hover-color: var(--b-green-hover);
-    --bs-link-hover-color-rgb: 59, 64, 60;
+    --bs-link-hover-color-rgb: 8, 61, 39;
     --bs-success: var(--b-fixed);
     --bs-success-rgb: 15, 122, 67;
 }
@@ -165,12 +167,12 @@ html .form-check-input:checked { background-color: var(--b-green); border-color:
    -------------------------------------------------------------------------- */
 html:root {
     /* styles.css */
-    --brand-green: #111412;
-    --brand-green-dark: #3b403c;
-    --brand-green-light: #f1f2ee;
+    --brand-green: #0b5134;
+    --brand-green-dark: #083d27;
+    --brand-green-light: #e2efe6;
     --brand-black: #111412;
     --brand-dark-gray: #1c211e;
-    --brand-offwhite: #f1f2ee;
+    --brand-offwhite: #ecf4ee;
     --brand-lime: #ffc414;
     --brand-lime-bright: #ffc414;
     --focus-ring: 0 0 0 3px rgba(255, 196, 20, .55);
@@ -178,23 +180,23 @@ html:root {
     /* report.blade, track.blade */
     --ink: #111412;
     --muted: #5c625d;
-    --forest: #111412;
-    --forest-deep: #111412;
-    --green: #111412;
+    --forest: #0b5134;
+    --forest-deep: #0a3f29;
+    --green: #0b5134;
     --lime: #ffc414;
-    --canvas: #f1f2ee;
+    --canvas: #ecf4ee;
     --line: #d9dcd5;
     --shadow: none;
 
     /* map.blade */
-    --map-green: #111412;
-    --map-green-dark: #3b403c;
-    --map-green-glow: rgba(17, 20, 18, .12);
+    --map-green: #0b5134;
+    --map-green-dark: #083d27;
+    --map-green-glow: rgba(11, 81, 52, .14);
 
     /* tech.blade */
-    --cp-green: #111412;
-    --cp-green-dark: #3b403c;
-    --cp-green-light: #f1f2ee;
+    --cp-green: #0b5134;
+    --cp-green-dark: #083d27;
+    --cp-green-light: #e2efe6;
     --cp-black: #111412;
     --cp-bg: #f1f2ee;
     --cp-border: #d9dcd5;

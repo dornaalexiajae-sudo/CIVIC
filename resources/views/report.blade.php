@@ -26,9 +26,9 @@
     <section class="s-page-head" data-enter>
         <div class="container">
             <div>
-                <nav class="s-crumb" aria-label="Breadcrumb"><a href="{{ url('/') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Report a hazard</span></nav>
-                <h1 class="s-h1">Report a hazard</h1>
-                <p class="s-lead">Tell the City what is broken and where. Your report helps the right crew find it and fix it.</p>
+                <p class="s-page-kicker">Report a hazard</p>
+                <h1 class="s-h1">Tell the City what’s <span class="s-mark">broken</span></h1>
+                <p class="s-lead">Pin where it is and add a photo. Your report helps the right crew find it and fix it.</p>
             </div>
         </div>
     </section>
