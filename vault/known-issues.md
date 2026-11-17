@@ -7,24 +7,29 @@ tags: [issues]
 One line each. Strike through when fixed: `~~issue~~ — fixed YYYY-MM-DD`.
 
 ## Code
-- `app/Models/User.php` declares fillable twice: `#[Fillable([...])]` attribute and a `$fillable` property (role/is_active/phone/unit only in the property). Confirm which wins in Laravel 13 and keep one.
-- `app/Models/WorkOrder.php` contains controller methods (`approveProof`, `rejectProof`, …) that reference `Request`/`changeStatus` — copied from `Admin/DashboardController`; they don't belong in the model.
-- `app/Models/WorkOrder.php` casts `blocked_at` but `blocked_at` isn't in `$fillable` — check the blocker migration.
-- `app/Models/demo.php` — lowercase class filename, purpose unclear.
-- Duplicate location rules: `app/Rules/Insidepanabo.php` and `app/Rules/WithinPanabo.php`.
-- `app/Http/Controllers/Locationcheckcontroller.php` filename casing ≠ `LocationCheckController` imported in routes — works on Windows, **breaks on Linux** (case-sensitive autoload).
-- `routes/web.php` imports `DemoTechOnly` but the file is `DemoTechonly.php` — same Linux casing risk.
-- Stray nested dir `database/migrations/database/migrations/2026_10_13_093045_add_role_fields_to_users_table.php` — not picked up by migrator; probably leftover.
-- `TechnicianSeeder` is not called from `DatabaseSeeder`.
-- `Report::getStatusClassAttribute()` returns Bootstrap classes while new UI is Tailwind.
+- ~~`app/Models/User.php` declares fillable twice: `#[Fillable([...])]` attribute and a `$fillable` property (role/is_active/phone/unit only in the property). Confirm which wins in Laravel 13 and keep one.~~ — gone (verified 2026-11-17)
+- ~~`app/Models/WorkOrder.php` contains controller methods (`approveProof`, `rejectProof`, …) that reference `Request`/`changeStatus` — copied from `Admin/DashboardController`; they don't belong in the model.~~ — gone (verified 2026-11-17)
+- ~~`app/Models/WorkOrder.php` casts `blocked_at` but `blocked_at` isn't in `$fillable` — check the blocker migration.~~ — gone (verified 2026-11-17)
+- ~~`app/Models/demo.php` — lowercase class filename, purpose unclear.~~ — gone (verified 2026-11-17)
+- ~~Duplicate location rules: `app/Rules/Insidepanabo.php` and `app/Rules/WithinPanabo.php`.~~ — gone (verified 2026-11-17)
+- ~~`app/Http/Controllers/Locationcheckcontroller.php` filename casing ≠ `LocationCheckController` imported in routes — works on Windows, **breaks on Linux** (case-sensitive autoload).~~ — fixed 2026-11-17 (controller and route deleted)
+- ~~`routes/web.php` imports `DemoTechOnly` but the file is `DemoTechonly.php` — same Linux casing risk.~~ — gone (verified 2026-11-17)
+- ~~Stray nested dir `database/migrations/database/migrations/2026_10_13_093045_add_role_fields_to_users_table.php` — not picked up by migrator; probably leftover.~~ — gone (verified 2026-11-17)
+- ~~`TechnicianSeeder` is not called from `DatabaseSeeder`.~~ — gone (verified 2026-11-17)
+- ~~`Report::getStatusClassAttribute()` returns Bootstrap classes while new UI is Tailwind.~~ — gone (verified 2026-11-17)
 
 ## Frontend
 - Bootstrap 5 loaded from CDN in two versions (5.3.0 and 5.3.8) alongside Tailwind 4.
 - `chart.js` loaded from jsDelivr with no version pin.
-- Very large single-file views: `report` 2.3k lines, `track` 1.6k, `map` 1.6k, `home` 1.5k, `tech` 1.4k — inline CSS/JS likely; candidates for Blade components + Vite modules.
+- ~~Very large single-file views: `report` 2.3k lines, `track` 1.6k, `map` 1.6k, `home` 1.5k, `tech` 1.4k — inline CSS/JS likely; candidates for Blade components + Vite modules.~~ — CSS moved out 2026-11-17 (dc57f4c); inline JS remains
 
 ## Dependencies
-- `composer audit` (2026-11-12): 10 advisories / 5 packages — symfony/http-foundation (5, incl. high ReDoS CVE-2026-108082), symfony/http-kernel, symfony/routing, symfony/mime, league/commonmark (incl. high quadratic DoS).
+- ~~`composer audit` (2026-11-12): 10 advisories / 5 packages — symfony/http-foundation (5, incl. high ReDoS CVE-2026-108082), symfony/http-kernel, symfony/routing, symfony/mime, league/commonmark (incl. high quadratic DoS).~~ — fixed 2026-11-17 (laravel/framework 13.42; `composer audit` clean)
+
+## Backend (2026-11-17)
+- Resident reports with no barangay ("Not sure / skip") reach only the City admin, never a barangay portal; auto-fill needs a barangay boundary file.
+- `SendReportStatusSms` retry can double-send if the provider accepted but the response was lost (only with `SMS_QUEUE=true`).
+- Design detector flags the 4px stripe `.s-band::after` (`resources/css/site.css`) as a side-tab accent.
 
 ## Tests
 - ~~Only `ExampleTest` stubs~~ (stale as of 2026-11-17: 81 tests exist).

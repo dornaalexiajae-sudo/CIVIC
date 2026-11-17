@@ -15,3 +15,10 @@ Ideas and later work. Move into [[NOW]] "Next up" when they become the focus.
 - Admin trends: use `dataviz` guidance for chart colours/legibility.
 - Cloudflare in front of production (Turnstile on the public report form, WAF rate limits).
 - Migrate all anime.js motion (`resources/js/motion.js`) to Motion; reuse the hazard-index spring/ease values.
+- Overdue alerts: daily command flagging reports stuck in pending / in_review / blocked > N days; "Overdue" tab in the Citizen Stream.
+- Duplicate merging: staff link a new report to a nearby open one (150 m check exists) so both residents follow one repair.
+- "Still broken?" on resolved reports in the tracker → reopens for City review.
+- Per-technician assignment (today jobs go to a unit; `technician_id` is set only on proof submit).
+- CSV export of Trends data for City Hall.
+- Auto-fill barangay from GPS once a Panabo barangay GeoJSON is available.
+- Cast `reports.status` / `work_orders.*status` to the enums after the defense (ADR-0008).
