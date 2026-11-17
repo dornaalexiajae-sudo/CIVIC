@@ -177,90 +177,62 @@
             </div>
         </section>
 
-        <!-- SECTION 2: MAP VIEWPORT (DARK ACCENT SECTION TRANSITION) -->
+        <!-- SECTION 2: MAP + REPORTS SIDEBAR -->
         <section class="section-dark-accent py-5">
             <div class="container">
-                <div class="map-wrapper shadow-lg">
-                    <!-- LEAFLET MAP CONTAINER -->
-                    <div id="leaflet-map"></div>
-                    <div id="quickFilters" class="cp-qf" role="group"
-                        aria-label="Quick filters by hazard category">
-                        <div class="cp-qf-head"><i class="bi bi-funnel-fill"></i> Hazard type</div>
-                        <p id="qfCount" class="cp-qf-count" aria-live="polite">Loading reports...</p>
-                        <div class="cp-qf-chips">
-                            <button type="button" class="cp-qf-chip is-active" data-cat="" aria-pressed="true">
-                                <i class="bi bi-grid-fill"></i> All <span class="cp-qf-n"></span>
-                            </button>
-                            @foreach ($categoryLabels as $key => $label)
-                                <button type="button" class="cp-qf-chip" data-cat="{{ $key }}"
-                                    aria-pressed="false" title="{{ $label }}">
-                                    <i class="bi {{ $chipMeta[$key][1] ?? 'bi-three-dots' }}"></i>
-                                    {{ $chipMeta[$key][0] ?? $label }} <span class="cp-qf-n"></span>
+                <div class="cp-workspace">
+                    <div class="map-wrapper">
+                        <div id="quickFilters" class="cp-qf" role="group"
+                            aria-label="Quick filters by hazard category">
+                            <p id="qfCount" class="cp-qf-count" aria-live="polite">Loading reports...</p>
+                            <div class="cp-qf-chips">
+                                <button type="button" class="cp-qf-chip is-active" data-cat="" aria-pressed="true">
+                                    <i class="bi bi-grid-fill"></i> All <span class="cp-qf-n"></span>
                                 </button>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 3: MAP LEGEND & MATCHING REPORTS (GRAY SECTION TRANSITION) -->
-        <section class="section-gray py-5">
-            <div class="container">
-                <div class="row g-4">
-                    <div class="col-md-5">
-                        <div class="card interactive-card shadow-sm border-0 h-100 bg-white p-3">
-                            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle text-success me-2"></i>Map legend</h5>
-                            <ul class="list-group list-group-flush small">
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill st-pin-pending fs-5 me-3"></i>
-                                    <div><strong>White pin:</strong> Received (waiting for City review)</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill st-pin-in_review fs-5 me-3"></i>
-                                    <div><strong>Black pin:</strong> Verified by City</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill st-pin-in_progress fs-5 me-3"></i>
-                                    <div><strong>Yellow pin:</strong> Crew working on it</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-patch-check-fill st-pin-resolved fs-5 me-3"></i>
-                                    <div><strong>Green check:</strong> Fixed</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-bounding-box fs-5 me-3"></i>
-                                    <div><strong>Black dashed outline:</strong> Panabo City area</div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="col-md-7">
-                        <div class="card interactive-card shadow-sm border-0 h-100 bg-white p-3">
-                            <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
-                                <h5 class="fw-bold text-dark mb-0"><i
-                                        class="bi bi-list-ul text-success me-2"></i>Reports on the map</h5>
-                                <button type="button" id="resetFilters" class="btn-reset small d-none">Clear
-                                    filters</button>
-                            </div>
-                            <p id="mapStatus" class="text-muted small map-status mb-1" aria-live="polite">Loading
-                                reports...</p>
-                            <p id="lastUpdated" class="text-muted small mb-2"></p>
-                            {{-- Skeleton rows until the first /map/data answer; the list script replaces them. --}}
-                            <div id="reportList" class="list-group list-group-flush small report-list">
-                                @for ($i = 0; $i < 5; $i++)
-                                    <div class="ix-skel-row ix-skel-late" aria-hidden="true">
-                                        <div class="ix-skel-stack">
-                                            <span class="ix-skel" style="width: {{ 38 + ($i % 3) * 9 }}%; height: 1rem"></span>
-                                            <span class="ix-skel" style="width: {{ 55 - ($i % 2) * 12 }}%"></span>
-                                        </div>
-                                        <span class="ix-skel" style="width: 5.5rem; height: 1.4rem"></span>
-                                    </div>
-                                @endfor
+                                @foreach ($categoryLabels as $key => $label)
+                                    <button type="button" class="cp-qf-chip" data-cat="{{ $key }}"
+                                        aria-pressed="false" title="{{ $label }}">
+                                        <i class="bi {{ $chipMeta[$key][1] ?? 'bi-three-dots' }}"></i>
+                                        {{ $chipMeta[$key][0] ?? $label }} <span class="cp-qf-n"></span>
+                                    </button>
+                                @endforeach
                             </div>
                         </div>
+                        <!-- LEAFLET MAP CONTAINER -->
+                        <div id="leaflet-map"></div>
+                        {{-- Legend bar under the map: never on top of it. --}}
+                        <ul class="cp-legend" aria-label="Map legend">
+                            <li><i class="bi bi-geo-alt-fill st-pin-pending"></i> Received</li>
+                            <li><i class="bi bi-geo-alt-fill st-pin-in_review"></i> Verified by City</li>
+                            <li><i class="bi bi-geo-alt-fill st-pin-in_progress"></i> Crew working on it</li>
+                            <li><i class="bi bi-patch-check-fill st-pin-resolved"></i> Fixed</li>
+                            <li><span class="cp-legend-line" aria-hidden="true"></span> Panabo City boundary</li>
+                        </ul>
                     </div>
+
+                    <aside class="cp-side" aria-label="Reports on the map">
+                    <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                        <h2 class="cp-side-title"><i
+                                class="bi bi-list-ul text-success me-2"></i>Reports on the map</h2>
+                        <button type="button" id="resetFilters" class="btn-reset small d-none">Clear
+                            filters</button>
+                    </div>
+                    <p id="mapStatus" class="text-muted small map-status mb-1" aria-live="polite">Loading
+                        reports...</p>
+                    <p id="lastUpdated" class="text-muted small mb-2"></p>
+                    {{-- Skeleton rows until the first /map/data answer; the list script replaces them. --}}
+                    <div id="reportList" class="list-group list-group-flush small report-list">
+                        @for ($i = 0; $i < 5; $i++)
+                            <div class="ix-skel-row ix-skel-late" aria-hidden="true">
+                                <div class="ix-skel-stack">
+                                    <span class="ix-skel" style="width: {{ 38 + ($i % 3) * 9 }}%; height: 1rem"></span>
+                                    <span class="ix-skel" style="width: {{ 55 - ($i % 2) * 12 }}%"></span>
+                                </div>
+                                <span class="ix-skel" style="width: 5.5rem; height: 1.4rem"></span>
+                            </div>
+                        @endfor
+                    </div>
+                    </aside>
                 </div>
             </div>
         </section>
@@ -361,7 +333,7 @@
 
                 const items = [...section.querySelectorAll(
                     ":scope > .container > .interactive-card, " +
-                    ":scope > .container > .map-wrapper, " +
+                    ":scope > .container > .cp-workspace > *, " +
                     ":scope > .container > .row > [class*='col-']"
                 )];
                 const midpoint = (items.length - 1) / 2;
@@ -437,13 +409,20 @@
                 position: 'bottomright'
             }).addTo(map);
 
-            // The map fills the rest of the first screen, so nobody has to scroll to see it whole.
+            // Desktop: the map panel + reports sidebar fill one screen under the navbar, and the
+            // map is never taller than it is wide. Phones fall back to the CSS height.
             const mapEl = document.getElementById('leaflet-map');
             const fitMapToScreen = () => {
-                const top = mapEl.getBoundingClientRect().top + window.scrollY;
-                const fit = Math.round(Math.min(900, Math.max(360, window.innerHeight - top - 24)));
-                if (mapEl.style.getPropertyValue('--map-fit') !== fit + 'px') {
-                    mapEl.style.setProperty('--map-fit', fit + 'px');
+                let fit = '';
+                if (window.innerWidth >= 992) {
+                    const nav = document.querySelector('.navbar');
+                    const panel = mapEl.parentElement.getBoundingClientRect();
+                    const chrome = panel.height - mapEl.getBoundingClientRect().height;
+                    const room = window.innerHeight - (nav ? nav.offsetHeight : 0) - 32 - chrome;
+                    fit = Math.round(Math.max(420, Math.min(room, mapEl.clientWidth))) + 'px';
+                }
+                if (mapEl.style.getPropertyValue('--map-fit') !== fit) {
+                    fit ? mapEl.style.setProperty('--map-fit', fit) : mapEl.style.removeProperty('--map-fit');
                     map.invalidateSize();
                 }
             };
