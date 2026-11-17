@@ -61,6 +61,7 @@ class DashboardController extends Controller
             'counts' => $counts,
             'urgentCount' => $mine()->urgentOpen()->count(),
             'blockedCount' => $mine()->blocked()->count(),
+            'overdueCount' => $mine()->overdue()->count(),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
             'summary' => [
                 'needsAction' => ($counts[ReportStatus::Pending->value] ?? 0) + ($counts[ReportStatus::InReview->value] ?? 0),

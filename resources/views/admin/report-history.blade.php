@@ -48,10 +48,21 @@
             <span class="ov-tag ms-0">Logged by City staff</span>
             @endif
         </div>
+        @if ($overdueReason = $report->overdueReason())
+        <span class="ov-note"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Overdue: {{ $overdueReason }}</span>
+        @endif
         <p class="rh-desc">{{ $report->description }}</p>
         <dl class="rh-meta">
             <div><dt>Reported</dt><dd>{{ $report->created_at->format('M j, Y g:i A') }}</dd></div>
             <div><dt>Crew</dt><dd>{{ $report->assigned_unit ?? 'Not dispatched yet' }}</dd></div>
+            <div>
+                <dt>Location</dt>
+                <dd>
+                    <a href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}" target="_blank" rel="noopener">Map pin</a>
+                    <span class="ov-muted" aria-hidden="true">·</span>
+                    <x-street-view-link :lat="$report->latitude" :lng="$report->longitude" />
+                </dd>
+            </div>
             @if ($report->resolved_at)
             <div><dt>Resolved</dt><dd>{{ $report->resolved_at->format('M j, Y g:i A') }}</dd></div>
             @endif
@@ -121,7 +132,11 @@
         <article @class(['rh-job', 'is-cancelled' => $workOrder->status === 'cancelled'])>
             <div class="rh-entry-head">
                 <strong>{{ $workOrder->unit }}</strong>
+                @if ($workOrder->isBlocked())
+                <span class="badge st-blocked"><i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>Blocked</span>
+                @else
                 <span class="ov-tag ms-0">{{ $workOrderLabels[$workOrder->status] ?? ucfirst((string) $workOrder->status) }}</span>
+                @endif
             </div>
             <dl class="rh-meta">
                 <div><dt>Dispatched</dt><dd>{{ $workOrder->created_at->format('M j, g:i A') }}@if ($workOrder->assigner) by {{ $workOrder->assigner->name }}@endif</dd></div>

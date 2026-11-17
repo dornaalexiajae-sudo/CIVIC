@@ -64,7 +64,17 @@ class ReportHistoryTest extends TestCase
             ->get(route('admin.reports.show', $this->report))
             ->assertOk()
             ->assertSee(WorkOrder::BLOCK_REASONS['no_materials'])
-            ->assertSee('Waiting for asphalt.');
+            ->assertSee('Waiting for asphalt.')
+            ->assertSee('st-blocked', false)
+            ->assertDontSee('<span class="ov-tag ms-0">Assigned</span>', false);
+    }
+
+    public function test_summary_links_to_street_view_at_the_report_location(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.reports.show', $this->report))
+            ->assertOk()
+            ->assertSee('map_action=pano&amp;viewpoint='.(float) $this->report->latitude.','.(float) $this->report->longitude, false);
     }
 
     public function test_list_links_each_report_to_its_history(): void

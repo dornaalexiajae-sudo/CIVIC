@@ -6,6 +6,7 @@ use App\Enums\ReportStatus;
 use App\Enums\ReviewStatus;
 use App\Jobs\SendReportStatusSms;
 use App\Support\PhotoStore;
+use Carbon\CarbonInterface;
 use Database\Factories\ReportFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,7 +50,7 @@ class Report extends Model
     ];
 
     /** Extra Citizen Stream filters on top of the statuses. */
-    public const STREAM_FILTERS = ['blocked', 'urgent'];
+    public const STREAM_FILTERS = ['blocked', 'urgent', 'overdue'];
 
     /** Field crews a report can be dispatched to (also users.unit for technicians). */
     public const UNITS = [
@@ -243,7 +244,59 @@ class Report extends Model
     }
 
     /**
-     * Citizen Stream tab: a status, "blocked", "urgent", or null for all.
+     * Waiting longer than config('reports.overdue_days') at one step: still Received, Verified with no
+     * crew sent, or a crew's job blocked and not reassigned. Same rules as overdueReason().
+     */
+    public function scopeOverdue(Builder $query): void
+    {
+        $limits = config('reports.overdue_days');
+
+        $query->where(fn (Builder $any) => $any
+            ->where(fn (Builder $pending) => $pending
+                ->where('status', ReportStatus::Pending->value)
+                ->where('created_at', '<', now()->subDays($limits['pending'])))
+            ->orWhere(fn (Builder $verified) => $verified
+                ->where('status', ReportStatus::InReview->value)
+                ->whereRaw('COALESCE(verified_at, created_at) < ?', [now()->subDays($limits['in_review'])]))
+            ->orWhereHas('workOrders', fn (Builder $workOrders) => $workOrders
+                ->blocked()
+                ->where('blocked_at', '<', now()->subDays($limits['blocked']))));
+    }
+
+    /**
+     * Why this report is overdue, for the Citizen Stream row, e.g. "4 days waiting for review";
+     * null when it is not overdue. Uses latestWorkOrder (eager-load it on lists).
+     */
+    public function overdueReason(): ?string
+    {
+        $limits = config('reports.overdue_days');
+        $since = fn (CarbonInterface $at, int $limit): ?int => $at->lt(now()->subDays($limit)) ? (int) $at->diffInDays(now()) : null;
+        $days = fn (int $n): string => $n.' '.Str::plural('day', $n);
+
+        if ($this->status === ReportStatus::Pending->value) {
+            $n = $since($this->created_at, $limits['pending']);
+
+            return $n === null ? null : $days($n).' waiting for review';
+        }
+
+        if ($this->status === ReportStatus::InReview->value) {
+            $n = $since($this->verified_at ?? $this->created_at, $limits['in_review']);
+
+            return $n === null ? null : $days($n).' verified, no crew sent';
+        }
+
+        $workOrder = $this->latestWorkOrder;
+        if ($this->status === ReportStatus::InProgress->value && $workOrder?->isBlocked()) {
+            $n = $since($workOrder->blocked_at, $limits['blocked']);
+
+            return $n === null ? null : 'Blocked for '.$days($n);
+        }
+
+        return null;
+    }
+
+    /**
+     * Citizen Stream tab: a status, "blocked", "urgent", "overdue", or null for all.
      * Unknown values are ignored (see normalizeStreamFilter()).
      */
     public function scopeStreamFilter(Builder $query, ?string $filter): void
@@ -252,6 +305,7 @@ class Report extends Model
             null => null,
             'blocked' => $query->blocked(),
             'urgent' => $query->urgentOpen(),
+            'overdue' => $query->overdue(),
             default => $query->where('status', $filter),
         };
     }

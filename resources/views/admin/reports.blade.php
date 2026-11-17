@@ -33,6 +33,7 @@
         'in_review' => ['Verified', $counts['in_review'] ?? 0],
         'in_progress' => ['In progress', $counts['in_progress'] ?? 0],
         'blocked' => ['Blocked', $blockedCount],
+        'overdue' => ['Overdue', $overdueCount],
         'resolved' => ['Resolved', $counts['resolved'] ?? 0],
         'rejected' => ['Rejected', $counts['rejected'] ?? 0],
     ];
@@ -65,7 +66,7 @@
     @foreach ($tabs as $key => [$label, $count])
         @php $isActive = ($filter ?? '') === ($key ?? ''); @endphp
         <a href="{{ route($listRoute, array_filter(['status' => $key])) }}"
-            @class(['ov-tab', 'is-alert' => in_array($key, ['blocked', 'urgent'], true) && $count])
+            @class(['ov-tab', 'is-alert' => in_array($key, ['blocked', 'urgent', 'overdue'], true) && $count])
             @if ($isActive) aria-current="page" @endif>
             {{ $label }} <span class="ov-tab-n">{{ $count }}</span>
         </a>
@@ -105,6 +106,9 @@
                                 title="Who did what on this report">{{ $report->reference_code }}<span class="visually-hidden"> history</span></a>
                             · {{ $report->location_label }} · {{ $report->created_at->diffForHumans(short: true) }}
                         </span>
+                        @if ($overdueReason = $report->overdueReason())
+                        <span class="ov-note"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Overdue: {{ $overdueReason }}</span>
+                        @endif
                     </td>
                     <td data-label="Crew">
                         @if ($report->assigned_unit)

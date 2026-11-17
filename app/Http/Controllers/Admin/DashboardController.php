@@ -246,6 +246,7 @@ class DashboardController extends Controller
             'counts' => $counts,
             'urgentCount' => Report::query()->urgentOpen()->count(),
             'blockedCount' => Report::query()->blocked()->count(),
+            'overdueCount' => Report::query()->overdue()->count(),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
         ]);
     }
