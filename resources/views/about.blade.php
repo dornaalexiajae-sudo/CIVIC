@@ -17,6 +17,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js', 'resources/js/motion.js'])
 
+    <x-pwa-head />
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -66,25 +67,112 @@
             <div class="container">
                 <div class="s-section-head">
                     <h2 id="promise-title" class="s-h2">What you can count on</h2>
+                    <p class="s-lead">More than a report form. This is what happens behind the scenes, so your report
+                        doesn’t get lost.</p>
                 </div>
-                <ul class="s-promises">
-                    <li>
-                        <span class="s-promise-icon" aria-hidden="true"><i class="bi bi-camera"></i></span>
-                        <h3 class="s-h3">Photo-verified repairs</h3>
-                        <p>A report is only marked fixed after an admin checks the crew’s after-repair photo.</p>
-                    </li>
-                    <li>
-                        <span class="s-promise-icon" aria-hidden="true"><i class="bi bi-upc-scan"></i></span>
-                        <h3 class="s-h3">Track by reference code</h3>
-                        <p>Every report gets a CP- code. Check its status and full timeline any time, no account needed.</p>
-                    </li>
-                    <li>
-                        <span class="s-promise-icon" aria-hidden="true"><i class="bi bi-map"></i></span>
-                        <h3 class="s-h3">An open hazard map</h3>
-                        <p>Anyone can see open and fixed reports across every barangay on the
-                            <a href="{{ url('/map') }}" class="s-link">public map</a>.</p>
-                    </li>
-                </ul>
+
+                <div class="s-assure">
+                    <section class="s-assure-group" aria-labelledby="assure-route">
+                        <header class="s-assure-head">
+                            <h3 id="assure-route" class="s-h3">It reaches the right people</h3>
+                            <p>Sorted the moment you send it.</p>
+                        </header>
+                        <ul class="s-assure-list">
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                                <div>
+                                    <h4>Your barangay sees it first</h4>
+                                    <p>Pick your barangay and its officials see the report right away. They confirm the
+                                        hazard and send a City crew.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+                                <div>
+                                    <h4>Emergencies go first</h4>
+                                    <p>Mark it urgent, or report storm, flood or landslide damage, and it moves to the top
+                                        of every staff and crew list.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-pin-map"></i></span>
+                                <div>
+                                    <h4>No double reports</h4>
+                                    <p>When you pin the spot, you’ll see any open report within 150 m, so you can follow
+                                        that one instead of filing it again.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="s-assure-group" aria-labelledby="assure-see">
+                        <header class="s-assure-head">
+                            <h3 id="assure-see" class="s-h3">You see every step</h3>
+                            <p>No calling the City to follow up.</p>
+                        </header>
+                        <ul class="s-assure-list">
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-patch-check"></i></span>
+                                <div>
+                                    <h4>“Fixed” means checked</h4>
+                                    <p>The crew sends an after-repair photo. City staff check it before the report closes,
+                                        and send the job back if it isn’t right. Your tracker shows the before and after.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-chat-left-text"></i></span>
+                                <div>
+                                    <h4>A text whenever it moves</h4>
+                                    <p>Tick “Text me when the status changes” and we’ll text your phone at every step. No
+                                        app, no account: your CP- code opens the full timeline.</p>
+                                    <figure class="s-sms">
+                                        <p class="s-sms-bubble">CivicPatrol: CP-AB12CD34 is now '{{ \App\Models\Report::STATUS_LABELS['in_progress'] }}'. Track: {{ url('/track?code=CP-AB12CD34') }}</p>
+                                        <figcaption>Sample text</figcaption>
+                                    </figure>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-cone-striped"></i></span>
+                                <div>
+                                    <h4>Delays are out in the open</h4>
+                                    <p>If a crew can’t finish, like missing materials or an unsafe site, they flag it. The
+                                        City reassigns or reschedules the job, and your timeline says so.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="s-assure-group" aria-labelledby="assure-private">
+                        <header class="s-assure-head">
+                            <h3 id="assure-private" class="s-h3">Your details stay yours</h3>
+                            <p>Report without giving up your privacy.</p>
+                        </header>
+                        <ul class="s-assure-list">
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-incognito"></i></span>
+                                <div>
+                                    <h4>Your name is optional</h4>
+                                    <p>Your name and number never appear on the tracker or the
+                                        <a href="{{ url('/map') }}" class="s-link">public map</a>.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-image"></i></span>
+                                <div>
+                                    <h4>Hidden photo data removed</h4>
+                                    <p>Every photo is re-saved without the GPS and camera details phones attach to it.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="s-assure-icon" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+                                <div>
+                                    <h4>Deleted when it’s done</h4>
+                                    <p>Your name and number are erased 30 days after the report is closed.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
             </div>
         </section>
 

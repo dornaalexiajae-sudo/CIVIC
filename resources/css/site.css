@@ -515,18 +515,78 @@ html.js-reveal .rainfall-item,
 .s-split-media { margin: 0; border-radius: var(--s-radius); overflow: hidden; aspect-ratio: 3 / 2; background: #e3e5e1; }
 .s-split-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Promise list (about): plain columns, icon + heading + line. No side stripes. */
-.s-promises {
+/* Icon tile (portal chooser). */
+.s-promise-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: 14px; background: var(--s-green-tint); color: var(--s-green-ink); font-size: 1.35rem; }
+
+/* "What you can count on" (about): a ledger, not cards. Each group is a row: a heading column on
+   the left, its guarantees as hairline-separated lines on the right. */
+.s-assure { border-top: 2px solid var(--s-ink); }
+
+.s-assure-group {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1.5rem, 3vw, 2.5rem);
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(1rem, 4vw, 4rem);
+    padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-bottom: 1px solid var(--s-line);
 }
 
-.s-promise-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: 14px; background: var(--s-green-tint); color: var(--s-green-ink); font-size: 1.35rem; }
-.s-promises p { margin: 0; color: var(--s-ink-2); line-height: 1.6; }
+/* Desktop: the group heading stays beside its rows while they scroll past (clears the fixed navbar). */
+@media (min-width: 992px) {
+    .s-assure-head { position: sticky; top: 6.5rem; align-self: start; }
+}
+
+.s-assure-head .s-h3 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); letter-spacing: -.02em; text-wrap: balance; }
+.s-assure-head p { margin: 0; color: var(--s-ink-2); }
+
+.s-assure-list { list-style: none; margin: 0; padding: 0; }
+
+.s-assure-list > li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.1rem;
+}
+
+.s-assure-list > li + li { border-top: 1px solid var(--s-line); }
+.s-assure-list > li:first-child { padding-top: 0; }
+.s-assure-list > li:last-child { padding-bottom: 0; }
+
+.s-assure-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--s-radius-sm);
+    background: var(--s-paper-2);
+    color: var(--s-ink);
+    font-size: 1.15rem;
+}
+
+.s-assure-list h4 {
+    margin: .2rem 0 .3rem;
+    font-family: var(--b-font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--s-ink);
+}
+
+.s-assure-list p { margin: 0; max-width: 62ch; color: var(--s-ink-2); line-height: 1.6; }
+
+/* Sample status text, shaped like a phone message. */
+.s-sms { margin: .9rem 0 0; max-width: 34rem; }
+
+.s-sms-bubble {
+    padding: .7rem .95rem;
+    border-radius: 16px 16px 16px 4px;
+    background: var(--s-paper-2);
+    color: var(--s-ink) !important;
+    font-size: .92rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.s-sms figcaption { margin-top: .35rem; font-size: .8rem; color: var(--s-ink-3); }
 
 /* Agency logos: one static, wrapping row. */
 .s-agencies {
@@ -681,7 +741,7 @@ html.js-reveal .rainfall-item,
     .s-split, .s-band-grid { grid-template-columns: minmax(0, 1fr); }
     .s-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .s-agencies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .s-promises { grid-template-columns: minmax(0, 1fr); }
+    .s-assure-group { grid-template-columns: minmax(0, 1fr); }
     .s-footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
