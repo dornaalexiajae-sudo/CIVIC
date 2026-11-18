@@ -21,31 +21,6 @@ a,button,[role="button"]{-webkit-tap-highlight-color:transparent}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
   outline:3px solid rgba(17, 20, 18,.42);outline-offset:2px;
 }
-.js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal{
-  opacity:0;
-  transform:translate3d(var(--faq-x,var(--section-x,0)),24px,0) scale(.99);
-  transition:opacity var(--rv-dur) var(--ease-out),
-             transform calc(var(--rv-dur) + .1s) var(--ease-out);
-  will-change:opacity,transform;
-}
-.js-reveal .reveal.reveal-from-left{transform:translate3d(-34px,16px,0)}
-.js-reveal .reveal.reveal-from-right{transform:translate3d(34px,16px,0)}
-.js-reveal .reveal.active,.js-reveal .faq-reveal.is-visible,.js-reveal .section-reveal.is-visible{
-  opacity:1;transform:translate3d(0,0,0) scale(1);
-}
-.js-reveal .cascade-item,.js-reveal .rainfall-item{
-  opacity:0;
-  transform:translate3d(var(--rain-x,var(--cascade-x,0)),-18px,0) scale(.985);
-  transform-origin:center;
-  transition:opacity var(--rv-item-dur) var(--ease-out),
-             transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
-  transition-delay:var(--rain-delay,var(--cascade-delay,0ms));
-}
-.js-reveal .reveal.active .cascade-item,
-.js-reveal .faq-reveal.is-visible .rainfall-item,
-.js-reveal .section-reveal.is-visible .cascade-item{
-  opacity:1;transform:translate3d(0,0,0) scale(1);
-}
 body>footer,body>.site-footer,body>.footer{
   flex-shrink:0;width:100%;
   background:#111412!important;background-image:none!important;
@@ -65,8 +40,6 @@ body>footer .col-lg-2 .footer-link{text-decoration:none!important}
     transition-duration:.01ms!important;
     transition-delay:0ms!important;
   }
-  .js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal,
-  .js-reveal .cascade-item,.js-reveal .rainfall-item{opacity:1!important;transform:none!important}
 }
 @media (max-width:767.98px){body{padding-top:var(--nav-h-mobile,66px)}}
 

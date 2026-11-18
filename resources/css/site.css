@@ -39,7 +39,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-
 :focus-visible {
     outline: 3px solid var(--s-green);
     outline-offset: 2px;
@@ -342,10 +341,6 @@ html.js-reveal .rainfall-item,
 .s-page-head .s-lead strong { color: var(--b-signal); }
 /* On the dark band the highlight is yellow text: a yellow bar behind white letters would lose contrast. */
 .s-page-head .s-mark, .s-page-head .m-word.is-mark .m-word-in { background: none; color: var(--b-signal); }
-.s-page-kicker { margin: 0 0 .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
-.s-page-head-split { padding: clamp(2rem, 5vw, 3.5rem) 0; }
-.s-page-head-split .s-h1 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); line-height: 1.05; margin-bottom: 1rem; }
-.s-page-head-split .s-lead { font-size: 1.075rem; }
 
 .s-crumb {
     display: inline-flex;
@@ -515,92 +510,6 @@ html.js-reveal .rainfall-item,
     .s-fixed-list { max-height: none; }
 }
 
-/* --------------------------------------------------------------------------
-   Split (text + photograph)
-   -------------------------------------------------------------------------- */
-.s-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-}
-
-.s-split-media { margin: 0; border-radius: var(--s-radius); overflow: hidden; aspect-ratio: 3 / 2; background: #e3e5e1; }
-.s-split-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-/* Icon tile (portal chooser). */
-.s-promise-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem; border-radius: var(--b-radius-lg); background: var(--s-green-tint); color: var(--s-green-ink); font-size: 1.35rem; }
-
-/* "What you can count on" (about): a ledger, not cards. Each group is a row: a heading column on
-   the left, its guarantees as hairline-separated lines on the right. */
-.s-assure { border-top: 2px solid var(--s-ink); }
-
-.s-assure-group {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: clamp(1rem, 4vw, 4rem);
-    padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
-    border-bottom: 1px solid var(--s-line);
-}
-
-/* Desktop: the group heading stays beside its rows while they scroll past (clears the fixed navbar). */
-@media (min-width: 992px) {
-    .s-assure-head { position: sticky; top: 6.5rem; align-self: start; }
-}
-
-.s-assure-head .s-h3 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); letter-spacing: -.02em; text-wrap: balance; }
-.s-assure-head p { margin: 0; color: var(--s-ink-2); }
-
-.s-assure-list { list-style: none; margin: 0; padding: 0; }
-
-.s-assure-list > li {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: 1rem;
-    padding-block: 1.1rem;
-}
-
-.s-assure-list > li + li { border-top: 1px solid var(--s-line); }
-.s-assure-list > li:first-child { padding-top: 0; }
-.s-assure-list > li:last-child { padding-bottom: 0; }
-
-.s-assure-icon {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--s-radius-sm);
-    background: var(--b-green-tint);
-    color: var(--s-ink);
-    font-size: 1.15rem;
-}
-
-.s-assure-list h4 {
-    margin: .2rem 0 .3rem;
-    font-family: var(--b-font-body);
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.35;
-    color: var(--s-ink);
-}
-
-.s-assure-list p { margin: 0; max-width: 62ch; color: var(--s-ink-2); line-height: 1.6; }
-
-/* Sample status text, shaped like a phone message. */
-.s-sms { margin: .9rem 0 0; max-width: 34rem; }
-
-.s-sms-bubble {
-    padding: .7rem .95rem;
-    border-radius: var(--b-radius-lg) var(--b-radius-lg) var(--b-radius-lg) var(--b-radius);
-    background: var(--b-green-tint);
-    color: var(--s-ink) !important;
-    font-size: .92rem;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.s-sms figcaption { margin-top: .35rem; font-size: .8rem; color: var(--s-ink-3); }
-
 /* Agency logos: one static, wrapping row. */
 .s-agencies {
     display: grid;
@@ -610,23 +519,6 @@ html.js-reveal .rainfall-item,
     padding: 0;
     margin: 0;
 }
-
-.s-agency {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .75rem;
-    padding: 1.25rem .75rem;
-    border: 1px solid var(--s-line);
-    border-radius: var(--s-radius);
-    background: var(--s-paper);
-    text-align: center;
-    font-weight: 700;
-    font-size: .95rem;
-    color: var(--s-ink);
-}
-
-.s-agency img { width: 64px; height: 64px; object-fit: contain; }
 
 /* --------------------------------------------------------------------------
    The one green band per page: closing call to action + hotline.
@@ -671,31 +563,6 @@ html.js-reveal .rainfall-item,
    -------------------------------------------------------------------------- */
 .navbar.topbar { background: var(--b-asphalt) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .navbar.topbar.is-scrolled { background: var(--b-asphalt) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
-
-/* Lane line under the navbar that fills with the scroll position. Scroll timeline only:
-   browsers without it simply do not show the line. */
-.s-progress { display: none; }
-
-@supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .s-progress {
-            display: block;
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -4px;
-            height: 4px;
-            background: repeating-linear-gradient(90deg, var(--b-signal) 0 26px, transparent 26px 46px);
-            animation: s-progress linear both;
-            animation-timeline: scroll(root);
-        }
-
-        @keyframes s-progress {
-            from { clip-path: inset(0 100% 0 0); }
-            to { clip-path: inset(0 0 0 0); }
-        }
-    }
-}
 .topbar .navbar-nav .nav-link { font-weight: 600; }
 .topbar .navbar-nav .nav-link:focus-visible { outline: 3px solid var(--b-signal); outline-offset: 2px; border-radius: var(--b-radius); box-shadow: none; }
 
@@ -748,10 +615,9 @@ html.js-reveal .rainfall-item,
    Responsive
    -------------------------------------------------------------------------- */
 @media (max-width: 991.98px) {
-    .s-split, .s-band-grid { grid-template-columns: minmax(0, 1fr); }
+    .s-band-grid { grid-template-columns: minmax(0, 1fr); }
     .s-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .s-agencies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .s-assure-group { grid-template-columns: minmax(0, 1fr); }
     .s-footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -763,7 +629,6 @@ html.js-reveal .rainfall-item,
     .s-footer-grid { grid-template-columns: minmax(0, 1fr); }
     .s-band-actions .s-btn { width: 100%; }
     .s-map-frame { min-height: 340px; }
-    .s-split-media { aspect-ratio: 16 / 10; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1434,32 +1299,6 @@ html.js-reveal .rainfall-item,
 .s-live-fix-text strong { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-size: 1.02rem; }
 .s-live-fix-text span:last-child { font-size: .88rem; color: var(--b-ink-3); }
 .s-live-fix-kicker { font-size: .78rem; font-weight: 700; color: var(--b-fixed); }
-
-/* Agency logos (about): slow loop, soft edges, pause on hover or with the button. */
-.s-marquee {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
-}
-
-.s-marquee-track { display: flex; width: max-content; padding-block: .5rem; }
-.s-marquee-set { display: flex; gap: 1rem; padding: 0 1rem 0 0; margin: 0; list-style: none; }
-.s-marquee-set:first-child { padding-left: 56px; }
-.s-marquee-set + .s-marquee-set { padding-left: 0; }
-.s-marquee .s-agency { width: 190px; flex: none; }
-
-@media (prefers-reduced-motion: no-preference) {
-    .s-marquee-track { animation: s-marquee 36s linear infinite; }
-    .s-marquee:hover .s-marquee-track, .s-marquee.is-paused .s-marquee-track { animation-play-state: paused; }
-    @keyframes s-marquee { to { transform: translateX(calc(-50% + 28px)); } }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .s-marquee { -webkit-mask-image: none; mask-image: none; }
-    .s-marquee-track { width: auto; }
-    .s-marquee-set { flex-wrap: wrap; padding-left: 0 !important; }
-    .s-marquee-set[aria-hidden="true"] { display: none; }
-}
 
 /* anime.js headline split (resources/js/motion.js): each word rises out of its own mask. */
 .m-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }

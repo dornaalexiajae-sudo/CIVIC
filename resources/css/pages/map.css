@@ -10,49 +10,6 @@
     --map-transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.2, .7, .25, 1)
 }
 
-.section-light {
-    background: #fff
-}
-
-.section-gray {
-    background: #f4f5f3
-}
-
-.section-dark-accent {
-    background: #111412;
-    border-top: 2px solid var(--map-green);
-    border-bottom: 2px solid var(--map-green)
-}
-
-.section-light,
-.section-gray,
-.section-dark-accent {
-    transition: background-color .25s ease
-}
-
-.section-light>.container>.interactive-card {
-    padding: 1.25rem !important
-}
-
-.section-light h4,
-.section-light h1.h4 {
-    letter-spacing: -.025em
-}
-
-.section-light p {
-    line-height: 1.5
-}
-
-.form-check-input {
-    width: 1.05rem;
-    height: 1.05rem;
-    margin-top: .2rem
-}
-
-.form-check-label {
-    cursor: pointer
-}
-
 .btn-green {
     min-height: 43px;
     border-radius: var(--b-radius);
@@ -68,11 +25,6 @@
     border-color: var(--map-green-dark);
     color: #fff;
     box-shadow: none
-}
-
-.section-dark-accent.py-5 {
-    padding-top: clamp(1.3rem, 3vw, 2.2rem) !important;
-    padding-bottom: clamp(1.3rem, 3vw, 2.2rem) !important
 }
 
 /* Map panel (chips / map / legend) + reports sidebar, side by side from 992px. */
@@ -169,16 +121,6 @@
 .leaflet-popup-content .btn:focus-visible {
     transform: none !important;
     box-shadow: none !important;
-}
-
-/* Stop the reveal animation from keeping the map on a moving layer once it has appeared */
-.js-reveal .section-reveal.is-visible,
-.js-reveal .section-reveal.is-visible .cascade-item {
-    will-change: auto !important;
-}
-
-.js-reveal .section-reveal.is-visible .map-wrapper.cascade-item {
-    transform: none;
 }
 
 .leaflet-container {
@@ -297,35 +239,6 @@
         font-size: .7rem;
         padding: .3rem .65rem
     }
-}
-
-.section-gray.py-5 {
-    padding-top: clamp(2.6rem, 5vw, 4rem) !important;
-    padding-bottom: clamp(2.6rem, 5vw, 4rem) !important
-}
-
-.section-gray .card {
-    padding: 1.25rem !important
-}
-
-.section-gray h5 {
-    letter-spacing: -.02em
-}
-
-.section-gray .list-group-item {
-    border-color: #eff0ee
-}
-
-.section-gray .list-group-item:last-child {
-    border-bottom: 0
-}
-
-.section-gray .list-group-item h6 {
-    color: #111412
-}
-
-.section-gray .badge {
-    white-space: nowrap
 }
 
 /* Barangay filter + report list */
@@ -542,11 +455,6 @@
     opacity: .75
 }
 
-.cp-more-filters {
-    min-height: 44px;
-    font-weight: 600
-}
-
 @media (max-width:575.98px) {
     /* Phones: only the chip row sits on the map, so most of the map stays visible. */
     .cp-qf {
@@ -565,13 +473,6 @@
 }
 
 @media (max-width:767.98px) {
-    .section-light>.container>.interactive-card {
-        padding: 1rem !important
-    }
-
-    .section-dark-accent.py-5 {
-        padding: 1rem 0 !important
-    }
 
     #leaflet-map {
         height: var(--map-fit, clamp(410px, 64vh, 570px));
@@ -585,17 +486,6 @@
 }
 
 @media (max-width:575.98px) {
-    .section-light .row.g-3 {
-        row-gap: .75rem !important
-    }
-
-    .section-light .form-check-inline {
-        margin-right: .55rem
-    }
-
-    .section-light .form-check-label {
-        font-size: .83rem
-    }
 
     #leaflet-map {
         height: var(--map-fit, clamp(390px, 59vh, 500px))
@@ -604,18 +494,6 @@
     .leaflet-popup-content {
         width: 260px !important;
         max-width: calc(100vw - 88px)
-    }
-
-    .section-gray .list-group-item {
-        gap: .6rem
-    }
-
-    .section-gray .list-group-item h6 {
-        font-size: .9rem
-    }
-
-    .section-gray .list-group-item span.text-muted {
-        font-size: .77rem
     }
 }
 
@@ -630,13 +508,6 @@
     font-size: 2.4rem;
     color: #dc3545;
     line-height: 1
-}
-
-/* Calm mode: sections and cards fade in but no longer slide sideways */
-.js-reveal .section-reveal,
-.js-reveal .section-reveal .cascade-item {
-    transform: none !important;
-    transition: opacity .4s ease !important;
 }
 
 /* When the details modal opens, Bootstrap hides the page scrollbar and its slot turns
