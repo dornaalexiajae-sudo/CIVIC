@@ -31,6 +31,7 @@
     <x-sidebar />
 
     <div class="main-wrapper">
+        @hasSection('page-title')
         <header class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h1 class="h4 fw-bold text-dark mb-0">@yield('page-title')</h1>
@@ -40,7 +41,10 @@
                 @yield('header-actions')
             </div>
         </header>
+        @endif
 
+        {{-- Pages that show their own messages (the technician jobs page) set the own-flash section. --}}
+        @unless (View::hasSection('own-flash'))
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show small" role="alert">
                 <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> {{ session('success') }}
@@ -54,6 +58,8 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
+
+        @endunless
 
         @yield('content')
     </div>

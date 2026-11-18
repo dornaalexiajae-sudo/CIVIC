@@ -1,5 +1,4 @@
-{{-- Crews keep their own top-bar shell; admins and barangay officials keep the sidebar. --}}
-@extends($user->isTechnician() ? 'layouts.tech' : 'layouts.admin', ['active' => 'account'])
+@extends('layouts.admin', ['active' => 'account'])
 
 @section('title', 'My account')
 @section('page-title', 'My account')

@@ -23,11 +23,104 @@ use Illuminate\View\View;
  */
 class TechController extends Controller
 {
-    public function index(Request $request): View
+    /** GET /tech — the crew's landing page: what is next and how the crew is doing. */
+    public function overview(Request $request): View
     {
         $unit = $request->user()->unit;
+        $board = $this->board($unit);
 
-        // This crew's open jobs, plus anything submitted today
+        $closed = WorkOrder::query()
+            ->where('unit', $unit)
+            ->where('review_status', ReviewStatus::Approved->value)
+            ->whereNotNull('completed_at');
+
+        // Days from dispatch to proof, over the last 30 days of approved jobs.
+        $fixDays = (clone $closed)
+            ->where('completed_at', '>=', now()->subDays(30))
+            ->get(['created_at', 'proof_submitted_at', 'completed_at'])
+            ->map(fn (WorkOrder $wo) => $wo->created_at->diffInHours($wo->proof_submitted_at ?? $wo->completed_at) / 24);
+
+        $perDay = (clone $closed)
+            ->where('completed_at', '>=', today()->subDays(13))
+            ->get(['completed_at'])
+            ->countBy(fn (WorkOrder $wo) => $wo->completed_at->toDateString());
+
+        return view('tech.overview', [
+            'active' => $board['todo']->first(),
+            'zone' => $board['zone'],
+            'stats' => [
+                'todo' => $board['todo']->count(),
+                'pending' => $board['open']->where('review_status', ReviewStatus::Submitted->value)->count(),
+                'week' => (clone $closed)->where('completed_at', '>=', now()->startOfWeek())->count(),
+                'month' => (clone $closed)->where('completed_at', '>=', now()->startOfMonth())->count(),
+                'fix_days' => $fixDays->isEmpty() ? null : round($fixDays->avg(), 1),
+            ],
+            'daily' => collect(range(13, 0))->map(fn (int $ago) => [
+                'label' => today()->subDays($ago)->format('M j'),
+                'count' => $perDay->get(today()->subDays($ago)->toDateString(), 0),
+            ]),
+            'upcoming' => $board['todo']
+                ->filter(fn (WorkOrder $wo) => $wo->scheduled_at && $wo->scheduled_at->between(today(), today()->addDays(7)->endOfDay()))
+                ->sortBy('scheduled_at')
+                ->values(),
+            'recentClosed' => (clone $closed)->with('report')->latest('completed_at')->limit(5)->get(),
+        ]);
+    }
+
+    /** GET /tech/jobs — the work screen: active job, queue, and what was sent today. */
+    public function index(Request $request): View
+    {
+        $board = $this->board($request->user()->unit);
+
+        $recent = $board['all']
+            ->filter(fn (WorkOrder $wo) => $wo->proof_submitted_at?->isToday())
+            ->sortByDesc('proof_submitted_at')
+            ->values();
+
+        return view('tech', [
+            'active' => $board['todo']->first(),
+            'queue' => $board['todo']->slice(1)->values(),
+            'recent' => $recent,
+            'zone' => $board['zone'],
+            'stats' => [
+                'assigned' => $board['open']->count(),
+                'in_progress' => $board['todo']->count(),
+                'completed' => $recent->where('review_status', ReviewStatus::Approved->value)->count(),
+                'pending' => $board['open']->where('review_status', ReviewStatus::Submitted->value)->count(),
+            ],
+        ]);
+    }
+
+    /** GET /tech/calendar — the crew's month of work orders. */
+    public function calendarPage(Request $request): View
+    {
+        return view('tech.calendar', [
+            'calendar' => $this->calendar($request->user()->unit, $request->query('month')),
+        ]);
+    }
+
+    /** GET /tech/history — jobs this crew has sent for checking or closed. */
+    public function history(Request $request): View
+    {
+        $jobs = WorkOrder::with('report')
+            ->where('unit', $request->user()->unit)
+            ->where(function (Builder $q) {
+                $q->whereIn('review_status', [ReviewStatus::Submitted->value, ReviewStatus::Approved->value])
+                    ->orWhere('status', WorkOrderStatus::Completed->value);
+            })
+            ->orderByRaw('COALESCE(completed_at, proof_submitted_at, updated_at) DESC')
+            ->paginate(20);
+
+        return view('tech.history', ['jobs' => $jobs]);
+    }
+
+    /**
+     * This crew's open jobs (plus anything submitted today), and the ones it still has to act on.
+     *
+     * @return array{all: Collection<int, WorkOrder>, open: Collection<int, WorkOrder>, todo: Collection<int, WorkOrder>, zone: Collection<int, string>}
+     */
+    private function board(?string $unit): array
+    {
         $all = WorkOrder::with('report')
             ->where('unit', $unit)
             ->where(function (Builder $q) {
@@ -54,24 +147,12 @@ class TechController extends Controller
             })
             ->values();
 
-        $recent = $all
-            ->filter(fn (WorkOrder $wo) => $wo->proof_submitted_at?->isToday())
-            ->sortByDesc('proof_submitted_at')
-            ->values();
-
-        return view('tech', [
-            'active' => $todo->first(),
-            'queue' => $todo->slice(1)->values(),
-            'recent' => $recent,
+        return [
+            'all' => $all,
+            'open' => $open,
+            'todo' => $todo,
             'zone' => $todo->pluck('report.barangay')->filter()->unique()->values(),
-            'stats' => [
-                'assigned' => $open->count(),
-                'in_progress' => $todo->count(),
-                'completed' => $recent->where('review_status', ReviewStatus::Approved->value)->count(),
-                'pending' => $open->where('review_status', ReviewStatus::Submitted->value)->count(),
-            ],
-            'calendar' => $this->calendar($unit, $request->query('month')),
-        ]);
+        ];
     }
 
     /**
@@ -147,7 +228,7 @@ class TechController extends Controller
             }
         });
 
-        return redirect()->route('tech.dashboard')
+        return redirect()->route('tech.jobs')
             ->with('success', 'Proof submitted. The admin will review it shortly.');
     }
 
@@ -177,7 +258,7 @@ class TechController extends Controller
                 'The crew hit a problem on site. The City is sorting it out.');
         });
 
-        return redirect()->route('tech.dashboard')->with('success', 'Ticket escalated to admin.');
+        return redirect()->route('tech.jobs')->with('success', 'Ticket escalated to admin.');
     }
 
     private function logUpdate(WorkOrder $workOrder, int $userId, string $title, string $note): void

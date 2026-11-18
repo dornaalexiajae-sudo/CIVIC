@@ -1,242 +1,209 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Technician dashboard — CivicPatrol Panabo</title>
+@section('title', 'My jobs')
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+{{-- This page shows its own success and error messages (the success one celebrates). --}}
+@section('own-flash', '1')
 
-    <!-- App CSS (Vite) -->
-    @vite(['resources/css/app.css', 'resources/css/staff.css', 'resources/js/interactions.js'])
-
+@section('head')
     @vite('resources/css/pages/tech.css')
-    <x-pwa-head />
-    <x-orion-tag />
-</head>
+@endsection
 
-<body class="tech-page tp d-flex flex-column min-vh-100">
+@section('content')
+@php
+    $user = auth()->user();
+    $brgy = fn (?string $name) => \App\Support\TechJob::barangay($name);
+    $place = fn ($report) => \App\Support\TechJob::place($report);
+    $urgency = fn ($report) => \App\Support\TechJob::urgency($report);
+    $blockReasons = \App\Models\WorkOrder::BLOCK_REASONS;
+    $jobAttrs = fn ($wo, string $view) => \App\Support\TechJob::modalAttributes($wo, $view);
+@endphp
+<div class="tp tp-main">
 
+    @if (session('success'))
+    <div class="alert tp-success alert-dismissible fade show mt-3" role="status" data-celebrate>
+        <svg class="tp-check" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+            <circle class="tp-check-ring" cx="24" cy="24" r="21" pathLength="1"></circle>
+            <path class="tp-check-tick" d="M14 25l7 7 13-15" pathLength="1"></path>
+        </svg>
+        <p class="tp-success-msg">{{ session('success') }}</p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @endif
+
+    @if ($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show small mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i> {{ $errors->first() }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @endif
+
+    <!-- WHO AND WHERE, with the day's numbers beside it -->
+    <div class="tp-top">
+        <header class="tp-head">
+            <h1 class="tp-title">Your jobs</h1>
+            <p class="tp-sub">
+                <span id="tpGreet">Hello</span>, <strong>{{ $user->name }}</strong>
+                @if ($zone->isNotEmpty())<span class="tp-zone">Zone: {{ $zone->map($brgy)->implode(' & ') }}</span>@endif
+            </p>
+        </header>
+
+        <!-- 1. DAY AT A GLANCE (assigned = to do + awaiting admin, so it is not shown separately) -->
+        <section class="tp-band" aria-label="Today at a glance">
+            <div class="tp-fig">
+                <span class="tp-value is-go" data-count="{{ $stats['in_progress'] }}">{{ $stats['in_progress'] }}</span>
+                <span class="tp-label">To do</span>
+            </div>
+            <div class="tp-fig">
+                <span class="tp-value" data-count="{{ $stats['pending'] }}">{{ $stats['pending'] }}</span>
+                <span class="tp-label">Awaiting admin</span>
+            </div>
+            <div class="tp-fig">
+                <span class="tp-value" data-count="{{ $stats['completed'] }}">{{ $stats['completed'] }}</span>
+                <span class="tp-label">Closed today</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- 2. ACTIVE WORK ORDER -->
+    @if ($active)
     @php
-        $user = auth()->user();
-        $urgency = fn ($report) => ucfirst($report->priority ?: 'normal');
-        $blockReasons = \App\Models\WorkOrder::BLOCK_REASONS;
-        // Barangay names may already carry a "Brgy." prefix; never print it twice.
-        $brgy = fn (?string $name) => $name ? 'Brgy. ' . preg_replace('/^(brgy\.?|barangay)\s*/i', '', $name) : 'Unknown barangay';
-        $place = fn ($report) => $brgy($report->barangay) . ($report->location_details ? ' (' . $report->location_details . ')' : '');
-        // Everything the ticket modal needs, carried on the button that opens it.
-        $jobAttrs = fn ($wo, string $view) => new \Illuminate\View\ComponentAttributeBag([
-            'data-bs-toggle' => 'modal',
-            'data-bs-target' => '#ticketModal',
-            'data-id' => $wo->id,
-            'data-ticket' => $wo->report->reference_code,
-            'data-hazard' => $wo->report->category_label,
-            'data-asset' => $wo->report->asset_tag,
-            'data-location' => $place($wo->report),
-            'data-coords' => $wo->report->latitude . ', ' . $wo->report->longitude,
-            'data-description' => $wo->report->description,
-            'data-photo' => $wo->report->photo_url,
-            'data-urgency' => $urgency($wo->report),
-            'data-view' => $view,
-        ]);
+        $r = $active->report;
+        $isBlocked = $active->blocked_at && $active->review_status !== 'rejected';
+        $isRejected = $active->review_status === 'rejected';
     @endphp
-
-    @include('tech.partials.navbar')
-
-    <main class="container-fluid px-3 mb-5 tp-main">
-
-        @if (session('success'))
-        <div class="alert tp-success alert-dismissible fade show mt-3" role="status" data-celebrate>
-            <svg class="tp-check" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-                <circle class="tp-check-ring" cx="24" cy="24" r="21" pathLength="1"></circle>
-                <path class="tp-check-tick" d="M14 25l7 7 13-15" pathLength="1"></path>
-            </svg>
-            <p class="tp-success-msg">{{ session('success') }}</p>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <section class="tp-panel tp-job" aria-labelledby="tp-job-title">
+        @if ($isRejected)
+        <div class="tp-flag is-redo" role="note">
+            <span class="tp-chip is-redo"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Proof rejected · redo</span>
+            @if ($active->review_note)<p class="tp-flag-note">{{ $active->review_note }}</p>@endif
+        </div>
+        @elseif ($isBlocked)
+        <div class="tp-flag is-blocked" role="note">
+            <span class="tp-chip is-blocked"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Escalated</span>
+            <p class="tp-flag-note">{{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}@if ($active->blocked_note) — {{ $active->blocked_note }}@endif</p>
         </div>
         @endif
 
-        @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show small mt-3" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i> {{ $errors->first() }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        @endif
-
-        <!-- WHO AND WHERE, with the day's numbers beside it -->
-        <div class="tp-top">
-            <header class="tp-head">
-                <h1 class="tp-title">Your jobs</h1>
-                <p class="tp-sub">
-                    <span id="tpGreet">Hello</span>, <strong>{{ $user->name }}</strong>
-                    @if ($zone->isNotEmpty())<span class="tp-zone">Zone: {{ $zone->map($brgy)->implode(' & ') }}</span>@endif
+        <div class="tp-job-body">
+            <div class="tp-job-info">
+                <p class="tp-meta">
+                    @unless ($isRejected || $isBlocked)<span class="tp-chip is-active"><i class="bi bi-pin-map-fill" aria-hidden="true"></i>Active job</span>@endunless
+                    <span>#{{ $r->reference_code }}@if ($r->dispatched_at) · Dispatched {{ $r->dispatched_at->diffForHumans() }}@endif</span>
                 </p>
-            </header>
+                <h2 id="tp-job-title" class="tp-job-title">
+                    {{ $r->category_label }}@if ($r->asset_tag)<span class="tp-asset">{{ $r->asset_tag }}</span>@endif
+                </h2>
+                <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>{{ $place($r) }}@if ($r->landmark), {{ $r->landmark }}@endif</span></p>
 
-            <!-- 1. DAY AT A GLANCE (assigned = to do + awaiting admin, so it is not shown separately) -->
-            <section class="tp-band" aria-label="Today at a glance">
-                <div class="tp-fig">
-                    <span class="tp-value is-go" data-count="{{ $stats['in_progress'] }}">{{ $stats['in_progress'] }}</span>
-                    <span class="tp-label">To do</span>
-                </div>
-                <div class="tp-fig">
-                    <span class="tp-value" data-count="{{ $stats['pending'] }}">{{ $stats['pending'] }}</span>
-                    <span class="tp-label">Awaiting admin</span>
-                </div>
-                <div class="tp-fig">
-                    <span class="tp-value" data-count="{{ $stats['completed'] }}">{{ $stats['completed'] }}</span>
-                    <span class="tp-label">Closed today</span>
-                </div>
-            </section>
-        </div>
-
-        <!-- 2. ACTIVE WORK ORDER -->
-        @if ($active)
-        @php
-            $r = $active->report;
-            $isBlocked = $active->blocked_at && $active->review_status !== 'rejected';
-            $isRejected = $active->review_status === 'rejected';
-        @endphp
-        <section class="tp-panel tp-job" aria-labelledby="tp-job-title">
-            @if ($isRejected)
-            <div class="tp-flag is-redo" role="note">
-                <span class="tp-chip is-redo"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Proof rejected · redo</span>
-                @if ($active->review_note)<p class="tp-flag-note">{{ $active->review_note }}</p>@endif
-            </div>
-            @elseif ($isBlocked)
-            <div class="tp-flag is-blocked" role="note">
-                <span class="tp-chip is-blocked"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Escalated</span>
-                <p class="tp-flag-note">{{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}@if ($active->blocked_note) — {{ $active->blocked_note }}@endif</p>
-            </div>
-            @endif
-
-            <div class="tp-job-body">
-                <div class="tp-job-info">
-                    <p class="tp-meta">
-                        @unless ($isRejected || $isBlocked)<span class="tp-chip is-active"><i class="bi bi-pin-map-fill" aria-hidden="true"></i>Active job</span>@endunless
-                        <span>#{{ $r->reference_code }}@if ($r->dispatched_at) · Dispatched {{ $r->dispatched_at->diffForHumans() }}@endif</span>
-                    </p>
-                    <h2 id="tp-job-title" class="tp-job-title">
-                        {{ $r->category_label }}@if ($r->asset_tag)<span class="tp-asset">{{ $r->asset_tag }}</span>@endif
-                    </h2>
-                    <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>{{ $place($r) }}@if ($r->landmark), {{ $r->landmark }}@endif</span></p>
-
-                    <div class="tp-report">
-                        @if ($r->photo_url)
-                        <a href="{{ $r->photo_url }}" target="_blank" rel="noopener" class="tp-shot" aria-label="Open the resident's photo">
-                            <img src="{{ $r->photo_url }}" alt="" width="88" height="88" loading="lazy" decoding="async">
-                        </a>
-                        @endif
-                        <div>
-                            <span class="tp-label">Resident said</span>
-                            <p class="tp-quote">&ldquo;{{ $r->description }}&rdquo;</p>
-                            @unless ($r->photo_url)<span class="tp-meta">No photo from the resident</span>@endunless
-                        </div>
+                <div class="tp-report">
+                    @if ($r->photo_url)
+                    <a href="{{ $r->photo_url }}" target="_blank" rel="noopener" class="tp-shot" aria-label="Open the resident's photo">
+                        <img src="{{ $r->photo_url }}" alt="" width="88" height="88" loading="lazy" decoding="async">
+                    </a>
+                    @endif
+                    <div>
+                        <span class="tp-label">Resident said</span>
+                        <p class="tp-quote">&ldquo;{{ $r->description }}&rdquo;</p>
+                        @unless ($r->photo_url)<span class="tp-meta">No photo from the resident</span>@endunless
                     </div>
                 </div>
-
-                <div class="tp-actions">
-                    <button type="button" class="btn btn-theme-green btn-lg tp-primary" {{ $jobAttrs($active, 'complete') }}>
-                        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Mark as complete
-                    </button>
-                    <a href="https://www.google.com/maps?q={{ $r->latitude }},{{ $r->longitude }}" target="_blank" rel="noopener"
-                        class="btn btn-outline-dark tp-secondary" aria-label="Navigate with Google Maps" title="Lat {{ $r->latitude }}, Lng {{ $r->longitude }}">
-                        <i class="bi bi-sign-turn-right-fill me-2" aria-hidden="true"></i>Navigate
-                    </a>
-                    <x-street-view-link class="btn btn-outline-dark tp-secondary" :lat="$r->latitude" :lng="$r->longitude"
-                        aria-label="See the spot in Google Street View">
-                        <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
-                    </x-street-view-link>
-                    <button type="button" class="btn tp-blocker" {{ $jobAttrs($active, 'blocked') }}>
-                        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
-                    </button>
-                    <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
-                </div>
             </div>
-        </section>
-        @else
-        <section class="tp-panel tp-empty">
-            <svg class="tp-check is-lg" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
-                <circle class="tp-check-ring" cx="24" cy="24" r="21" pathLength="1"></circle>
-                <path class="tp-check-tick" d="M14 25l7 7 13-15" pathLength="1"></path>
-            </svg>
-            <div>
-                <h2 class="tp-h2">All clear</h2>
-                <p>No active jobs right now. New dispatches for your crew will appear here.</p>
+
+            <div class="tp-actions">
+                <button type="button" class="btn btn-theme-green btn-lg tp-primary" {{ $jobAttrs($active, 'complete') }}>
+                    <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Mark as complete
+                </button>
+                <a href="https://www.google.com/maps?q={{ $r->latitude }},{{ $r->longitude }}" target="_blank" rel="noopener"
+                    class="btn btn-outline-dark tp-secondary" aria-label="Navigate with Google Maps" title="Lat {{ $r->latitude }}, Lng {{ $r->longitude }}">
+                    <i class="bi bi-sign-turn-right-fill me-2" aria-hidden="true"></i>Navigate
+                </a>
+                <x-street-view-link class="btn btn-outline-dark tp-secondary" :lat="$r->latitude" :lng="$r->longitude"
+                    aria-label="See the spot in Google Street View">
+                    <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
+                </x-street-view-link>
+                <button type="button" class="btn tp-blocker" {{ $jobAttrs($active, 'blocked') }}>
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
+                </button>
+                <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
             </div>
-        </section>
-        @endif
+        </div>
+    </section>
+    @else
+    <section class="tp-panel tp-empty">
+        <svg class="tp-check is-lg" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true">
+            <circle class="tp-check-ring" cx="24" cy="24" r="21" pathLength="1"></circle>
+            <path class="tp-check-tick" d="M14 25l7 7 13-15" pathLength="1"></path>
+        </svg>
+        <div>
+            <h2 class="tp-h2">All clear</h2>
+            <p>No active jobs right now. New dispatches for your crew will appear here.</p>
+        </div>
+    </section>
+    @endif
 
-        <!-- 3. NEXT JOBS: each row opens the ticket -->
-        @if ($queue->isNotEmpty())
-        <section class="tp-panel" aria-labelledby="tp-queue-title">
-            <header class="tp-panel-head">
-                <h2 id="tp-queue-title" class="tp-h2">Next jobs</h2>
-                <span class="tp-meta">{{ $queue->count() }} in your queue</span>
-            </header>
-            <ul class="tp-list">
-                @foreach ($queue as $wo)
-                @php $q = $wo->report; @endphp
-                <li>
-                    <button type="button" class="tp-row" {{ $jobAttrs($wo, 'quick') }}>
-                        <span class="tp-row-main">
-                            <span class="tp-row-title">
-                                {{ $q->category_label }}@if ($q->asset_tag) <span class="tp-asset">{{ $q->asset_tag }}</span>@endif
-                                @if ($wo->review_status === 'rejected')
-                                <span class="tp-tag is-redo">Redo</span>
-                                @elseif ($wo->blocked_at)
-                                <span class="tp-tag is-blocked">Blocked</span>
-                                @endif
-                                @if ($q->priority === 'urgent')
-                                <span class="tp-tag is-urgent">Urgent</span>
-                                @elseif ($q->priority === 'high')
-                                <span class="tp-tag is-high">High</span>
-                                @endif
-                            </span>
-                            <span class="tp-meta">{{ $q->reference_code }} · {{ $brgy($q->barangay) }}</span>
-                        </span>
-                        <i class="bi bi-chevron-right tp-chev" aria-hidden="true"></i>
-                    </button>
-                </li>
-                @endforeach
-            </ul>
-        </section>
-        @endif
-
-        <!-- 4. SUBMITTED TODAY: only when there is something to show -->
-        @if ($recent->isNotEmpty())
-        <section class="tp-panel" aria-labelledby="tp-recent-title">
-            <header class="tp-panel-head">
-                <h2 id="tp-recent-title" class="tp-h2">Submitted today</h2>
-            </header>
-            <ul class="tp-list">
-                @foreach ($recent as $wo)
-                <li class="tp-row is-static">
+    <!-- 3. NEXT JOBS: each row opens the ticket -->
+    @if ($queue->isNotEmpty())
+    <section class="tp-panel" aria-labelledby="tp-queue-title">
+        <header class="tp-panel-head">
+            <h2 id="tp-queue-title" class="tp-h2">Next jobs</h2>
+            <span class="tp-meta">{{ $queue->count() }} in your queue</span>
+        </header>
+        <ul class="tp-list">
+            @foreach ($queue as $wo)
+            @php $q = $wo->report; @endphp
+            <li>
+                <button type="button" class="tp-row" {{ $jobAttrs($wo, 'quick') }}>
                     <span class="tp-row-main">
-                        <span class="tp-row-title">{{ $wo->report->reference_code }}</span>
-                        <span class="tp-meta">{{ $brgy($wo->report->barangay) }} · {{ $wo->proof_submitted_at->format('h:i A') }}</span>
+                        <span class="tp-row-title">
+                            {{ $q->category_label }}@if ($q->asset_tag) <span class="tp-asset">{{ $q->asset_tag }}</span>@endif
+                            @if ($wo->review_status === 'rejected')
+                            <span class="tp-tag is-redo">Redo</span>
+                            @elseif ($wo->blocked_at)
+                            <span class="tp-tag is-blocked">Blocked</span>
+                            @endif
+                            @if ($q->priority === 'urgent')
+                            <span class="tp-tag is-urgent">Urgent</span>
+                            @elseif ($q->priority === 'high')
+                            <span class="tp-tag is-high">High</span>
+                            @endif
+                        </span>
+                        <span class="tp-meta">{{ $q->reference_code }} · {{ $brgy($q->barangay) }}</span>
                     </span>
-                    @if ($wo->review_status === 'approved')
-                    <span class="tp-tag is-ok">Verified &amp; closed</span>
-                    @elseif ($wo->review_status === 'rejected')
-                    <span class="tp-tag is-redo">Rejected · redo</span>
-                    @else
-                    <span class="tp-tag is-wait">Awaiting admin</span>
-                    @endif
-                </li>
-                @endforeach
-            </ul>
-        </section>
-        @endif
+                    <i class="bi bi-chevron-right tp-chev" aria-hidden="true"></i>
+                </button>
+            </li>
+            @endforeach
+        </ul>
+    </section>
+    @endif
 
-        <!-- 5. JOB CALENDAR -->
-        @include('tech.partials.calendar')
-
-    </main>
+    <!-- 4. SUBMITTED TODAY: only when there is something to show -->
+    @if ($recent->isNotEmpty())
+    <section class="tp-panel" aria-labelledby="tp-recent-title">
+        <header class="tp-panel-head">
+            <h2 id="tp-recent-title" class="tp-h2">Submitted today</h2>
+        </header>
+        <ul class="tp-list">
+            @foreach ($recent as $wo)
+            <li class="tp-row is-static">
+                <span class="tp-row-main">
+                    <span class="tp-row-title">{{ $wo->report->reference_code }}</span>
+                    <span class="tp-meta">{{ $brgy($wo->report->barangay) }} · {{ $wo->proof_submitted_at->format('h:i A') }}</span>
+                </span>
+                @if ($wo->review_status === 'approved')
+                <span class="tp-tag is-ok">Verified &amp; closed</span>
+                @elseif ($wo->review_status === 'rejected')
+                <span class="tp-tag is-redo">Rejected · redo</span>
+                @else
+                <span class="tp-tag is-wait">Awaiting admin</span>
+                @endif
+            </li>
+            @endforeach
+        </ul>
+    </section>
+    @endif
+</div>
 
     @if ($active)
     <!-- Phones: when the job's buttons are still below the fold, the main action waits at the bottom -->
@@ -246,289 +213,14 @@
         </button>
     </div>
     @endif
+@endsection
 
-    <!-- ================= ACTION MODAL: quick view / completion / escalation ================= -->
-    <div class="modal fade" id="ticketModal" tabindex="-1" aria-label="Ticket actions" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-            <div class="modal-content">
-                <div class="modal-header tp-mq-head">
-                    <p class="tp-meta mb-0"><span id="mqTicketId">#</span><span class="tp-tag" id="mqUrgency" hidden></span></p>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body pt-3">
+@section('modals')
+    @include('tech.partials.ticket-modal')
+@endsection
 
-                    <!-- VIEW 1: TICKET QUICK VIEW -->
-                    <div id="viewQuick" class="tp-mq">
-                        <h2 class="tp-job-title mt-0" id="mqHazard">—<span class="tp-asset" id="mqAsset"></span></h2>
-                        <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span id="mqLocation">—</span></p>
-
-                        <div class="tp-report">
-                            <a href="#" target="_blank" rel="noopener" class="tp-shot" id="mqPhotoLink" aria-label="Open the resident's photo">
-                                <img src="" alt="" width="88" height="88" id="mqPhoto">
-                            </a>
-                            <div>
-                                <span class="tp-label">Resident said</span>
-                                <p class="tp-quote" id="mqDescription">—</p>
-                            </div>
-                        </div>
-
-                        <div class="tp-actions mt-4">
-                            <button type="button" class="btn btn-theme-green btn-lg tp-primary js-goto-view" data-view-target="complete">
-                                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>Mark as complete
-                            </button>
-                            <a href="#" target="_blank" rel="noopener" class="btn btn-outline-dark tp-secondary" id="mqMapsLink" aria-label="Navigate with Google Maps">
-                                <i class="bi bi-sign-turn-right-fill me-2" aria-hidden="true"></i>Navigate
-                            </a>
-                            <a href="#" target="_blank" rel="noopener" class="btn btn-outline-dark tp-secondary" id="mqStreetViewLink" aria-label="See the spot in Google Street View">
-                                <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
-                            </a>
-                            <button type="button" class="btn tp-blocker js-goto-view" data-view-target="blocked">
-                                <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
-                            </button>
-                            <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
-                        </div>
-                    </div>
-
-                                        <!-- VIEW 2: COMPLETION FORM -->
-                    <div id="viewComplete" hidden>
-                        <button type="button" class="btn btn-link btn-sm text-theme-green text-decoration-none p-0 mb-3 js-back-quick">
-                            <i class="bi bi-arrow-left me-1"></i>Back to ticket details
-                        </button>
-                        <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-theme-green me-1"></i>Mark as complete</h6>
-                        <p class="small text-muted mb-3">Submitting sets this ticket to <strong>awaiting admin verification</strong>. An admin reviews your proof photo before closure.</p>
-
-                        <form id="completeForm" action="#" method="POST" enctype="multipart/form-data"
-                            data-url-template="{{ route('tech.proof', ['workOrder' => '__ID__']) }}">
-                            @csrf
-
-                            <div class="mb-3">
-                                <label for="actionTaken" class="form-label small fw-bold text-dark">Action Taken / Material Used <span class="text-danger">*</span></label>
-                                <textarea class="form-control" id="actionTaken" name="action_taken" rows="3" minlength="5" maxlength="1000" placeholder="Describe actions taken..." required></textarea>
-                            </div>
-
-                            <div class="mb-1">
-                                <label class="form-label small fw-bold text-dark">Proof Completion Photo <span class="text-danger">*</span></label>
-                                <div class="p-3 text-center upload-area">
-                                    <div class="d-flex justify-content-center gap-2 mb-2">
-                                        <label class="btn btn-sm btn-theme-green fw-bold mb-0" for="completePhotoInput">
-                                            <i class="bi bi-camera-fill me-1"></i>Take after-repair photo
-                                        </label>
-                                        <label class="btn btn-sm btn-outline-secondary fw-semibold mb-0" for="completePhotoInput">
-                                            <i class="bi bi-folder2-open me-1"></i>Choose File
-                                        </label>
-                                    </div>
-                                    <span class="badge bg-success-subtle text-success border border-success p-2 small d-none" id="completePhotoBadge">
-                                        <i class="bi bi-check-circle-fill me-1"></i><span id="completePhotoName"></span> (<span id="completePhotoSize"></span>)
-                                    </span>
-                                    <div>
-                                        <button type="button" class="btn btn-link btn-sm text-danger p-0 small d-none" id="completePhotoRemove">
-                                            <i class="bi bi-trash3 me-1"></i>Remove photo
-                                        </button>
-                                    </div>
-                                    <input type="file" class="modal-file-input" id="completePhotoInput" name="proof_photo" accept="image/jpeg,image/png,image/webp" capture="environment" required>
-                                </div>
-                                <div class="small text-muted mt-1" style="font-size: 0.74rem;">JPG, PNG, or WEBP · Up to 10 MB · Required before admin verification.</div>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- VIEW 3: BLOCKED / ESCALATION FORM -->
-                    <div id="viewBlocked" hidden>
-                        <button type="button" class="btn btn-link btn-sm text-theme-green text-decoration-none p-0 mb-3 js-back-quick">
-                            <i class="bi bi-arrow-left me-1"></i>Back to ticket details
-                        </button>
-                        <h6 class="fw-bold text-dark mb-1"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Report Blocker / Escalate</h6>
-                        <p class="small text-muted mb-3">The admin will see a Blocked flag on this ticket in their Reports list and can reassign, unblock, or escalate it.</p>
-
-                        <form id="blockedForm" action="#" method="POST"
-                            data-url-template="{{ route('tech.block', ['workOrder' => '__ID__']) }}">
-                            @csrf
-
-                            <div class="mb-3">
-                                <label for="blockReason" class="form-label small fw-bold text-dark">Reason <span class="text-danger">*</span></label>
-                                <select class="form-select" id="blockReason" name="block_reason" required>
-                                    <option value="" selected disabled>Select a reason</option>
-                                    @foreach ($blockReasons as $value => $label)
-                                    <option value="{{ $value }}">{{ $label }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="mb-1">
-                                <label for="blockNote" class="form-label small fw-bold text-dark">Details <span class="text-muted fw-normal">(optional)</span></label>
-                                <textarea class="form-control" id="blockNote" name="block_note" rows="3" maxlength="500" placeholder="Add any details that help the admin act on this..."></textarea>
-                            </div>
-                        </form>
-                    </div>
-
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary fw-semibold" data-bs-dismiss="modal" id="modalCancelBtn">Close</button>
-                    <button type="submit" form="completeForm" class="btn btn-theme-green fw-bold px-4 modal-submit-btn" id="completeSubmitBtn" hidden>
-                        <i class="bi bi-cloud-upload-fill me-2"></i>Submit for admin verification
-                    </button>
-                    <button type="submit" form="blockedForm" class="btn btn-danger fw-bold px-4 modal-submit-btn" id="blockedSubmitBtn" hidden>
-                        <i class="bi bi-send-fill me-2"></i>Escalate ticket
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- FOOTER -->
-    @include('tech.partials.footer')
-
-    <!-- Bootstrap 5 JS (required for modals) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        (function () {
-            'use strict';
-
-            /* ---------- modal views ---------- */
-            const ticketModalEl = document.getElementById('ticketModal');
-            const views = {
-                quick: document.getElementById('viewQuick'),
-                complete: document.getElementById('viewComplete'),
-                blocked: document.getElementById('viewBlocked')
-            };
-            const cancelBtn = document.getElementById('modalCancelBtn');
-            const completeSubmitBtn = document.getElementById('completeSubmitBtn');
-            const blockedSubmitBtn = document.getElementById('blockedSubmitBtn');
-            const completeForm = document.getElementById('completeForm');
-            const blockedForm = document.getElementById('blockedForm');
-
-            function showView(name) {
-                Object.keys(views).forEach(function (key) {
-                    views[key].hidden = key !== name;
-                });
-                completeSubmitBtn.hidden = name !== 'complete';
-                blockedSubmitBtn.hidden = name !== 'blocked';
-                cancelBtn.textContent = 'Cancel';
-                cancelBtn.closest('.modal-footer').hidden = name === 'quick';
-            }
-
-            function urgencyClass(level) {
-                if (level === 'Urgent') return 'is-urgent';
-                if (level === 'High') return 'is-high';
-                return '';
-            }
-
-            // Each opener button carries its job data + the starting view.
-            function fillTicketModal(button) {
-                const id = button.dataset.id;
-                completeForm.action = completeForm.dataset.urlTemplate.replace('__ID__', id);
-                blockedForm.action = blockedForm.dataset.urlTemplate.replace('__ID__', id);
-
-                document.getElementById('mqTicketId').textContent = '#' + (button.dataset.ticket || '');
-                document.getElementById('mqHazard').firstChild.textContent = button.dataset.hazard || '—';
-                document.getElementById('mqAsset').textContent = button.dataset.asset || '';
-                document.getElementById('mqLocation').textContent = button.dataset.location || '—';
-
-                const coords = (button.dataset.coords || '').replace(/\s/g, '');
-                const hasCoords = coords.split(',').length === 2;
-                const mapsLink = document.getElementById('mqMapsLink');
-                mapsLink.href = 'https://www.google.com/maps?q=' + encodeURIComponent(coords);
-                mapsLink.title = hasCoords ? 'Lat/Lng ' + coords : '';
-                const streetView = document.getElementById('mqStreetViewLink');
-                streetView.hidden = !hasCoords;
-                streetView.href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + encodeURIComponent(coords);
-
-                document.getElementById('mqDescription').textContent = '“' + (button.dataset.description || '—') + '”';
-                const photoLink = document.getElementById('mqPhotoLink');
-                photoLink.hidden = !button.dataset.photo;
-                photoLink.href = button.dataset.photo || '#';
-                document.getElementById('mqPhoto').src = button.dataset.photo || '';
-
-                // Normal priority needs no tag; only High and Urgent are worth a glance.
-                const urgency = document.getElementById('mqUrgency');
-                const level = button.dataset.urgency || '';
-                urgency.hidden = !level || level === 'Normal';
-                urgency.textContent = level;
-                urgency.className = 'tp-tag ' + urgencyClass(level);
-            }
-
-            document.querySelectorAll('[data-ticket][data-view]').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    fillTicketModal(button);
-                    showView(button.dataset.view);
-                });
-            });
-
-            document.querySelectorAll('.js-goto-view').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    showView(button.dataset.viewTarget);
-                });
-            });
-            document.querySelectorAll('.js-back-quick').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    showView('quick');
-                });
-            });
-
-            /* ---------- proof photo picker ---------- */
-            const completePhotoInput = document.getElementById('completePhotoInput');
-            const completePhotoBadge = document.getElementById('completePhotoBadge');
-            const completePhotoRemove = document.getElementById('completePhotoRemove');
-
-            function showCompletePhoto(file) {
-                if (!file) return;
-                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-                    completePhotoInput.value = '';
-                    alert('Choose a JPG, PNG, or WEBP image under 10 MB.');
-                    return;
-                }
-                document.getElementById('completePhotoName').textContent = file.name;
-                document.getElementById('completePhotoSize').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
-                completePhotoBadge.classList.remove('d-none');
-                completePhotoRemove.classList.remove('d-none');
-            }
-            completePhotoInput.addEventListener('change', function () {
-                showCompletePhoto(completePhotoInput.files[0]);
-            });
-            completePhotoRemove.addEventListener('click', function () {
-                completePhotoInput.value = '';
-                completePhotoBadge.classList.add('d-none');
-                completePhotoRemove.classList.add('d-none');
-            });
-
-            /* ---------- dirty-guard on modal close ---------- */
-            function isDirty() {
-                return document.getElementById('actionTaken').value.trim() !== ''
-                    || completePhotoInput.files.length > 0
-                    || document.getElementById('blockReason').value !== ''
-                    || document.getElementById('blockNote').value.trim() !== '';
-            }
-            ticketModalEl.addEventListener('hide.bs.modal', function (event) {
-                if (ticketModalEl.dataset.submitted === '1') return;
-                if (isDirty() && !window.confirm('Discard unsaved changes?')) {
-                    event.preventDefault();
-                }
-            });
-            ticketModalEl.addEventListener('hidden.bs.modal', function () {
-                if (ticketModalEl.dataset.submitted === '1') return;
-                completeForm.reset();
-                blockedForm.reset();
-                completePhotoBadge.classList.add('d-none');
-                completePhotoRemove.classList.add('d-none');
-            });
-
-            /* ---------- real submissions (posted to Laravel) ---------- */
-            [[completeForm, completeSubmitBtn], [blockedForm, blockedSubmitBtn]].forEach(function (pair) {
-                const form = pair[0];
-                const button = pair[1];
-                form.addEventListener('submit', function (event) {
-                    if (!form.checkValidity()) {
-                        event.preventDefault();
-                        form.reportValidity();
-                        return;
-                    }
-                    ticketModalEl.dataset.submitted = '1';   // skip the discard prompt
-                    button.disabled = true;                  // prevent double submits
-                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending…';
-                });
-            });
-        })();
-    </script>
+@section('scripts')
+    @include('tech.partials.ticket-modal-script')
 
     <!-- Motion + small touches. Everything here is optional: the page works the same without it. -->
     <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
@@ -644,7 +336,4 @@
             }
         })();
     </script>
-</body>
-
-</html>
-
+@endsection

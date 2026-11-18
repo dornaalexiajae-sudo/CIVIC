@@ -25,13 +25,13 @@
             <span class="text-muted fw-normal">· {{ $month->format('F Y') }}</span>
         </h2>
         <div class="job-cal-nav d-flex gap-1">
-            <a href="{{ route('tech.dashboard', ['month' => $calendar['prev']]) }}#schedule" class="btn btn-sm btn-outline-secondary" aria-label="Previous month">
+            <a href="{{ route('tech.calendar', ['month' => $calendar['prev']]) }}" class="btn btn-sm btn-outline-secondary" aria-label="Previous month">
                 <i class="bi bi-chevron-left" aria-hidden="true"></i>
             </a>
             @unless ($month->isSameMonth(now()))
-            <a href="{{ route('tech.dashboard') }}#schedule" class="btn btn-sm btn-outline-secondary fw-semibold px-3">Today</a>
+            <a href="{{ route('tech.calendar') }}" class="btn btn-sm btn-outline-secondary fw-semibold px-3">Today</a>
             @endunless
-            <a href="{{ route('tech.dashboard', ['month' => $calendar['next']]) }}#schedule" class="btn btn-sm btn-outline-secondary" aria-label="Next month">
+            <a href="{{ route('tech.calendar', ['month' => $calendar['next']]) }}" class="btn btn-sm btn-outline-secondary" aria-label="Next month">
                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
             </a>
         </div>
@@ -55,7 +55,7 @@
                         @foreach ($dayJobs->take(3) as $wo)
                             @php [$cls, $label] = $jobState($wo); @endphp
                             @if ($isOpen($wo))
-                            <button type="button" class="job-chip {{ $cls }}" title="{{ $wo->report->reference_code }} · {{ $label }}" {{ $jobAttrs($wo, 'quick') }}>
+                            <button type="button" class="job-chip {{ $cls }}" title="{{ $wo->report->reference_code }} · {{ $label }}" {{ \App\Support\TechJob::modalAttributes($wo, 'quick') }}>
                                 {{ $wo->report->category_label }}
                             </button>
                             @else
@@ -98,7 +98,7 @@
                     @foreach ($rows as $wo)
                         @php [$cls, $label] = $jobState($wo); @endphp
                         @php $open = $isOpen($wo); @endphp
-                        <{{ $open ? 'button' : 'div' }} @class(['job-agenda-item', 'is-open' => $open]) @if ($open) type="button" {{ $jobAttrs($wo, 'quick') }} @endif>
+                        <{{ $open ? 'button' : 'div' }} @class(['job-agenda-item', 'is-open' => $open]) @if ($open) type="button" {{ \App\Support\TechJob::modalAttributes($wo, 'quick') }} @endif>
                             <span class="job-chip {{ $cls }} mb-0 flex-shrink-0">{{ $label }}</span>
                             <span class="small text-truncate">
                                 <strong>{{ $wo->report?->reference_code }}</strong> · {{ $wo->report?->category_label }}

@@ -26,7 +26,7 @@ class TechCalendarTest extends TestCase
         $mine = WorkOrder::factory()->create(['unit' => 'Road Repair Team', 'scheduled_at' => now()->startOfMonth()->addDays(9)]);
         $otherCrew = WorkOrder::factory()->create(['unit' => 'Forestry Response Unit', 'scheduled_at' => now()]);
 
-        $response = $this->actingAs($this->tech)->get(route('tech.dashboard'))->assertOk()->assertSee('Job calendar');
+        $response = $this->actingAs($this->tech)->get(route('tech.calendar'))->assertOk()->assertSee('Job calendar');
 
         $jobs = $response->viewData('calendar')['jobs']->flatten();
         $this->assertTrue($jobs->contains('id', $mine->id));
@@ -37,7 +37,7 @@ class TechCalendarTest extends TestCase
     {
         $order = WorkOrder::factory()->create(['unit' => 'Road Repair Team', 'scheduled_at' => null]);
 
-        $calendar = $this->actingAs($this->tech)->get(route('tech.dashboard'))->viewData('calendar');
+        $calendar = $this->actingAs($this->tech)->get(route('tech.calendar'))->viewData('calendar');
 
         $this->assertTrue($calendar['jobs']->has($order->created_at->toDateString()));
     }
@@ -48,7 +48,7 @@ class TechCalendarTest extends TestCase
         $order = WorkOrder::factory()->create(['unit' => 'Road Repair Team', 'scheduled_at' => $nextMonth->copy()->addDays(14)]);
 
         $calendar = $this->actingAs($this->tech)
-            ->get(route('tech.dashboard', ['month' => $nextMonth->format('Y-m')]))
+            ->get(route('tech.calendar', ['month' => $nextMonth->format('Y-m')]))
             ->assertOk()
             ->assertSee($nextMonth->format('F Y'))
             ->viewData('calendar');
@@ -59,7 +59,7 @@ class TechCalendarTest extends TestCase
     public function test_bad_month_values_fall_back_to_this_month(): void
     {
         $calendar = $this->actingAs($this->tech)
-            ->get(route('tech.dashboard', ['month' => '2026-13']))
+            ->get(route('tech.calendar', ['month' => '2026-13']))
             ->assertOk()
             ->viewData('calendar');
 
@@ -78,7 +78,7 @@ class TechCalendarTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $calendar = $this->actingAs($this->tech)
-            ->get(route('tech.dashboard', ['month' => now()->addDays(3)->format('Y-m')]))
+            ->get(route('tech.calendar', ['month' => now()->addDays(3)->format('Y-m')]))
             ->viewData('calendar');
 
         $this->assertTrue($calendar['jobs']->has($day));

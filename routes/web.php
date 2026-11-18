@@ -123,7 +123,10 @@ Route::post('/techlogin', [TechLoginController::class, 'login'])->middleware('th
 |--------------------------------------------------------------------------
 */
 Route::prefix('tech')->name('tech.')->middleware(['auth', 'role:technician'])->group(function () {
-    Route::get('/', [TechController::class, 'index'])->name('dashboard');
+    Route::get('/', [TechController::class, 'overview'])->name('dashboard');
+    Route::get('/jobs', [TechController::class, 'index'])->name('jobs');
+    Route::get('/calendar', [TechController::class, 'calendarPage'])->name('calendar');
+    Route::get('/history', [TechController::class, 'history'])->name('history');
     Route::post('/jobs/{workOrder}/proof', [TechController::class, 'submitProof'])
         ->whereNumber('workOrder')->middleware('throttle:20,1')->name('proof');
     Route::post('/jobs/{workOrder}/block', [TechController::class, 'block'])

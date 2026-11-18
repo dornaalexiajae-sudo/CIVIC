@@ -53,12 +53,12 @@ class StaffWorkflowTest extends TestCase
         $this->assertSame('assigned', $workOrder->status);
         $this->assertSame($this->admin->id, $workOrder->assigned_by);
 
-        $this->actingAs($tech)->get(route('tech.dashboard'))->assertOk()->assertSee($report->reference_code);
+        $this->actingAs($tech)->get(route('tech.jobs'))->assertOk()->assertSee($report->reference_code);
 
         $this->post(route('tech.proof', $workOrder), [
             'proof_photo' => UploadedFile::fake()->image('after.jpg', 800, 600),
             'action_taken' => 'Replaced the bulb and tested it.',
-        ])->assertRedirect(route('tech.dashboard'));
+        ])->assertRedirect(route('tech.jobs'));
 
         $workOrder->refresh();
         $this->assertSame('submitted', $workOrder->review_status);
@@ -143,7 +143,7 @@ class StaffWorkflowTest extends TestCase
 
         $this->post(route('tech.block', $workOrder), ['block_reason' => 'no_materials'])->assertForbidden();
 
-        $this->get(route('tech.dashboard'))->assertOk()->assertDontSee($workOrder->report->reference_code);
+        $this->get(route('tech.jobs'))->assertOk()->assertDontSee($workOrder->report->reference_code);
         $this->assertSame('none', $workOrder->fresh()->review_status);
     }
 
@@ -155,7 +155,7 @@ class StaffWorkflowTest extends TestCase
 
         $this->actingAs($tech)
             ->post(route('tech.block', $workOrder), ['block_reason' => 'access_denied', 'block_note' => 'Gate is locked.'])
-            ->assertRedirect(route('tech.dashboard'));
+            ->assertRedirect(route('tech.jobs'));
 
         $workOrder->refresh();
         $this->assertNotNull($workOrder->blocked_at);

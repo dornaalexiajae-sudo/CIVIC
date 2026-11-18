@@ -97,7 +97,7 @@ class UrgentTriageTest extends TestCase
             'report_id' => Report::factory()->status('in_progress')->create(['priority' => 'urgent']),
         ]);
 
-        $response = $this->actingAs($tech)->get(route('tech.dashboard'))->assertOk();
+        $response = $this->actingAs($tech)->get(route('tech.jobs'))->assertOk();
 
         $this->assertSame($urgent->id, $response->viewData('active')->id);
         $this->assertSame($older->id, $response->viewData('queue')->first()->id);

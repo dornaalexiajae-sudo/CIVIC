@@ -6,7 +6,10 @@
             ['barangay', 'barangay.dashboard', 'bi-house-door-fill', 'Reports'],
         ],
         'technician' => [
-            ['tech', 'tech.dashboard', 'bi-tools', 'My Jobs'],
+            ['tech', 'tech.dashboard', 'bi-speedometer2', 'Overview'],
+            ['tech/jobs', 'tech.jobs', 'bi-tools', 'My jobs'],
+            ['tech/calendar', 'tech.calendar', 'bi-calendar3', 'Calendar'],
+            ['tech/history', 'tech.history', 'bi-clock-history', 'History'],
         ],
         default => [
             ['admin/performance', 'admin.performance', 'bi-speedometer2', 'Overview'],
