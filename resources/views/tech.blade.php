@@ -17,6 +17,7 @@
     $urgency = fn ($report) => \App\Support\TechJob::urgency($report);
     $blockReasons = \App\Models\WorkOrder::BLOCK_REASONS;
     $jobAttrs = fn ($wo, string $view) => \App\Support\TechJob::modalAttributes($wo, $view);
+    $visit = fn ($wo) => \App\Support\TechJob::visitDay($wo);
 @endphp
 <div class="tp tp-main">
 
@@ -96,6 +97,31 @@
                 </h2>
                 <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>{{ $place($r) }}@if ($r->landmark), {{ $r->landmark }}@endif</span></p>
 
+                @php $day = $visit($active); @endphp
+                <dl class="tp-facts">
+                    <div class="tp-fact is-{{ $day['tone'] }}">
+                        <dt>Visit</dt>
+                        <dd><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ $day['label'] }}</dd>
+                    </div>
+                    <div class="tp-fact @if ($r->priority === 'urgent') is-late @endif">
+                        <dt>Priority</dt>
+                        <dd><i class="bi bi-flag{{ $r->priority === 'urgent' ? '-fill' : '' }}" aria-hidden="true"></i>{{ \App\Support\TechJob::urgency($r) }}</dd>
+                    </div>
+                    @if ($active->assigner)
+                    <div class="tp-fact">
+                        <dt>Sent by</dt>
+                        <dd><i class="bi bi-person" aria-hidden="true"></i>{{ $active->assigner->name }}</dd>
+                    </div>
+                    @endif
+                </dl>
+
+                @if ($active->remarks)
+                <div class="tp-instructions">
+                    <span class="tp-label"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Instructions</span>
+                    <p>{{ $active->remarks }}</p>
+                </div>
+                @endif
+
                 <div class="tp-report">
                     @if ($r->photo_url)
                     <a href="{{ $r->photo_url }}" target="_blank" rel="noopener" class="tp-shot" aria-label="Open the resident's photo">
@@ -168,7 +194,9 @@
                             <span class="tp-tag is-high">High</span>
                             @endif
                         </span>
+                        @php $qDay = $visit($wo); @endphp
                         <span class="tp-meta">{{ $q->reference_code }} · {{ $brgy($q->barangay) }}</span>
+                        <span class="tp-meta tp-day is-{{ $qDay['tone'] }}"><i class="bi bi-calendar-event" aria-hidden="true"></i>Visit: {{ $qDay['label'] }}</span>
                     </span>
                     <i class="bi bi-chevron-right tp-chev" aria-hidden="true"></i>
                 </button>

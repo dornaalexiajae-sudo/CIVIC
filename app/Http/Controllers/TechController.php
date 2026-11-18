@@ -121,7 +121,7 @@ class TechController extends Controller
      */
     private function board(?string $unit): array
     {
-        $all = WorkOrder::with('report')
+        $all = WorkOrder::with(['report', 'assigner:id,name'])
             ->where('unit', $unit)
             ->where(function (Builder $q) {
                 $q->whereIn('status', WorkOrderStatus::openValues())
@@ -134,7 +134,8 @@ class TechController extends Controller
         );
 
         // Jobs the crew still has to act on (not yet waiting on admin).
-        // Order: redo first, then normal jobs, then blocked ones; urgent reports first, then oldest, within each.
+        // Order: redo first, then normal jobs, then blocked ones. Within each: urgent reports first,
+        // then jobs due now (overdue, today or no visit day) before ones set for a later day, then oldest.
         $todo = $open
             ->filter(fn (WorkOrder $wo) => in_array($wo->review_status, ReviewStatus::crewActionableValues(), true))
             ->sortBy(function (WorkOrder $wo) {
@@ -142,8 +143,9 @@ class TechController extends Controller
                 $rank = $wo->review_status === ReviewStatus::Rejected->value ? 0 : ($blocked ? 2 : 1);
 
                 $urgent = $wo->report?->priority === 'urgent' ? 0 : 1;
+                $later = $wo->scheduled_at && $wo->scheduled_at->isAfter(today()->endOfDay()) ? 1 : 0;
 
-                return $rank * 100_000_000_000 + $urgent * 10_000_000_000 + $wo->created_at->timestamp;
+                return $rank * 1_000_000_000_000 + $urgent * 100_000_000_000 + $later * 10_000_000_000 + $wo->created_at->timestamp;
             })
             ->values();
 

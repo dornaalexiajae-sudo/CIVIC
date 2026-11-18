@@ -43,6 +43,12 @@
             document.getElementById('mqAsset').textContent = button.dataset.asset || '';
             document.getElementById('mqLocation').textContent = button.dataset.location || '—';
 
+            document.getElementById('mqVisit').textContent = button.dataset.visit || 'No day set';
+            document.getElementById('mqVisitFact').className = 'tp-fact is-' + (button.dataset.visitTone || 'none');
+            const remarks = button.dataset.remarks || '';
+            document.getElementById('mqInstructions').hidden = !remarks;
+            document.getElementById('mqRemarks').textContent = remarks;
+
             const coords = (button.dataset.coords || '').replace(/\s/g, '');
             const hasCoords = coords.split(',').length === 2;
             const mapsLink = document.getElementById('mqMapsLink');

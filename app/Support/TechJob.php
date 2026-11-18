@@ -27,10 +27,30 @@ class TechJob
         return ucfirst($report->priority ?: 'normal');
     }
 
+    /**
+     * The day the admin set for the visit, in crew words: "Today", "Tomorrow", "Thu, Nov 20",
+     * or "Overdue · was Nov 16". Tone drives the styling: late, today, later or none.
+     *
+     * @return array{label: string, tone: string}
+     */
+    public static function visitDay(WorkOrder $workOrder): array
+    {
+        $day = $workOrder->scheduled_at?->copy()->startOfDay();
+
+        return match (true) {
+            $day === null => ['label' => 'No day set', 'tone' => 'none'],
+            $day->isToday() => ['label' => 'Today', 'tone' => 'today'],
+            $day->isTomorrow() => ['label' => 'Tomorrow', 'tone' => 'later'],
+            $day->isPast() => ['label' => 'Overdue · was '.$day->format('M j'), 'tone' => 'late'],
+            default => ['label' => $day->format('D, M j'), 'tone' => 'later'],
+        };
+    }
+
     /** Everything the ticket popup needs, carried on the button that opens it. */
     public static function modalAttributes(WorkOrder $workOrder, string $view): ComponentAttributeBag
     {
         $report = $workOrder->report;
+        $visit = self::visitDay($workOrder);
 
         return new ComponentAttributeBag([
             'data-bs-toggle' => 'modal',
@@ -44,6 +64,9 @@ class TechJob
             'data-description' => $report->description,
             'data-photo' => $report->photo_url,
             'data-urgency' => self::urgency($report),
+            'data-visit' => $visit['label'],
+            'data-visit-tone' => $visit['tone'],
+            'data-remarks' => $workOrder->remarks,
             'data-view' => $view,
         ]);
     }

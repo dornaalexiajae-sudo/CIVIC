@@ -15,6 +15,17 @@
                     <h2 class="tp-job-title mt-0" id="mqHazard">—<span class="tp-asset" id="mqAsset"></span></h2>
                     <p class="tp-where"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span id="mqLocation">—</span></p>
 
+                    <dl class="tp-facts">
+                        <div class="tp-fact" id="mqVisitFact">
+                            <dt>Visit</dt>
+                            <dd><i class="bi bi-calendar-event" aria-hidden="true"></i><span id="mqVisit">—</span></dd>
+                        </div>
+                    </dl>
+                    <div class="tp-instructions" id="mqInstructions" hidden>
+                        <span class="tp-label"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Instructions</span>
+                        <p id="mqRemarks"></p>
+                    </div>
+
                     <div class="tp-report">
                         <a href="#" target="_blank" rel="noopener" class="tp-shot" id="mqPhotoLink" aria-label="Open the resident's photo">
                             <img src="" alt="" width="88" height="88" id="mqPhoto">
