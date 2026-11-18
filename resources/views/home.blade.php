@@ -22,6 +22,7 @@
 
     <!-- App CSS (Vite) — must load AFTER Bootstrap so our navbar overrides win -->
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js', 'resources/js/motion.js'])
+    @vite('resources/css/pages/home.css')
     <link rel="preload" as="image" href="/images/cityhall.jpg">
     <x-basemap-script />
     <x-pwa-head />
@@ -41,7 +42,7 @@
     <main id="main" tabindex="-1">
 
         {{-- HERO: report first, track by code beside it, hotline visible without scrolling. --}}
-        <section class="s-hero" data-enter aria-labelledby="hero-title">
+        <section class="s-hero hm-hero" data-enter aria-labelledby="hero-title">
             <div class="container">
                 <div class="s-hero-grid">
                     <div class="s-hero-copy">
@@ -127,6 +128,26 @@
                         <div class="s-hero-photo">
                             <img src="/images/cityhall.jpg" width="1024" height="683" fetchpriority="high"
                                 alt="Panabo City Hall on a clear afternoon">
+                        </div>
+                        {{-- A report being made, on a loop: pin the spot, add a photo, get the code.
+                             Drawn UI with example content; wide screens only. --}}
+                        <div class="hm-phone" aria-hidden="true" data-hm-phone data-step="1">
+                            <div class="hm-phone-screen">
+                                <div class="hm-phone-top">
+                                    <strong>New report</strong>
+                                    <span class="hm-dots"><i></i><i></i><i></i></span>
+                                </div>
+                                <div class="hm-map"><span class="hm-map-pin"><i class="bi bi-geo-alt-fill"></i></span></div>
+                                <div class="hm-field"><i class="bi bi-geo-alt"></i>Brgy. Gredu (Poblacion)</div>
+                                <div class="hm-shot" style="background-image: url(/images/road.jpg)"><span><i class="bi bi-camera-fill"></i>Photo added</span></div>
+                                <div class="hm-sent">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    <small>Report sent</small>
+                                    <strong>CP-AB12CD34</strong>
+                                    <span class="st-tag st-pending">{{ \App\Models\Report::STATUS_LABELS['pending'] }}</span>
+                                </div>
+                            </div>
+                            <p class="hm-phone-cap" data-hm-cap>Pin the spot</p>
                         </div>
                         @if ($latestFix = $solved->first())
                             {{-- Live: the newest repair the City has confirmed. --}}
@@ -327,6 +348,31 @@
                 bar.inert = !show;
             });
             watch.forEach(n => io.observe(n));
+        })();
+    </script>
+
+    <!-- Hero phone: pin the spot, add a photo, get the code, on a loop while it is on screen. -->
+    <script>
+        (function() {
+            const phone = document.querySelector("[data-hm-phone]");
+            if (!phone || !window.matchMedia("(min-width: 992px)").matches) return;
+            const cap = phone.querySelector("[data-hm-cap]");
+            const words = ["Pin the spot", "Add a photo", "Get your code"];
+            const set = (n) => { phone.dataset.step = n; cap.textContent = words[n - 1]; };
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { set(3); return; }
+            const M = window.Motion;
+            const pin = phone.querySelector(".hm-map-pin");
+            let step = 1, visible = true;
+            new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(phone);
+            setInterval(() => {
+                if (!visible || document.hidden) return;
+                step = step % 3 + 1;
+                set(step);
+                if (step === 1 && M && pin) {
+                    M.animate(pin, { transform: ["translate(-50%, -190%)", "translate(-50%, -90%)"] },
+                        { type: "spring", duration: 0.6, bounce: 0.35 });
+                }
+            }, 2400);
         })();
     </script>
 

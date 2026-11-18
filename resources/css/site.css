@@ -1048,8 +1048,17 @@ html.js-reveal .rainfall-item,
 .s-stop .s-stop-body { transition: opacity .35s ease; }
 
 /* The small screen beside the road heading: what the current stop looks like. */
-.s-scene { flex: 0 1 340px; min-width: 0; margin: 0; }
-.s-scene-pane { display: grid; gap: .5rem; justify-items: center; }
+/* Every stop's screen sits in the same fixed frame, so switching stops never moves the page. */
+.s-scene { flex: 0 0 340px; min-width: 0; margin: 0; }
+.s-scene-pane {
+    display: grid;
+    grid-template-rows: 248px auto;
+    gap: .5rem;
+    place-items: center;
+    padding: .75rem .75rem .6rem;
+    border-radius: var(--s-radius);
+    background: rgba(11, 81, 52, .06);
+}
 .s-scene-pane[hidden] { display: none; }
 .s-scene figcaption { font-size: .8rem; font-weight: 700; color: var(--b-ink-3); }
 .s-scene .s-pv-window, .s-scene .s-pv-job { box-shadow: 0 18px 36px -20px rgba(11, 81, 52, .55); border: 1px solid var(--s-line); }
@@ -1065,7 +1074,7 @@ html.js-reveal .rainfall-item,
     font-size: .78rem;
     box-shadow: 0 18px 36px -20px rgba(11, 81, 52, .55);
 }
-.s-scene-photo { height: 92px; border-radius: 10px; background: #dfe1de center / cover no-repeat; }
+.s-scene-photo { height: 74px; border-radius: 10px; background: #dfe1de center / cover no-repeat; }
 .s-scene-row { display: flex; align-items: center; gap: .4rem; padding: .3rem .45rem; border: 1px solid var(--s-line); border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-scene-row i { color: var(--b-green); }
 .s-scene-btn { padding: .4rem; border-radius: 6px; background: var(--b-signal); font-weight: 800; text-align: center; }
@@ -1078,7 +1087,7 @@ html.js-reveal .rainfall-item,
 .s-scene-ok { grid-column: 1 / -1; display: flex; align-items: center; gap: .45rem; padding-top: .25rem; color: var(--b-ink-2); }
 
 @media (max-width: 767.98px) {
-    .s-scene { flex-basis: 100%; }
+    .s-scene { flex: 1 1 100%; }
 }
 
 .s-ticket {
