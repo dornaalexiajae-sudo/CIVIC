@@ -146,6 +146,9 @@
         </section>
 
         {{-- LIVE: real counts from the map feed, the map, and the latest confirmed fixes. --}}
+        {{-- First thing after the hero: what happens to a report, so the rest of the page makes sense. --}}
+        <x-how-it-works />
+
         <section class="s-section s-section-alt" aria-labelledby="live-title">
             <div class="container">
                 <div class="s-section-head-row">
@@ -290,8 +293,6 @@
             </div>
         </section>
 
-        <x-how-it-works :alt="true" />
-
         <x-cta-band />
 
     </main>
@@ -403,9 +404,15 @@
                 const next = photos.find(p => p.dataset.hazardPhoto === key);
 
                 if (M && !reduce) {
-                    wipe = M.animate(next,
-                        { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"], scale: [1.06, 1] },
-                        { duration: 0.7, ease });
+                    // Wait for the photo to be decoded, or the wipe plays over an empty frame
+                    // and the swap only looks right on the second hover.
+                    const target = key;
+                    const run = () => {
+                        if (current !== target) return;
+                        wipe = M.animate(next, { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
+                            { duration: 0.6, ease });
+                    };
+                    (next.decode ? next.decode() : Promise.resolve()).then(run, run);
                     M.animate(nameOf(prevRow), { x: 0 }, spring);
                     M.animate(nameOf(nextRow), { x: 8 }, spring);
                 } else {
@@ -423,6 +430,11 @@
                 r.addEventListener("pointerenter", () => show(r.dataset.hazard));
                 r.addEventListener("focus", () => show(r.dataset.hazard));
             });
+
+            // Desktop shows the stage: fetch every stage photo before the first hover, not on it.
+            if (window.matchMedia("(min-width: 992px)").matches) {
+                photos.forEach(p => { p.loading = "eager"; });
+            }
 
             // Entrance: rows settle in and the stage opens once, when the section scrolls into view.
             if (M && !reduce) {

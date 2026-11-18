@@ -1,34 +1,44 @@
-{{-- "The road every report travels": a sample ticket moves along an asphalt road through the four
-     status stops as the reader scrolls through the section, so they set the pace. Stops are buttons
-     (tap to jump). Status words come from Report::STATUS_LABELS. --}}
+{{-- "What happens after you report": a sample report moves along a road through the four status
+     stops as the reader scrolls (or taps a stop). The road fills green up to the current stop.
+     Each stop says who acts and what the resident's tracker shows. Status words come from
+     Report::STATUS_LABELS. --}}
 @props(['alt' => false])
 @php
     $labels = \App\Models\Report::STATUS_LABELS;
     $stops = [
-        ['status' => 'pending', 'icon' => 'bi-camera-fill', 'title' => 'You report it',
-            'text' => 'Pin the spot, pick the hazard and add a photo. Your CP- code arrives right away.'],
-        ['status' => 'in_review', 'icon' => 'bi-building-check', 'title' => 'The City checks it',
-            'text' => 'Staff confirm it and send the right crew: electrical, drainage, roads or forestry.'],
-        ['status' => 'in_progress', 'icon' => 'bi-cone-striped', 'title' => 'A crew fixes it',
-            'text' => 'The crew repairs it on site and uploads an after-repair photo.'],
-        ['status' => 'resolved', 'icon' => 'bi-patch-check-fill', 'title' => 'The City confirms it',
-            'text' => 'An admin checks that photo first, so “Fixed” always means checked.'],
+        ['status' => 'pending', 'icon' => 'bi-camera-fill', 'who' => 'You', 'whoIcon' => 'bi-person-fill',
+            'title' => 'You send a report',
+            'text' => 'Pin the spot on the map, pick the hazard and add a photo. You get a CP- code right away.'],
+        ['status' => 'in_review', 'icon' => 'bi-building-check', 'who' => 'Barangay & City', 'whoIcon' => 'bi-building',
+            'title' => 'The City checks it',
+            'text' => 'Your barangay or City staff confirm the hazard is real, then send the right crew: electrical, drainage, roads or forestry.'],
+        ['status' => 'in_progress', 'icon' => 'bi-cone-striped', 'who' => 'Repair crew', 'whoIcon' => 'bi-tools',
+            'title' => 'A crew fixes it',
+            'text' => 'The crew goes to your pin, does the repair and uploads an after-repair photo.'],
+        ['status' => 'resolved', 'icon' => 'bi-patch-check-fill', 'who' => 'City admin', 'whoIcon' => 'bi-shield-check',
+            'title' => 'The City confirms it',
+            'text' => 'An admin compares the before and after photos. Only then does your report say Fixed.'],
     ];
 @endphp
 <section class="s-section {{ $alt ? 's-section-alt' : '' }} s-journey" aria-labelledby="how-title" data-journey>
     <div class="container">
         <div class="s-section-head-row">
             <div class="s-section-head">
-                <h2 id="how-title" class="s-h2">The road every report travels</h2>
-                <p class="s-lead">From your photo to a checked repair. Your reference code always shows which stop it
-                    has reached.</p>
+                <p class="s-page-kicker">How it works</p>
+                <h2 id="how-title" class="s-h2">What happens after you report</h2>
+                <p class="s-lead">Four stops, from your photo to a checked repair. Type your CP- code in the tracker
+                    any time to see which stop your report is at.</p>
             </div>
         </div>
 
         <div class="s-road-wrap">
-            <div class="s-road" aria-hidden="true"><span class="s-road-line"></span></div>
+            <div class="s-road" aria-hidden="true" data-journey-road>
+                <span class="s-road-fill"></span>
+                <span class="s-road-line"></span>
+            </div>
 
             <div class="s-ticket" aria-hidden="true" data-journey-ticket>
+                <span class="s-ticket-kicker">Your report</span>
                 <span class="s-ticket-code">CP-AB12CD34</span>
                 <span class="st-tag st-pending" data-journey-tag>{{ $labels['pending'] }}</span>
             </div>
@@ -37,14 +47,16 @@
                 @foreach ($stops as $i => $stop)
                     <li class="s-stop {{ $i === 0 ? 'is-active' : '' }}" data-status="{{ $stop['status'] }}"
                         data-label="{{ $labels[$stop['status']] }}">
-                        <button type="button" class="s-stop-pin" style="--pin: var(--st-{{ $stop['status'] }}-pin); --pin-on: var(--st-{{ $stop['status'] }}-on)"
-                            aria-label="{{ $stop['title'] }}: {{ $labels[$stop['status']] }}">
+                        <button type="button" class="s-stop-pin"
+                            aria-label="Show stop {{ $i + 1 }}: {{ $stop['title'] }}">
                             <i class="bi {{ $stop['icon'] }}" aria-hidden="true"></i>
                         </button>
                         <div class="s-stop-body">
-                            <span class="st-tag st-{{ $stop['status'] }}">{{ $labels[$stop['status']] }}</span>
+                            <span class="s-stop-who"><i class="bi {{ $stop['whoIcon'] }}" aria-hidden="true"></i>{{ $stop['who'] }}</span>
                             <h3 class="s-h3">{{ $stop['title'] }}</h3>
                             <p>{{ $stop['text'] }}</p>
+                            <p class="s-stop-shows">Tracker shows
+                                <span class="st-tag st-{{ $stop['status'] }}">{{ $labels[$stop['status']] }}</span></p>
                         </div>
                     </li>
                 @endforeach
@@ -58,6 +70,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('[data-journey]').forEach(function(section) {
                 var wrap = section.querySelector('.s-road-wrap');
+                var road = section.querySelector('[data-journey-road]');
                 var stops = [].slice.call(section.querySelectorAll('.s-stop'));
                 var ticket = section.querySelector('[data-journey-ticket]');
                 var tag = section.querySelector('[data-journey-tag]');
@@ -66,12 +79,17 @@
                 var scrollStage = 0;
                 var ticking = false;
 
+                // Moves the ticket above the current stop and fills the road up to it.
                 function place() {
                     var pin = stops[stage].querySelector('.s-stop-pin');
                     var w = wrap.getBoundingClientRect();
+                    var r = road.getBoundingClientRect();
                     var p = pin.getBoundingClientRect();
                     ticket.style.setProperty('--x', (p.left + p.width / 2 - w.left) + 'px');
                     ticket.style.setProperty('--y', (p.top - w.top) + 'px');
+                    road.style.setProperty('--fill', phone.matches
+                        ? Math.max(0, p.top + p.height / 2 - r.top) + 'px'
+                        : Math.max(0, p.left + p.width / 2 - r.left) + 'px');
                 }
 
                 function show(next) {
@@ -119,6 +137,8 @@
                     }
                 }, { passive: true });
                 window.addEventListener('resize', place);
+                // Fonts change the layout after first paint; re-measure once they are in.
+                if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 
                 show(0);
                 fromScroll();

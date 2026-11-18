@@ -859,34 +859,45 @@ html.js-reveal .rainfall-item,
 .nearby-same { display: inline-block; white-space: nowrap; }
 
 /* --------------------------------------------------------------------------
-   The road every report travels (components/how-it-works)
-   An asphalt road with a moving centre line; status-coloured stops; a sample
-   ticket drives from stop to stop. Mobile: the road runs down the left side.
+   What happens after you report (components/how-it-works)
+   A road that fills green up to the current stop; a sample ticket drives from
+   stop to stop. Stops: done = green, current = yellow, upcoming = white.
+   Mobile: the road runs down the left side.
    -------------------------------------------------------------------------- */
-.s-road-wrap { position: relative; padding-top: 74px; }
+.s-journey .s-page-kicker { color: var(--b-green); }
+
+.s-road-wrap { position: relative; padding-top: 86px; }
 
 .s-road {
     position: absolute;
-    top: 74px;
+    top: 103px;
     left: 12.5%;
     right: 12.5%;
-    height: 64px;
-    border-radius: var(--b-radius-lg);
+    height: 30px;
+    border-radius: 15px;
     background: var(--b-asphalt);
-    box-shadow: inset 0 -3px 0 rgba(255, 255, 255, .06);
+    overflow: hidden;
+}
+
+/* The part of the road the report has already travelled. */
+.s-road-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--fill, 0px);
+    background: var(--b-green);
+    transition: width .6s cubic-bezier(.65, 0, .35, 1), height .6s cubic-bezier(.65, 0, .35, 1);
 }
 
 /* Lane marking: the one place a dashed pattern is literal (it is a road). */
 .s-road-line {
     position: absolute;
-    left: 32px;
-    right: 32px;
+    left: 15px;
+    right: 15px;
     top: 50%;
-    height: 4px;
-    margin-top: -2px;
-    border-radius: 2px;
-    background: repeating-linear-gradient(90deg, var(--b-signal) 0 26px, transparent 26px 46px);
-    background-size: 46px 4px;
+    height: 3px;
+    margin-top: -1.5px;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .55) 0 18px, transparent 18px 34px);
+    background-size: 34px 3px;
 }
 
 .s-stops {
@@ -911,20 +922,46 @@ html.js-reveal .rainfall-item,
     height: 64px;
     border: 3px solid var(--b-ink);
     border-radius: 50%;
-    background: var(--pin);
-    color: var(--pin-on, var(--b-ink));
+    background: #fff;
+    color: var(--b-ink);
     font-size: 1.45rem;
     cursor: pointer;
-    transition: transform .35s var(--b-ease), box-shadow .35s var(--b-ease);
+    transition: transform .35s var(--b-ease), box-shadow .35s var(--b-ease), background-color .35s ease, color .35s ease;
 }
 
 .s-stop-pin:hover { transform: scale(1.06); }
-.s-stop.is-active .s-stop-pin { transform: scale(1.14); box-shadow: 0 0 0 7px rgba(255, 196, 20, .55); }
+.s-stop.is-done .s-stop-pin { background: var(--b-green); border-color: var(--b-green); color: #fff; }
+.s-stop.is-active .s-stop-pin { background: var(--b-signal); transform: scale(1.14); box-shadow: 0 0 0 6px rgba(11, 81, 52, .18); }
 
 .s-stop-body { margin-top: 1.35rem; max-width: 30ch; }
-.s-stop-body .st-tag { margin-bottom: .65rem; }
-.s-stop-body p { margin: 0; color: var(--s-ink-2); line-height: 1.55; }
-.s-stop .s-h3 { transition: color .3s ease; }
+.s-stop-body > p { margin: 0; color: var(--s-ink-2); line-height: 1.55; }
+.s-stop .s-h3 { margin: .35rem 0 .45rem; }
+
+.s-stop-who {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--b-green);
+}
+
+.s-stop-body > .s-stop-shows {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    margin-top: .85rem;
+    font-size: .85rem;
+    color: var(--b-ink-3);
+}
+
+/* Upcoming stops step back so the eye lands on the current one. */
+.s-stop:not(.is-active):not(.is-done) .s-stop-body { opacity: .62; transition: opacity .35s ease; }
+.s-stop .s-stop-body { transition: opacity .35s ease; }
 
 .s-ticket {
     position: absolute;
@@ -934,13 +971,13 @@ html.js-reveal .rainfall-item,
     display: flex;
     align-items: center;
     gap: .5rem;
-    padding: .45rem .6rem .45rem .75rem;
+    padding: .4rem .55rem .4rem .7rem;
     border: 2px solid var(--b-ink);
     border-radius: var(--b-radius);
     background: #fff;
     box-shadow: 0 6px 0 -2px rgba(17, 20, 18, .18);
     white-space: nowrap;
-    transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 74px) - 100% - 14px));
+    transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 86px) - 100% - 16px));
     transition: transform .6s cubic-bezier(.65, 0, .35, 1);
 }
 
@@ -958,6 +995,7 @@ html.js-reveal .rainfall-item,
     transform: rotate(45deg);
 }
 
+.s-ticket-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--b-ink-3); }
 .s-ticket-code { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -968,31 +1006,33 @@ html.js-reveal .rainfall-item,
 
     @keyframes s-road-drive {
         from { background-position: 0 0; }
-        to { background-position: 920px 0; }
+        to { background-position: 680px 0; }
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .s-ticket, .s-stop-pin { transition: none; }
+    .s-ticket, .s-stop-pin, .s-road-fill { transition: none; }
 }
 
 @media (max-width: 767.98px) {
     .s-road-wrap { padding-top: 0; }
-    .s-road { top: 32px; bottom: 32px; left: 0; right: auto; width: 64px; height: auto; }
+    .s-road { top: 32px; bottom: 32px; left: 27px; right: auto; width: 20px; height: auto; border-radius: 10px; }
+    .s-road-fill { inset: 0 0 auto 0; width: auto; height: var(--fill, 0px); }
     .s-road-line {
-        left: 50%; right: auto; top: 32px; bottom: 32px; width: 4px; height: auto; margin: 0 0 0 -2px;
-        background: repeating-linear-gradient(180deg, var(--b-signal) 0 26px, transparent 26px 46px);
-        background-size: 4px 46px;
+        left: 50%; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; margin: 0 0 0 -1.5px;
+        background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .55) 0 18px, transparent 18px 34px);
+        background-size: 3px 34px;
     }
     @media (prefers-reduced-motion: no-preference) {
         .s-road-line { animation-name: s-road-drive-down; }
-        @keyframes s-road-drive-down { from { background-position: 0 0; } to { background-position: 0 920px; } }
+        @keyframes s-road-drive-down { from { background-position: 0 0; } to { background-position: 0 680px; } }
     }
-    .s-road { left: 10px; }
-    .s-stops { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-left: 10px; }
+    .s-stops { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-left: 5px; }
     .s-stop { flex-direction: row; align-items: flex-start; text-align: left; gap: 1.25rem; }
-    .s-stop.is-active .s-stop-pin { transform: scale(1.06); box-shadow: 0 0 0 5px rgba(255, 196, 20, .55); }
+    .s-stop.is-active .s-stop-pin { transform: scale(1.06); }
     .s-stop-body { margin-top: .2rem; max-width: none; }
+    .s-stop-body > .s-stop-shows { justify-content: flex-start; }
+    .s-stop:not(.is-active):not(.is-done) .s-stop-body { opacity: 1; }
     .s-ticket { display: none; }
 }
 
