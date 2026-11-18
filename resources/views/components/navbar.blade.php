@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top topbar" aria-label="Main">
     <div class="container">
         <a class="navbar-brand d-inline-flex align-items-center gap-2 fw-bold fs-4" href="{{ url('/') }}" aria-label="CivicPatrol home">
-            <span class="brand-mark d-inline-flex align-items-center justify-content-center"><i class="bi bi-shield-check"></i></span>
+            <span class="brand-mark is-logo d-inline-flex align-items-center justify-content-center"><x-logo-mark /></span>
             <span class="brand-word">Civic<span>Patrol</span></span>
         </a>
 

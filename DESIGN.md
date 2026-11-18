@@ -220,6 +220,16 @@ Four round stops on a road (Received → Verified by City → Crew working on it
 current stop is yellow with a soft ring, upcoming stops are white. The road fills green up to the current stop.
 Used on Home/About (`<x-how-it-works>`) and on the Track ticket.
 
+### Logo: Pin on the road
+A Panabo Green map pin holding a Signal Yellow disc with an asphalt check, standing on an asphalt road with yellow
+lane dashes: pin the hazard, get it fixed.
+- **Full mark** (`public/images/logo-mark.svg`): app icons (`public/icons/*`), splash, print, large uses.
+- **Small mark** (`<x-logo-mark />`, `public/favicon.svg`, `favicon.ico`): pin only with a white edge so the green
+  reads on asphalt. Navbar, footer, staff sidebar, sign-in pages, the browser tab. Use it at 48px and below.
+- Wordmark: "Civic" + "Patrol" in Archivo 800 at 112% width (asphalt + green on light, white + yellow on dark).
+- Don't put the mark on a yellow tile, recolour the pin, or rotate it. App icons are re-rendered from the SVGs;
+  bump `VERSION` in `public/sw.js` when they change (icons are cached first).
+
 ### Emergency block
 `<x-hotline>`: asphalt card, yellow icon disc, the CDRRMO landline and mobile in yellow as 44px tap targets.
 

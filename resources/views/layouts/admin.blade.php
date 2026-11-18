@@ -19,7 +19,7 @@
 
     <div class="admin-topbar d-lg-none">
         <a href="{{ auth()->user()?->homeRoute() ?? url('/') }}" class="cp-brand cp-brand-sm" aria-label="CivicPatrol staff home">
-            <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+            <span class="cp-brand-mark is-logo"><x-logo-mark /></span>
             <span class="cp-brand-word">Civic<em>Patrol</em></span>
         </a>
         <button class="btn btn-outline-light btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar"

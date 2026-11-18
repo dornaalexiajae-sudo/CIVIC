@@ -30,7 +30,7 @@
 <aside class="sidebar p-3 d-flex flex-column offcanvas-lg offcanvas-start" id="adminSidebar" tabindex="-1" aria-label="Staff navigation">
     <div class="d-flex align-items-center justify-content-between mb-4 px-2">
         <a href="{{ url('/') }}" class="cp-brand cp-brand-sm" aria-label="CivicPatrol home">
-            <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+            <span class="cp-brand-mark is-logo"><x-logo-mark /></span>
             <span class="cp-brand-word">Civic<em>Patrol</em></span>
         </a>
         <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Close menu"></button>

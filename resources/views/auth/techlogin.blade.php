@@ -30,7 +30,7 @@
                 <div class="hero-nav d-flex align-items-center justify-content-between">
                     <div class="fw-bold fs-5 tracking-wide">
                         <a href="{{ url('/') }}" class="cp-brand" aria-label="CivicPatrol home">
-                            <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+                            <span class="cp-brand-mark is-logo"><x-logo-mark /></span>
                             <span class="cp-brand-word">Civic<em>Patrol</em></span>
                         </a>
                     </div>

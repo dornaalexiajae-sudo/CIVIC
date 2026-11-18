@@ -3,7 +3,7 @@
         <div class="s-footer-grid">
             <div>
                 <a class="cp-brand d-inline-flex mb-3" href="{{ url('/') }}" aria-label="CivicPatrol home">
-                    <span class="cp-brand-mark"><i class="bi bi-shield-check"></i></span>
+                    <span class="cp-brand-mark is-logo"><x-logo-mark /></span>
                     <span class="cp-brand-word">Civic<em>Patrol</em></span>
                 </a>
                 <p class="mb-0">Panabo City’s official hazard reporting and repair tracking service. Report a hazard, follow the repair, see the proof.</p>

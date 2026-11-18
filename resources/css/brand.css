@@ -147,6 +147,10 @@ html .form-check-input:checked { background-color: var(--b-green); border-color:
 
 .cp-brand:hover .cp-brand-mark { transform: none !important; }
 
+/* The logo mark (<x-logo-mark>, DESIGN.md): the pin stands on its own, no yellow tile behind it. */
+.cp-brand .cp-brand-mark.is-logo, .topbar .brand-mark.is-logo { background: none !important; padding: 0; }
+.brand-mark.is-logo .cp-logo-mark, .cp-brand-mark.is-logo .cp-logo-mark { display: block; width: 100%; height: 100%; }
+
 /* --------------------------------------------------------------------------
    Motion (restrained)
    -------------------------------------------------------------------------- */
