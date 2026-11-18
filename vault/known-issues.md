@@ -46,3 +46,8 @@ Dead CSS in `components.css`: `.skeleton`, `.map-loading`, `.drawer*`, theme tog
 - Dev DB had no barangay accounts (seeded before `BarangaySeeder` existed); ran `db:seed --class=BarangaySeeder` on 2026-11-17. A fresh `migrate:fresh --seed` includes them.
 - Code comments and docblocks still say "Citizen Stream", "Verification Queue", "New Incident"; the UI now says Reports, Check repairs, Log a report (2026-11-18).
 - `.ov-table tr.is-blocked` red edge uses `box-shadow` on a `<tr>`, which some browsers don't paint (2026-11-18).
+- Full PHPUnit run took ~287s on 2026-11-18 (was 75–120s); cause unknown, possibly the new tech tests or a loaded machine.
+- Dead CSS after the 2026-11-18 redesign: `.s-progress`, `.s-marquee*`, `.s-assure*`, `.s-sms`, `.s-page-head-split` (About) in `site.css`; markup removed.
+- `public/images/streetlight.jpg` (365×240) and `cloggeddrainage.jpg` (551×362) upscale and look blurry on the home hazard stage (2026-11-18).
+- Leaflet fallback uses `document.write`; Chrome skips it only on 2G for cross-origin scripts (ADR-0009, 2026-11-18).
+- About agency descriptions are general knowledge, not confirmed with the agencies (2026-11-18).

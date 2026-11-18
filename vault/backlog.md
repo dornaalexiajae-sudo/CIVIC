@@ -22,3 +22,6 @@ Ideas and later work. Move into [[NOW]] "Next up" when they become the focus.
 - CSV export of Trends data for City Hall.
 - Auto-fill barangay from GPS once a Panabo barangay GeoJSON is available.
 - Cast `reports.status` / `work_orders.*status` to the enums after the defense (ADR-0008).
+- Real before/after repair photo pair for the road's "City confirms it" screen (replace the drawn "After").
+- FAQ: highlight the matched words in search results.
+- Track: reuse the home "before/after" drag slider on the ticket's photos.

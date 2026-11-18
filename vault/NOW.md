@@ -1,55 +1,50 @@
 ---
 updated: 2026-11-18
-last-commit: 9c22533
+last-commit: c235bbe
 tags: [now]
 ---
 
 # NOW
 
-**Focus:** Defense readiness: report history, overdue flags, PWA and Street View are committed on
-`ui/page-styles-to-css`; next is getting the UI branches reviewed/merged and clearing CSS debt.
+**Focus:** Defense readiness: every public page (Home, About, Map, Track, FAQ, portal) is redesigned and
+committed on `ui/page-styles-to-css`; next is a full test run, cleanup, and getting the UI branches merged.
 
 ## Next up
-- [ ] **Open PRs** (no `gh` here): `ui/interaction-layer-and-palette` → `main`, then
-      https://github.com/mikkei-chester/CIVIC/pull/new/ui/page-styles-to-css (stacked on it). (needs user)
-- [ ] **Drop `!important` overrides in `brand.css`** by editing `resources/css/pages/*.css` directly; prove no change
-      with the computed-style diff from [[sessions/2026-11-17-page-styles-to-css]]. Check no other session is mid-CSS-sweep first.
-- [ ] **Delete dead code:** `layouts/app.blade.php` (unused), `.skeleton`/`.map-loading`/`.drawer*`/theme toggle in `components.css`.
-- [ ] Add `SMS_QUEUE=false` to `.env.example`. (needs user — agent can't read that file)
-- [ ] Ensure the scheduler runs in deployment (`reports:prune-personal-data` daily; About promises 30-day erase). (needs user)
+- [ ] **Run the full suite in the background** (`php artisan test --compact`, ~5 min). Only `TrackReportTest`
+      and `ExampleTest` ran after this session's changes. Check no other phpunit is running first.
+- [ ] **Delete dead code:** `.s-progress` and `.s-marquee*` / `.s-assure*` / `.s-sms` rules in `resources/css/site.css`
+      (their markup is gone), `layouts/app.blade.php`, `.skeleton`/`.map-loading`/`.drawer*`/theme toggle in `components.css`.
+- [ ] **Check the report form and tech pages at 390px and 1280px** with `playwright-cli -s=<name>`:
+      `/report` (untouched this session), `/tech`, `/tech/jobs`, `/tech/calendar`, `/tech/history`.
+- [ ] **Confirm agency wording** in `resources/views/about.blade.php` (`$agencies`) and re-verify CDRRMO
+      (084) 822-1198 / 0930-238-5937. (needs user)
+- [ ] **Sharper photos:** replace `public/images/streetlight.jpg` (365px) and `cloggeddrainage.jpg` (551px) with ≥1200px;
+      a real before/after repair pair could replace the drawn "After" in the road scene. (needs user)
+- [ ] **Open PRs** (no `gh` here): `ui/interaction-layer-and-palette` → `main`, then `ui/page-styles-to-css`. (needs user)
+- [ ] Ensure the scheduler runs in deployment (`reports:prune-personal-data` daily; About and FAQ promise the 30-day erase). (needs user)
 - [ ] Serve production over HTTPS so phones can install the PWA. (needs user)
-- [ ] Re-verify CDRRMO hotline (084) 822-1198 / 0930-238-5937 before defense. (needs user)
-- [ ] Later: offline report queueing (IndexedDB), duplicate merging, "still broken?" reopen, per-technician assignment (see [[backlog]]).
+- [ ] Drop `!important` overrides in `brand.css` by editing `resources/css/pages/*.css` directly.
+- [ ] `.env.example` has +6 uncommitted lines (likely `SMS_QUEUE=false`); agent can't read it. (needs user)
 
 ## Blockers / waiting on
-- User to click "Create pull request" (`gh` not installed).
+- User to open PRs (`gh` not installed) and supply photos / confirm agency text.
 - Barangay boundary GeoJSON from user, if barangay should auto-fill from GPS.
 
 ## Context the next session needs
-- Several CIVIC sessions run at once and commit each other's files. `git status` + `git diff` before committing;
-  uncommitted view edits in the tree right now (sidebar, admin pages, tech) belong to another session.
+- Several CIVIC sessions run at once and commit each other's files. `git status` + `git diff` before committing.
+- Leaflet must come from `<x-leaflet-css />` / `<x-leaflet-js />` ([[decisions/ADR-0009-leaflet-cdn-fallback]]).
+- Public-page pattern now: green hero (`--b-green-deep`) with faint `public/images/streets.svg` linework, no eyebrow
+  labels above headings, one primary button per hero. Page CSS lives in `resources/css/pages/{home,about,track,faq}.css`.
+- Drawn faux UI (`.s-pv-*` in `site.css`) is shared by the portal previews and the road's per-stop screens.
+- About hero pins use image-percent coords; JS maps the pin layer to the photo's cover crop (object-position 60% 50%).
+- Track JSON (`HomeController::track`) now includes `barangay`; never add reporter name/phone/IP.
+- FAQ answers are hand-written from code facts (StoreReportRequest, NEARBY_RADIUS_M, PrunePersonalData). Change the code, change the answer.
 - Tests: `php artisan test --compact` (phpunit.xml forces `civicpatrol_test`). Never export `DB_DATABASE=civicpatrol`.
-- Parallel sessions share `civicpatrol_test`; concurrent runs drop each other's tables ("migrations doesn't exist").
-  Check for a running phpunit process first, or use a private `civicpatrol_test_<id>` + copied `phpunit.xml`.
-- `pdo_sqlite` is not installed; stats queries use MySQL functions (`DATE()`, `TIMESTAMPDIFF`).
-- Status values: use `App\Enums\*->value` in PHP; columns stay strings ([[decisions/ADR-0008-status-enums-uncast-and-opt-in-sms-queue]]).
-  Workflow checks go through `Report::can*()` / `WorkOrder::isBlocked()`; queries through model scopes.
-- `work_orders.status` can be `cancelled` (reassigned blocked job); every crew/stat query excludes it.
-- SMS: default sends after response; `SMS_QUEUE=true` needs `php artisan queue:work`.
-- PWA: `public/sw.js` never caches HTML (CSRF, shared phones). Bump `VERSION` in it when caching rules change.
-  Every `<head>` includes `<x-pwa-head />`; new standalone pages must too.
-- Street View: use `<x-street-view-link :lat :lng />` (no API key); JS popups build the same `map_action=pano` URL.
-- No `public/hot`: run `npm run build` after CSS/JS edits.
-- Page CSS lives in `resources/css/pages/<page>.css`; new file → add to `vite.config.js` `input`.
-- Interaction states live in `interactions.css`; slow fetches use `window.cpWait(skeletonEl)` + `.ix-skel`.
-- Never put `view-transition-name: cp-topbar|cp-sidebar` on a second element per page.
-- Palette is three colours; green is status-only; uncoloured links need an underline.
-- Flat pass ([[sessions/2026-11-18-flat-pass]]): radii `--b-radius` 4px / `--b-radius-lg` 6px only; no soft shadows or
-  decorative gradients. Status = fill (`status.css`); use `--st-*-pin` + `--st-*-on`; paper/yellow fills get an ink edge.
-- Staff pages use the `.ov` grid with `minmax(0, 1fr)` or phones scroll sideways.
-- Demo logins: `AdminSeeder` (admin@panabocity.gov.ph / admin123), `TechnicianSeeder` (field `login`),
-  `BarangaySeeder` (barangay desks use `/adminlogin`).
-- `playwright-cli`: other CIVIC sessions share the default browser — use `-s=<name>`.
-- Big views: grep, then read ranges. Full test run ~75–120s.
+  Parallel sessions share `civicpatrol_test`; use a private copy if another run is active.
+- Any shell command naming `.env.example` is denied — keep it out of `git diff`/`git add` path lists.
+- Status values: `App\Enums\*->value` in PHP; labels from `Report::STATUS_LABELS` ([[decisions/ADR-0008-status-enums-uncast-and-opt-in-sms-queue]]).
+- No `public/hot`: run `npm run build` after CSS/JS edits. New page CSS needs a `vite.config.js` `input` entry.
+- `playwright-cli`: other sessions share the default browser — use `-s=<name>`.
+- Demo logins: `AdminSeeder` (admin@panabocity.gov.ph / admin123), `TechnicianSeeder`, `BarangaySeeder` (`/adminlogin`).
 
-Last session: [[sessions/2026-11-18-pwa-street-view]]
+Last session: [[sessions/2026-11-18-public-pages-redesign]]
