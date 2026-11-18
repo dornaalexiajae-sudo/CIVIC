@@ -237,6 +237,27 @@ class Report extends Model
         $query->orderByRaw("CASE WHEN priority = 'urgent' THEN 0 ELSE 1 END")->latest();
     }
 
+    /**
+     * Group heading for the admin report list, which is ordered by urgentFirst():
+     * urgent reports share one group, the rest are grouped by Panabo-local day.
+     */
+    public function streamGroupLabel(): string
+    {
+        if ($this->priority === 'urgent') {
+            return 'Urgent';
+        }
+
+        $created = $this->created_at->copy()->setTimezone('Asia/Manila')->startOfDay();
+        $today = now('Asia/Manila')->startOfDay();
+
+        return match (true) {
+            $created->gte($today) => 'Today',
+            $created->gte($today->copy()->subDay()) => 'Yesterday',
+            $created->gte($today->copy()->subDays(6)) => 'Last 7 days',
+            default => 'Older',
+        };
+    }
+
     /** Reports whose crew flagged a blocked, still-open work order. */
     public function scopeBlocked(Builder $query): void
     {

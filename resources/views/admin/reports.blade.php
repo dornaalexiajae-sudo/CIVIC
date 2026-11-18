@@ -89,7 +89,14 @@
                 @php
                     $wo = $report->latestWorkOrder;
                     $isBlocked = $wo?->isBlocked() ?? false;
+                    $group = $report->streamGroupLabel();
                 @endphp
+                @if ($loop->first || $group !== $previousGroup)
+                <tr class="ov-group-row">
+                    <th colspan="4" scope="rowgroup">{{ $group }}</th>
+                </tr>
+                @endif
+                @php($previousGroup = $group)
                 <tr @class(['is-blocked' => $isBlocked])>
                     <td data-label="Report">
                         <span class="ov-cell-title">

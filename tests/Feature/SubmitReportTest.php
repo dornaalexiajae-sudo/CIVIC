@@ -96,4 +96,65 @@ class SubmitReportTest extends TestCase
         $response->assertCreated();
         $this->assertNull(Report::sole()->barangay);
     }
+
+    public function test_resending_the_same_hazard_points_to_the_existing_ticket(): void
+    {
+        $first = $this->postJson(route('reports.store'), $this->validPayload())->assertCreated()->json('reference');
+
+        $this->postJson(route('reports.store'), $this->validPayload(['latitude' => 7.3086]))
+            ->assertConflict()
+            ->assertJson(['duplicate' => true, 'reference' => $first])
+            ->assertJsonPath('track_url', route('track.page', ['code' => $first]));
+
+        $this->assertDatabaseCount('reports', 1);
+    }
+
+    public function test_same_phone_from_another_network_is_treated_as_a_resend(): void
+    {
+        $first = $this->postJson(route('reports.store'), $this->validPayload())->assertCreated()->json('reference');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->postJson(route('reports.store'), $this->validPayload(['phone' => '+639175550101']))
+            ->assertConflict()
+            ->assertJson(['reference' => $first]);
+    }
+
+    public function test_another_resident_can_report_the_same_spot(): void
+    {
+        $this->postJson(route('reports.store'), $this->validPayload())->assertCreated();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->postJson(route('reports.store'), $this->validPayload(['phone' => '09181112222']))
+            ->assertCreated();
+
+        $this->assertDatabaseCount('reports', 2);
+    }
+
+    public function test_a_different_hazard_or_a_different_spot_is_a_new_report(): void
+    {
+        $this->postJson(route('reports.store'), $this->validPayload())->assertCreated();
+
+        $this->postJson(route('reports.store'), $this->validPayload([
+            'category' => 'road',
+            'asset_tag' => null,
+        ]))->assertCreated();
+
+        // ~110 m north of the first pin.
+        $this->postJson(route('reports.store'), $this->validPayload(['latitude' => 7.3095]))->assertCreated();
+
+        $this->assertDatabaseCount('reports', 3);
+    }
+
+    public function test_a_closed_or_day_old_report_does_not_block_a_new_one(): void
+    {
+        $this->postJson(route('reports.store'), $this->validPayload())->assertCreated();
+        Report::query()->update(['status' => 'resolved']);
+
+        $this->postJson(route('reports.store'), $this->validPayload())->assertCreated();
+
+        $this->travel(25)->hours();
+        $this->postJson(route('reports.store'), $this->validPayload())->assertCreated();
+
+        $this->assertDatabaseCount('reports', 3);
+    }
 }

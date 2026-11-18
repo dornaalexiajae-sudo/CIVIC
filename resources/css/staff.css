@@ -361,6 +361,14 @@ button.job-agenda-item:hover { background: #f6f7f5; }
 .ov-table th:last-child, .ov-table td:last-child { padding-right: 0; }
 .ov-table .is-num { text-align: center; font-variant-numeric: tabular-nums; }
 .ov-table tr.is-blocked { background: #fff; }
+/* Date / urgent group headings inside the admin report list. */
+.ov-table tr.ov-group-row th { padding: 1.1rem 0 .45rem; border-bottom: 1px solid var(--ov-line); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ov-ink-3); background: transparent; }
+.ov-table tbody tr.ov-group-row:hover { background: transparent; }
+.ov-table tbody tr.ov-group-row:first-child th { padding-top: .35rem; }
+@media (max-width: 767.98px) {
+    .ov-table.table-stack tr.ov-group-row { padding: 1rem 0 .4rem; }
+    .ov-table.table-stack tr.ov-group-row th { display: block; padding: 0; border: 0; }
+}
 /* The red edge sits in the first cell with its own gutter, so it never touches the title. */
 .ov-table tr.is-blocked > td:first-child { padding-left: .85rem; box-shadow: inset 3px 0 #b42318; }
 .ov-cell-title { display: block; font-weight: 700; color: var(--ov-ink); }

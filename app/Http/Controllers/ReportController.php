@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ReportStatus;
 use App\Http\Requests\StoreReportRequest;
 use App\Models\Report;
+use App\Services\DuplicateReportFinder;
 use App\Services\PanaboLocationChecker;
 use App\Support\PhotoStore;
 use Illuminate\Http\JsonResponse;
@@ -42,9 +43,22 @@ class ReportController extends Controller
         return redirect()->route('track.page', ['code' => strtoupper($reference)]);
     }
 
-    public function store(StoreReportRequest $request, PanaboLocationChecker $locationChecker): JsonResponse
+    public function store(StoreReportRequest $request, PanaboLocationChecker $locationChecker, DuplicateReportFinder $duplicates): JsonResponse
     {
         $data = $request->validated();
+
+        // Same resident, same hazard, same spot, still open: point them to the ticket they already have.
+        $existing = $duplicates->findFromSameReporter(
+            $data['category'], (float) $data['latitude'], (float) $data['longitude'], $request->ip(), $data['phone'] ?? null
+        );
+        if ($existing) {
+            return response()->json([
+                'message' => "You already reported this. Track it with code {$existing->reference_code}.",
+                'reference' => $existing->reference_code,
+                'track_url' => route('track.page', ['code' => $existing->reference_code]),
+                'duplicate' => true,
+            ], 409);
+        }
 
         // Second check: boundary polygon and, when config('panabo.verify_with_osm') is on,
         // an OpenStreetMap lookup (fails open if the service is unreachable).

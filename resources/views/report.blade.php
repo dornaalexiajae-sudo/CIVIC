@@ -1228,6 +1228,15 @@
                     showErrors(Object.values(data.errors || {}).flat());
                     return;
                 }
+                if (response.status === 409 && data.reference) {
+                    // Already reported by this resident: send them to the ticket they have.
+                    showErrors([data.message]);
+                    const trackHref = data.track_url || (TRACK_URL + '?code=' + encodeURIComponent(data.reference));
+                    errorBox.insertAdjacentHTML('beforeend',
+                        `<a class="btn btn-dark mt-2 d-inline-flex align-items-center" style="min-height:44px" href="${escapeHtml(trackHref)}">` +
+                        `<i class="bi bi-search me-1" aria-hidden="true"></i>Track ${escapeHtml(data.reference)}</a>`);
+                    return;
+                }
                 if (response.status === 419) {
                     showErrors(['Your session expired. Please refresh the page and try again.']);
                     return;

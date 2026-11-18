@@ -43,7 +43,9 @@ class UrgentTriageTest extends TestCase
     public function test_resident_can_flag_a_report_as_urgent(): void
     {
         $normal = $this->postJson(route('reports.store'), $this->payload())->assertCreated()->json('reference');
-        $urgent = $this->postJson(route('reports.store'), $this->payload(['urgent' => '1']))->assertCreated()->json('reference');
+        // A second resident (another IP); the same sender would be treated as a resend.
+        $urgent = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->postJson(route('reports.store'), $this->payload(['urgent' => '1']))->assertCreated()->json('reference');
 
         $this->assertSame('normal', Report::where('reference_code', $normal)->value('priority'));
         $this->assertSame('urgent', Report::where('reference_code', $urgent)->value('priority'));
