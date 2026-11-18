@@ -80,104 +80,74 @@
     <x-navbar />
     <main class="flex-grow-1">
 
-        <!-- SECTION 1: FILTER BAR (WHITE SECTION) -->
-        <section class="section-light py-4 shadow-sm">
-            <div class="container">
-                <div class="card interactive-card shadow-sm border-0 p-3 bg-white">
-                    <div class="row g-3 align-items-center">
-                        <div class="col-md-4">
-                            <h1 class="h4 fw-bold text-dark mb-1">Hazard and repair map</h1>
-                            <p class="text-muted small mb-0">Every reported hazard in Panabo City, from first report to confirmed fix.</p>
-                        </div>
-                        <div class="col-md-8">
-                            <form id="searchForm" class="row g-2 align-items-center" action="#" method="GET"
-                                role="search">
-                                <div class="col-8">
-                                    <div class="position-relative">
-                                        <input type="text" id="searchInput" class="form-control pe-5"
-                                            placeholder="Search street, landmark, or barangay (e.g. Cacao)..."
-                                            autocomplete="off" maxlength="100" aria-label="Search reports">
-                                        <button type="button" id="clearSearch" class="cp-search-clear d-none"
-                                            aria-label="Clear search"><i class="bi bi-x-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <button type="submit" class="btn btn-green w-100 fw-semibold">
-                                        <i class="bi bi-search me-1"></i> Search
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+        {{-- Compact task hero (DESIGN.md): headline, the place search, then status and barangay filters.
+             Every id/name the map script reads is unchanged (searchForm, searchInput, clearSearch,
+             statusFilter radios, barangayFilter, categoryFilter, mapMoreFilters). --}}
+        <x-page-hero id="mapTitle" class="is-compact">
+            <x-slot:title>Hazard and repair <span>map</span></x-slot:title>
+
+            <div class="mp-head">
+                <p class="p-hero-lead mb-0">Every reported hazard in Panabo City, from first report to confirmed fix.</p>
+                <form id="searchForm" class="p-field has-btn" action="#" method="GET" role="search">
+                    <span class="p-field-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
+                    <div class="mp-search">
+                        <input type="text" id="searchInput" class="p-field-input"
+                            placeholder="Street, landmark or barangay (e.g. Cacao)"
+                            autocomplete="off" maxlength="100" aria-label="Search reports">
+                        <button type="button" id="clearSearch" class="cp-search-clear d-none"
+                            aria-label="Clear search"><i class="bi bi-x-lg"></i></button>
                     </div>
+                    <button type="submit" class="p-field-btn"><i class="bi bi-search" aria-hidden="true"></i><span>Search</span></button>
+                </form>
+            </div>
 
-                    <!-- Phones: status/barangay/category fold away so the map is reachable; always open from md up. -->
-                    <button class="btn btn-outline-secondary w-100 mt-3 d-md-none cp-more-filters" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#mapMoreFilters" aria-expanded="false"
-                        aria-controls="mapMoreFilters">
-                        <i class="bi bi-sliders me-1"></i> More filters
-                    </button>
+            <!-- Phones: status/barangay fold away so the map is reachable; always open from md up. -->
+            <button class="mp-more d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mapMoreFilters"
+                aria-expanded="false" aria-controls="mapMoreFilters">
+                <i class="bi bi-sliders" aria-hidden="true"></i> More filters
+            </button>
 
-                    <div class="collapse d-md-block" id="mapMoreFilters">
-                    <hr class="my-3 text-secondary opacity-25">
-
-                    <div class="row g-3 align-items-center">
-                        <div class="col-lg-6 d-flex flex-wrap align-items-center gap-3">
-                            <span class="fw-bold text-dark small">Status</span>
-                            <div class="form-check form-check-inline mb-0">
-                                <input class="form-check-input" type="radio" name="statusFilter" id="showAll"
-                                    value="all" checked>
-                                <label class="form-check-label fw-semibold text-dark" for="showAll">All (<span
-                                        data-count="all">0</span>)</label>
-                            </div>
-                            <div class="form-check form-check-inline mb-0">
-                                <input class="form-check-input" type="radio" name="statusFilter" id="showUnrepaired"
-                                    value="unrepaired">
-                                <label class="form-check-label fw-bold text-dark" for="showUnrepaired">
-                                    <i class="bi bi-geo-alt-fill me-1"></i>Not fixed yet (<span
-                                        data-count="unrepaired">0</span>)
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline mb-0">
-                                <input class="form-check-input" type="radio" name="statusFilter" id="showSolved"
-                                    value="solved">
-                                <label class="form-check-label fw-bold text-fixed" for="showSolved">
-                                    <i class="bi bi-patch-check-fill me-1"></i>Fixed (<span
-                                        data-count="solved">0</span>)
-                                </label>
-                            </div>
-                        </div>
-                        <div class="col-lg-6 d-flex align-items-center justify-content-lg-end gap-2">
-                            <label for="barangayFilter"
-                                class="fw-bold text-dark small text-nowrap mb-0">Barangay</label>
-                            <select id="barangayFilter" class="form-select form-select-sm border-secondary-subtle">
-                                <option value="">All barangays</option>
-                                @foreach ($barangayList as $name)
-                                    <option value="{{ $name }}" @selected(request('barangay') === $name)>{{ $name }}
-                                    </option>
-                                @endforeach
-                                <option value="__none__" @selected(request('barangay') === '__none__')>Barangay not specified</option>
-                            </select>
-                        </div>
-                        {{-- Hazard type is chosen with the chips on the map (#quickFilters); this select only holds the value the filter code and the URL read. --}}
-                        <div class="d-none">
-                            <label for="categoryFilter"
-                                class="fw-bold text-dark small text-nowrap mb-0">Category:</label>
-                            <select id="categoryFilter" class="form-select form-select-sm border-secondary-subtle">
-                                <option value="">All hazard types</option>
-                                @foreach ($categoryLabels as $key => $label)
-                                    <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+            <div class="collapse d-md-block" id="mapMoreFilters">
+                <div class="mp-filters">
+                    <fieldset class="mp-status">
+                        <legend>Status</legend>
+                        <input type="radio" name="statusFilter" id="showAll" value="all" checked>
+                        <label for="showAll">All <span data-count="all">0</span></label>
+                        <input type="radio" name="statusFilter" id="showUnrepaired" value="unrepaired">
+                        <label for="showUnrepaired"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Not fixed yet
+                            <span data-count="unrepaired">0</span></label>
+                        <input type="radio" name="statusFilter" id="showSolved" value="solved">
+                        <label for="showSolved"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Fixed
+                            <span data-count="solved">0</span></label>
+                    </fieldset>
+                    <div class="mp-barangay">
+                        <label for="barangayFilter">Barangay</label>
+                        <select id="barangayFilter" class="form-select">
+                            <option value="">All barangays</option>
+                            @foreach ($barangayList as $name)
+                                <option value="{{ $name }}" @selected(request('barangay') === $name)>{{ $name }}
+                                </option>
+                            @endforeach
+                            <option value="__none__" @selected(request('barangay') === '__none__')>Barangay not specified</option>
+                        </select>
                     </div>
+                    {{-- Hazard type is chosen with the chips on the map (#quickFilters); this select only holds the value the filter code and the URL read. --}}
+                    <div class="d-none">
+                        <label for="categoryFilter">Category:</label>
+                        <select id="categoryFilter">
+                            <option value="">All hazard types</option>
+                            @foreach ($categoryLabels as $key => $label)
+                                <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </div>
-        </section>
+        </x-page-hero>
 
-        <!-- SECTION 2: MAP + REPORTS SIDEBAR -->
-        <section class="section-dark-accent py-5">
+        <!-- MAP + REPORTS SIDEBAR -->
+        <section class="p-main mp-main">
             <div class="container">
                 <div class="cp-workspace">
                     <div class="map-wrapper">
@@ -211,8 +181,7 @@
 
                     <aside class="cp-side" aria-label="Reports on the map">
                     <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
-                        <h2 class="cp-side-title"><i
-                                class="bi bi-list-ul text-success me-2"></i>Reports on the map</h2>
+                        <h2 class="cp-side-title p-h2"><i class="bi bi-list-ul" aria-hidden="true"></i>Reports on the map</h2>
                         <button type="button" id="resetFilters" class="btn-reset small d-none">Clear
                             filters</button>
                     </div>
@@ -317,47 +286,6 @@
 
     <!-- Leaflet JS -->
     <x-leaflet-js />
-
-    <!-- Section reveal: inward movement with a staggered rainfall cascade -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const sections = [...document.querySelectorAll("main > section")];
-            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (reduceMotion || !("IntersectionObserver" in window)) return;
-
-            sections.forEach((section, sectionIndex) => {
-                section.classList.add("section-reveal");
-                section.style.setProperty("--section-x", sectionIndex % 2 === 0 ? "-38px" : "38px");
-
-                const items = [...section.querySelectorAll(
-                    ":scope > .container > .interactive-card, " +
-                    ":scope > .container > .cp-workspace > *, " +
-                    ":scope > .container > .row > [class*='col-']"
-                )];
-                const midpoint = (items.length - 1) / 2;
-                items.forEach((item, itemIndex) => {
-                    item.classList.add("cascade-item");
-                    item.style.setProperty("--cascade-delay", `${Math.min(itemIndex, 6) * 105}ms`);
-                    item.style.setProperty("--cascade-x", itemIndex < midpoint ? "-14px" : "14px");
-                });
-            });
-
-            document.documentElement.classList.add("js-reveal");
-            const observer = new IntersectionObserver((entries, currentObserver) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
-                        currentObserver.unobserve(entry.target);
-                    }
-                });
-            }, {
-                threshold: 0.12,
-                rootMargin: "0px 0px -35px 0px"
-            });
-
-            sections.forEach((section) => observer.observe(section));
-        });
-    </script>
 
     <!-- Map: public report pins from GET /map/data -->
     <script>

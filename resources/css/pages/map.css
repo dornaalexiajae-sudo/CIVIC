@@ -648,3 +648,84 @@ html:has(body.modal-open) {
 body.modal-open {
     padding-right: 0 !important;
 }
+
+/* ==========================================================================
+   Design-system pass (2026-11-18, DESIGN.md): compact task hero holding the
+   search and filters; body on green wash; hazard chips are system pills.
+   ========================================================================== */
+.mp-head { display: grid; gap: .9rem; }
+.mp-search { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.mp-search .p-field-input { padding-right: 2.25rem; }
+.mp-search .cp-search-clear { right: 4px; }
+
+@media (min-width: 992px) {
+    .mp-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 2rem; }
+    .mp-head .p-field { max-width: none; }
+}
+
+.mp-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 1.1rem; }
+
+/* Status: radio inputs stay real (the map script reads them); the labels are pills. */
+.mp-status { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.mp-status legend { float: left; width: auto; margin: 0 .35rem 0 0; padding: 0; font-size: .9rem; font-weight: 700; color: rgba(255, 255, 255, .8); }
+.mp-status input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.mp-status label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 40px;
+    padding: .4rem .85rem;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+    font-size: .92rem;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.mp-status label span { padding: .05rem .45rem; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.mp-status label:hover { border-color: #fff; }
+.mp-status input:checked + label { background: #fff; border-color: #fff; color: var(--b-green); }
+.mp-status input:checked + label span { background: var(--b-green-tint); color: var(--b-green); }
+.mp-status input:focus-visible + label { outline: 3px solid var(--b-signal); outline-offset: 2px; }
+
+.mp-barangay { display: flex; align-items: center; gap: .6rem; }
+.mp-barangay label { margin: 0; font-size: .9rem; font-weight: 700; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+.mp-barangay .form-select { min-width: 14rem; min-height: 40px; border: 0; border-radius: var(--b-radius-lg); font-weight: 600; }
+.mp-barangay .form-select:focus { outline: 3px solid var(--b-signal); outline-offset: 2px; box-shadow: none; }
+
+.mp-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    width: 100%;
+    min-height: 44px;
+    margin-top: .8rem;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: var(--b-radius-lg);
+    background: transparent;
+    color: #fff;
+    font-weight: 700;
+}
+
+.mp-main { padding: clamp(1rem, 2.5vw, 1.75rem) 0 clamp(2rem, 5vw, 3rem); }
+.mp-main .map-wrapper { border: 1px solid var(--b-line); background: #fff; }
+
+/* Hazard chips: white bar, system pills (selected = green, yellow icon). */
+.mp-main .cp-qf { padding: .55rem; background: #fff; border-bottom: 1px solid var(--b-line); color: var(--b-ink); }
+.mp-main .cp-qf-chip { min-height: 38px; padding: .38rem .85rem; border: 1px solid var(--b-line); border-radius: 999px; background: #fff; color: var(--b-ink); font-size: .85rem; }
+.mp-main .cp-qf-chip i { color: var(--b-green); }
+.mp-main .cp-qf-chip:hover { background: #fff; border-color: var(--b-green); }
+.mp-main .cp-qf-chip:focus-visible { outline: 3px solid var(--b-green); }
+.mp-main .cp-qf-chip.is-active { background: var(--b-green); border-color: var(--b-green); color: #fff; }
+.mp-main .cp-qf-chip.is-active i { color: var(--b-signal); }
+.mp-main .cp-qf-n { opacity: .7; }
+.mp-main .cp-side { border: 1px solid var(--b-line); }
+.mp-main .cp-side-title { font-size: 1.25rem; margin: 0; }
+
+@media (max-width: 767.98px) {
+    .mp-filters { flex-direction: column; align-items: stretch; }
+    .mp-barangay .form-select { min-width: 0; flex: 1; }
+    .mp-main .map-wrapper { border-width: 1px; }
+}

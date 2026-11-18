@@ -1276,6 +1276,12 @@ html.js-reveal .rainfall-item,
 
 .p-main { padding: clamp(1.75rem, 4vw, 3rem) 0 clamp(2.5rem, 6vw, 4.5rem); background: var(--b-green-wash); }
 
+/* Compact task hero for full-screen tools (Map): less height, smaller headline, the tool stays high. */
+.p-hero.is-compact { padding: clamp(1.4rem, 3.5vw, 2.1rem) 0 clamp(1.4rem, 3.5vw, 2rem); }
+.p-hero.is-compact .p-hero-title { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.5rem); margin-bottom: .35rem; }
+.p-hero.is-compact .p-field-input { min-height: 46px; }
+.p-hero.is-compact .p-field-btn { min-height: 46px; }
+
 .p-h2 {
     display: flex;
     align-items: center;
