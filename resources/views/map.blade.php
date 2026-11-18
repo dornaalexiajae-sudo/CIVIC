@@ -63,8 +63,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <x-leaflet-css />
 
     {{-- Brand colors live once in styles.css (imported by app.css).
          --map-green* below is map-specific (markers/highlights), so it stays local. --}}
@@ -317,8 +316,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <x-leaflet-js />
 
     <!-- Section reveal: inward movement with a staggered rainfall cascade -->
     <script>
@@ -367,7 +365,14 @@
             // If the Leaflet library did not load, say so instead of failing silently.
             if (typeof L === 'undefined') {
                 document.getElementById('mapStatus').textContent =
-                    'The map library could not be loaded. Check your internet connection and refresh the page.';
+                    'The map could not load. Check your connection, then tap Try again.';
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 's-btn s-btn-secondary mt-2';
+                retry.textContent = 'Try again';
+                retry.addEventListener('click', () => location.reload());
+                document.getElementById('mapStatus').after(retry);
+                document.querySelectorAll('.ix-skel-row').forEach((row) => row.remove());
                 document.getElementById('qfCount').textContent = 'Map unavailable.';
                 return;
             }
