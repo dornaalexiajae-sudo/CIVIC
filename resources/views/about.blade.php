@@ -38,18 +38,18 @@
             <img class="ab-hero-img" src="/images/hero.jpg" width="1280" height="719" fetchpriority="high"
                 alt="Panabo City at night, seen from above">
             <div class="ab-hero-pins" aria-hidden="true">
-                <div class="ab-pin" style="--x: 57%; --y: 72%">
+                <div class="ab-pin" style="--x: 59%; --y: 75%">
                     <span class="ab-pin-head"><i class="bi bi-cone-striped"></i></span>
-                    <span class="ab-chip"><strong>Pothole</strong><span class="st-tag st-pending" data-ab-cycle
+                    <span class="ab-chip"><strong>Pothole on the highway</strong><span class="st-tag st-pending" data-ab-cycle
                         data-labels="{{ json_encode($cycle) }}">{{ $labels['pending'] }}</span></span>
                 </div>
-                <div class="ab-pin" style="--x: 74%; --y: 44%">
+                <div class="ab-pin is-left" style="--x: 90%; --y: 68%">
                     <span class="ab-pin-head"><i class="bi bi-lightbulb"></i></span>
-                    <span class="ab-chip"><strong>Streetlight out</strong><span class="st-tag st-in_progress">{{ $labels['in_progress'] }}</span></span>
+                    <span class="ab-chip"><strong>Streetlight out on a side street</strong><span class="st-tag st-in_progress">{{ $labels['in_progress'] }}</span></span>
                 </div>
-                <div class="ab-pin is-done" style="--x: 81%; --y: 82%">
+                <div class="ab-pin is-done" style="--x: 70%; --y: 57%">
                     <span class="ab-pin-head"><i class="bi bi-check-lg"></i></span>
-                    <span class="ab-chip"><strong>Clogged canal</strong><span class="st-tag st-resolved">{{ $labels['resolved'] }}</span></span>
+                    <span class="ab-chip"><strong>Clogged roadside drain</strong><span class="st-tag st-resolved">{{ $labels['resolved'] }}</span></span>
                 </div>
             </div>
             <div class="container ab-hero-copy">
@@ -60,7 +60,7 @@
                     <a href="{{ url('/report') }}" class="s-btn s-btn-primary s-btn-lg">
                         <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Report a hazard
                     </a>
-                    <a href="{{ url('/map') }}" class="s-btn s-btn-ghost-light s-btn-lg">See the live map</a>
+                    <a href="{{ url('/map') }}" class="ab-hero-link">See reports on the live map <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
                 </div>
             </div>
             <p class="ab-hero-note" aria-hidden="true">Example pins</p>
@@ -121,30 +121,80 @@
             </div>
         </section>
 
-        {{-- Agencies as a scattered pile of ID cards: pick one up and move it. Phones get a plain grid. --}}
+        {{-- Agencies as a scattered pile of ID cards: drag to move, click (or Enter) to read what the
+             agency does in the panel beside the pile. Phones get a grid with the panel underneath. --}}
+        @php
+            $cats = \App\Models\Report::CATEGORIES;
+            $agencies = [
+                ['key' => 'lgu', 'logo' => 'lgu-panabo.png', 'name' => 'Panabo LGU', 'role' => 'City government',
+                    'full' => 'City Government of Panabo',
+                    'about' => 'Runs CivicPatrol. City Hall staff read each report, confirm it and send it to the right office or crew.',
+                    'helps' => array_keys($cats), 'tel' => null],
+                ['key' => 'engineering', 'logo' => 'city-engineering.png', 'name' => 'City Engineering', 'role' => 'City roads, drainage and lights',
+                    'full' => 'City Engineering Office',
+                    'about' => 'Builds and repairs city roads, drainage and other public works. Its crews handle many road and drainage repairs.',
+                    'helps' => ['road', 'drainage', 'streetlight'], 'tel' => ['(084) 822-2234', '+63848222234']],
+                ['key' => 'cenro', 'logo' => 'cenro.png', 'name' => 'CENRO', 'role' => 'Trees and the environment',
+                    'full' => 'City Environment and Natural Resources Office',
+                    'about' => 'Looks after the city’s trees, green spaces and environment. Called in for fallen or dangerous trees.',
+                    'helps' => ['tree'], 'tel' => null],
+                ['key' => 'cdrrmo', 'logo' => 'cdrrmo.png', 'name' => 'CDRRMO', 'role' => 'Disasters and emergencies',
+                    'full' => 'City Disaster Risk Reduction and Management Office',
+                    'about' => 'Leads rescue and response during floods, storms and landslides, and answers the city’s emergency hotline.',
+                    'helps' => ['calamity'], 'tel' => ['(084) 822-1198', '+63848221198']],
+                ['key' => 'dpwh', 'logo' => 'dpwh.png', 'name' => 'DPWH', 'role' => 'National roads and bridges',
+                    'full' => 'Department of Public Works and Highways',
+                    'about' => 'The national agency for national highways, bridges and flood control. Damage on a national road may be passed to them.',
+                    'helps' => ['road', 'drainage'], 'tel' => null],
+                ['key' => 'pnp', 'logo' => 'pnp.png', 'name' => 'Panabo PNP', 'role' => 'Traffic and public safety',
+                    'full' => 'Panabo City Police Station',
+                    'about' => 'Keeps people safe and manages traffic. Officers may secure a dangerous spot, like a blocked road, until it is cleared.',
+                    'helps' => ['other', 'calamity'], 'tel' => null],
+            ];
+        @endphp
         <section class="s-section s-section-alt ab-agencies" aria-labelledby="partners-title">
             <div class="container">
                 <div class="s-section-head">
                     <h2 id="partners-title" class="s-h2">Who may respond</h2>
-                    <p class="s-lead">Agencies that may coordinate on hazard reports and public safety.<span class="ab-drag-hint"> Drag the cards
-                        around.</span></p>
+                    <p class="s-lead">Agencies that may coordinate on hazard reports and public safety. Tap a card to see
+                        what they do.<span class="ab-drag-hint"> You can drag them around too.</span></p>
                 </div>
-                <ul class="ab-pile" data-ab-pile>
-                    @foreach ([
-                        ['lgu-panabo.png', 'Panabo LGU', 'City government'],
-                        ['city-engineering.png', 'City Engineering', 'City roads, drainage and lights'],
-                        ['cenro.png', 'CENRO', 'Trees and the environment'],
-                        ['cdrrmo.png', 'CDRRMO', 'Disasters and emergencies'],
-                        ['dpwh.png', 'DPWH', 'National roads and bridges'],
-                        ['pnp.png', 'Panabo PNP', 'Traffic and public safety'],
-                    ] as [$logo, $name, $role])
-                        <li class="ab-card" tabindex="0" aria-label="{{ $name }}: {{ $role }}">
-                            <img src="{{ asset('images/partners/' . $logo) }}" alt="" width="72" height="72" loading="lazy" draggable="false">
-                            <strong>{{ $name }}</strong>
-                            <span>{{ $role }}</span>
-                        </li>
-                    @endforeach
-                </ul>
+                <div class="ab-agency-wrap">
+                    <ul class="ab-pile" data-ab-pile>
+                        @foreach ($agencies as $agency)
+                            <li class="ab-card" tabindex="0" role="button" aria-controls="agency-panel" aria-pressed="false"
+                                data-agency="{{ $agency['key'] }}">
+                                <img src="{{ asset('images/partners/' . $agency['logo']) }}" alt="" width="72" height="72" loading="lazy" draggable="false">
+                                <strong>{{ $agency['name'] }}</strong>
+                                <span>{{ $agency['role'] }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <aside class="ab-dossier" id="agency-panel" aria-live="polite" data-ab-dossier>
+                        <div class="ab-dossier-empty" data-agency-detail="none">
+                            <i class="bi bi-hand-index" aria-hidden="true"></i>
+                            <p>Pick a card to see what that agency does and which hazards it may help with.</p>
+                        </div>
+                        @foreach ($agencies as $agency)
+                            <div class="ab-dossier-body" data-agency-detail="{{ $agency['key'] }}" hidden>
+                                <img src="{{ asset('images/partners/' . $agency['logo']) }}" alt="" width="64" height="64" loading="lazy">
+                                <h3>{{ $agency['full'] }}</h3>
+                                <p>{{ $agency['about'] }}</p>
+                                <h4>May help with</h4>
+                                <ul class="ab-helps">
+                                    @foreach ($agency['helps'] as $cat)
+                                        <li>{{ $cats[$cat] }}</li>
+                                    @endforeach
+                                </ul>
+                                @if ($agency['tel'])
+                                    <a class="ab-dossier-tel" href="tel:{{ $agency['tel'][1] }}"><i class="bi bi-telephone-fill" aria-hidden="true"></i>{{ $agency['tel'][0] }}</a>
+                                @endif
+                                <a class="s-link ab-dossier-cta" href="{{ url('/report') }}">Report a hazard</a>
+                            </div>
+                        @endforeach
+                    </aside>
+                </div>
             </div>
         </section>
 
@@ -161,8 +211,29 @@
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var ease = [0.16, 1, 0.3, 1];
 
-            // Hero: pins drop onto the streets, then one report steps through every status.
+            // Hero: the pin layer matches the photo's cover crop (object-position 60% 50%) on wide
+            // screens, so each pin stays on its street whatever the window size.
             var hero = document.querySelector('[data-ab-hero]');
+            if (hero) {
+                var layer = hero.querySelector('.ab-hero-pins');
+                var wideHero = window.matchMedia('(min-width: 992px)');
+                var fitPins = function() {
+                    if (!wideHero.matches) { layer.removeAttribute('style'); return; }
+                    var W = hero.clientWidth, H = hero.clientHeight;
+                    var s = Math.max(W / 1280, H / 719), w = 1280 * s, h = 719 * s;
+                    var top = (H - h) * 0.5;
+                    layer.style.cssText = 'left:' + (W - w) * 0.6 + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;right:auto;bottom:auto';
+                    // A pin the crop pushes off the band would be cut in half: leave it out.
+                    layer.querySelectorAll('.ab-pin').forEach(function(pin) {
+                        var y = top + parseFloat(pin.style.getPropertyValue('--y')) / 100 * h;
+                        pin.style.visibility = (y < 40 || y > H - 48) ? 'hidden' : '';
+                    });
+                };
+                fitPins();
+                window.addEventListener('resize', fitPins);
+            }
+
+            // Hero: pins drop onto the streets, then one report steps through every status.
             if (hero && !reduce) {
                 var pins = hero.querySelectorAll('.ab-pin');
                 if (M) {
@@ -217,8 +288,40 @@
                 panels.forEach(function(p, n) { p.hidden = n !== 0; });
             }
 
-            // Agencies: scatter the cards, then let people pick one up and move it.
+            // Agencies: a click (not a drag) or Enter/Space shows that agency in the panel.
             var pile = document.querySelector('[data-ab-pile]');
+            var dossier = document.querySelector('[data-ab-dossier]');
+            if (pile && dossier) {
+                var allCards = [].slice.call(pile.querySelectorAll('.ab-card'));
+                var details = [].slice.call(dossier.querySelectorAll('[data-agency-detail]'));
+                function openAgency(card) {
+                    var key = card.dataset.agency;
+                    allCards.forEach(function(c) {
+                        c.setAttribute('aria-pressed', c === card ? 'true' : 'false');
+                        c.classList.toggle('is-open', c === card);
+                    });
+                    details.forEach(function(d) { d.hidden = d.dataset.agencyDetail !== key; });
+                    var shown = dossier.querySelector('[data-agency-detail="' + key + '"]');
+                    if (M && !reduce) {
+                        M.animate(shown, { opacity: [0.2, 1], transform: ['translateY(10px)', 'translateY(0)'] }, { duration: 0.4, ease: ease });
+                    }
+                    // Phones: the panel sits under the grid, so bring it into view.
+                    if (!window.matchMedia('(min-width: 992px)').matches) {
+                        dossier.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+                    }
+                }
+                allCards.forEach(function(c) {
+                    c.addEventListener('click', function() {
+                        if (c.dataset.dragged === '1') { c.dataset.dragged = ''; return; }
+                        openAgency(c);
+                    });
+                    c.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAgency(c); }
+                    });
+                });
+            }
+
+            // Agencies: scatter the cards, then let people pick one up and move it.
             var wide = window.matchMedia('(min-width: 768px)');
             if (pile && wide.matches) {
                 var cards = [].slice.call(pile.querySelectorAll('.ab-card'));
@@ -252,7 +355,12 @@
                         c.style.zIndex = ++top;
                         c.classList.add('is-held');
                         var sx = e.clientX - c.offsetLeft, sy = e.clientY - c.offsetTop;
-                        function move(ev) { moveTo(c, ev.clientX - sx, ev.clientY - sy); }
+                        var ox = e.clientX, oy = e.clientY;
+                        c.dataset.dragged = '';
+                        function move(ev) {
+                            if (Math.abs(ev.clientX - ox) + Math.abs(ev.clientY - oy) > 5) c.dataset.dragged = '1';
+                            moveTo(c, ev.clientX - sx, ev.clientY - sy);
+                        }
                         function up() {
                             c.classList.remove('is-held');
                             c.removeEventListener('pointermove', move);

@@ -40,7 +40,11 @@
 .ab-hero .s-h1 { max-width: 13ch; margin-bottom: 1.1rem; color: #fff; font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.4rem); line-height: 1.02; letter-spacing: -.03em; }
 .ab-hero .s-mark, .ab-hero .m-word.is-mark .m-word-in { background: none; color: var(--b-signal); }
 .ab-hero-lead { max-width: 46ch; margin: 0 0 1.75rem; font-size: clamp(1.02rem, .95rem + .3vw, 1.18rem); line-height: 1.6; color: rgba(255, 255, 255, .86); }
-.ab-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.ab-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.6rem; }
+.ab-hero-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: #fff; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .4); text-underline-offset: .3em; }
+.ab-hero-link:hover { color: var(--b-signal); text-decoration-color: currentColor; }
+.ab-hero-link i { transition: transform .2s ease; }
+.ab-hero-link:hover i { transform: translateX(3px); }
 
 .ab-hero-pins { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 
@@ -51,8 +55,12 @@
     display: flex;
     align-items: center;
     gap: .5rem;
-    transform: translate(-22px, -50%);
+    /* Margins, not transform, anchor the head on the spot: Motion animates transform. */
+    margin: -22px 0 0 -22px;
 }
+/* Near the right edge the label sits on the left of the pin. */
+.ab-pin.is-left { flex-direction: row-reverse; margin: -22px -22px 0 0; transform-origin: right center; }
+.ab-pin.is-left { left: auto; right: calc(100% - var(--x)); }
 
 .ab-pin-head {
     display: grid;
@@ -102,11 +110,12 @@
     }
     .ab-hero { align-items: flex-end; min-height: 640px; }
     .ab-pin:nth-child(2), .ab-pin:nth-child(3) { display: none; }
-    .ab-pin:first-child { left: 18%; top: 15%; transform: translate(0, 0); }
+    .ab-pin:first-child { left: 14%; top: 15%; margin: 0; }
 }
 
 @media (max-width: 575.98px) {
     .ab-hero-actions .s-btn { flex: 1 1 100%; justify-content: center; }
+    .ab-hero-actions { justify-content: center; }
 }
 
 /* --------------------------------------------------------------------------
@@ -237,4 +246,42 @@
 
 @media (max-width: 767.98px) {
     .ab-drag-hint { display: none; }
+}
+
+/* Agency details: the panel beside the pile (under it on phones and tablets). */
+.ab-agency-wrap { display: grid; gap: 1.25rem; }
+.ab-card { cursor: pointer; }
+.ab-card.is-open { border-color: var(--b-green); box-shadow: 0 0 0 3px var(--b-green), 0 14px 26px -18px rgba(17, 20, 18, .45); }
+
+.ab-dossier {
+    padding: 1.4rem 1.4rem 1.5rem;
+    border-radius: var(--s-radius);
+    background: #fff;
+    border: 1px solid var(--s-line);
+    box-shadow: 0 18px 40px -28px rgba(11, 81, 52, .5);
+}
+.ab-dossier-empty { display: grid; justify-items: start; gap: .6rem; color: var(--b-ink-3); }
+.ab-dossier-empty i { font-size: 1.6rem; color: var(--b-green); }
+.ab-dossier-empty p { margin: 0; line-height: 1.55; }
+.ab-dossier-body { display: grid; justify-items: start; gap: .55rem; }
+.ab-dossier-body[hidden], .ab-dossier-empty[hidden] { display: none; }
+.ab-dossier-body img { width: 64px; height: 64px; object-fit: contain; }
+.ab-dossier-body h3 { margin: .2rem 0 0; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: 1.3rem; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.ab-dossier-body > p { margin: 0; color: var(--b-ink-2); line-height: 1.6; }
+.ab-dossier-body h4 { margin: .5rem 0 0; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--b-ink-3); }
+.ab-helps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ab-helps li { padding: .25rem .6rem; border-radius: 999px; background: var(--b-green-tint); color: var(--b-green); font-size: .84rem; font-weight: 700; }
+.ab-dossier-tel { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-top: .25rem; color: var(--b-ink); font-weight: 800; font-size: 1.1rem; text-decoration: none; font-variant-numeric: tabular-nums; }
+.ab-dossier-tel i { color: var(--b-green); }
+.ab-dossier-tel:hover { color: var(--b-green); text-decoration: underline; }
+.ab-dossier-cta { margin-top: .25rem; }
+
+@media (min-width: 992px) {
+    .ab-agency-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); align-items: start; gap: 1.5rem; }
+    .ab-dossier { position: sticky; top: 6.5rem; min-height: 320px; }
+}
+
+/* Small laptops: three labels crowd the photo, so the streetlight pin sits out. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .ab-pin:nth-child(2) { display: none; }
 }
