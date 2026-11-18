@@ -85,6 +85,7 @@ class Report extends Model
         'rejection_reason',
         'source',
         'priority',
+        'duplicate_of_id',
     ];
 
     protected $casts = [
@@ -169,6 +170,24 @@ class Report extends Model
     public function latestWorkOrder(): HasOne
     {
         return $this->hasOne(WorkOrder::class)->latestOfMany();
+    }
+
+    /** The earlier report this one may repeat (set on submit, cleared by "Not a duplicate"). */
+    public function duplicateOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'duplicate_of_id');
+    }
+
+    /** Later reports of the same hazard by other residents (flagged or merged). */
+    public function duplicates(): HasMany
+    {
+        return $this->hasMany(self::class, 'duplicate_of_id');
+    }
+
+    /** Flagged as a possible duplicate and still waiting for staff to decide. */
+    public function isPossibleDuplicate(): bool
+    {
+        return $this->duplicate_of_id !== null && $this->canBeRejected();
     }
 
     public function verifier(): BelongsTo

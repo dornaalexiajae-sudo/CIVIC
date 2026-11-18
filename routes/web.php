@@ -152,6 +152,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::middleware('throttle:60,1')->group(function () {
         Route::post('/reports/{report}/verify', [DashboardController::class, 'verifyReport'])->whereNumber('report')->name('reports.verify');
         Route::post('/reports/{report}/reject', [DashboardController::class, 'rejectReport'])->whereNumber('report')->name('reports.reject');
+        Route::post('/reports/{report}/merge', [DashboardController::class, 'mergeDuplicate'])->whereNumber('report')->name('reports.merge');
+        Route::post('/reports/{report}/not-duplicate', [DashboardController::class, 'dismissDuplicate'])->whereNumber('report')->name('reports.not-duplicate');
         Route::post('/reports/{report}/dispatch', [DashboardController::class, 'dispatchReport'])->whereNumber('report')->name('reports.dispatch');
         Route::post('/reports/{report}/reassign', [DashboardController::class, 'reassignReport'])->whereNumber('report')->name('reports.reassign');
 
@@ -187,6 +189,8 @@ Route::prefix('barangay')->name('barangay.')->middleware(['auth', 'role:barangay
     Route::middleware('throttle:60,1')->group(function () {
         Route::post('/reports/{report}/verify', [BarangayDashboardController::class, 'verifyReport'])->whereNumber('report')->name('reports.verify');
         Route::post('/reports/{report}/reject', [BarangayDashboardController::class, 'rejectReport'])->whereNumber('report')->name('reports.reject');
+        Route::post('/reports/{report}/merge', [BarangayDashboardController::class, 'mergeDuplicate'])->whereNumber('report')->name('reports.merge');
+        Route::post('/reports/{report}/not-duplicate', [BarangayDashboardController::class, 'dismissDuplicate'])->whereNumber('report')->name('reports.not-duplicate');
         Route::post('/reports/{report}/dispatch', [BarangayDashboardController::class, 'dispatchReport'])->whereNumber('report')->name('reports.dispatch');
         Route::post('/reports/{report}/reassign', [BarangayDashboardController::class, 'reassignReport'])->whereNumber('report')->name('reports.reassign');
     });

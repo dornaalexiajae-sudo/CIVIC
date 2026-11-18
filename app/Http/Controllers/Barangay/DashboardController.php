@@ -35,7 +35,8 @@ class DashboardController extends Controller
         $mine = fn () => Report::query()->where('barangay', $barangay);
 
         $reports = $mine()
-            ->with('latestWorkOrder')
+            ->with(['latestWorkOrder', 'duplicateOf:id,reference_code'])
+            ->withCount('duplicates')
             ->streamFilter($filter)
             ->urgentFirst()
             ->paginate(15)
@@ -110,6 +111,30 @@ class DashboardController extends Controller
         $this->workflow->reject($report, $request->user(), $request->validated('rejection_reason'));
 
         return back()->with('success', "{$report->reference_code} rejected.");
+    }
+
+    /** Close a flagged report in this barangay as a duplicate of the original. */
+    public function mergeDuplicate(Request $request, Report $report): RedirectResponse
+    {
+        $this->ensureInBarangay($request, $report);
+
+        if (! $report->isPossibleDuplicate()) {
+            return back()->withErrors(['report' => 'Only reports flagged as a possible duplicate and not yet dispatched can be merged.']);
+        }
+
+        $this->workflow->mergeDuplicate($report, $request->user());
+
+        return back()->with('success', "{$report->reference_code} merged into {$report->duplicateOf->reference_code}.");
+    }
+
+    /** Clear the duplicate flag on a report in this barangay. */
+    public function dismissDuplicate(Request $request, Report $report): RedirectResponse
+    {
+        $this->ensureInBarangay($request, $report);
+
+        $this->workflow->dismissDuplicate($report);
+
+        return back()->with('success', "{$report->reference_code} kept as its own report.");
     }
 
     public function dispatchReport(DispatchReportRequest $request, Report $report): RedirectResponse

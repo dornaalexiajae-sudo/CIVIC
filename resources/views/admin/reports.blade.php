@@ -116,6 +116,18 @@
                         @if ($overdueReason = $report->overdueReason())
                         <span class="ov-note"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Overdue: {{ $overdueReason }}</span>
                         @endif
+                        @if ($report->isPossibleDuplicate() && $report->duplicateOf)
+                        <span class="ov-dup-note"><i class="bi bi-files me-1" aria-hidden="true"></i>Possible duplicate of
+                            @if ($isBarangay)
+                            <span class="ov-code">{{ $report->duplicateOf->reference_code }}</span>
+                            @else
+                            <a href="{{ $actionRoute('show', $report->duplicateOf) }}" class="ov-code ov-code-link">{{ $report->duplicateOf->reference_code }}</a>
+                            @endif
+                        </span>
+                        @endif
+                        @if ($report->duplicates_count > 0)
+                        <span class="ov-dup-note"><i class="bi bi-people me-1" aria-hidden="true"></i>Reported by {{ $report->duplicates_count + 1 }} residents</span>
+                        @endif
                     </td>
                     <td data-label="Crew">
                         @if ($report->assigned_unit)
@@ -262,6 +274,26 @@
                     </div>
                 </div>
             </div>
+
+            @if ($report->isPossibleDuplicate() && $report->duplicateOf)
+            <div class="ov-dup-panel">
+                <p class="mb-2">
+                    <i class="bi bi-files me-1" aria-hidden="true"></i>
+                    <strong>Looks like {{ $report->duplicateOf->reference_code }}</strong>: same hazard type, reported nearby by another resident.
+                    Merging closes this report and tells the resident to track {{ $report->duplicateOf->reference_code }}.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="POST" action="{{ $actionRoute('merge', $report) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-dark btn-sm">Merge into {{ $report->duplicateOf->reference_code }}</button>
+                    </form>
+                    <form method="POST" action="{{ $actionRoute('not-duplicate', $report) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Not a duplicate</button>
+                    </form>
+                </div>
+            </div>
+            @endif
 
             <div class="modal-footer d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-start gap-2">
                 <form method="POST" action="{{ $actionRoute('reject', $report) }}" class="d-flex gap-2 flex-grow-1">

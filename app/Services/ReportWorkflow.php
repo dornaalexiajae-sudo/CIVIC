@@ -47,6 +47,23 @@ class ReportWorkflow
         });
     }
 
+    /**
+     * Possible duplicate -> rejected, pointing the resident to the original report.
+     * The duplicate_of_id link stays, so the original keeps counting this resident.
+     */
+    public function mergeDuplicate(Report $report, User $staff): void
+    {
+        $code = $report->duplicateOf->reference_code;
+
+        $this->reject($report, $staff, "Same hazard as {$code}, which another resident already reported. Track {$code} for repair updates.");
+    }
+
+    /** Staff decided it is a separate hazard: drop the flag and review it as normal. */
+    public function dismissDuplicate(Report $report): void
+    {
+        $report->update(['duplicate_of_id' => null]);
+    }
+
     /** in_review -> in_progress: opens a work order for the crew, scheduled for the given day (default today). */
     public function dispatch(Report $report, User $staff, string $unit, ?string $note, ?string $scheduledFor): WorkOrder
     {

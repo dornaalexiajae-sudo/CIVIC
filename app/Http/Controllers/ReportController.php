@@ -67,7 +67,11 @@ class ReportController extends Controller
             throw ValidationException::withMessages(['latitude' => StoreReportRequest::OUTSIDE_MESSAGE]);
         }
 
+        // Another resident's open report of the same hazard nearby: save, but flag it for staff.
+        $original = $duplicates->findPossibleOriginal($data['category'], (float) $data['latitude'], (float) $data['longitude']);
+
         $report = Report::create([
+            'duplicate_of_id' => $original?->id,
             'category' => $data['category'],
             'status' => ReportStatus::Pending->value,
             'source' => 'resident',

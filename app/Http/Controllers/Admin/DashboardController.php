@@ -231,7 +231,8 @@ class DashboardController extends Controller
         $filter = Report::normalizeStreamFilter($request->query('status'));
 
         $reports = Report::query()
-            ->with('latestWorkOrder')
+            ->with(['latestWorkOrder', 'duplicateOf:id,reference_code'])
+            ->withCount('duplicates')
             ->streamFilter($filter)
             ->urgentFirst()
             ->paginate(15)
@@ -282,6 +283,26 @@ class DashboardController extends Controller
         $this->workflow->reject($report, $request->user(), $request->validated('rejection_reason'));
 
         return back()->with('success', "{$report->reference_code} rejected.");
+    }
+
+    /** Close a flagged report as a duplicate; its resident is pointed to the original. */
+    public function mergeDuplicate(Request $request, Report $report): RedirectResponse
+    {
+        if (! $report->isPossibleDuplicate()) {
+            return back()->withErrors(['report' => 'Only reports flagged as a possible duplicate and not yet dispatched can be merged.']);
+        }
+
+        $this->workflow->mergeDuplicate($report, $request->user());
+
+        return back()->with('success', "{$report->reference_code} merged into {$report->duplicateOf->reference_code}.");
+    }
+
+    /** Clear the duplicate flag: staff checked and it is a separate hazard. */
+    public function dismissDuplicate(Report $report): RedirectResponse
+    {
+        $this->workflow->dismissDuplicate($report);
+
+        return back()->with('success', "{$report->reference_code} kept as its own report.");
     }
 
     /** Admin assigns a crew to a verified report (in_review -> in_progress) and opens a work order. */

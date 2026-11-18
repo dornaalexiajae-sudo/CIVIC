@@ -2,18 +2,21 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\MapController;
 use App\Models\Report;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Finds an open report the same resident already filed for the same hazard, so a
- * resend points them to their existing ticket instead of opening a new one.
+ * Finds earlier open reports of the same hazard.
  *
- * "Same resident" means the same IP address or the same mobile number. Reports of
- * the same spot from other residents are not matched here; they are let through.
+ * - findFromSameReporter(): the same resident (same IP or mobile number) sending it
+ *   again. The submit is refused and they are pointed to their existing ticket.
+ * - findPossibleOriginal(): another resident's report of the same spot. The new
+ *   report is saved but flagged so staff can merge it.
  */
 class DuplicateReportFinder
 {
-    /** Two pins this close (metres) count as the same spot. */
+    /** Two pins this close (metres) from the same resident count as the same spot. */
     public const RADIUS_M = 50;
 
     /** How far back (hours) a resend is still treated as the same report. */
@@ -27,17 +30,9 @@ class DuplicateReportFinder
             return null;
         }
 
-        // Cheap bounding box first (1 degree latitude ~ 111 km), exact distance after.
-        $dLat = self::RADIUS_M / 111_000;
-        $dLng = $dLat / max(cos(deg2rad($latitude)), 0.01);
-
-        return Report::query()
-            ->active()
-            ->where('category', $category)
+        return $this->openNearby($category, $latitude, $longitude, self::RADIUS_M)
             ->where('created_at', '>=', now()->subHours(self::WINDOW_HOURS))
-            ->whereBetween('latitude', [$latitude - $dLat, $latitude + $dLat])
-            ->whereBetween('longitude', [$longitude - $dLng, $longitude + $dLng])
-            ->where(function ($query) use ($ip, $phoneTail): void {
+            ->where(function (Builder $query) use ($ip, $phoneTail): void {
                 if ($ip) {
                     $query->orWhere('submitted_ip', $ip);
                 }
@@ -48,17 +43,50 @@ class DuplicateReportFinder
             ->latest()
             ->limit(10)
             ->get()
-            ->first(fn (Report $report) => $this->distanceInMetres(
-                $latitude, $longitude, (float) $report->latitude, (float) $report->longitude
-            ) <= self::RADIUS_M);
+            ->first(fn (Report $report) => $this->distanceTo($report, $latitude, $longitude) <= self::RADIUS_M);
     }
 
-    private function distanceInMetres(float $lat1, float $lng1, float $lat2, float $lng2): float
+    /**
+     * The nearest open original (never another flagged duplicate) of the same hazard
+     * within the public "already reported nearby" radius.
+     */
+    public function findPossibleOriginal(string $category, float $latitude, float $longitude): ?Report
+    {
+        $radius = MapController::NEARBY_RADIUS_M;
+
+        return $this->openNearby($category, $latitude, $longitude, $radius)
+            ->whereNull('duplicate_of_id')
+            ->limit(20)
+            ->get()
+            ->filter(fn (Report $report) => $this->distanceTo($report, $latitude, $longitude) <= $radius)
+            ->sortBy(fn (Report $report) => $this->distanceTo($report, $latitude, $longitude))
+            ->first();
+    }
+
+    /**
+     * Open reports of one category inside a bounding box around the point
+     * (1 degree latitude ~ 111 km); callers check the exact distance after.
+     *
+     * @return Builder<Report>
+     */
+    private function openNearby(string $category, float $latitude, float $longitude, int $radiusMetres): Builder
+    {
+        $dLat = $radiusMetres / 111_000;
+        $dLng = $dLat / max(cos(deg2rad($latitude)), 0.01);
+
+        return Report::query()
+            ->active()
+            ->where('category', $category)
+            ->whereBetween('latitude', [$latitude - $dLat, $latitude + $dLat])
+            ->whereBetween('longitude', [$longitude - $dLng, $longitude + $dLng]);
+    }
+
+    private function distanceTo(Report $report, float $latitude, float $longitude): float
     {
         $earthRadius = 6_371_000;
-        $dLat = deg2rad($lat2 - $lat1);
-        $dLng = deg2rad($lng2 - $lng1);
-        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+        $dLat = deg2rad((float) $report->latitude - $latitude);
+        $dLng = deg2rad((float) $report->longitude - $longitude);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($latitude)) * cos(deg2rad((float) $report->latitude)) * sin($dLng / 2) ** 2;
 
         return 2 * $earthRadius * asin(min(1, sqrt($a)));
     }

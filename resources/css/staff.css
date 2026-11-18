@@ -374,6 +374,10 @@ button.job-agenda-item:hover { background: #f6f7f5; }
 .ov-cell-title { display: block; font-weight: 700; color: var(--ov-ink); }
 .ov-cell-meta { display: block; margin-top: .1rem; font-size: .8rem; color: var(--ov-ink-3); }
 .ov-note { display: block; margin-top: .3rem; font-size: .8rem; color: #b42318; }
+/* Duplicate hints: neutral, not an alarm. */
+.ov-dup-note { display: block; margin-top: .3rem; font-size: .8rem; color: var(--ov-ink-2); }
+.ov-dup-panel { margin: 0 1rem; padding: .75rem 1rem; border: 1px solid var(--ov-line, #e5e7e3); border-left: 3px solid var(--ov-ink-2, #464b43); border-radius: .5rem; background: #fafaf9; font-size: .9rem; }
+.ov-dup-panel .btn { min-height: 44px; }
 .ov-muted { color: var(--ov-ink-3); }
 .ov-tag { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border-radius: var(--b-radius); border: 1px solid var(--ov-line); background: #fff; color: var(--ov-ink-2); font-size: .7rem; font-weight: 700; vertical-align: middle; }
 .ov-actions { display: inline-flex; gap: .4rem; justify-content: flex-end; flex-wrap: wrap; }
