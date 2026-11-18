@@ -22,24 +22,19 @@
     <!-- NAVBAR -->
     <x-navbar />
 
-    <section class="s-page-head" data-enter>
-        <div class="container">
-            <div>
-                <p class="s-page-kicker">Report a hazard</p>
-                <h1 class="s-h1">Tell the City what’s <span class="s-mark">broken</span></h1>
-                <p class="s-lead">Pin where it is and add a photo. Your report helps the right crew find it and fix it.</p>
-            </div>
+    {{-- Task hero (DESIGN.md): headline, one lead, and where you are in the three steps. --}}
+    <x-page-hero id="reportTitle">
+        <x-slot:title>Tell the City what’s <span>broken</span></x-slot:title>
+        <x-slot:lead>Pin where it is and add a photo. Your report helps the right crew find it and fix it.</x-slot:lead>
+        <div class="progress-shell" aria-label="Report progress">
+            <div class="progress-step active" aria-current="step"><span class="step-circle">1</span><span class="step-label">Details</span><span class="visually-hidden step-state"></span></div>
+            <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Contact</span><span class="visually-hidden step-state"></span></div>
+            <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review</span><span class="visually-hidden step-state"></span></div>
         </div>
-    </section>
+    </x-page-hero>
 
     <main class="page-wrap">
         <div class="container">
-            <div class="progress-shell" aria-label="Report progress">
-                <div class="progress-step active" aria-current="step"><span class="step-circle">1</span><span class="step-label">Details</span><span class="visually-hidden step-state"></span></div>
-                <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Contact</span><span class="visually-hidden step-state"></span></div>
-                <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review</span><span class="visually-hidden step-state"></span></div>
-            </div>
-
             <div class="success-message" id="successMessage" role="status" aria-live="polite" tabindex="-1">
                 <strong><i class="bi bi-check-circle-fill me-1"></i> Report sent. Thank you!</strong>
                 <span class="success-sub">Save this reference code. You need it to follow your report.</span>
@@ -314,9 +309,8 @@
                         <h3>What happens next?</h3>
                         <p>Your report is reviewed by the appropriate city team. You can use your reference code to
                             follow updates after submission.</p>
-                        <div class="mt-3"><a href="{{ route('track.page') }}" class="small fw-bold"
-                                style="color:var(--green)">How report tracking works <i
-                                    class="bi bi-arrow-up-right ms-1"></i></a></div>
+                        <div class="mt-3"><a href="{{ route('track.page') }}" class="s-link">How report tracking works <i
+                                    class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a></div>
                     </section>
 
                     {{-- Reference codes sent from this device (localStorage only, nothing personal) --}}
@@ -327,16 +321,7 @@
                         <ul class="recent-list" id="recentList"></ul>
                     </section>
 
-                    <section class="side-card emergency-card">
-                        <h3><i class="bi bi-telephone-outbound me-1"></i> Immediate danger?</h3>
-                        <p>For urgent hazards or emergencies, call the city response hotline directly.</p>
-                        <a class="hotline" href="tel:+63848221198"><i
-                                class="bi bi-telephone-fill"></i><span><strong>(084) 822-1198</strong><small>CDRRMO
-                                    Hotline (landline)</small></span></a>
-                        <a class="hotline" href="tel:+639302385937"><i
-                                class="bi bi-phone-fill"></i><span><strong>0930-238-5937</strong><small>CDRRMO
-                                    Hotline (mobile)</small></span></a>
-                    </section>
+                    <x-hotline class="report-hotline" />
                 </aside>
             </div>
         </div>
@@ -914,7 +899,7 @@
             button.addEventListener('click', () => {
                 if (!validateCurrentStep()) return;
                 transitionTo(Math.min(currentStep + 1, wizardPanels.length));
-                document.querySelector('.progress-shell').scrollIntoView({
+                document.querySelector('.form-card').scrollIntoView({
                     behavior: 'smooth',
                     block: 'start'
                 });
@@ -923,7 +908,7 @@
         reportForm.querySelectorAll('[data-wizard-back]').forEach(button => {
             button.addEventListener('click', () => {
                 transitionTo(Math.max(currentStep - 1, 1));
-                document.querySelector('.progress-shell').scrollIntoView({
+                document.querySelector('.form-card').scrollIntoView({
                     behavior: 'smooth',
                     block: 'start'
                 });
