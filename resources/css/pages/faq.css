@@ -1,96 +1,145 @@
-/* FAQ page (resources/views/faq.blade.php).
-   Moved out of the page's <style> block on 2026-11-17; loaded with @vite in the same place,
-   so it still comes after app.css in the cascade. */
+/* FAQ page (resources/views/faq.blade.php). Rewritten 2026-11-18.
+   Search sits in the green hero (same family as the Track page); topics are filters on the left,
+   questions are native <details> so they work without JavaScript. */
 
-/* ============================================================
-   CivicPatrol shared polish layer
-   - Design tokens, one reveal/motion system for every page,
-     hardened footer, scrollbar, focus rings, reduced-motion guard.
-   - JS hooks preserved: .reveal/.active, .faq-reveal/.is-visible,
-     .section-reveal/.is-visible, .cascade-item, .rainfall-item,
-     and the --faq-x/--section-x/--cascade-x/--rain-x/--cascade-delay/
-     --rain-delay custom properties.
-   - Extract to resources/css/civic-shared.css (imported by app.css)
-     to remove the per-page duplication entirely.
-   ============================================================ */
-:root{
-  --ease-out:cubic-bezier(.2,.7,.25,1);
-  --ease-spring:cubic-bezier(.16,1,.3,1);
-  --rv-dur:.68s;
-  --rv-item-dur:.52s;
+/* --------------------------------------------------------------------------
+   Hero with the search field.
+   -------------------------------------------------------------------------- */
+.fq-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(2.25rem, 6vw, 3.75rem) 0 clamp(2.25rem, 5vw, 3.5rem);
+    background: var(--b-green-deep);
+    color: #fff;
 }
-html{scrollbar-gutter:stable}
-::-webkit-scrollbar{width:10px}
-::-webkit-scrollbar-track{background:#111412}
-::-webkit-scrollbar-thumb{background:#111412;border-radius:var(--b-radius)}
-::-webkit-scrollbar-thumb:hover{background:#111412}
-*{scrollbar-width:thin;scrollbar-color:#111412 #111412}
-a,button,[role="button"]{-webkit-tap-highlight-color:transparent}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
-  outline:3px solid rgba(17, 20, 18,.42);outline-offset:2px;
+.fq-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 45%;
+    z-index: -1;
+    background: url(/images/streets.svg) 0 100% / 170% auto no-repeat;
+    filter: brightness(0) invert(1);
+    opacity: .08;
+    -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+    mask-image: linear-gradient(to left, #000 40%, transparent);
 }
-/* ---------- single reveal system (all pages, all hooks) ---------- */
-.js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal{
-  opacity:0;
-  transform:translate3d(var(--faq-x,var(--section-x,0)),24px,0) scale(.99);
-  transition:opacity var(--rv-dur) var(--ease-out),
-             transform calc(var(--rv-dur) + .1s) var(--ease-out);
-  will-change:opacity,transform;
+
+.fq-title { margin: 0 0 .6rem; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem); line-height: 1.02; letter-spacing: -.03em; color: #fff; }
+.fq-title span { color: var(--b-signal); }
+.fq-lead { max-width: 52ch; margin: 0 0 1.5rem; font-size: 1.05rem; line-height: 1.55; color: rgba(255, 255, 255, .86); }
+
+.fq-search {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    max-width: 40rem;
+    padding: .35rem .5rem .35rem 1rem;
+    border-radius: var(--s-radius);
+    background: #fff;
+    box-shadow: 0 22px 48px -26px rgba(0, 0, 0, .7);
 }
-.js-reveal .reveal.reveal-from-left{transform:translate3d(-34px,16px,0)}
-.js-reveal .reveal.reveal-from-right{transform:translate3d(34px,16px,0)}
-/* Side-entering reveals start off-canvas; clip so they never cause sideways scroll on phones. */
-main{overflow-x:clip}
-.js-reveal .reveal.active,.js-reveal .faq-reveal.is-visible,.js-reveal .section-reveal.is-visible{
-  opacity:1;transform:translate3d(0,0,0) scale(1);
+.fq-search:focus-within { outline: 3px solid var(--b-signal); outline-offset: 3px; }
+.fq-search > i { color: var(--b-green); font-size: 1.2rem; }
+.fq-search input { flex: 1; min-width: 0; min-height: 52px; border: 0; background: transparent; color: var(--b-ink); font-size: 1.1rem; font-weight: 600; }
+.fq-search input::placeholder { color: #8a928c; font-weight: 400; }
+.fq-search input:focus { outline: none; }
+
+.fq-count { margin: .75rem 0 0; font-size: .9rem; color: rgba(255, 255, 255, .72); }
+
+/* --------------------------------------------------------------------------
+   Topics and questions.
+   -------------------------------------------------------------------------- */
+.fq-main { padding: clamp(1.75rem, 4vw, 3rem) 0 clamp(2.5rem, 6vw, 4.5rem); background: var(--b-green-wash); }
+.fq-layout { display: grid; gap: 1.5rem; }
+
+.fq-topics { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fq-topic {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .55rem .9rem;
+    border: 1px solid var(--s-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--b-ink);
+    font-weight: 700;
+    font-size: .92rem;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
-.js-reveal .cascade-item,.js-reveal .rainfall-item{
-  opacity:0;
-  transform:translate3d(var(--rain-x,var(--cascade-x,0)),-18px,0) scale(.985);
-  transform-origin:center;
-  transition:opacity var(--rv-item-dur) var(--ease-out),
-             transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
-  transition-delay:var(--rain-delay,var(--cascade-delay,0ms));
+.fq-topic i { color: var(--b-green); }
+.fq-topic small { padding: .05rem .45rem; border-radius: 999px; background: var(--b-green-tint); color: var(--b-green); font-size: .75rem; }
+.fq-topic:hover { border-color: var(--b-green); }
+.fq-topic:focus-visible { outline: 3px solid var(--b-green); outline-offset: 2px; }
+.fq-topic[aria-pressed="true"] { background: var(--b-green); border-color: var(--b-green); color: #fff; }
+.fq-topic[aria-pressed="true"] i { color: var(--b-signal); }
+.fq-topic[aria-pressed="true"] small { background: rgba(255, 255, 255, .18); color: #fff; }
+
+.fq-list { display: grid; gap: 2rem; min-width: 0; }
+.fq-group { display: grid; gap: .5rem; }
+.fq-group[hidden] { display: none; }
+.fq-h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: clamp(1.2rem, 1.05rem + .6vw, 1.5rem); letter-spacing: -.02em; }
+.fq-h2 i { color: var(--b-green); font-size: .95em; }
+
+.fq-item { border-radius: var(--b-radius-lg); background: #fff; box-shadow: 0 1px 2px rgba(17, 20, 18, .05); transition: box-shadow .25s ease; }
+.fq-item[hidden] { display: none; }
+.fq-item[open] { box-shadow: 0 0 0 2px var(--b-green), 0 14px 30px -22px rgba(11, 81, 52, .5); }
+
+.fq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: .85rem 1.1rem;
+    font-weight: 700;
+    font-size: 1.02rem;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
 }
-.js-reveal .reveal.active .cascade-item,
-.js-reveal .faq-reveal.is-visible .rainfall-item,
-.js-reveal .section-reveal.is-visible .cascade-item{
-  opacity:1;transform:translate3d(0,0,0) scale(1);
+.fq-item summary::-webkit-details-marker { display: none; }
+.fq-item summary:focus-visible { outline: 3px solid var(--b-green); outline-offset: 2px; border-radius: var(--b-radius-lg); }
+.fq-item summary i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--b-green-tint); color: var(--b-green); transition: transform .3s cubic-bezier(.16, 1, .3, 1), background-color .2s ease; }
+.fq-item[open] summary i { transform: rotate(45deg); background: var(--b-signal); color: var(--b-ink); }
+.fq-item p { margin: 0; padding: 0 1.1rem 1.1rem; max-width: 68ch; color: var(--b-ink-2); line-height: 1.65; }
+
+.fq-empty { display: grid; justify-items: start; gap: .4rem; padding: 1.5rem; border-radius: var(--s-radius); background: #fff; }
+.fq-empty[hidden] { display: none; }
+.fq-empty > i { font-size: 1.8rem; color: var(--b-green); }
+.fq-empty p { margin: 0; color: var(--b-ink-2); }
+
+/* Closing strip: one action. */
+.fq-still {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-top: clamp(2rem, 5vw, 3rem);
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: var(--s-radius);
+    background: var(--b-asphalt);
+    color: #fff;
 }
-/* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
-body>footer,body>.site-footer,body>.footer{
-  flex-shrink:0;width:100%;
-  background:#111412!important;background-image:none!important;
-  color:rgba(255,255,255,.68);
+.fq-still .fq-h2 { color: #fff; }
+.fq-still p { max-width: 56ch; margin: 0; color: rgba(255, 255, 255, .8); line-height: 1.6; }
+.fq-tel { color: var(--b-signal); font-weight: 800; white-space: nowrap; }
+.fq-tel:hover { color: var(--b-signal); }
+
+@media (min-width: 992px) {
+    .fq-layout { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+    .fq-topics { position: sticky; top: 6.5rem; flex-direction: column; flex-wrap: nowrap; }
+    .fq-topic { justify-content: flex-start; border-radius: var(--b-radius-lg); }
+    .fq-topic small { margin-left: auto; }
 }
-body>footer .footer-link,body>.site-footer .footer-link{
-  color:rgba(255,255,255,.64);text-decoration:none;
-  transition:color .2s ease;
+
+@media (max-width: 575.98px) {
+    .fq-still .s-btn { width: 100%; justify-content: center; }
 }
-body>footer .footer-link:hover{color:#ffc414}
-body>footer .col-lg-2 .footer-link{text-decoration:none!important}
-/* ---------- reduced motion: single guard for every page ---------- */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-    transition-delay:0ms!important;
-  }
-  .js-reveal .reveal,.js-reveal .faq-reveal,.js-reveal .section-reveal,
-  .js-reveal .cascade-item,.js-reveal .rainfall-item{opacity:1!important;transform:none!important}
+
+@media (prefers-reduced-motion: reduce) {
+    .fq-item, .fq-item summary i, .fq-topic { transition: none; }
 }
-/* ---------- pages that opt into the navbar offset variable ---------- */
-@media (max-width:767.98px){body{padding-top:var(--nav-h-mobile,66px)}}
-/* ---------- page-specific ---------- */
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;color:#111412;background-color:var(--brand-offwhite,#f5f6f5)!important;padding-top:var(--nav-h,76px);line-height:1.65;-webkit-font-smoothing:antialiased}
-main{flex:1 0 auto;width:100%}
-header.bg-dark{background:#111412;border-bottom:1px solid rgba(255, 196, 20,.19)}
-.accordion-button:not(.collapsed){color:var(--brand-green-dark,#111412);background-color:#eff0ef;box-shadow:none}
-.accordion-button:focus{box-shadow:0 0 0 .25rem rgba(17, 20, 18,.25)}
-.category-header{letter-spacing:-.01em}
-.js-reveal .faq-reveal .accordion-item.is-appeared{position:relative;transition:transform .2s ease,box-shadow .2s ease}
-.js-reveal .faq-reveal .accordion-item.is-appeared:hover,.js-reveal .faq-reveal .accordion-item.is-appeared:focus-within{z-index:1;transform:translate3d(0,-2px,0);box-shadow:0 7px 16px rgba(17, 20, 18,.1)}
-.faq-reveal .accordion-button{transition:color .2s ease,background-color .2s ease}
-.faq-reveal .accordion-item.is-appeared:hover .accordion-button.collapsed,.faq-reveal .accordion-item.is-appeared:focus-within .accordion-button.collapsed{background-color:#f8f9f8}
