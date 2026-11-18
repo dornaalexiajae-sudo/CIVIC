@@ -22,28 +22,26 @@
     @php $labels = \App\Models\Report::STATUS_LABELS; @endphp
 
     {{-- The search is the page: headline and the code field share the green band. --}}
-    <section class="tr-hero" aria-labelledby="trackTitle">
-        <div class="container">
-            <h1 id="trackTitle" class="tr-title">Where is my <span>repair</span>?</h1>
-            <p class="tr-lead">Track your report with the code you got after sending it. It starts with <strong>CP-</strong>.
-                No account needed.</p>
+    <x-page-hero id="trackTitle">
+        <x-slot:title>Where is my <span>repair</span>?</x-slot:title>
+        <x-slot:lead>Track your report with the code you got after sending it. It starts with <strong>CP-</strong>.
+            No account needed.</x-slot:lead>
 
-            <form class="tr-form" id="trackForm" action="{{ route('track.page') }}" method="GET" novalidate>
-                <label for="trackCode" class="visually-hidden">Reference code</label>
-                <span class="tr-form-icon" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
-                <input type="text" id="trackCode" name="code" class="tr-input"
-                    placeholder="CP-AB12CD34" maxlength="20" autocomplete="off" autocapitalize="characters"
-                    spellcheck="false" value="{{ strtoupper((string) request('code')) }}" required>
-                <button type="submit" class="tr-btn" id="trackBtn">
-                    <i class="bi bi-search" aria-hidden="true"></i><span>Track</span>
-                </button>
-            </form>
+        <form class="p-field has-btn" id="trackForm" action="{{ route('track.page') }}" method="GET" novalidate>
+            <label for="trackCode" class="visually-hidden">Reference code</label>
+            <span class="p-field-icon" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
+            <input type="text" id="trackCode" name="code" class="p-field-input is-code"
+                placeholder="CP-AB12CD34" maxlength="20" autocomplete="off" autocapitalize="characters"
+                spellcheck="false" value="{{ strtoupper((string) request('code')) }}" required>
+            <button type="submit" class="p-field-btn" id="trackBtn">
+                <i class="bi bi-search" aria-hidden="true"></i><span>Track</span>
+            </button>
+        </form>
 
-            <div id="trackMsg" class="track-msg d-none" role="status" aria-live="polite"></div>
-        </div>
-    </section>
+        <div id="trackMsg" class="track-msg d-none" role="status" aria-live="polite"></div>
+    </x-page-hero>
 
-    <main class="tr-main">
+    <main class="p-main tr-main">
         <div class="container">
             {{-- Skeleton in the shape of the ticket; shown by window.cpWait() only when the lookup is slow. --}}
             <div id="trackSkel" class="tr-ticket" data-skeleton hidden aria-hidden="true">
@@ -131,7 +129,7 @@
 
             {{-- Before any lookup: what the tracker will show, then help. Hidden once a ticket is open. --}}
             <section class="tr-guide" id="trackGuide" aria-labelledby="guideTitle">
-                <h2 id="guideTitle" class="tr-h2">What your tracker will show</h2>
+                <h2 id="guideTitle" class="p-h2">What your tracker will show</h2>
                 <ol class="tr-guide-road">
                     <li><span class="status-badge st-pending">{{ $labels['pending'] }}</span><p>We got your report. The City will check it soon.</p></li>
                     <li><span class="status-badge st-in_review">{{ $labels['in_review'] }}</span><p>The City confirmed the hazard and is planning the repair.</p></li>
@@ -149,17 +147,7 @@
                             under “Your recent reports”. Open reports are also on the <a href="{{ route('map.page') }}" class="s-link">hazard map</a>.</p>
                     </div>
                 </section>
-                <section class="tr-help-item is-urgent">
-                    <i class="bi bi-telephone-outbound" aria-hidden="true"></i>
-                    <div>
-                        <h3>Someone in danger right now?</h3>
-                        <p>Call the CDRRMO hotline first, then report it here.</p>
-                        <div class="tr-hotlines">
-                            <a href="tel:+63848221198"><strong>(084) 822-1198</strong><small>Landline</small></a>
-                            <a href="tel:+639302385937"><strong>0930-238-5937</strong><small>Mobile</small></a>
-                        </div>
-                    </div>
-                </section>
+                <x-hotline />
             </div>
         </div>
     </main>

@@ -82,20 +82,19 @@
     @endphp
 
     {{-- Search first: most visitors arrive with one question. --}}
-    <section class="fq-hero" aria-labelledby="faqTitle">
-        <div class="container">
-            <h1 id="faqTitle" class="fq-title">Questions, <span>answered</span></h1>
-            <p class="fq-lead">Reporting, tracking, privacy and staff sign-in. Type a word to find your answer.</p>
-            <div class="fq-search" role="search">
-                <i class="bi bi-search" aria-hidden="true"></i>
-                <label for="faqSearch" class="visually-hidden">Search the questions</label>
-                <input type="search" id="faqSearch" placeholder="Try “code”, “photo” or “text”" autocomplete="off" data-faq-search>
-            </div>
-            <p class="fq-count" data-faq-count aria-live="polite">{{ $count }} questions</p>
-        </div>
-    </section>
+    <x-page-hero id="faqTitle">
+        <x-slot:title>Questions, <span>answered</span></x-slot:title>
+        <x-slot:lead>Reporting, tracking, privacy and staff sign-in. Type a word to find your answer.</x-slot:lead>
 
-    <main class="fq-main flex-grow-1">
+        <div class="p-field" role="search">
+            <span class="p-field-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+            <label for="faqSearch" class="visually-hidden">Search the questions</label>
+            <input type="search" id="faqSearch" class="p-field-input" placeholder="Try “code”, “photo” or “text”" autocomplete="off" data-faq-search>
+        </div>
+        <p class="fq-count" data-faq-count aria-live="polite">{{ $count }} questions</p>
+    </x-page-hero>
+
+    <main class="p-main fq-main flex-grow-1">
         <div class="container fq-layout">
             <nav class="fq-topics" aria-label="Topics">
                 <button type="button" class="fq-topic" data-topic="all" aria-pressed="true">
@@ -111,7 +110,7 @@
             <div class="fq-list">
                 @foreach ($topics as $key => [$title, $icon, $items])
                     <section class="fq-group" data-group="{{ $key }}" aria-labelledby="topic-{{ $key }}">
-                        <h2 id="topic-{{ $key }}" class="fq-h2"><i class="bi {{ $icon }}" aria-hidden="true"></i>{{ $title }}</h2>
+                        <h2 id="topic-{{ $key }}" class="p-h2"><i class="bi {{ $icon }}" aria-hidden="true"></i>{{ $title }}</h2>
                         @foreach ($items as [$id, $question, $answer])
                             <details class="fq-item" id="{{ $id }}">
                                 <summary>{{ $question }}<i class="bi bi-plus-lg" aria-hidden="true"></i></summary>
@@ -123,7 +122,7 @@
 
                 <div class="fq-empty" data-faq-empty hidden>
                     <i class="bi bi-chat-square-dots" aria-hidden="true"></i>
-                    <h2 class="fq-h2">No question matches that</h2>
+                    <h2 class="p-h2">No question matches that</h2>
                     <p>Try a shorter word, or pick a topic. For a hazard you can see right now, just report it.</p>
                 </div>
             </div>
@@ -132,7 +131,7 @@
         <div class="container">
             <div class="fq-still">
                 <div>
-                    <h2 class="fq-h2">Still not sure?</h2>
+                    <h2 class="p-h2">Still not sure?</h2>
                     <p>Send the report anyway. The City checks every one. If someone is in danger, call the CDRRMO first:
                         <a href="tel:+63848221198" class="fq-tel">(084) 822-1198</a>.</p>
                 </div>

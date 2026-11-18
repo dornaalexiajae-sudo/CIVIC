@@ -1164,6 +1164,154 @@ html.js-reveal .rainfall-item,
 }
 
 /* --------------------------------------------------------------------------
+   Shared public page parts (DESIGN.md). One source for what Track, FAQ and the
+   next tool pages share, so they cannot drift apart again.
+   - .p-hero      task hero: green band, street linework, headline, lead, one tool
+   - .p-field     the white bar that holds the hero's tool (icon, input, button)
+   - .p-main      the green-wash body under a task hero
+   - .p-h2        section heading on public pages
+   - .p-hotline   the one emergency block
+   -------------------------------------------------------------------------- */
+:root {
+    --p-hero-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem);
+    --p-h2-size: clamp(1.3rem, 1.1rem + .8vw, 1.7rem);
+}
+
+.p-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(2.25rem, 6vw, 4rem) 0 clamp(2.5rem, 6vw, 4.25rem);
+    background: var(--b-green-deep);
+    color: #fff;
+}
+
+/* Faint street linework on the right half, fading toward the text. */
+.p-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 45%;
+    z-index: -1;
+    background: url(/images/streets.svg) 0 100% / 170% auto no-repeat;
+    filter: brightness(0) invert(1);
+    opacity: .08;
+    -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+    mask-image: linear-gradient(to left, #000 40%, transparent);
+}
+
+.p-hero-title {
+    margin: 0 0 .6rem;
+    font-family: var(--b-font-display);
+    font-stretch: var(--b-display-stretch);
+    font-weight: 800;
+    font-size: var(--p-hero-size);
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    color: #fff;
+    text-wrap: balance;
+}
+.p-hero-title span { color: var(--b-signal); }
+
+.p-hero-lead { max-width: 52ch; margin: 0 0 1.6rem; font-size: 1.05rem; line-height: 1.55; color: rgba(255, 255, 255, .86); }
+.p-hero-lead strong { color: var(--b-signal); }
+
+/* The hero's tool: one white bar. Children: .p-field-icon, .p-field-input, optional .p-field-btn. */
+.p-field {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    max-width: 40rem;
+    padding: .4rem;
+    border-radius: var(--s-radius);
+    background: #fff;
+    box-shadow: 0 22px 48px -26px rgba(0, 0, 0, .7);
+}
+.p-field:focus-within { outline: 3px solid var(--b-signal); outline-offset: 3px; }
+.p-field-icon { display: grid; place-items: center; flex: none; width: 44px; color: var(--b-green); font-size: 1.35rem; }
+
+.p-field-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 .25rem;
+    border: 0;
+    background: transparent;
+    color: var(--b-ink);
+    caret-color: var(--b-green);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+.p-field-input::placeholder { color: #8a928c; font-weight: 400; }
+.p-field-input:focus { outline: none; }
+/* A reference code: bold, spaced, upper case, digits aligned. */
+.p-field-input.is-code {
+    font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.p-field-input.is-code::placeholder { font-weight: 500; letter-spacing: .04em; }
+
+.p-field-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    flex: none;
+    min-height: 52px;
+    padding: 0 1.4rem;
+    border: 0;
+    border-radius: var(--b-radius-lg);
+    background: var(--b-signal);
+    color: var(--b-ink);
+    font-weight: 800;
+    font-size: 1.02rem;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .15s ease;
+}
+.p-field-btn:hover { background: #ffd24d; }
+.p-field-btn:active { transform: scale(.97); }
+.p-field-btn:disabled { opacity: .7; cursor: progress; }
+.p-field-btn:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 2px; }
+
+.p-main { padding: clamp(1.75rem, 4vw, 3rem) 0 clamp(2.5rem, 6vw, 4.5rem); background: var(--b-green-wash); }
+
+.p-h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0 0 1rem;
+    font-family: var(--b-font-display);
+    font-stretch: var(--b-display-stretch);
+    font-weight: 800;
+    font-size: var(--p-h2-size);
+    letter-spacing: -.02em;
+}
+.p-h2 > i { color: var(--b-green); font-size: .9em; }
+
+/* The emergency block: dark, the numbers in yellow, each a 44px tap target. */
+.p-hotline { display: flex; gap: .9rem; padding: 1.1rem 1.2rem; border-radius: var(--s-radius); background: var(--b-asphalt); color: #fff; }
+.p-hotline > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--b-signal); color: var(--b-ink); font-size: 1.1rem; }
+.p-hotline-title { margin: 0 0 .3rem; font-size: 1.02rem; font-weight: 800; color: #fff; }
+.p-hotline p { margin: 0; color: rgba(255, 255, 255, .8); line-height: 1.55; font-size: .94rem; }
+.p-hotline-numbers { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .6rem; }
+.p-hotline-numbers a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--b-signal); text-decoration: none; }
+.p-hotline-numbers strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.p-hotline-numbers small { color: rgba(255, 255, 255, .7); font-size: .76rem; }
+.p-hotline-numbers a:hover strong { text-decoration: underline; }
+
+@media (max-width: 575.98px) {
+    .p-field.has-btn { flex-wrap: wrap; }
+    .p-field.has-btn .p-field-icon { display: none; }
+    .p-field.has-btn .p-field-input { flex-basis: 100%; padding: 0 .6rem; }
+    .p-field.has-btn .p-field-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .p-field-btn { transition: none; }
+}
+
+/* --------------------------------------------------------------------------
    Hazard index (home): ruled list of the six categories beside one photo stage.
    The stage wipes to the hovered/focused row; phones get a thumbnail per row.
    -------------------------------------------------------------------------- */
