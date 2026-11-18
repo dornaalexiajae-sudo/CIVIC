@@ -20,15 +20,64 @@
             'text' => 'An admin compares the before and after photos. Only then does your report say Fixed.'],
     ];
 @endphp
-<section class="s-section {{ $alt ? 's-section-alt' : '' }} s-journey" aria-labelledby="how-title" data-journey>
+<section class="s-section {{ $alt ? 's-section-alt' : '' }} s-journey s-streets" aria-labelledby="how-title" data-journey>
     <div class="container">
         <div class="s-section-head-row">
             <div class="s-section-head">
-                <p class="s-page-kicker">How it works</p>
                 <h2 id="how-title" class="s-h2">What happens after you report</h2>
                 <p class="s-lead">Four stops, from your photo to a checked repair. Type your CP- code in the tracker
                     any time to see which stop your report is at.</p>
             </div>
+            {{-- What the stop looks like on screen: one small drawn screen per stop; the current one shows. --}}
+            <figure class="s-scene" aria-hidden="true" data-journey-scene>
+                <div class="s-scene-pane" data-scene="pending">
+                    <div class="s-scene-phone">
+                        <div class="s-scene-photo" style="background-image: url(/images/road.jpg)"></div>
+                        <div class="s-scene-row"><i class="bi bi-geo-alt-fill"></i>Brgy. Gredu (Poblacion)</div>
+                        <div class="s-scene-row"><i class="bi bi-cone-striped"></i>{{ \App\Models\Report::CATEGORIES['road'] }}</div>
+                        <span class="s-scene-btn">Send report</span>
+                    </div>
+                    <figcaption>Your phone</figcaption>
+                </div>
+                <div class="s-scene-pane" data-scene="in_review" hidden>
+                    <div class="s-pv-window">
+                        <div class="s-pv-bar"><strong>Incoming reports</strong><span>New</span></div>
+                        <div class="s-pv-row is-focus">
+                            <span class="s-pv-ico"><i class="bi bi-cone-striped"></i></span>
+                            <span class="s-pv-text"><strong>Pothole</strong><small>Brgy. Gredu (Poblacion)</small></span>
+                            <span class="s-pv-act">Send crew</span>
+                        </div>
+                        <div class="s-pv-row">
+                            <span class="s-pv-ico"><i class="bi bi-person-gear"></i></span>
+                            <span class="s-pv-text"><strong>Roads crew</strong><small>Assigned</small></span>
+                            <span class="st-tag st-in_review">{{ $labels['in_review'] }}</span>
+                        </div>
+                    </div>
+                    <figcaption>City dashboard</figcaption>
+                </div>
+                <div class="s-scene-pane" data-scene="in_progress" hidden>
+                    <div class="s-pv-job">
+                        <div class="s-pv-map"><span class="s-pv-pin"><i class="bi bi-geo-alt-fill"></i></span></div>
+                        <div class="s-pv-job-body">
+                            <small>Your next job</small>
+                            <strong>Pothole, Brgy. Gredu</strong>
+                            <div class="s-pv-btns">
+                                <span><i class="bi bi-sign-turn-right"></i>Directions</span>
+                                <span class="is-main"><i class="bi bi-camera-fill"></i>After photo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <figcaption>Crew’s phone</figcaption>
+                </div>
+                <div class="s-scene-pane" data-scene="resolved" hidden>
+                    <div class="s-scene-proof">
+                        <div class="s-scene-shot" style="background-image: url(/images/road.jpg)"><span>Before</span></div>
+                        <div class="s-scene-shot is-after"><span>After</span></div>
+                        <div class="s-scene-ok"><span class="st-tag st-resolved">{{ $labels['resolved'] }}</span>Admin approved the photo</div>
+                    </div>
+                    <figcaption>Your tracker</figcaption>
+                </div>
+            </figure>
         </div>
 
         <div class="s-road-wrap">
@@ -92,6 +141,23 @@
                         : Math.max(0, p.left + p.width / 2 - r.left) + 'px');
                 }
 
+                var scene = section.querySelector('[data-journey-scene]');
+                var sceneNow = 'pending';
+
+                // Swaps the small screen to the one for this stop.
+                function showScene(status) {
+                    if (!scene || status === sceneNow) return;
+                    sceneNow = status;
+                    scene.querySelectorAll('[data-scene]').forEach(function(pane) {
+                        pane.hidden = pane.dataset.scene !== status;
+                    });
+                    var pane = scene.querySelector('[data-scene="' + status + '"]');
+                    if (window.Motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        window.Motion.animate(pane, { opacity: [0.3, 1], transform: ['translateY(8px) scale(.98)', 'translateY(0) scale(1)'] },
+                            { duration: 0.45, ease: [0.16, 1, 0.3, 1] });
+                    }
+                }
+
                 function show(next) {
                     stage = next;
                     stops.forEach(function(s, i) {
@@ -101,6 +167,7 @@
                     var s = stops[stage];
                     tag.textContent = s.dataset.label;
                     tag.className = 'st-tag st-' + s.dataset.status;
+                    showScene(s.dataset.status);
                     place();
                     document.dispatchEvent(new CustomEvent('cp:stop', { detail: s }));
                 }

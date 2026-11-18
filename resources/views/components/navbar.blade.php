@@ -12,7 +12,7 @@
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav mx-auto gap-lg-3">
+            <ul class="navbar-nav mx-auto gap-lg-0 gap-xxl-3">
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('home') || request()->is('/') ? 'active' : '' }}"
                         href="{{ url('/home') }}" @if(request()->is('home') || request()->is('/')) aria-current="page" @endif>Home</a>
@@ -23,7 +23,11 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('map') ? 'active' : '' }}"
-                        href="{{ url('/map') }}" @if(request()->is('map')) aria-current="page" @endif>Hazard &amp; Repair Map</a>
+                        href="{{ url('/map') }}" @if(request()->is('map')) aria-current="page" @endif><span class="d-lg-none d-xl-inline">Hazard &amp; Repair </span>Map</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('track*') ? 'active' : '' }}"
+                        href="{{ route('track.page') }}" @if(request()->is('track*')) aria-current="page" @endif>Track<span class="d-lg-none d-xl-inline"> a report</span></a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('faq') ? 'active' : '' }}"
@@ -44,22 +48,22 @@
                         data-bs-auto-close="true"
                         aria-expanded="false"
                         aria-haspopup="true"
-                        title="Portal access for authorized admins and technicians">
+                        title="Sign-in for City, barangay and crew staff">
                         <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
                         <span>Staff login</span>
                     </button>
 
                     <ul class="dropdown-menu dropdown-menu-end portal-menu shadow-lg mt-2"
                         aria-labelledby="adminTechDropdown">
-                        <li class="portal-menu-heading">Authorized staff portals</li>
+                        <li class="portal-menu-heading">Sign in as</li>
                         <li>
                             <a class="dropdown-item portal-menu-item {{ request()->is('adminlogin') ? 'active' : '' }}"
                                 href="{{ url('/adminlogin') }}"
                                 @if(request()->is('adminlogin')) aria-current="page" @endif>
                                 <span class="portal-menu-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
                                 <span class="portal-menu-copy">
-                                    <span class="portal-menu-title">Login as Admin</span>
-                                    <small class="portal-menu-description">Municipal dispatch and management</small>
+                                    <span class="portal-menu-title">City or barangay staff</span>
+                                    <small class="portal-menu-description">Verify reports, send crews, approve fixes</small>
                                 </span>
                                 <i class="bi bi-arrow-up-right portal-menu-arrow" aria-hidden="true"></i>
                             </a>
@@ -70,14 +74,14 @@
                                 @if(request()->is('techlogin')) aria-current="page" @endif>
                                 <span class="portal-menu-icon" aria-hidden="true"><i class="bi bi-tools"></i></span>
                                 <span class="portal-menu-copy">
-                                    <span class="portal-menu-title">Login as Technician</span>
-                                    <small class="portal-menu-description">Field work orders and inspections</small>
+                                    <span class="portal-menu-title">Field repair crew</span>
+                                    <small class="portal-menu-description">Your jobs, directions and proof photos</small>
                                 </span>
                                 <i class="bi bi-arrow-up-right portal-menu-arrow" aria-hidden="true"></i>
                             </a>
                         </li>
                         <li>
-                            <div class="portal-menu-footer"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>For authorized staff only</div>
+                            <a class="portal-menu-footer d-block text-decoration-underline" href="{{ url('/portal') }}">Not sure which? Compare them</a>
                         </li>
                     </ul>
                 </div>
@@ -85,8 +89,6 @@
             </div>
         </div>
     </div>
-    {{-- Lane line that fills with the scroll position (CSS scroll timeline; hidden where unsupported). --}}
-    <span class="s-progress" aria-hidden="true"></span>
 </nav>
 
 {{-- Busy buttons, skeleton timing (window.cpWait) and touch press: every public page has the navbar. --}}

@@ -23,53 +23,97 @@
     <!-- NAVBAR -->
     <x-navbar />
 
-    <main class="container s-portal-main">
+    @php $labels = \App\Models\Report::STATUS_LABELS; @endphp
+    <main class="s-portal-wrap s-streets">
+        <div class="container s-portal-main">
+            <section aria-labelledby="portal-title">
+                <header class="s-portal-head">
+                    <h1 id="portal-title" class="s-h1">Staff sign-in</h1>
+                    <p class="s-lead mb-0">Two portals, two jobs. Pick the one that matches your work.</p>
+                </header>
 
-        <section aria-labelledby="portal-title">
-            <header class="s-portal-head">
-                <h1 id="portal-title" class="s-h1">Staff sign-in</h1>
-                <p class="s-lead mb-0">Pick your portal. For City Hall staff and field repair crews.</p>
-            </header>
+                <div class="s-portals">
+                    {{-- Office side: a preview of the report queue they will work through. --}}
+                    <article class="s-portal" aria-labelledby="portal-admin">
+                        <div class="s-portal-preview is-office" aria-hidden="true">
+                            <div class="s-pv-window">
+                                <div class="s-pv-bar"><strong>Incoming reports</strong><span>3 new today</span></div>
+                                <div class="s-pv-row is-focus">
+                                    <span class="s-pv-ico"><i class="bi bi-cone-striped"></i></span>
+                                    <span class="s-pv-text"><strong>Pothole</strong><small>Brgy. Gredu (Poblacion)</small></span>
+                                    <span class="s-pv-act">Send crew</span>
+                                </div>
+                                <div class="s-pv-row">
+                                    <span class="s-pv-ico"><i class="bi bi-lightbulb"></i></span>
+                                    <span class="s-pv-text"><strong>Streetlight out</strong><small>Brgy. Cagangohan</small></span>
+                                    <span class="st-tag st-in_review">{{ $labels['in_review'] }}</span>
+                                </div>
+                                <div class="s-pv-row">
+                                    <span class="s-pv-ico"><i class="bi bi-camera"></i></span>
+                                    <span class="s-pv-text"><strong>Proof photo in</strong><small>Brgy. Kasilak</small></span>
+                                    <span class="s-pv-act is-ghost">Check</span>
+                                </div>
+                            </div>
+                        </div>
 
-            <div class="s-portals">
-                <article class="s-portal">
-                    <span class="s-promise-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
-                    <h3 class="s-h3">City administrators</h3>
-                    <p class="s-muted">For dispatch officers and department staff at City Hall.</p>
-                    <ul>
-                        <li>Review and verify residents’ reports</li>
-                        <li>Dispatch the right repair crew</li>
-                        <li>Check proof photos and close fixed reports</li>
-                        <li>See performance and barangay trends</li>
-                    </ul>
-                    <a href="{{ url('/adminlogin') }}" class="s-btn s-btn-primary w-100">
-                        Sign in as admin <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
+                        <div class="s-portal-body">
+                            <h2 id="portal-admin" class="s-portal-title">City &amp; barangay staff</h2>
+                            <p class="s-portal-desc">You decide what gets fixed. City Hall dispatch, department staff and
+                                barangay desks all sign in here.</p>
+                            <ul class="s-portal-tasks">
+                                <li><strong>Verify</strong> each report residents send in</li>
+                                <li><strong>Dispatch</strong> the right crew: electrical, drainage, roads or forestry</li>
+                                <li><strong>Approve</strong> the proof photo before a report says Fixed</li>
+                                <li><strong>Watch</strong> response times and barangay trends</li>
+                            </ul>
+                            <a href="{{ url('/adminlogin') }}" class="s-btn s-btn-primary w-100">
+                                Sign in as City or barangay staff <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
 
-                <article class="s-portal">
-                    <span class="s-promise-icon" aria-hidden="true"><i class="bi bi-tools"></i></span>
-                    <h3 class="s-h3">Field technicians</h3>
-                    <p class="s-muted">For repair crews working on site.</p>
-                    <ul>
-                        <li>See the jobs assigned to your crew</li>
-                        <li>Get directions with Google Maps or Waze</li>
-                        <li>Report a blocker when a job can’t be finished</li>
-                        <li>Upload the after-repair photo from the site</li>
-                    </ul>
-                    <a href="{{ url('/techlogin') }}" class="s-btn s-btn-primary w-100">
-                        Sign in as technician <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </article>
-            </div>
+                    {{-- Field side: a preview of a crew's job on a phone. --}}
+                    <article class="s-portal" aria-labelledby="portal-tech">
+                        <div class="s-portal-preview is-field" aria-hidden="true">
+                            <div class="s-pv-job">
+                                <div class="s-pv-map">
+                                    <span class="s-pv-pin"><i class="bi bi-geo-alt-fill"></i></span>
+                                </div>
+                                <div class="s-pv-job-body">
+                                    <small>Your next job</small>
+                                    <strong>Fallen tree, Brgy. Kiotoy</strong>
+                                    <div class="s-pv-btns">
+                                        <span><i class="bi bi-sign-turn-right"></i>Directions</span>
+                                        <span class="is-main"><i class="bi bi-camera-fill"></i>After photo</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-            <p class="s-portal-aside s-muted">
-                Not staff? Residents don’t need an account to
-                <a href="{{ route('reports.create') }}" class="s-link">report a hazard</a> or
-                <a href="{{ route('track.page') }}" class="s-link">track a report</a>.
-            </p>
-        </section>
+                        <div class="s-portal-body">
+                            <h2 id="portal-tech" class="s-portal-title">Field repair crews</h2>
+                            <p class="s-portal-desc">You fix it on site. Your phone shows today’s jobs, where they are and
+                                what proof to send.</p>
+                            <ul class="s-portal-tasks">
+                                <li><strong>See</strong> the jobs assigned to your crew</li>
+                                <li><strong>Navigate</strong> to the pin with Google Maps or Waze</li>
+                                <li><strong>Flag</strong> a blocker when a job can’t be finished</li>
+                                <li><strong>Upload</strong> the after-repair photo from the site</li>
+                            </ul>
+                            <a href="{{ url('/techlogin') }}" class="s-btn s-btn-primary w-100">
+                                Sign in as a crew member <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
 
+                <p class="s-portal-aside">
+                    Not staff? You don’t need an account to
+                    <a href="{{ route('reports.create') }}" class="s-link">report a hazard</a> or
+                    <a href="{{ route('track.page') }}" class="s-link">track a report</a>.
+                </p>
+            </section>
+        </div>
     </main>
 
     <!-- FOOTER -->
