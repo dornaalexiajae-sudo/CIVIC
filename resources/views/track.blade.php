@@ -19,140 +19,147 @@
     <!-- NAVBAR -->
     <x-navbar />
 
-    <section class="s-page-head" data-enter>
+    @php $labels = \App\Models\Report::STATUS_LABELS; @endphp
+
+    {{-- The search is the page: headline and the code field share the green band. --}}
+    <section class="tr-hero" aria-labelledby="trackTitle">
         <div class="container">
-            <div>
-                <p class="s-page-kicker">Track your report</p>
-                <h1 class="s-h1">Where is my <span class="s-mark">repair</span>?</h1>
-                <p class="s-lead">Enter the reference code you got after sending your report. It starts with <strong>CP-</strong>.</p>
-            </div>
+            <h1 id="trackTitle" class="tr-title">Where is my <span>repair</span>?</h1>
+            <p class="tr-lead">Track your report with the code you got after sending it. It starts with <strong>CP-</strong>.
+                No account needed.</p>
+
+            <form class="tr-form" id="trackForm" action="{{ route('track.page') }}" method="GET" novalidate>
+                <label for="trackCode" class="visually-hidden">Reference code</label>
+                <span class="tr-form-icon" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
+                <input type="text" id="trackCode" name="code" class="tr-input"
+                    placeholder="CP-AB12CD34" maxlength="20" autocomplete="off" autocapitalize="characters"
+                    spellcheck="false" value="{{ strtoupper((string) request('code')) }}" required>
+                <button type="submit" class="tr-btn" id="trackBtn">
+                    <i class="bi bi-search" aria-hidden="true"></i><span>Track</span>
+                </button>
+            </form>
+
+            <div id="trackMsg" class="track-msg d-none" role="status" aria-live="polite"></div>
         </div>
     </section>
 
-    <main class="page-wrap">
+    <main class="tr-main">
         <div class="container">
-            <div class="layout">
-                {{-- Main column: the search, then the status guide in the space under it, so the page fits one screen. --}}
-                <div class="track-main">
-                <section class="track-card" aria-labelledby="trackTitle">
-                    <h2 id="trackTitle">Find a report</h2>
-                    <p class="lead-note">No account needed. Anyone with the code can see its public progress.</p>
-
-                    <form class="track-form" id="trackForm" action="{{ route('track.page') }}" method="GET"
-                        novalidate>
-                        <label for="trackCode" class="visually-hidden">Reference code</label>
-                        <input type="text" id="trackCode" name="code" class="form-control"
-                            placeholder="CP-AB12CD34" maxlength="20" autocomplete="off" autocapitalize="characters"
-                            spellcheck="false" value="{{ strtoupper((string) request('code')) }}" required>
-                        <button type="submit" class="track-btn" id="trackBtn">
-                            <i class="bi bi-search me-1"></i> Track
-                        </button>
-                    </form>
-
-                    <div id="trackMsg" class="track-msg d-none" role="status" aria-live="polite"></div>
-
-                    {{-- Skeleton in the shape of the result below; shown by window.cpWait() only when the lookup is slow. --}}
-                    <div id="trackSkel" class="result" data-skeleton hidden aria-hidden="true">
-                        <div class="result-head">
-                            <div class="ix-skel-stack">
-                                <span class="ix-skel" style="width: 11rem; height: 1.6rem"></span>
-                                <span class="ix-skel" style="width: 8rem"></span>
-                            </div>
-                            <span class="ix-skel" style="width: 9rem; height: 2rem; border-radius: 99px"></span>
-                        </div>
-                        <div class="steps">
-                            <span class="ix-skel" style="height: 6px"></span>
-                            <span class="ix-skel" style="height: 6px"></span>
-                            <span class="ix-skel" style="height: 6px"></span>
-                            <span class="ix-skel" style="height: 6px"></span>
-                        </div>
-                        <div class="ix-skel-stack mt-4">
+            {{-- Skeleton in the shape of the ticket; shown by window.cpWait() only when the lookup is slow. --}}
+            <div id="trackSkel" class="tr-ticket" data-skeleton hidden aria-hidden="true">
+                <div class="tr-ticket-head">
+                    <div class="ix-skel-stack">
+                        <span class="ix-skel" style="width: 12rem; height: 1.8rem"></span>
+                        <span class="ix-skel" style="width: 9rem"></span>
+                    </div>
+                    <span class="ix-skel" style="width: 9rem; height: 2rem; border-radius: 99px"></span>
+                </div>
+                <div class="tr-ticket-body">
+                    <span class="ix-skel" style="width: 70%; height: 1.4rem"></span>
+                    <span class="ix-skel mt-4" style="height: 10px"></span>
+                    <div class="tr-split mt-4">
+                        <div class="ix-skel-stack">
                             <span class="ix-skel" style="width: 60%; height: 1rem"></span>
                             <span class="ix-skel" style="width: 40%"></span>
                             <span class="ix-skel mt-2" style="width: 52%; height: 1rem"></span>
-                            <span class="ix-skel" style="width: 40%"></span>
                         </div>
-                        <div class="photos mt-4">
-                            <span class="ix-skel" style="aspect-ratio: 4 / 3"></span>
-                            <span class="ix-skel" style="aspect-ratio: 4 / 3"></span>
-                        </div>
+                        <span class="ix-skel" style="aspect-ratio: 16 / 9"></span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- The result: a ticket for one report. --}}
+            <article id="result" class="tr-ticket d-none" aria-live="polite" aria-labelledby="rCode">
+                <header class="tr-ticket-head">
+                    <div class="tr-ticket-id">
+                        <h2 class="tr-code" id="rCode">—</h2>
+                        <p class="tr-what"><span id="rCategory"></span><span class="tr-place"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span id="rPlace"></span></span></p>
+                    </div>
+                    <span class="status-badge" id="rStatus">—</span>
+                </header>
+
+                <div class="tr-ticket-body">
+                    <p class="tr-now" id="rNow"></p>
+
+                    <ol class="tr-road" id="rSteps" aria-label="Progress">
+                        <li data-step="pending"><span class="tr-dot"><i class="bi bi-camera-fill" aria-hidden="true"></i></span>{{ $labels['pending'] }}</li>
+                        <li data-step="in_review"><span class="tr-dot"><i class="bi bi-building-check" aria-hidden="true"></i></span>{{ $labels['in_review'] }}</li>
+                        <li data-step="in_progress"><span class="tr-dot"><i class="bi bi-cone-striped" aria-hidden="true"></i></span>{{ $labels['in_progress'] }}</li>
+                        <li data-step="resolved"><span class="tr-dot"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>{{ $labels['resolved'] }}</li>
+                    </ol>
+
+                    <div id="rReject" class="reject-box d-none">
+                        <strong>Why it was not accepted:</strong> <span id="rRejectText"></span>
                     </div>
 
-                    <div id="result" class="result d-none" aria-live="polite">
-                        <div class="result-head">
-                            <div>
-                                <p class="result-code" id="rCode">—</p>
-                                <span class="text-muted small" id="rCategory"></span>
-                            </div>
-                            <span class="status-badge" id="rStatus">—</span>
+                    <dl class="tr-facts">
+                        <div>
+                            <dt>Sent</dt>
+                            <dd id="rSubmitted">—</dd>
                         </div>
-
-                        <ol class="steps" id="rSteps" aria-label="Progress">
-                            <li data-step="pending">Received</li>
-                            <li data-step="in_review">Verified by City</li>
-                            <li data-step="in_progress">Crew working on it</li>
-                            <li data-step="resolved">Fixed</li>
-                        </ol>
-
-                        <div id="rReject" class="reject-box d-none">
-                            <strong>Why it was not accepted:</strong> <span id="rRejectText"></span>
+                        <div>
+                            <dt>Last update</dt>
+                            <dd id="rUpdated">—</dd>
                         </div>
+                        <div id="rResolvedWrap" class="d-none">
+                            <dt>Fixed on</dt>
+                            <dd id="rResolved">—</dd>
+                        </div>
+                    </dl>
 
-                        <dl class="facts">
-                            <div>
-                                <dt>Submitted</dt>
-                                <dd id="rSubmitted">—</dd>
+                    <div class="tr-split">
+                        <section aria-labelledby="tlTitle">
+                            <h3 id="tlTitle" class="tr-h3">What has happened</h3>
+                            <ol class="timeline" id="rTimeline"></ol>
+                        </section>
+                        <section aria-labelledby="phTitle">
+                            <h3 id="phTitle" class="tr-h3">Before and after</h3>
+                            <div class="photos">
+                                <figure>
+                                    <div id="rBefore"></div>
+                                    <figcaption>Before: sent with the report</figcaption>
+                                </figure>
+                                <figure>
+                                    <div id="rAfter"></div>
+                                    <figcaption>After: checked by the City</figcaption>
+                                </figure>
                             </div>
-                            <div>
-                                <dt>Last update</dt>
-                                <dd id="rUpdated">—</dd>
-                            </div>
-                            <div id="rResolvedWrap" class="d-none">
-                                <dt>Fixed on</dt>
-                                <dd id="rResolved">—</dd>
-                            </div>
-                        </dl>
+                        </section>
+                    </div>
+                </div>
+            </article>
 
-                        <h3>Timeline</h3>
-                        <ol class="timeline" id="rTimeline"></ol>
+            {{-- Before any lookup: what the tracker will show, then help. Hidden once a ticket is open. --}}
+            <section class="tr-guide" id="trackGuide" aria-labelledby="guideTitle">
+                <h2 id="guideTitle" class="tr-h2">What your tracker will show</h2>
+                <ol class="tr-guide-road">
+                    <li><span class="status-badge st-pending">{{ $labels['pending'] }}</span><p>We got your report. The City will check it soon.</p></li>
+                    <li><span class="status-badge st-in_review">{{ $labels['in_review'] }}</span><p>The City confirmed the hazard and is planning the repair.</p></li>
+                    <li><span class="status-badge st-in_progress">{{ $labels['in_progress'] }}</span><p>A field crew has been sent to fix it.</p></li>
+                    <li><span class="status-badge st-resolved">{{ $labels['resolved'] }}</span><p>The repair is done, and the City checked the photo.</p></li>
+                </ol>
+            </section>
 
-                        <h3>Photos</h3>
-                        <div class="photos">
-                            <figure>
-                                <div id="rBefore"></div>
-                                <figcaption>Before · photo sent with the report</figcaption>
-                            </figure>
-                            <figure>
-                                <div id="rAfter"></div>
-                                <figcaption>After · verified repair photo</figcaption>
-                            </figure>
+            <div class="tr-help">
+                <section class="tr-help-item">
+                    <i class="bi bi-search-heart" aria-hidden="true"></i>
+                    <div>
+                        <h3>Lost your code?</h3>
+                        <p>Reports sent from this phone are listed on the <a href="{{ route('reports.create') }}" class="s-link">report page</a>
+                            under “Your recent reports”. Open reports are also on the <a href="{{ route('map.page') }}" class="s-link">hazard map</a>.</p>
+                    </div>
+                </section>
+                <section class="tr-help-item is-urgent">
+                    <i class="bi bi-telephone-outbound" aria-hidden="true"></i>
+                    <div>
+                        <h3>Someone in danger right now?</h3>
+                        <p>Call the CDRRMO hotline first, then report it here.</p>
+                        <div class="tr-hotlines">
+                            <a href="tel:+63848221198"><strong>(084) 822-1198</strong><small>Landline</small></a>
+                            <a href="tel:+639302385937"><strong>0930-238-5937</strong><small>Mobile</small></a>
                         </div>
                     </div>
                 </section>
-
-                    <section class="side-card legend-card" aria-labelledby="legendTitle">
-                        <h3 id="legendTitle">What the statuses mean</h3>
-                        <ul class="legend-list">
-                            <li><span class="status-badge st-pending">Received</span><br>We got your report. The City will check it soon.</li>
-                            <li><span class="status-badge st-in_review">Verified by City</span><br>The City confirmed the hazard and is planning the repair.</li>
-                            <li><span class="status-badge st-in_progress">Crew working on it</span><br>A field crew has been sent.</li>
-                            <li><span class="status-badge st-resolved">Fixed</span><br>The repair is done and checked.</li>
-                        </ul>
-                    </section>
-                </div>
-
-                <aside class="sidebar" aria-label="Tracking help">
-                    <section class="side-card">
-                        <h3>Lost your code?</h3>
-                        <p>Reports sent from this phone are listed on the report page under "Your recent reports". You can also find open reports on the <a href="{{ route('map.page') }}" style="color:var(--green)" class="fw-bold">hazard map</a>.</p>
-                    </section>
-                    <section class="side-card emergency-card">
-                        <h3><i class="bi bi-telephone-outbound me-1"></i> Immediate danger?</h3>
-                        <p>For urgent hazards or emergencies, call the city response hotline directly.</p>
-                        <a class="hotline" href="tel:+63848221198"><i class="bi bi-telephone-fill"></i><span><strong>(084) 822-1198</strong><small>CDRRMO Hotline (landline)</small></span></a>
-                        <a class="hotline" href="tel:+639302385937"><i class="bi bi-phone-fill"></i><span><strong>0930-238-5937</strong><small>CDRRMO Hotline (mobile)</small></span></a>
-                    </section>
-                </aside>
             </div>
         </div>
     </main>
@@ -173,6 +180,16 @@
             const result = document.getElementById('result');
             const skel = document.getElementById('trackSkel');
             const $ = (id) => document.getElementById(id);
+            const guide = document.getElementById('trackGuide');
+            // One plain sentence for where the report is now.
+            const NOW = {
+                pending: 'We got your report. The City will check it soon.',
+                in_review: 'The City confirmed the hazard and is planning the repair.',
+                in_progress: 'A field crew has been sent. Their repair photo shows here once the City checks it.',
+                awaiting: 'The crew sent a repair photo. The City is checking it now.',
+                resolved: 'Fixed. The City checked the repair photo and closed this report.',
+                rejected: 'The City could not accept this report. The reason is below.',
+            };
 
             const fmt = (v) => {
                 if (!v) return '—';
@@ -221,6 +238,11 @@
             const render = (d) => {
                 $('rCode').textContent = d.reference;
                 $('rCategory').textContent = d.category || '';
+                const place = (d.barangay || '').replace(/^(brgy\.?|barangay)\s*/i, '');
+                $('rPlace').textContent = place ? 'Brgy. ' + place : '';
+                $('rNow').textContent = d.status === 'in_progress' && d.after_state === 'awaiting_verification'
+                    ? NOW.awaiting : (NOW[d.status] || '');
+                $('rNow').className = 'tr-now st-now-' + d.status;
                 const badge = $('rStatus');
                 badge.textContent = d.status_label || d.status;
                 badge.className = 'status-badge st-' + d.status;
@@ -228,7 +250,9 @@
                 const reached = ORDER.indexOf(d.status);
                 $('rSteps').classList.toggle('d-none', d.status === 'rejected');
                 $('rSteps').querySelectorAll('li').forEach((li) => {
-                    li.classList.toggle('is-done', ORDER.indexOf(li.dataset.step) <= reached);
+                    const at = ORDER.indexOf(li.dataset.step);
+                    li.classList.toggle('is-done', at < reached || (at === reached && d.status === 'resolved'));
+                    li.classList.toggle('is-current', at === reached && d.status !== 'resolved');
                 });
 
                 $('rReject').classList.toggle('d-none', !(d.status === 'rejected'));
@@ -266,6 +290,7 @@
                 photo($('rAfter'), d.after_photo_url, afterText, 'Photo after the repair');
 
                 result.classList.remove('d-none');
+                guide.hidden = true;
                 // Restart the short rise-in each time a result arrives (interactions.css .ix-loaded).
                 result.classList.remove('ix-loaded');
                 void result.offsetWidth;
@@ -303,6 +328,7 @@
                 } catch (err) {
                     await done();
                     result.classList.add('d-none');
+                    guide.hidden = false;
                     // fetch() itself failing (offline) gives a TypeError with a browser-worded message.
                     say(err instanceof TypeError ? 'No connection. Check your signal and try again.' : err.message, 'error');
                 } finally {

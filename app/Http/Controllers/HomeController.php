@@ -63,6 +63,7 @@ class HomeController extends Controller
         return response()->json([
             'reference' => $report->reference_code,
             'category' => $report->category_label,
+            'barangay' => $report->barangay,
             'status' => $report->status,
             'status_label' => $report->public_status_label,
             'rejection_reason' => $report->status === ReportStatus::Rejected->value ? $report->rejection_reason : null,

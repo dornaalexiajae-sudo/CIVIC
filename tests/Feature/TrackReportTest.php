@@ -32,6 +32,7 @@ class TrackReportTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('reference', $report->reference_code)
+            ->assertJsonPath('barangay', $report->barangay)
             ->assertJsonPath('status', 'in_review')
             ->assertJsonPath('status_label', 'Verified by City')
             ->assertJsonPath('rejection_reason', null)
