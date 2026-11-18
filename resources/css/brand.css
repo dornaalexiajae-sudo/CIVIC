@@ -242,12 +242,14 @@ html #adminSidebar.offcanvas-lg {
 
 html #adminSidebar .nav-link:hover:not(.active) { background: rgba(255, 255, 255, .06); transform: none; }
 
+/* Current page: the system's selected style (green pill, yellow icon), not an edge bar (DESIGN.md). */
 html #adminSidebar .nav-link.active {
-    background: rgba(255, 255, 255, .08) !important;
+    background: var(--b-green) !important;
     border-color: transparent !important;
-    box-shadow: inset 3px 0 var(--b-signal) !important;
+    box-shadow: none !important;
     color: #fff !important;
 }
+html #adminSidebar .nav-link.active i { color: var(--b-signal) !important; }
 
 html #adminSidebar .text-success { color: var(--b-signal) !important; }
 
@@ -320,8 +322,8 @@ html .pagination {
     --bs-pagination-focus-color: var(--b-ink);
     --bs-pagination-focus-bg: var(--b-paper-2);
     --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(255, 196, 20, .55);
-    --bs-pagination-active-bg: var(--b-ink);
-    --bs-pagination-active-border-color: var(--b-ink);
+    --bs-pagination-active-bg: var(--b-green);
+    --bs-pagination-active-border-color: var(--b-green);
     --bs-pagination-active-color: #fff;
 }
 html .btn-primary {

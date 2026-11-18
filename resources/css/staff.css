@@ -855,3 +855,37 @@ html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
     /* position: relative keeps absolutely placed children inside the scroller. */
     #verification > .ov-proofs { position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; scrollbar-gutter: stable; }
 }
+
+/* ==========================================================================
+   Design-system pass (2026-11-18, DESIGN.md, Operate mode): the staff side shares
+   the public site's green wash, selected-state green, and street linework.
+   ========================================================================== */
+html body.admin-body { background: var(--b-green-wash) !important; }
+
+/* Faint street map at the foot of the sidebar (white linework on asphalt). */
+html #adminSidebar, html #adminSidebar.offcanvas-lg { background: var(--b-asphalt) url(/images/streets-light.svg) 30% 100% / 520px auto no-repeat !important; }
+
+/* Selected tab and segmented control: green, as on the public filters. */
+.ov-tab[aria-current="page"] { background: var(--b-green); border-color: var(--b-green); }
+.ov-tab:focus-visible, .ov-btn:focus-visible { outline-color: var(--b-green); }
+html .ov-seg button[aria-pressed="true"] { background: var(--b-green) !important; color: #fff !important; }
+
+/* No coloured edge bars (DESIGN.md): the duplicate note and admin instructions use a tint instead. */
+.ov-dup-panel { border-left-width: 1px; border-left-color: var(--ov-line, #d9dcd5); background: #fff; }
+.tp-instructions { border-left: 0; background: var(--b-green-tint); color: var(--b-ink); }
+
+/* Technician "Up next": a ticket, like the resident's tracker (dashed tear line, notches). */
+.tp-next { position: relative; overflow: visible; border-left: 0; }
+.tp-next::before, .tp-next::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: var(--b-green-wash);
+}
+.tp-next::before { left: -11px; box-shadow: inset -1px 0 0 var(--ov-line, #d9dcd5); }
+.tp-next::after { right: -11px; box-shadow: inset 1px 0 0 var(--ov-line, #d9dcd5); }
+.tp-next .tp-tag.is-ok { background: var(--b-green); color: #fff; }
