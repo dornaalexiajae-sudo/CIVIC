@@ -236,7 +236,8 @@ lane dashes: pin the hazard, get it fixed.
 ## Motion
 
 **One moment per page.** Each page gets a single purposeful animation; everything else is feedback.
-- Home: the phone makes a report on a loop (pin, photo, Send pressed, the code ticket feeds up and prints), paused off screen.
+- Home: the phone makes a report on a loop (pin, photo, Send pressed, the code ticket feeds up and prints), paused off screen; on phones it sits over the City Hall photo.
+- Home headline: the yellow word flips through the hazards residents report (hazard, pothole, fallen tree…), on its own line so it never reflows.
 - About: pins drop onto the streets; one status steps through the lifecycle.
 - About road: the ticket drives to the current stop as you scroll.
 - Track: the result ticket rises in.

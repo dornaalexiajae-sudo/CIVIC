@@ -408,7 +408,7 @@
     <script>
         (function() {
             const phone = document.querySelector("[data-hm-phone]");
-            if (!phone || !window.matchMedia("(min-width: 992px)").matches) return;
+            if (!phone) return;
             const cap = phone.querySelector("[data-hm-cap]");
             const words = ["Pin the spot", "Add a photo", "Send it", "Get your code"];
             const hold = [2200, 1900, 1100, 3200]; // ms on each step
@@ -464,6 +464,37 @@
                 setTimeout(next, hold[step - 1]);
             };
             setTimeout(next, hold[0]);
+        })();
+    </script>
+
+    <!-- Headline: the yellow word flips through the hazards residents report, like a rotating road
+         sign. Runs only after motion.js split the heading (so never under reduced motion); screen
+         readers keep the heading's fixed label. -->
+    <script>
+        (function() {
+            const M = window.Motion;
+            if (!M) return;
+            const words = ["hazard", "pothole", "fallen tree", "clogged canal", "dark street", "flood"];
+            const ease = [0.16, 1, 0.3, 1];
+            let i = 0, visible = true, busy = false;
+
+            const flip = async (word) => {
+                busy = true;
+                await M.animate(word, { transform: ["translateY(0%)", "translateY(-110%)"], filter: ["blur(0px)", "blur(3px)"] },
+                    { duration: 0.32, ease: [0.7, 0, 0.84, 0] }).finished;
+                i = (i + 1) % words.length;
+                word.textContent = words[i];
+                await M.animate(word, { transform: ["translateY(110%) rotate(3deg)", "translateY(0%) rotate(0deg)"], filter: ["blur(3px)", "blur(0px)"] },
+                    { duration: 0.6, ease }).finished;
+                busy = false;
+            };
+
+            window.addEventListener("load", () => setTimeout(() => {
+                const word = document.querySelector(".hm-hero .is-split .m-word.is-mark .m-word-in");
+                if (!word) return;
+                new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(word);
+                setInterval(() => { if (visible && !document.hidden && !busy) flip(word); }, 2600);
+            }, 1200));
         })();
     </script>
 
