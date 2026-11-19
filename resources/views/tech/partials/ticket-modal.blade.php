@@ -46,10 +46,11 @@
                         <a href="#" target="_blank" rel="noopener" class="btn btn-outline-dark tp-secondary" id="mqStreetViewLink" aria-label="See the spot in Google Street View">
                             <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
                         </a>
-                        <button type="button" class="btn tp-blocker js-goto-view" data-view-target="blocked">
+                        <button type="button" class="btn tp-blocker js-goto-view" data-view-target="blocked" id="mqBlockerBtn">
                             <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
                         </button>
-                        <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
+                        <p class="tp-hint" id="mqHint">An admin checks your proof photo, then closes the ticket.</p>
+                        <p class="tp-hint" id="mqBlockedHint" hidden>The admin has your blocker and will reassign, unblock or escalate it. You can still finish the job if the problem clears.</p>
                     </div>
                 </div>
 

@@ -1,50 +1,50 @@
 ---
 updated: 2026-11-18
-last-commit: c235bbe
+last-commit: 8bf5304
 tags: [now]
 ---
 
 # NOW
 
-**Focus:** Defense readiness: every public page (Home, About, Map, Track, FAQ, portal) is redesigned and
-committed on `ui/page-styles-to-css`; next is a full test run, cleanup, and getting the UI branches merged.
+**Focus:** Duplicate reports are handled ([[decisions/ADR-0011-duplicate-report-policy]]) and the admin list is grouped
+by day; public pages follow `DESIGN.md` ([[decisions/ADR-0010-street-signage-design-system]]). Next: commit the tech
+job-details work, delete leftover CSS, then move staff pages onto the system.
 
 ## Next up
-- [ ] **Run the full suite in the background** (`php artisan test --compact`, ~5 min). Only `TrackReportTest`
-      and `ExampleTest` ran after this session's changes. Check no other phpunit is running first.
-- [ ] **Delete dead code:** `.s-progress` and `.s-marquee*` / `.s-assure*` / `.s-sms` rules in `resources/css/site.css`
-      (their markup is gone), `layouts/app.blade.php`, `.skeleton`/`.map-loading`/`.drawer*`/theme toggle in `components.css`.
-- [ ] **Check the report form and tech pages at 390px and 1280px** with `playwright-cli -s=<name>`:
-      `/report` (untouched this session), `/tech`, `/tech/jobs`, `/tech/calendar`, `/tech/history`.
-- [ ] **Confirm agency wording** in `resources/views/about.blade.php` (`$agencies`) and re-verify CDRRMO
-      (084) 822-1198 / 0930-238-5937. (needs user)
-- [ ] **Sharper photos:** replace `public/images/streetlight.jpg` (365px) and `cloggeddrainage.jpg` (551px) with ≥1200px;
-      a real before/after repair pair could replace the drawn "After" in the road scene. (needs user)
-- [ ] **Open PRs** (no `gh` here): `ui/interaction-layer-and-palette` → `main`, then `ui/page-styles-to-css`. (needs user)
-- [ ] Ensure the scheduler runs in deployment (`reports:prune-personal-data` daily; About and FAQ promise the 30-day erase). (needs user)
+- [x] Tech job-details work committed in `61b39d4` (visit day, priority, instructions on the crew job card) — [[sessions/2026-11-18-tech-job-details]].
+- [x] Dead CSS deleted (463 lines, `1de4148`) and `layouts/app.blade.php` + `map-glass-overlay` removed (`0c3da05`).
+      Proof: computed-style snapshot of 8 pages × 2 widths, 0 differences. Re-run: `sh storage/app/css-audit/run.sh <dir>`.
+- [ ] **Staff side onto the system:** admin (`layouts/admin.blade.php`, `resources/css/staff.css`) and tech pages
+      (`tech.blade.php`, `tech/*`). Operate mode: consistency, not decoration.
+- [ ] Track page: for a merged report, link to the original (`track.blade.php`; reason text already names the code; `duplicate_of_id` is internal, expose only the original's reference).
+- [ ] Tech overview "upcoming" and calendar could reuse `TechJob::visitDay()` (`tech/overview.blade.php`, `tech/calendar.blade.php`).
+- [ ] **Confirm agency wording** in `about.blade.php` `$agencies`; re-verify CDRRMO (084) 822-1198 / 0930-238-5937. (needs user)
+- [ ] **Sharper photos:** `public/images/streetlight.jpg`, `cloggeddrainage.jpg` ≥1200px. (needs user)
+- [ ] **Open PRs** (no `gh`): `ui/interaction-layer-and-palette` → `main`, then `ui/page-styles-to-css`. (needs user)
+- [ ] Ensure the scheduler runs in deployment (`reports:prune-personal-data`). (needs user)
 - [ ] Serve production over HTTPS so phones can install the PWA. (needs user)
-- [ ] Drop `!important` overrides in `brand.css` by editing `resources/css/pages/*.css` directly.
-- [ ] `.env.example` has +6 uncommitted lines (likely `SMS_QUEUE=false`); agent can't read it. (needs user)
+- [ ] `.env.example` has uncommitted lines (likely `SMS_QUEUE=false`); agent can't read it. (needs user)
 
 ## Blockers / waiting on
-- User to open PRs (`gh` not installed) and supply photos / confirm agency text.
-- Barangay boundary GeoJSON from user, if barangay should auto-fill from GPS.
+- User: commit of the tech work, PRs, photos, agency text, deployment scheduler.
 
 ## Context the next session needs
-- Several CIVIC sessions run at once and commit each other's files. `git status` + `git diff` before committing.
-- Leaflet must come from `<x-leaflet-css />` / `<x-leaflet-js />` ([[decisions/ADR-0009-leaflet-cdn-fallback]]).
-- Public-page pattern now: green hero (`--b-green-deep`) with faint `public/images/streets.svg` linework, no eyebrow
-  labels above headings, one primary button per hero. Page CSS lives in `resources/css/pages/{home,about,track,faq}.css`.
-- Drawn faux UI (`.s-pv-*` in `site.css`) is shared by the portal previews and the road's per-stop screens.
-- About hero pins use image-percent coords; JS maps the pin layer to the photo's cover crop (object-position 60% 50%).
-- Track JSON (`HomeController::track`) now includes `barangay`; never add reporter name/phone/IP.
-- FAQ answers are hand-written from code facts (StoreReportRequest, NEARBY_RADIUS_M, PrunePersonalData). Change the code, change the answer.
-- Tests: `php artisan test --compact` (phpunit.xml forces `civicpatrol_test`). Never export `DB_DATABASE=civicpatrol`.
-  Parallel sessions share `civicpatrol_test`; use a private copy if another run is active.
-- Any shell command naming `.env.example` is denied — keep it out of `git diff`/`git add` path lists.
-- Status values: `App\Enums\*->value` in PHP; labels from `Report::STATUS_LABELS` ([[decisions/ADR-0008-status-enums-uncast-and-opt-in-sms-queue]]).
-- No `public/hot`: run `npm run build` after CSS/JS edits. New page CSS needs a `vite.config.js` `input` entry.
-- `playwright-cli`: other sessions share the default browser — use `-s=<name>`.
-- Demo logins: `AdminSeeder` (admin@panabocity.gov.ph / admin123), `TechnicianSeeder`, `BarangaySeeder` (`/adminlogin`).
+- **Read `DESIGN.md` before any UI work.** Public pages: `<x-page-hero>` (+ `.p-field`, `is-compact`), `.p-main`, `.p-h2`,
+  `<x-hotline>`. One yellow button per screen; no eyebrow labels; street motifs only.
+- Duplicates: resend from same IP/phone → 409 with existing code; other resident → `duplicate_of_id` flag; Merge = reject.
+  Tests that post the same hazard twice must vary `REMOTE_ADDR` (see `UrgentTriageTest`).
+- Admin list groups (`Report::streamGroupLabel()`) assume `urgentFirst()` ordering; days are Asia/Manila (app tz is UTC).
+- Crew queue order (`TechController::board()`): redo → normal → blocked; within each, urgent → due now → later visit day → oldest.
+- Logo: `<x-logo-mark />` and `public/images/logo-mark.svg`. Changing icons → bump `public/sw.js` VERSION.
+- Claude Design mirrors: system https://claude.ai/artifact/Gy5qPEdSyhBebxH7xd3ssG (`storage/app/ds-export`),
+  logo canvas https://claude.ai/artifact/XcmUNsY931RGJecxzfebPw (`storage/app/logo-canvas`).
+- Tests: shared `civicpatrol_test` collides with other sessions. Private run: `php vendor/bin/phpunit -c storage/app/phpunit.mp.xml`
+  (DB `civicpatrol_test_mp`). Never export `DB_DATABASE=civicpatrol`.
+- Shared working tree: stage only your paths; split mixed files with `git diff -U0 f | sed -n …> p; git apply --cached --unidiff-zero p`.
+- Leaflet only via `<x-leaflet-css />` / `<x-leaflet-js />` ([[decisions/ADR-0009-leaflet-cdn-fallback]]).
+- Track JSON includes `barangay`; never add reporter name/phone/IP or `duplicate_of_id`.
+- Any shell command naming `.env.example` is denied. No `public/hot`: `npm run build` after CSS/JS edits.
+- `playwright-cli`: use `-s=<name>`. Admin login email field: placeholder `name@panabocity.gov.ph`; tech form field is `login`.
+- Demo logins: `AdminSeeder` (admin@panabocity.gov.ph / admin123), `TechnicianSeeder` (`Patrol#Tech2026`, `/techlogin`), `BarangaySeeder`.
 
-Last session: [[sessions/2026-11-18-public-pages-redesign]]
+Last sessions: [[sessions/2026-11-18-duplicate-reports]] · [[sessions/2026-11-18-tech-job-details]] · [[sessions/2026-11-18-design-system-and-logo]]

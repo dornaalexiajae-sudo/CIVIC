@@ -170,6 +170,23 @@ class StaffWorkflowTest extends TestCase
             ->assertDontSee($other->reference_code);
     }
 
+    public function test_an_escalated_job_cannot_be_escalated_again(): void
+    {
+        $workOrder = WorkOrder::factory()->create(['unit' => 'Road Repair Team']);
+        $tech = $this->technician('Road Repair Team');
+
+        $this->actingAs($tech)
+            ->post(route('tech.block', $workOrder), ['block_reason' => 'access_denied', 'block_note' => 'Gate is locked.']);
+
+        $this->actingAs($tech)
+            ->post(route('tech.block', $workOrder), ['block_reason' => 'other', 'block_note' => 'Second try.'])
+            ->assertSessionHasErrors('block_reason');
+
+        $workOrder->refresh();
+        $this->assertSame('access_denied', $workOrder->blocked_reason);
+        $this->assertSame('Gate is locked.', $workOrder->blocked_note);
+    }
+
     public function test_admin_can_log_a_new_incident_with_a_map_pin(): void
     {
         $this->actingAs($this->admin)->post(route('admin.incidents.store'), [

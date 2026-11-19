@@ -1037,6 +1037,40 @@
             document.getElementById('detectLocation')?.click();
         }
 
+        // ---------- Arriving from the phone's Share menu (/report?shared=1, see public/sw.js) ----------
+        (async function() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('shared') !== '1') return;
+            params.delete('shared');
+            history.replaceState(null, '', window.location.pathname + (params.toString() ? `?${params}` : ''));
+
+            let response = null;
+            try {
+                const cache = await caches.open('cp-share');
+                response = await cache.match('/shared-photo');
+                await cache.delete('/shared-photo');
+            } catch (e) {
+                response = null;
+            }
+            if (!response) {
+                showFieldError(fileInput, 'We couldn\'t get the shared photo. Please choose it again.');
+                return;
+            }
+
+            const blob = await response.blob();
+            const name = decodeURIComponent(response.headers.get('X-File-Name') || 'shared-photo');
+            const file = new File([blob], name, { type: blob.type });
+            try {
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                fileInput.files = transfer.files;
+            } catch (e) {
+                showFieldError(fileInput, 'Could not attach the shared photo. Use the "Choose a photo" option instead.');
+                return;
+            }
+            showPhoto(fileInput.files[0]);
+        })();
+
         // ---------- Arriving from a hazard photo on the home page (/report?category=road) ----------
         (function() {
             const preset = new URLSearchParams(window.location.search).get('category');

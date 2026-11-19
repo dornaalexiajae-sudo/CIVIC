@@ -6,15 +6,20 @@
  * - Hashed Vite assets, local images and icons: cache-first.
  * - CDN libraries and fonts: stale-while-revalidate.
  * - Map tiles: cache-first with a size cap, so areas already viewed still render on weak signal.
- * - Only GET is handled. POSTs, JSON endpoints and uploaded photos go straight to the network.
+ * - Only GET is handled, plus one POST: a photo shared to the installed app from the phone's
+ *   Share menu (manifest share_target -> /report/share). It is kept in the SHARE cache and the
+ *   report page picks it up; it never reaches Laravel. All other POSTs, JSON endpoints and
+ *   uploaded photos go straight to the network.
  *
  * Bump VERSION when this file's caching rules change; old caches are deleted on activate.
  */
-const VERSION = 'v3'; // v3 (2026-11-19): green theme on offline page
+const VERSION = 'v4'; // v4 (2026-11-19): share a photo to the app
 const SHELL = `cp-shell-${VERSION}`;
 const ASSETS = `cp-assets-${VERSION}`;
 const CDN = `cp-cdn-${VERSION}`;
 const TILES = `cp-tiles-${VERSION}`;
+const SHARE = 'cp-share'; // read by report.blade.php; not versioned so a share survives an update
+const SHARED_PHOTO_KEY = '/shared-photo';
 const MAX_TILES = 400;
 const OFFLINE_URL = '/offline.html';
 
@@ -47,7 +52,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-    const keep = [SHELL, ASSETS, CDN, TILES];
+    const keep = [SHELL, ASSETS, CDN, TILES, SHARE];
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(keys.filter((k) => k.startsWith('cp-') && !keep.includes(k)).map((k) => caches.delete(k))))
@@ -57,11 +62,16 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     const request = event.request;
-    if (request.method !== 'GET') {
+    const url = new URL(request.url);
+
+    if (request.method === 'POST' && url.origin === self.location.origin && url.pathname === '/report/share') {
+        event.respondWith(receiveSharedPhoto(request));
         return;
     }
 
-    const url = new URL(request.url);
+    if (request.method !== 'GET') {
+        return;
+    }
 
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
@@ -84,6 +94,31 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(staleWhileRevalidate(request, CDN));
     }
 });
+
+/**
+ * A photo shared from the phone's gallery or camera: keep the first image on the phone and open
+ * the report form, which attaches it (/report?shared=1). Without a usable image the form still
+ * opens and asks the resident to choose the photo again.
+ */
+async function receiveSharedPhoto(request) {
+    try {
+        const formData = await request.formData();
+        const photo = formData.getAll('photo').find((file) => file instanceof File && file.size > 0);
+        const cache = await caches.open(SHARE);
+        await cache.delete(SHARED_PHOTO_KEY);
+        if (photo) {
+            await cache.put(SHARED_PHOTO_KEY, new Response(photo, {
+                headers: {
+                    'Content-Type': photo.type || 'application/octet-stream',
+                    'X-File-Name': encodeURIComponent(photo.name || 'shared-photo'),
+                },
+            }));
+        }
+    } catch (error) {
+        // Fall through: the form shows "choose the photo again" when nothing was kept.
+    }
+    return Response.redirect('/report?shared=1', 303);
+}
 
 async function cacheFirst(request, cacheName, maxEntries) {
     const cache = await caches.open(cacheName);

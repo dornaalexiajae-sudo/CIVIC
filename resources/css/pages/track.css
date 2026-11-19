@@ -65,8 +65,12 @@
 .tr-road li::before { content: ""; position: absolute; top: 21px; left: -50%; right: 50%; height: 6px; background: var(--b-asphalt); opacity: .14; }
 .tr-road li:first-child::before { display: none; }
 .tr-road li.is-done::before, .tr-road li.is-current::before { background: var(--b-green); opacity: 1; }
+/* Road drive (track.blade.php): JS fills each reached segment from left to right via --fill. */
+@property --fill { syntax: "<number>"; inherits: true; initial-value: 1; }
+.tr-road li.is-done::before, .tr-road li.is-current::before { transform: scaleX(var(--fill)); transform-origin: left center; }
 .tr-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border: 3px solid var(--b-ink); border-radius: 50%; background: #fff; color: var(--b-ink); font-size: 1.1rem; }
 .tr-road li.is-done { color: var(--b-ink); }
+.tr-dot i { display: inline-block; }
 .tr-road li.is-done .tr-dot { background: var(--b-green); border-color: var(--b-green); color: #fff; }
 .tr-road li.is-current { color: var(--b-ink); }
 .tr-road li.is-current .tr-dot { background: var(--b-signal); box-shadow: 0 0 0 6px rgba(11, 81, 52, .14); }

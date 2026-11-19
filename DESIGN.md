@@ -240,7 +240,8 @@ lane dashes: pin the hazard, get it fixed.
 - Home headline: the yellow word flips through the hazards residents report (hazard, pothole, fallen tree…), on its own line so it never reflows.
 - About: pins drop onto the streets; one status steps through the lifecycle.
 - About road: the ticket drives to the current stop as you scroll.
-- Track: the result ticket rises in.
+- Report sent: the real ticket feeds down, the code prints left to right, then the status stamps on; Copy presses the code like a stamp.
+- Track: the result ticket rises in, then the green lane fills stop by stop to where the report is now and that stop's sign springs up.
 - Feedback: 140–250ms; press scale .97; hover lift 1px on pointer devices only.
 - Easing: `cubic-bezier(.16, 1, .3, 1)` (ease-out). Library: Motion (motion.dev) via CDN, `window.Motion`.
 - Everything starts from a visible state and stops under `prefers-reduced-motion`. No pulsing "live" dots.

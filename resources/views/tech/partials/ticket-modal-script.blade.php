@@ -70,6 +70,12 @@
             urgency.hidden = !level || level === 'Normal';
             urgency.textContent = level;
             urgency.className = 'tp-tag ' + urgencyClass(level);
+
+            // Already escalated: no second blocker report (it would overwrite the first).
+            const isBlocked = button.dataset.blocked === '1';
+            document.getElementById('mqBlockerBtn').hidden = isBlocked;
+            document.getElementById('mqHint').hidden = isBlocked;
+            document.getElementById('mqBlockedHint').hidden = !isBlocked;
         }
 
         document.querySelectorAll('[data-ticket][data-view]').forEach(function (button) {
@@ -148,8 +154,9 @@
                     return;
                 }
                 ticketModalEl.dataset.submitted = '1';   // skip the discard prompt
-                button.disabled = true;                  // prevent double submits
-                button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending…';
+                // interactions.js marks the button busy (spinner + no second press); only the label changes here.
+                button.textContent = 'Sending…';
+                cancelBtn.disabled = true;
             });
         });
     })();

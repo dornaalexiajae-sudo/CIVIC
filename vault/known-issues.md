@@ -51,3 +51,9 @@ Dead CSS in `components.css`: `.skeleton`, `.map-loading`, `.drawer*`, theme tog
 - `public/images/streetlight.jpg` (365×240) and `cloggeddrainage.jpg` (551×362) upscale and look blurry on the home hazard stage (2026-11-18).
 - Leaflet fallback uses `document.write`; Chrome skips it only on 2G for cross-origin scripts (ADR-0009, 2026-11-18).
 - About agency descriptions are general knowledge, not confirmed with the agencies (2026-11-18).
+- Leftover CSS from markup replaced on 2026-11-18: old progress/emergency/hotline rules in `pages/report.css`; `.section-light`, `.section-dark-accent`, `.btn-green`, `.js-reveal` rules in `pages/map.css`.
+- Staff pages (admin, tech) still use the pre-DESIGN.md look apart from the logo (2026-11-18).
+- Shared test DB `civicpatrol_test` breaks when two sessions run tests at once; workaround `storage/app/phpunit.mp.xml` (2026-11-18).
+- Resend check matches on IP; PH carrier CGNAT can make two strangers look like one resident (ADR-0011, 2026-11-18).
+- Haversine distance is copied in `MapController` and `DuplicateReportFinder`; fold into one helper when either is touched (2026-11-18).
+- Dev DB: `CP-EW4183AP` hand-flagged as duplicate of `CP-VLMKXQJA` for the demo; `migrate:fresh --seed` clears it (2026-11-18).

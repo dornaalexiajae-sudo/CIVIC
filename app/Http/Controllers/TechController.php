@@ -243,6 +243,9 @@ class TechController extends Controller
         if (! $workOrder->acceptsCrewUpdates()) {
             return back()->withErrors(['block_reason' => 'This job is already submitted.']);
         }
+        if ($workOrder->blocked_at && $workOrder->review_status !== 'rejected') {
+            return back()->withErrors(['block_reason' => 'This job is already escalated. The admin will sort it out.']);
+        }
 
         $data = $request->validated();
         $user = $request->user();

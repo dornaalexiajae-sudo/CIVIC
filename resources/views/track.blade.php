@@ -159,6 +159,8 @@
     <x-footer />
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Motion (motion.dev) vanilla build: exposes window.Motion -->
+    <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
     <script>
         (function() {
             const API_BASE = @json(url('/home/track'));
@@ -293,6 +295,31 @@
                 result.classList.remove('ix-loaded');
                 void result.offsetWidth;
                 result.classList.add('ix-loaded');
+                driveRoad();
+            };
+
+            // Road drive: the green lane fills stop by stop up to where the report is now, and each
+            // stop's sign pops as the lane reaches it. Under reduced motion the road just shows.
+            const driveRoad = () => {
+                const M = window.Motion;
+                if (!M || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const ease = [0.16, 1, 0.3, 1];
+                const reached = [...$('rSteps').querySelectorAll('li.is-done, li.is-current')];
+                reached.forEach((li, i) => {
+                    const lane = i === 0 ? 0 : 0.15 + (i - 1) * 0.42;
+                    if (i > 0) {
+                        li.style.setProperty('--fill', '0');
+                        M.animate(li, { '--fill': [0, 1] }, { duration: 0.42, delay: lane, ease: 'easeInOut' });
+                    }
+                    M.animate(li.querySelector('.tr-dot'),
+                        { transform: ['scale(0.55)', 'scale(1)'] },
+                        { type: 'spring', duration: 0.7, bounce: 0.5, delay: lane + (i > 0 ? 0.34 : 0.1) });
+                    if (i === reached.length - 1) {
+                        M.animate(li.querySelector('.tr-dot i'),
+                            { transform: ['rotate(-25deg) scale(0.6)', 'rotate(0deg) scale(1)'] },
+                            { type: 'spring', duration: 0.8, bounce: 0.55, delay: lane + 0.4 });
+                    }
+                });
             };
 
             const lookup = async (raw) => {

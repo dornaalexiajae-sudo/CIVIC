@@ -82,7 +82,13 @@
         @elseif ($isBlocked)
         <div class="tp-flag is-blocked" role="note">
             <span class="tp-chip is-blocked"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Escalated</span>
-            <p class="tp-flag-note">{{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}@if ($active->blocked_note) — {{ $active->blocked_note }}@endif</p>
+            <p class="tp-flag-note">
+                @if ($active->blocked_reason === 'other' && $active->blocked_note)
+                    {{ $active->blocked_note }}
+                @else
+                    {{ $blockReasons[$active->blocked_reason] ?? 'Blocked' }}@if ($active->blocked_note) — {{ $active->blocked_note }}@endif
+                @endif
+            </p>
         </div>
         @endif
 
@@ -148,10 +154,14 @@
                     aria-label="See the spot in Google Street View">
                     <i class="bi bi-person-walking me-2" aria-hidden="true"></i>Street View
                 </x-street-view-link>
+                @if ($isBlocked)
+                <p class="tp-hint">The admin has your blocker and will reassign, unblock or escalate it. You can still finish the job if the problem clears.</p>
+                @else
                 <button type="button" class="btn tp-blocker" {{ $jobAttrs($active, 'blocked') }}>
                     <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Can't finish? Report a blocker
                 </button>
                 <p class="tp-hint">An admin checks your proof photo, then closes the ticket.</p>
+                @endif
             </div>
         </div>
     </section>

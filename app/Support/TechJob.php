@@ -68,6 +68,7 @@ class TechJob
             'data-visit-tone' => $visit['tone'],
             'data-remarks' => $workOrder->remarks,
             'data-view' => $view,
+            'data-blocked' => $workOrder->blocked_at && $workOrder->review_status !== 'rejected' ? '1' : '0',
         ]);
     }
 }
