@@ -863,7 +863,7 @@ html a:hover > .stat-card { border-color: var(--b-ink, #111412); }
 html body.admin-body { background: var(--b-green-wash) !important; }
 
 /* Faint street map at the foot of the sidebar (white linework on asphalt). */
-html #adminSidebar, html #adminSidebar.offcanvas-lg { background: var(--b-asphalt) url(/images/streets-light.svg) 30% 100% / 520px auto no-repeat !important; }
+html #adminSidebar, html #adminSidebar.offcanvas-lg { background: var(--b-asphalt) url(../../public/images/streets-light.svg) 30% 100% / 520px auto no-repeat !important; }
 
 /* Selected tab and segmented control: green, as on the public filters. */
 .ov-tab[aria-current="page"] { background: var(--b-green); border-color: var(--b-green); }

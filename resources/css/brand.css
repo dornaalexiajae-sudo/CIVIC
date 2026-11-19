@@ -297,7 +297,7 @@ html .btn-sm.btn-outline-secondary,
 html .btn-sm.btn-outline-success { border-width: 1.5px !important; }
 
 html .col-lg-7.hero-section {
-    background-image: linear-gradient(115deg, rgba(17, 20, 18, .88), rgba(17, 20, 18, .5)), url('/images/cityhall.jpg') !important;
+    background-image: linear-gradient(115deg, rgba(17, 20, 18, .88), rgba(17, 20, 18, .5)), url('../../public/images/cityhall.jpg') !important;
 }
 
 /* Report wizard: "Continue / Review report / Submit report" are the main action. */

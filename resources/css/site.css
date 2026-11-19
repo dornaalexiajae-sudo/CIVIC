@@ -670,7 +670,7 @@ html.js-reveal .rainfall-item,
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: url(/images/streets.svg) center / cover no-repeat;
+    background: url(../../public/images/streets.svg) center / cover no-repeat;
     filter: brightness(0) invert(1);
     opacity: .16;
 }
@@ -689,7 +689,7 @@ html.js-reveal .rainfall-item,
 .s-pv-row .st-tag { font-size: .68rem; }
 
 .s-pv-job { display: flex; width: 100%; max-width: 330px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .7); font-size: .8rem; }
-.s-pv-map { position: relative; flex: 0 0 38%; min-height: 128px; background: var(--b-green-wash) url(/images/streets.svg) 62% 46% / 300% no-repeat; }
+.s-pv-map { position: relative; flex: 0 0 38%; min-height: 128px; background: var(--b-green-wash) url(../../public/images/streets.svg) 62% 46% / 300% no-repeat; }
 .s-pv-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -70%); color: var(--b-green); font-size: 1.9rem; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .25)); }
 .s-pv-job-body { display: flex; flex-direction: column; gap: .2rem; padding: .85rem .9rem; min-width: 0; }
 .s-pv-job-body small { color: var(--b-ink-3); font-weight: 700; font-size: .72rem; }
@@ -722,7 +722,7 @@ html.js-reveal .rainfall-item,
     right: 0;
     bottom: 0;
     width: min(62%, 860px);
-    background: url(/images/streets.svg) right center / cover no-repeat;
+    background: url(../../public/images/streets.svg) right center / cover no-repeat;
     -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%);
     mask-image: linear-gradient(to left, #000 35%, transparent 95%);
     pointer-events: none;
@@ -1059,7 +1059,7 @@ html.js-reveal .rainfall-item,
     position: absolute;
     inset: 0 0 0 45%;
     z-index: -1;
-    background: url(/images/streets.svg) 0 100% / 170% auto no-repeat;
+    background: url(../../public/images/streets.svg) 0 100% / 170% auto no-repeat;
     filter: brightness(0) invert(1);
     opacity: .08;
     -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);

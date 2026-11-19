@@ -16,7 +16,7 @@
     position: absolute;
     inset: 0 50% 0 0;
     z-index: -1;
-    background: url(/images/streets.svg) 0 100% / 190% auto no-repeat;
+    background: url(../../../public/images/streets.svg) 0 100% / 190% auto no-repeat;
     filter: brightness(0) invert(1);
     opacity: .06;
     pointer-events: none;
@@ -97,7 +97,7 @@
         position: relative;
         min-height: 0;
         border-radius: 12px;
-        background: var(--b-green-wash) url(/images/streets.svg) 8% 92% / 260% no-repeat;
+        background: var(--b-green-wash) url(../../../public/images/streets.svg) 8% 92% / 260% no-repeat;
     }
     .hm-map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -90%); color: var(--b-green); font-size: 2.1rem; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .25)); }
 

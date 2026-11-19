@@ -212,7 +212,7 @@ CivicPatrol shared polish layer
          justify-content: space-between;
          padding: clamp(2rem, 4vw, 3.5rem) !important;
          color: #fff;
-         background-image: linear-gradient(115deg, rgba(17, 20, 18, .91), rgba(17, 20, 18, .58)), url('/images/herofinal.jpg');
+         background-image: linear-gradient(115deg, rgba(17, 20, 18, .91), rgba(17, 20, 18, .58)), url('../../../public/images/herofinal.jpg');
          background-position: center;
          background-size: cover
      }
