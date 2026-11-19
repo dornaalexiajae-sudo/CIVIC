@@ -17,7 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
         $middleware->redirectGuestsTo(
-            fn (Request $request) => $request->is('tech*') ? '/techlogin' : '/adminlogin'
+            fn (Request $request) => match (true) {
+                $request->is('tech*') => '/techlogin',
+                $request->is('my-reports*') => '/signin',
+                default => '/adminlogin',
+            }
         );
 
         /** Off unless set: only the listed proxies may set the scheme and client IP (e.g. a local tunnel at 127.0.0.1). */

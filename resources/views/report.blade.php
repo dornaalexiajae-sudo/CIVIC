@@ -226,20 +226,27 @@
                                     <div>
                                         <h3>How can we reach you? <span class="text-muted fw-normal"
                                                 style="font-size:.8rem">(Optional)</span></h3>
-                                        <p>Leave blank to report anonymously. We'll use these details only for report
-                                            follow-up.</p>
+                                        @if (auth()->user()?->isResident())
+                                            <p>Filled in from your account. This report will also appear on
+                                                <a href="{{ route('resident.dashboard') }}">My reports</a>.</p>
+                                        @else
+                                            <p>Leave blank to report anonymously. We'll use these details only for report
+                                                follow-up. <a href="{{ route('resident.login') }}">Sign in</a> to keep all your reports in one place.</p>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="contact-grid">
                                     <div><label for="fullName" class="form-label">Full name <span
                                                 class="text-muted fw-normal">(optional)</span></label><input
                                             class="form-control" type="text" id="fullName" name="full_name"
-                                            maxlength="100" autocomplete="name" placeholder="Your name"></div>
+                                            maxlength="100" autocomplete="name" placeholder="Your name"
+                                            value="{{ auth()->user()?->isResident() ? auth()->user()->name : '' }}"></div>
                                     <div><label for="phone" class="form-label">Mobile number <span
                                                 class="text-muted fw-normal">(optional)</span></label><input
                                             class="form-control" type="tel" id="phone" name="phone"
                                             maxlength="20" inputmode="tel" autocomplete="tel"
-                                            placeholder="+63 9XX XXX XXXX"></div>
+                                            placeholder="+63 9XX XXX XXXX"
+                                            value="{{ auth()->user()?->isResident() ? auth()->user()->phone : '' }}"></div>
                                 </div>
                                 <label class="sms-optin" for="smsUpdates">
                                     <input class="form-check-input" type="checkbox" id="smsUpdates" name="sms_updates"

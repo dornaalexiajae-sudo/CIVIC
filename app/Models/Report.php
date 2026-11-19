@@ -62,6 +62,7 @@ class Report extends Model
     ];
 
     protected $fillable = [
+        'user_id',
         'category',
         'status',
         'latitude',
@@ -154,6 +155,12 @@ class Report extends Model
         if (! config('services.sms.queue')) {
             $pending->afterResponse();
         }
+    }
+
+    /** The resident account that sent this report (null for guest reports). */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function updates(): HasMany

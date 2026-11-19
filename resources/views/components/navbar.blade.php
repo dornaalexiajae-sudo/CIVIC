@@ -40,6 +40,22 @@
                     <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Report a hazard
                 </a>
 
+                {{-- Resident account: optional; reporting works without it. --}}
+                @if (auth()->user()?->isResident())
+                    <a class="nav-portal-btn d-flex align-items-center text-decoration-none {{ request()->is('my-reports*') ? 'active' : '' }}"
+                        href="{{ route('resident.dashboard') }}" title="My reports"
+                        @if(request()->is('my-reports*')) aria-current="page" @endif>
+                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+                        <span>My reports</span>
+                    </a>
+                @elseif (! auth()->check())
+                    <a class="nav-portal-btn d-flex align-items-center text-decoration-none" href="{{ route('resident.login') }}"
+                        title="Sign in to see all your reports">
+                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+                        <span>Sign in</span>
+                    </a>
+                @endif
+
                 {{-- Shown only when the browser can install the app (or on iPhone Safari, with steps). --}}
                 <div class="install-wrap position-relative" id="installWrap" hidden>
                     <button class="nav-portal-btn d-flex align-items-center" type="button" id="installAppBtn"

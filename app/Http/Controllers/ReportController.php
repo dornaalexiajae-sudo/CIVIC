@@ -47,6 +47,13 @@ class ReportController extends Controller
     {
         $data = $request->validated();
 
+        // Signed-in resident: link the report to their account and fill blank contact fields.
+        $resident = $request->user()?->isResident() && $request->user()->is_active ? $request->user() : null;
+        if ($resident) {
+            $data['full_name'] = ($data['full_name'] ?? null) ?: $resident->name;
+            $data['phone'] = ($data['phone'] ?? null) ?: $resident->phone;
+        }
+
         // Same resident, same hazard, same spot, still open: point them to the ticket they already have.
         $existing = $duplicates->findFromSameReporter(
             $data['category'], (float) $data['latitude'], (float) $data['longitude'], $request->ip(), $data['phone'] ?? null
@@ -71,6 +78,7 @@ class ReportController extends Controller
         $original = $duplicates->findPossibleOriginal($data['category'], (float) $data['latitude'], (float) $data['longitude']);
 
         $report = Report::create([
+            'user_id' => $resident?->id,
             'duplicate_of_id' => $original?->id,
             'category' => $data['category'],
             'status' => ReportStatus::Pending->value,

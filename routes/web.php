@@ -4,7 +4,9 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AccountController as AdminAccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\ResidentAuthController;
 use App\Http\Controllers\Auth\TechLoginController;
+use App\Http\Controllers\Resident\DashboardController as ResidentDashboardController;
 use App\Http\Controllers\Barangay\DashboardController as BarangayDashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MapController;
@@ -101,6 +103,23 @@ Route::get('/admin', fn () => redirect()->route('admin.performance'));
 
 // Laravel's "auth" middleware looks for a route named "login".
 Route::get('/login', fn () => redirect()->route('adminlogin'))->name('login');
+
+/*
+|--------------------------------------------------------------------------
+| RESIDENT ACCOUNTS (optional; role "resident")
+|--------------------------------------------------------------------------
+| Reporting still works without an account. A signed-in resident's reports are linked
+| (reports.user_id) and listed on /my-reports.
+*/
+Route::get('/signin', [ResidentAuthController::class, 'showLogin'])->name('resident.login');
+Route::post('/signin', [ResidentAuthController::class, 'login'])->middleware('throttle:5,1,resident-login');
+Route::get('/register', [ResidentAuthController::class, 'showRegister'])->name('resident.register');
+Route::post('/register', [ResidentAuthController::class, 'register'])->middleware('throttle:5,1,resident-register');
+
+Route::prefix('my-reports')->name('resident.')->middleware(['auth', 'role:resident'])->group(function () {
+    Route::get('/', [ResidentDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/logout', [ResidentAuthController::class, 'logout'])->name('logout');
+});
 
 Route::get('/faq', function () {
     return view('faq');

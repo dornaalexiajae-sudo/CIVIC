@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -38,6 +39,20 @@ class User extends Authenticatable
         'technician' => 'Field technician',
     ];
 
+    /** Public resident account (signs up on /register). Not a staff role, so not in ROLES. */
+    public const RESIDENT = 'resident';
+
+    public function isResident(): bool
+    {
+        return $this->role === self::RESIDENT;
+    }
+
+    /** Reports this resident sent while signed in. */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -55,6 +70,7 @@ class User extends Authenticatable
         return match ($this->role) {
             'barangay' => route('barangay.dashboard'),
             'technician' => route('tech.dashboard'),
+            self::RESIDENT => route('resident.dashboard'),
             default => route('admin.performance'),
         };
     }
