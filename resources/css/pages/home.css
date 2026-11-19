@@ -82,16 +82,18 @@
         background: #fff;
         color: var(--b-ink);
         font-size: .8rem;
-        grid-template-rows: auto 1fr auto auto;
+        grid-template-rows: auto 1fr auto auto auto;
         box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .7);
     }
 
     .hm-phone-top { display: flex; justify-content: space-between; align-items: center; }
     .hm-dots { display: flex; gap: 4px; }
     .hm-dots i { width: 18px; height: 4px; border-radius: 2px; background: var(--s-line); transition: background-color .3s ease; }
+    .hm-dots i { width: 14px; }
     .hm-phone[data-step="1"] .hm-dots i:nth-child(-n+1),
     .hm-phone[data-step="2"] .hm-dots i:nth-child(-n+2),
-    .hm-phone[data-step="3"] .hm-dots i { background: var(--b-green); }
+    .hm-phone[data-step="3"] .hm-dots i:nth-child(-n+3),
+    .hm-phone[data-step="4"] .hm-dots i { background: var(--b-green); }
 
     .hm-map {
         position: relative;
@@ -114,10 +116,25 @@
         transition: opacity .45s ease, transform .55s cubic-bezier(.16, 1, .3, 1);
     }
     .hm-shot span { position: absolute; left: .4rem; bottom: .4rem; display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .45rem; border-radius: 6px; background: rgba(17, 20, 18, .8); color: #fff; font-size: .7rem; font-weight: 700; }
-    .hm-phone[data-step="2"] .hm-shot,
-    .hm-phone[data-step="3"] .hm-shot { opacity: 1; transform: none; }
+    .hm-phone:not([data-step="1"]) .hm-shot { opacity: 1; transform: none; }
+    .hm-shot { height: 84px; }
 
-    /* Sent: the confirmation slides up over the form. */
+    /* Send: the form's one yellow button; it fills in once there is a photo, and is pressed on step 3. */
+    .hm-send {
+        display: grid;
+        place-items: center;
+        height: 34px;
+        border: 2px solid var(--b-asphalt);
+        border-radius: 4px;
+        background: var(--s-paper-2, #f1f2ee);
+        color: var(--b-ink-3, #5c625d);
+        font-weight: 700;
+        transition: background-color .3s ease, color .3s ease;
+    }
+    .hm-phone:not([data-step="1"]) .hm-send { background: var(--b-signal); color: var(--b-asphalt); }
+    .hm-phone[data-step="3"] .hm-send { background: var(--b-signal-hover, #ffb300); }
+
+    /* Sent: the ticket feeds up out of the bottom edge over the form. */
     .hm-sent {
         position: absolute;
         inset: auto 0 0;
@@ -129,14 +146,18 @@
         background: var(--b-green);
         color: #fff;
         text-align: center;
-        transform: translateY(105%);
-        transition: transform .55s cubic-bezier(.16, 1, .3, 1);
+        clip-path: inset(100% 0 0 0 round 18px 18px 0 0);
+        transform: translateY(24px);
+        transition: clip-path .7s cubic-bezier(.16, 1, .3, 1), transform .7s cubic-bezier(.16, 1, .3, 1);
     }
+    /* Perforation along the ticket's top edge. */
+    .hm-sent::before { content: ""; position: absolute; inset: .45rem 1rem auto; border-top: 2px dashed rgba(255, 255, 255, .35); }
     .hm-sent > i { font-size: 1.8rem; color: var(--b-signal); }
     .hm-sent small { font-size: .74rem; color: rgba(255, 255, 255, .8); }
     .hm-sent strong { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-size: 1.15rem; letter-spacing: .02em; }
     .hm-sent .st-tag { margin-top: .2rem; }
-    .hm-phone[data-step="3"] .hm-sent { transform: none; }
+    .hm-phone[data-step="4"] .hm-sent { clip-path: inset(0 0 0 0 round 18px 18px 0 0); transform: none; }
+    .hm-sent strong { font-variant-numeric: tabular-nums; }
 
     .hm-phone-cap {
         margin: 0;
@@ -158,5 +179,91 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hm-shot, .hm-sent, .hm-dots i { transition: none; }
+    .hm-shot, .hm-sent, .hm-dots i, .hm-send { transition: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Fixed by the City: a ruled list of recent repairs beside one before/after
+   slider. Phones: heading, slider, then the list.
+   -------------------------------------------------------------------------- */
+.hm-fixes-grid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-areas: "head" "stage" "list";
+}
+.hm-fixes-head { grid-area: head; }
+.hm-fixes-head .s-lead { margin-bottom: 0; max-width: 40ch; }
+.hm-fixes-stage { grid-area: stage; margin: 0; }
+.hm-fix-list { grid-area: list; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--s-line); }
+.hm-fix-list li { border-bottom: 1px solid var(--s-line); }
+
+.hm-fix {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-height: 64px;
+    padding: .7rem .25rem .7rem 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--b-ink);
+    text-align: left;
+    position: relative;
+    transition: background-color .2s ease;
+}
+/* The selected repair carries a lane-line marker on its left, like the current page in the nav. */
+.hm-fix::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .8rem;
+    bottom: .8rem;
+    border-left: 3px dashed transparent;
+    transition: border-color .2s ease;
+}
+.hm-fix.is-active::before { border-left-color: var(--b-green); }
+.hm-fix.is-active { background: var(--b-green-wash); }
+.hm-fix:focus-visible { outline: 3px solid var(--b-green); outline-offset: -3px; }
+@media (hover: hover) { .hm-fix:hover:not(.is-active) { background: var(--s-paper-2, #f1f2ee); } }
+
+.hm-fix-text { display: grid; gap: .1rem; flex: 1; min-width: 0; }
+.hm-fix-name { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+.hm-fix-meta { font-size: .88rem; color: var(--b-ink-3); }
+.hm-fix-days {
+    flex: none;
+    padding: .2rem .55rem;
+    border-radius: 4px;
+    background: var(--b-green-tint);
+    color: var(--b-green);
+    font-size: .82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.hm-proof { margin-top: 0; aspect-ratio: 3 / 2; border-radius: 6px; }
+/* "Fixed" wears the Fixed status colours, as on every other screen. */
+.hm-proof .s-proof-tag.is-r { border-color: var(--st-resolved-line); background: var(--st-resolved-bg); color: var(--st-resolved-ink); }
+
+.hm-fixes-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin-top: .75rem;
+    font-size: .92rem;
+    color: var(--b-ink-2);
+}
+.hm-fixes-cap [data-fix-code] { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.hm-fixes-cap .s-link { min-height: 44px; display: inline-flex; align-items: center; }
+
+@media (min-width: 992px) {
+    .hm-fixes-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-areas: "head stage" "list stage";
+        grid-template-rows: auto 1fr;
+        column-gap: clamp(2rem, 5vw, 4.5rem);
+        row-gap: 1.75rem;
+        align-items: start;
+    }
 }

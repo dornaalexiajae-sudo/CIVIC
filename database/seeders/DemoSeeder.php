@@ -18,10 +18,20 @@ use Illuminate\Support\Facades\Storage;
  */
 class DemoSeeder extends Seeder
 {
-    /** Demo photos copied from public/images/demo onto the public disk. */
+    /**
+     * Demo photos copied onto the public disk: "demo/{category}.jpg" is the resident's photo and
+     * "demo/{category}-after.jpg" the crew's proof of the same spot. A missing file seeds no photo.
+     */
     private const PHOTOS = [
         'demo/streetlight.jpg' => 'images/demo/streetlight.jpg',
-        'demo/after.jpg' => 'images/demo/after.jpg',
+        'demo/streetlight-after.jpg' => 'images/demo/after.jpg',
+        'demo/road.jpg' => 'images/road.jpg',
+        'demo/road-after.jpg' => 'images/demo/road-after.jpg',
+        'demo/drainage.jpg' => 'images/cloggeddrainage.jpg',
+        'demo/drainage-after.jpg' => 'images/demo/drainage-after.jpg',
+        'demo/tree.jpg' => 'images/trees.jpg',
+        'demo/tree-after.jpg' => 'images/demo/tree-after.jpg',
+        'demo/calamity.jpg' => 'images/debris.jpg',
     ];
 
     private ?User $admin = null;
@@ -104,11 +114,11 @@ class DemoSeeder extends Seeder
                 'work_order' => ['unit' => 'Forestry Response Unit', 'state' => 'approved']],
             ['category' => 'drainage', 'status' => 'resolved', 'barangay' => 'Santo Niño (Poblacion)', 'lat' => 7.30600, 'lng' => 125.68700,
                 'details' => 'Market canal', 'landmark' => 'Public Market',
-                'description' => 'Clogged canal beside the market.', 'hours' => 200, 'resolved_hours' => 150,
+                'description' => 'Clogged canal beside the market.', 'hours' => 200, 'resolved_hours' => 50,
                 'work_order' => ['unit' => 'Drainage & Flood Unit', 'state' => 'approved']],
             ['category' => 'road', 'status' => 'resolved', 'barangay' => 'Southern Davao', 'lat' => 7.27800, 'lng' => 125.67600,
                 'details' => 'Barangay road', 'landmark' => 'Health Center',
-                'description' => 'Deep pothole in front of the health center.', 'hours' => 260, 'resolved_hours' => 200,
+                'description' => 'Deep pothole in front of the health center.', 'hours' => 260, 'resolved_hours' => 30,
                 'work_order' => ['unit' => 'Road Repair Team', 'state' => 'approved']],
 
             // --- rejected
@@ -153,8 +163,8 @@ class DemoSeeder extends Seeder
             'landmark' => $row['landmark'],
             'asset_tag' => $row['asset_tag'] ?? null,
             'description' => $row['description'],
-            'photo_path' => $row['category'] === 'streetlight' ? $photos['demo/streetlight.jpg'] : null,
-            'after_photo_path' => $status === 'resolved' && $row['category'] === 'streetlight' ? $photos['demo/after.jpg'] : null,
+            'photo_path' => $photos["demo/{$row['category']}.jpg"] ?? null,
+            'after_photo_path' => $status === 'resolved' ? ($photos["demo/{$row['category']}-after.jpg"] ?? null) : null,
             'reporter_name' => $row['name'] ?? null,
             'reporter_phone' => $row['phone'] ?? null,
             'submitted_ip' => '127.0.0.1',
@@ -197,7 +207,7 @@ class DemoSeeder extends Seeder
     private function seedWorkOrder(Report $report, string $state, Carbon $dispatchedAt, ?Carbon $resolvedAt, array $photos): void
     {
         $technician = User::where('role', 'technician')->where('unit', $report->assigned_unit)->first();
-        $proofPhoto = $report->category === 'streetlight' ? $photos['demo/after.jpg'] : null;
+        $proofPhoto = $photos["demo/{$report->category}-after.jpg"] ?? null;
 
         $attributes = [
             'report_id' => $report->id,

@@ -6,6 +6,7 @@ use App\Enums\ReportStatus;
 use App\Models\Report;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class HomeController extends Controller
 {
@@ -18,7 +19,32 @@ class HomeController extends Controller
             ->limit(5)
             ->get();
 
-        return view('home', compact('solved'));
+        return view('home', ['solved' => $solved, 'fixes' => $this->recentFixes()]);
+    }
+
+    /**
+     * Recent repairs that have both the resident's photo and the City-approved after photo,
+     * for the before/after slider. Public fields only: no reporter details.
+     *
+     * @return Collection<int, array{report: Report, before: string, after: string, days: int}>
+     */
+    private function recentFixes(): Collection
+    {
+        return Report::where('status', ReportStatus::Resolved->value)
+            ->whereNotNull('resolved_at')
+            ->whereNotNull('photo_path')
+            ->orderByDesc('resolved_at')
+            ->limit(12)
+            ->get()
+            ->map(fn (Report $report) => [
+                'report' => $report,
+                'before' => $report->photo_url,
+                'after' => $report->publicAfterPhoto()['url'],
+                'days' => max(1, (int) round($report->created_at->diffInDays($report->resolved_at))),
+            ])
+            ->filter(fn (array $fix) => $fix['before'] && $fix['after'])
+            ->take(4)
+            ->values();
     }
 
     /** GET /home/map-data: JSON for the Leaflet map */

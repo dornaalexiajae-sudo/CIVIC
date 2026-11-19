@@ -218,7 +218,7 @@ with perforated notches.
 ### Signature: The Road
 Four round stops on a road (Received → Verified by City → Crew working on it → Fixed). Done stops are green, the
 current stop is yellow with a soft ring, upcoming stops are white. The road fills green up to the current stop.
-Used on Home/About (`<x-how-it-works>`) and on the Track ticket.
+Used on About (`<x-how-it-works>`) and on the Track ticket. Home shows results instead: "Fixed by the City", a before/after slider of recent verified repairs.
 
 ### Logo: Pin on the road
 A Panabo Green map pin holding a Signal Yellow disc with an asphalt check, standing on an asphalt road with yellow
@@ -236,9 +236,9 @@ lane dashes: pin the hazard, get it fixed.
 ## Motion
 
 **One moment per page.** Each page gets a single purposeful animation; everything else is feedback.
-- Home: the phone makes a report on a loop (pin, photo, code), paused off screen.
+- Home: the phone makes a report on a loop (pin, photo, Send pressed, the code ticket feeds up and prints), paused off screen.
 - About: pins drop onto the streets; one status steps through the lifecycle.
-- Home/About road: the ticket drives to the current stop as you scroll.
+- About road: the ticket drives to the current stop as you scroll.
 - Track: the result ticket rises in.
 - Feedback: 140–250ms; press scale .97; hover lift 1px on pointer devices only.
 - Easing: `cubic-bezier(.16, 1, .3, 1)` (ease-out). Library: Motion (motion.dev) via CDN, `window.Motion`.

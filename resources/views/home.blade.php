@@ -129,21 +129,22 @@
                             <img src="/images/cityhall.jpg" width="1024" height="683" fetchpriority="high"
                                 alt="Panabo City Hall on a clear afternoon">
                         </div>
-                        {{-- A report being made, on a loop: pin the spot, add a photo, get the code.
-                             Drawn UI with example content; wide screens only. --}}
+                        {{-- A report being made, on a loop: pin the spot, add a photo, press Send, the code ticket
+                             prints. Drawn UI with example content; wide screens only. --}}
                         <div class="hm-phone" aria-hidden="true" data-hm-phone data-step="1">
                             <div class="hm-phone-screen">
                                 <div class="hm-phone-top">
                                     <strong>New report</strong>
-                                    <span class="hm-dots"><i></i><i></i><i></i></span>
+                                    <span class="hm-dots"><i></i><i></i><i></i><i></i></span>
                                 </div>
                                 <div class="hm-map"><span class="hm-map-pin"><i class="bi bi-geo-alt-fill"></i></span></div>
                                 <div class="hm-field"><i class="bi bi-geo-alt"></i>Brgy. Gredu (Poblacion)</div>
                                 <div class="hm-shot" style="background-image: url(/images/road.jpg)"><span><i class="bi bi-camera-fill"></i>Photo added</span></div>
+                                <div class="hm-send" data-hm-send>Send report</div>
                                 <div class="hm-sent">
                                     <i class="bi bi-check-circle-fill"></i>
                                     <small>Report sent</small>
-                                    <strong>CP-AB12CD34</strong>
+                                    <strong data-hm-code>CP-AB12CD34</strong>
                                     <span class="st-tag st-pending">{{ \App\Models\Report::STATUS_LABELS['pending'] }}</span>
                                 </div>
                             </div>
@@ -166,9 +167,61 @@
             </div>
         </section>
 
+        {{-- PROOF: recent repairs, the resident's photo and the City-approved after photo of the same spot.
+             The four-stop road lives on About; here the page shows the result instead. --}}
+        @if ($fixes->isNotEmpty())
+            @php $firstFix = $fixes->first(); @endphp
+            <section class="s-section hm-fixes" aria-labelledby="fixes-title" data-fixes>
+                <div class="container">
+                    <div class="hm-fixes-grid">
+                        <div class="hm-fixes-head">
+                            <h2 id="fixes-title" class="s-h2">Fixed by the City</h2>
+                            <p class="s-lead">Real reports from residents, closed only after the City checked the crew's
+                                photo. Drag the handle to see each spot before and after.</p>
+                        </div>
+
+                            <ul class="hm-fix-list" aria-label="Recent repairs">
+                                @foreach ($fixes as $fix)
+                                    @php $r = $fix['report']; @endphp
+                                    <li>
+                                        <button type="button" class="hm-fix {{ $loop->first ? 'is-active' : '' }}"
+                                            aria-pressed="{{ $loop->first ? 'true' : 'false' }}" aria-controls="fixProof"
+                                            data-before="{{ $fix['before'] }}" data-after="{{ $fix['after'] }}"
+                                            data-code="{{ $r->reference_code }}"
+                                            data-label="{{ $r->category_label }}">
+                                            <span class="hm-fix-text">
+                                                <span class="hm-fix-name">{{ $r->category_label }}</span>
+                                                <span class="hm-fix-meta">{{ \App\Support\TechJob::barangay($r->barangay) }}</span>
+                                            </span>
+                                            <span class="hm-fix-days">Fixed in {{ $fix['days'] }} {{ Str::plural('day', $fix['days']) }}</span>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+
+                        <figure class="hm-fixes-stage">
+                            <div class="s-proof hm-proof" id="fixProof">
+                                <img data-fix-after src="{{ $firstFix['after'] }}" alt="The spot after the City's repair" loading="lazy" decoding="async">
+                                <img data-fix-before class="s-proof-before" src="{{ $firstFix['before'] }}" alt="The hazard as the resident reported it" loading="lazy" decoding="async">
+                                <span class="s-proof-line" aria-hidden="true"></span>
+                                <span class="s-proof-knob" aria-hidden="true"><i class="bi bi-arrows"></i></span>
+                                <span class="s-proof-tag is-l" aria-hidden="true">Reported</span>
+                                <span class="s-proof-tag is-r" aria-hidden="true">{{ \App\Models\Report::STATUS_LABELS['resolved'] }}</span>
+                                <input type="range" min="0" max="100" value="50" data-fix-range
+                                    aria-label="Slide between the reported photo and the fixed photo">
+                            </div>
+                            <figcaption class="hm-fixes-cap">
+                                <span><strong data-fix-label>{{ $firstFix['report']->category_label }}</strong>
+                                    · <span data-fix-code>{{ $firstFix['report']->reference_code }}</span></span>
+                                <a class="s-link" data-fix-link href="{{ route('track.page', ['code' => $firstFix['report']->reference_code]) }}">See its timeline</a>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+        @endif
+
         {{-- LIVE: real counts from the map feed, the map, and the latest confirmed fixes. --}}
-        {{-- First thing after the hero: what happens to a report, so the rest of the page makes sense. --}}
-        <x-how-it-works />
 
         <section class="s-section s-section-alt" aria-labelledby="live-title">
             <div class="container">
@@ -351,28 +404,114 @@
         })();
     </script>
 
-    <!-- Hero phone: pin the spot, add a photo, get the code, on a loop while it is on screen. -->
+    <!-- Hero phone: pin the spot, add a photo, press Send, the code ticket prints; on a loop while on screen. -->
     <script>
         (function() {
             const phone = document.querySelector("[data-hm-phone]");
             if (!phone || !window.matchMedia("(min-width: 992px)").matches) return;
             const cap = phone.querySelector("[data-hm-cap]");
-            const words = ["Pin the spot", "Add a photo", "Get your code"];
+            const words = ["Pin the spot", "Add a photo", "Send it", "Get your code"];
+            const hold = [2200, 1900, 1100, 3200]; // ms on each step
             const set = (n) => { phone.dataset.step = n; cap.textContent = words[n - 1]; };
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { set(3); return; }
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { set(4); return; }
             const M = window.Motion;
             const pin = phone.querySelector(".hm-map-pin");
-            let step = 1, visible = true;
-            new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(phone);
-            setInterval(() => {
-                if (!visible || document.hidden) return;
-                step = step % 3 + 1;
-                set(step);
-                if (step === 1 && M && pin) {
+            const send = phone.querySelector("[data-hm-send]");
+            const code = phone.querySelector("[data-hm-code]");
+            const sheet = phone.querySelector(".hm-sent");
+            const tag = sheet.querySelector(".st-tag");
+            const ease = [0.16, 1, 0.3, 1];
+            const finalCode = code.textContent;
+            const pool = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+            // The code types itself in left to right, like a ticket printer.
+            const printCode = () => {
+                const started = performance.now();
+                const tick = (now) => {
+                    const done = Math.floor((now - started) / 520 * finalCode.length);
+                    code.textContent = [...finalCode].map((ch, i) =>
+                        i < done || i < 3 ? ch : pool[Math.floor(Math.random() * pool.length)]).join("");
+                    if (done < finalCode.length) requestAnimationFrame(tick);
+                    else code.textContent = finalCode;
+                };
+                requestAnimationFrame(tick);
+            };
+
+            const play = (n) => {
+                set(n);
+                if (!M) return;
+                if (n === 1) {
                     M.animate(pin, { transform: ["translate(-50%, -190%)", "translate(-50%, -90%)"] },
                         { type: "spring", duration: 0.6, bounce: 0.35 });
                 }
-            }, 2400);
+                if (n === 3) {
+                    M.animate(send, { scale: [1, 0.94, 1] }, { duration: 0.32, delay: 0.25, ease });
+                }
+                if (n === 4) {
+                    // The ticket feeds up out of the bottom edge (CSS), the code prints, then the status stamps on.
+                    printCode();
+                    M.animate(tag, { opacity: [0, 1], scale: [1.35, 1] }, { duration: 0.35, delay: 0.65, ease });
+                }
+            };
+
+            let step = 1, visible = true;
+            new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(phone);
+            const next = () => {
+                if (visible && !document.hidden) {
+                    step = step % 4 + 1;
+                    play(step);
+                }
+                setTimeout(next, hold[step - 1]);
+            };
+            setTimeout(next, hold[0]);
+        })();
+    </script>
+
+    <!-- Fixed by the City: pick a repair, drag between the reported and fixed photos. -->
+    <script>
+        (function() {
+            const root = document.querySelector("[data-fixes]");
+            if (!root) return;
+            const proof = root.querySelector(".hm-proof");
+            const range = root.querySelector("[data-fix-range]");
+            const before = root.querySelector("[data-fix-before]");
+            const after = root.querySelector("[data-fix-after]");
+            const label = root.querySelector("[data-fix-label]");
+            const codeEl = root.querySelector("[data-fix-code]");
+            const link = root.querySelector("[data-fix-link]");
+            const buttons = [...root.querySelectorAll(".hm-fix")];
+            const M = window.Motion;
+            const quiet = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const setPos = (v) => proof.style.setProperty("--pos", v + "%");
+            let sweep = null;
+
+            range.addEventListener("input", () => { if (sweep) sweep.stop(); setPos(range.value); });
+
+            // Sweep from "reported" back to the middle once, so it is clear the photo can be dragged.
+            const hint = () => {
+                range.value = 50;
+                if (!M || quiet) { setPos(50); return; }
+                sweep = M.animate(94, 50, { duration: 1.1, ease: [0.77, 0, 0.175, 1], onUpdate: setPos });
+            };
+
+            buttons.forEach((btn) => btn.addEventListener("click", () => {
+                if (btn.classList.contains("is-active")) return;
+                buttons.forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", b === btn); });
+                before.src = btn.dataset.before;
+                after.src = btn.dataset.after;
+                label.textContent = btn.dataset.label;
+                codeEl.textContent = btn.dataset.code;
+                link.href = link.href.split("?")[0] + "?code=" + encodeURIComponent(btn.dataset.code);
+                hint();
+            }));
+
+            if (!("IntersectionObserver" in window)) return;
+            const io = new IntersectionObserver((entries) => {
+                if (!entries[0].isIntersecting) return;
+                io.disconnect();
+                hint();
+            }, { threshold: 0.5 });
+            io.observe(proof);
         })();
     </script>
 
