@@ -10,7 +10,7 @@
  *
  * Bump VERSION when this file's caching rules change; old caches are deleted on activate.
  */
-const VERSION = 'v2'; // v2 (2026-11-18): new pin logo icons
+const VERSION = 'v3'; // v3 (2026-11-19): green theme on offline page
 const SHELL = `cp-shell-${VERSION}`;
 const ASSETS = `cp-assets-${VERSION}`;
 const CDN = `cp-cdn-${VERSION}`;

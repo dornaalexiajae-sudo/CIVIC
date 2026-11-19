@@ -35,10 +35,23 @@
                 </li>
             </ul>
 
-            <div class="topbar-actions d-flex align-items-center gap-3 py-3 py-lg-0">
+            <div class="topbar-actions d-flex flex-wrap flex-lg-nowrap align-items-center gap-3 py-3 py-lg-0">
                 <a class="btn-brand" href="{{ url('/report') }}">
                     <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Report a hazard
                 </a>
+
+                {{-- Shown only when the browser can install the app (or on iPhone Safari, with steps). --}}
+                <div class="install-wrap position-relative" id="installWrap" hidden>
+                    <button class="nav-portal-btn d-flex align-items-center" type="button" id="installAppBtn"
+                        aria-controls="installHint" aria-expanded="false" aria-label="Install app" title="Install app">
+                        <i class="bi bi-phone" aria-hidden="true"></i>
+                        <span class="ms-1 d-lg-none d-xxl-inline">Install app</span>
+                    </button>
+                    <div class="install-hint shadow-lg" id="installHint" role="status" hidden>
+                        <p class="fw-bold mb-1">Add CivicPatrol to your home screen</p>
+                        <p class="mb-0">Tap <i class="bi bi-box-arrow-up" aria-label="Share"></i> Share, then <strong>Add to Home Screen</strong>.</p>
+                    </div>
+                </div>
 
                 <div class="dropdown ms-lg-2">
                     <button class="nav-portal-btn dropdown-toggle d-flex align-items-center"
@@ -93,6 +106,48 @@
 
 {{-- Busy buttons, skeleton timing (window.cpWait) and touch press: every public page has the navbar. --}}
 @vite('resources/js/interactions.js')
+
+{{-- "Install app": uses the prompt held by <x-pwa-head />; iPhone Safari has no prompt, so it shows steps. --}}
+<script>
+    (function () {
+        var wrap = document.getElementById('installWrap');
+        var btn = document.getElementById('installAppBtn');
+        var hint = document.getElementById('installHint');
+        if (!wrap || !btn) return;
+
+        var isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        var isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+        if (isStandalone) return;
+
+        function show() { wrap.hidden = false; }
+        if (window.__cpInstallPrompt || isIosSafari) show();
+        document.addEventListener('cp:installable', show);
+
+        btn.addEventListener('click', function () {
+            var prompt = window.__cpInstallPrompt;
+            if (prompt) {
+                prompt.prompt();
+                prompt.userChoice.finally(function () {
+                    window.__cpInstallPrompt = null;
+                    wrap.hidden = true;
+                });
+                return;
+            }
+            var open = hint.hidden;
+            hint.hidden = !open;
+            btn.setAttribute('aria-expanded', String(open));
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!hint.hidden && !wrap.contains(event.target)) {
+                hint.hidden = true;
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        window.addEventListener('appinstalled', function () { wrap.hidden = true; });
+    })();
+</script>
 
 {{-- Shared behavior: scrolled-state shadow and close the mobile menu after navigation. --}}
 <script>

@@ -7,8 +7,8 @@
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait",
-    "background_color": "#111412",
-    "theme_color": "#111412",
+    "background_color": "#0b5134",
+    "theme_color": "#0b5134",
     "lang": "en-PH",
     "categories": ["government", "utilities"],
     "icons": [

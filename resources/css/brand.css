@@ -230,6 +230,30 @@ html .topbar .nav-portal-btn {
 html .topbar .nav-portal-btn:hover,
 html .topbar .nav-portal-btn:focus-visible { border-color: #fff !important; }
 
+/* "Install app" (navbar): same outline as Staff login; iPhone steps open in a small card. */
+html .topbar .install-wrap[hidden] { display: none !important; }
+html .topbar #installAppBtn { min-height: 44px; }
+html .topbar .install-hint {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 1050;
+    width: min(280px, calc(100vw - 32px));
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--b-ink, #111412);
+    border-top: 4px solid var(--b-green);
+    font-size: .95rem;
+    line-height: 1.4;
+}
+@media (min-width: 992px) {
+    html .topbar .install-hint { left: auto; right: 0; }
+}
+@media (max-width: 991.98px) {
+    html .topbar .install-hint { position: fixed; top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; }
+}
+
 /* --------------------------------------------------------------------------
    Asphalt surfaces (replace the old forest-green panels everywhere)
    -------------------------------------------------------------------------- */
