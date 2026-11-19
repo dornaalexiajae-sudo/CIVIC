@@ -121,6 +121,24 @@ class DuplicateReportsTest extends TestCase
         $this->assertSame('pending', $original->fresh()->status);
     }
 
+    public function test_tracker_points_a_merged_report_to_the_original_by_code_only(): void
+    {
+        $original = $this->original();
+        $duplicate = $this->submit();
+
+        $this->getJson(route('home.track', $duplicate->reference_code))
+            ->assertOk()
+            ->assertJsonPath('merged_into', null);
+
+        $this->actingAs($this->admin)->post(route('admin.reports.merge', $duplicate));
+
+        $this->getJson(route('home.track', $duplicate->reference_code))
+            ->assertOk()
+            ->assertJsonPath('status', 'rejected')
+            ->assertJsonPath('merged_into', $original->reference_code)
+            ->assertJsonMissingPath('duplicate_of_id');
+    }
+
     public function test_not_a_duplicate_clears_the_flag(): void
     {
         $this->original();

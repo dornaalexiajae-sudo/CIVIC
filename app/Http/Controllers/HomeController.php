@@ -59,6 +59,12 @@ class HomeController extends Controller
         // Public timeline only: staff identities and reporter details are never included.
         $timeline = $report->publicTimeline();
         $after = $report->publicAfterPhoto();
+        $isRejected = $report->status === ReportStatus::Rejected->value;
+
+        // A merged duplicate points the resident to the original by its public code only, never its id.
+        $mergedInto = $isRejected && $report->duplicate_of_id !== null
+            ? $report->duplicateOf()->value('reference_code')
+            : null;
 
         return response()->json([
             'reference' => $report->reference_code,
@@ -66,7 +72,8 @@ class HomeController extends Controller
             'barangay' => $report->barangay,
             'status' => $report->status,
             'status_label' => $report->public_status_label,
-            'rejection_reason' => $report->status === ReportStatus::Rejected->value ? $report->rejection_reason : null,
+            'rejection_reason' => $isRejected ? $report->rejection_reason : null,
+            'merged_into' => $mergedInto,
             'submitted' => $report->created_at,
             'updated' => $report->updated_at,
             'resolved' => $report->resolved_at,

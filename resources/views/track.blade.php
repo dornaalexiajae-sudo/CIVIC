@@ -88,6 +88,10 @@
 
                     <div id="rReject" class="reject-box d-none">
                         <strong>Why it was not accepted:</strong> <span id="rRejectText"></span>
+                        <a id="rMerged" class="reject-link d-none" href="#">
+                            <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+                            <span>Track <span id="rMergedCode" class="text-nowrap"></span></span>
+                        </a>
                     </div>
 
                     <dl class="tr-facts">
@@ -245,6 +249,12 @@
 
                 $('rReject').classList.toggle('d-none', !(d.status === 'rejected'));
                 $('rRejectText').textContent = d.rejection_reason || 'No reason was given.';
+                // Merged duplicate: one tap opens the original report's progress.
+                $('rMerged').classList.toggle('d-none', !d.merged_into);
+                if (d.merged_into) {
+                    $('rMergedCode').textContent = d.merged_into;
+                    $('rMerged').href = location.pathname + '?code=' + encodeURIComponent(d.merged_into);
+                }
 
                 $('rSubmitted').textContent = fmt(d.submitted);
                 $('rUpdated').textContent = fmt(d.updated);
@@ -328,6 +338,11 @@
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
                 lookup(input.value);
+            });
+
+            $('rMerged').addEventListener('click', (e) => {
+                e.preventDefault();
+                lookup($('rMergedCode').textContent);
             });
 
             // Opened as /track?code=…: look it up once the shared scripts (window.cpWait) are ready.
