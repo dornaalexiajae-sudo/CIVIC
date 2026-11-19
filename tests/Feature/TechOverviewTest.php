@@ -41,6 +41,16 @@ class TechOverviewTest extends TestCase
         $this->assertSame(1, $response->viewData('daily')->last()['count']);
     }
 
+    public function test_coming_up_uses_the_crew_visit_day_labels(): void
+    {
+        WorkOrder::factory()->create(['unit' => 'Road Repair Team', 'scheduled_at' => today()->addDay()]);
+        WorkOrder::factory()->create(['unit' => 'Road Repair Team', 'scheduled_at' => today()->addDays(3)]);
+
+        $this->actingAs($this->tech)->get(route('tech.dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Coming up', 'Tomorrow', today()->addDays(3)->format('D, M j')]);
+    }
+
     public function test_history_lists_sent_and_closed_jobs_but_not_open_ones(): void
     {
         $sent = WorkOrder::factory()->create(['unit' => 'Road Repair Team', 'review_status' => 'submitted', 'proof_submitted_at' => now()]);

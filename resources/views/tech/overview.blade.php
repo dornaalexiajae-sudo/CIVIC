@@ -77,7 +77,7 @@
                 </header>
                 @forelse ($upcoming as $wo)
                 <div class="tp-mini">
-                    <span class="tp-mini-day">{{ $wo->scheduled_at->isToday() ? 'Today' : $wo->scheduled_at->format('D, M j') }}</span>
+                    <span class="tp-mini-day">{{ \App\Support\TechJob::visitDay($wo)['label'] }}</span>
                     <span class="tp-mini-text">{{ $wo->report?->category_label }} · {{ $wo->report?->reference_code }}</span>
                 </div>
                 @empty
