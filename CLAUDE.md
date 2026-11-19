@@ -35,7 +35,7 @@ This file adds Claude Code–specific workflow only. Keep it short — it loads 
 | Marketing/landing page that looks generic or "AI-made" | `design-taste-frontend` |
 | Explore 2–4 design directions side by side | `oil-ui` |
 | Faux product UI / animated demo for About or landing hero | `stageshow` |
-| Critique a screen against UX laws (no edits) | `ux-review` / `ux-laws-qol` |
+| Critique a screen against UX laws (no edits) | `ux-laws-qol` |
 | See it in a real browser, screenshot, click through flows | `playwright-cli` |
 | Bug that resists a quick fix | `diagnosing-bugs` |
 | New feature with tests first | `tdd` |

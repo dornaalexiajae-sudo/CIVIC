@@ -33,3 +33,6 @@ Thumbs.db
 
 # Local browser-check output (playwright-cli)
 /.playwright-cli/
+
+# Vendored skill assets (37 MB of images; re-download from Leonxlnx/taste-skill)
+/.claude/skills/design-taste-frontend/assets/
