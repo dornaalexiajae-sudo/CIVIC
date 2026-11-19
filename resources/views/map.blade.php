@@ -17,10 +17,7 @@
         sort($barangayList);
     }
 
-    // ORIGINAL (database model constant) - commented out for the demo:
-    // $categoryLabels = \App\Models\Report::CATEGORIES;
-
-    // DEMO: same keys as the database categories, but a plain array (no model needed).
+    // Short names for filters and pins (same keys as Report::CATEGORIES).
     $categoryLabels = [
         'streetlight' => 'Streetlight',
         'drainage' => 'Drainage',
@@ -41,50 +38,12 @@
     ];
 
     // Backend values shared with the script below.
-    $statusLabels = [
-        'pending' => 'Pending review',
-        'in_review' => 'Under review',
-        'in_progress' => 'In progress',
-        'resolved' => 'Resolved',
-        'rejected' => 'Rejected',
-    ];
+    $statusLabels = \App\Models\Report::STATUS_LABELS; // resident wording: Received, Verified by City, ...
     $panaboBounds = (array) config('panabo.bounds', []); // min_lat, max_lat, min_lng, max_lng
     $panaboBoundary = config('panabo.boundary'); // optional list of [lat, lng] points tracing the city border (or null)
 
-    // ORIGINAL data url (kept, commented out):
-    // $dataUrl = \Illuminate\Support\Facades\Route::has('map.data') ? route('map.data') : url('/map/data');
-
-    // DEMO: GET reads the session array, POST routes write to it.
-    $dataUrl = route('map.data'); // GET  /map/data
-    $demoStoreUrl = route('map.demo.store'); // POST /map/demo/reports
-    $demoStatusBase = url('/map/demo/reports'); // POST /map/demo/reports/{id}/status
-    $demoResetUrl = route('map.demo.reset'); // POST /map/demo/reset
-
-    // =====================================================================
-    //  EDIT HERE: YOUR OWN BEFORE / AFTER PHOTOS
-    // =====================================================================
-    //  1. Copy your image files into:  public/images/demo/
-    //  2. Type the file names below (one before + one after per category).
-    //  3. Leave a name as '' to use the photo from /map/data instead.
-    //  Example: public/images/demo/road-before.jpg  ->  'road-before.jpg'
-    $photoFolder = 'images/';
-    $demoPhotos = [
-        'streetlight' => ['before' => 'demo/streetlight.jpg', 'after' => 'demo/after.jpg'],
-        'drainage' => ['before' => 'cloggeddrainage.jpg', 'after' => 'demo/after.jpg'],
-        'road' => ['before' => '', 'after' => ''],
-        'tree' => ['before' => '', 'after' => ''],
-        'calamity' => ['before' => 'debris.jpg', 'after' => ''],
-        'other' => ['before' => 'others.jpg', 'after' => ''],
-    ];
-
-    // Turn the file names into full URLs for the script below.
-    $photoUrls = [];
-    foreach ($demoPhotos as $cat => $pair) {
-        $photoUrls[$cat] = [
-            'before' => !empty($pair['before']) ? asset($photoFolder . $pair['before']) : null,
-            'after' => !empty($pair['after']) ? asset($photoFolder . $pair['after']) : null,
-        ];
-    }
+    $dataUrl = route('map.data'); // GET /map/data (public pins)
+    $detailUrl = url('/map/reports/:id'); // GET /map/reports/{id} (photos + public timeline)
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -93,7 +52,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title> HAZARD & REPAIR MAP | CivicPatrol Panabo City Hazard & Repair Tracker</title>
+    <title>Hazard &amp; repair map — CivicPatrol Panabo</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -104,501 +63,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <x-leaflet-css />
 
     {{-- Brand colors live once in styles.css (imported by app.css).
          --map-green* below is map-specific (markers/highlights), so it stays local. --}}
-    <style>
-        /* Map-only rules. Shared rules (body, scrollbar, buttons, forms, navbar, footer, reveal) live in styles.css */
-        :root {
-            --map-green: #16804a;
-            --map-green-dark: #11663a;
-            --map-green-glow: rgba(22, 128, 74, .17);
-            --map-transition: all .25s cubic-bezier(.2, .7, .25, 1)
-        }
-
-        .section-light {
-            background: #fff
-        }
-
-        .section-gray {
-            background: #f2f6f2
-        }
-
-        .section-dark-accent {
-            background: linear-gradient(145deg, #14271e 0%, #19372a 58%, #183e2b 100%);
-            border-top: 2px solid var(--map-green);
-            border-bottom: 2px solid var(--map-green)
-        }
-
-        .section-light,
-        .section-gray,
-        .section-dark-accent {
-            transition: background-color .25s ease
-        }
-
-        .section-light>.container>.interactive-card {
-            padding: 1.25rem !important
-        }
-
-        .section-light h4 {
-            letter-spacing: -.025em
-        }
-
-        .section-light p {
-            line-height: 1.5
-        }
-
-        .form-check-input {
-            width: 1.05rem;
-            height: 1.05rem;
-            margin-top: .2rem
-        }
-
-        .form-check-label {
-            cursor: pointer
-        }
-
-        .btn-green {
-            min-height: 43px;
-            border-radius: 9px;
-            font-weight: 700;
-            background: var(--map-green);
-            color: #fff;
-            border: 1px solid var(--map-green);
-            transition: var(--map-transition)
-        }
-
-        .btn-green:hover {
-            background: var(--map-green-dark);
-            border-color: var(--map-green-dark);
-            color: #fff;
-            box-shadow: 0 4px 12px var(--map-green-glow)
-        }
-
-        .section-dark-accent.py-5 {
-            padding-top: clamp(1.3rem, 3vw, 2.2rem) !important;
-            padding-bottom: clamp(1.3rem, 3vw, 2.2rem) !important
-        }
-
-        .map-wrapper {
-            position: relative;
-            border: 5px solid rgba(255, 255, 255, .94);
-            border-radius: 18px;
-            background: #e7eee7;
-            box-shadow: 0 24px 54px rgba(0, 0, 0, .22) !important;
-            overflow: hidden;
-            transition: box-shadow .25s ease
-        }
-
-        .map-wrapper:hover #leaflet-map {
-            border-color: var(--map-green)
-        }
-
-        #leaflet-map {
-            height: clamp(440px, 68vh, 680px);
-            width: 100%;
-            border-radius: 13px;
-            background: #e5ece5;
-            z-index: 1;
-
-        }
-
-        /* Popup buttons: no lift on hover, so they don't slide out from under the cursor */
-        .leaflet-popup-content .btn {
-            transition: background-color .2s ease, color .2s ease, border-color .2s ease;
-        }
-
-        .leaflet-popup-content .btn:hover,
-        .leaflet-popup-content .btn:focus-visible {
-            transform: none !important;
-            box-shadow: none !important;
-        }
-
-        /* Stop the reveal animation from keeping the map on a moving layer once it has appeared */
-        .js-reveal .section-reveal.is-visible,
-        .js-reveal .section-reveal.is-visible .cascade-item {
-            will-change: auto !important;
-        }
-
-        .js-reveal .section-reveal.is-visible .map-wrapper.cascade-item {
-            transform: none;
-        }
-
-        .leaflet-container {
-            font: inherit
-        }
-
-        .leaflet-control-zoom a {
-            color: #173d2a !important;
-            background: #fff !important;
-            border-color: #e0e8e0 !important
-        }
-
-        .leaflet-control-zoom a:hover {
-            color: #fff !important;
-            background: var(--map-green) !important
-        }
-
-        .leaflet-control-attribution {
-            font-size: 10px
-        }
-
-        .leaflet-popup-content-wrapper {
-            background: #fff;
-            border-radius: 13px;
-            padding: 0;
-            overflow: hidden;
-            border: 1px solid rgba(0, 0, 0, .1);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, .3)
-        }
-
-        .leaflet-popup-content {
-            margin: 0 !important;
-            width: 320px !important;
-            max-width: calc(100vw - 90px)
-        }
-
-        .leaflet-popup-content .card {
-            border-radius: 12px;
-            overflow: hidden
-        }
-
-        .leaflet-popup-content .card-header {
-            border-radius: 0 !important
-        }
-
-        .leaflet-popup-tip {
-            background: #fff
-        }
-
-        .leaflet-popup-close-button {
-            z-index: 2
-        }
-
-        /* Leaflet positions pins with transform, so never transition or transform the pin itself */
-        .custom-pin {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .2));
-        }
-
-        .custom-pin i {
-            display: block;
-            transform-origin: 50% 100%;
-            transition: transform .2s ease;
-        }
-
-        .custom-pin:hover i {
-            transform: translateY(-2px) scale(1.08);
-        }
-
-        /* "This is Panabo City" badge (top right of the map) */
-        .cp-city-badge {
-            display: flex;
-            align-items: center;
-            gap: .4rem;
-            padding: .4rem .85rem;
-            border-radius: 999px;
-            background: #fff;
-            color: #14271e;
-            border: 2px solid var(--map-green);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
-            font-size: .8rem;
-            font-weight: 800;
-            line-height: 1.2;
-            white-space: nowrap
-        }
-
-        .cp-city-badge i {
-            color: var(--map-green)
-        }
-
-        @media (max-width:575.98px) {
-            .cp-city-badge {
-                font-size: .7rem;
-                padding: .3rem .65rem
-            }
-        }
-
-        .section-gray.py-5 {
-            padding-top: clamp(2.6rem, 5vw, 4rem) !important;
-            padding-bottom: clamp(2.6rem, 5vw, 4rem) !important
-        }
-
-        .section-gray .card {
-            padding: 1.25rem !important
-        }
-
-        .section-gray h5 {
-            letter-spacing: -.02em
-        }
-
-        .section-gray .list-group-item {
-            border-color: #edf1ed
-        }
-
-        .section-gray .list-group-item:last-child {
-            border-bottom: 0
-        }
-
-        .section-gray .list-group-item h6 {
-            color: #223329
-        }
-
-        .section-gray .badge {
-            white-space: nowrap
-        }
-
-        /* Barangay filter + report list */
-        .report-list {
-            max-height: 320px;
-            overflow-y: auto
-        }
-
-        .report-item {
-            cursor: pointer;
-            transition: background-color .15s ease
-        }
-
-        .report-item:hover,
-        .report-item:focus-visible {
-            background: #f2f6f2;
-            outline: none
-        }
-
-        .map-status {
-            min-height: 1.4em
-        }
-
-        .btn-reset {
-            border: 0;
-            background: none;
-            color: var(--map-green-dark);
-            font-weight: 600;
-            padding: 0;
-            text-decoration: underline
-        }
-
-        /* Search box clear button */
-        .cp-search-clear {
-            position: absolute;
-            top: 50%;
-            right: 10px;
-            transform: translateY(-50%);
-            border: 0;
-            background: none;
-            color: #708078;
-            padding: 4px 6px;
-            line-height: 1;
-            border-radius: 6px
-        }
-
-        .cp-search-clear:hover {
-            color: #15251e;
-            background: #eef3ee
-        }
-
-        /* Before / after photos in the details modal */
-        .dm-photo {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            object-fit: cover;
-            background: #eef3ee
-        }
-
-        /* Quick Filters overlay on the map */
-        .cp-qf {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            z-index: 1000;
-            width: min(300px, calc(100% - 28px));
-            padding: 14px 16px 16px;
-            border-radius: 16px;
-            background: rgba(48, 64, 55, .86);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, .14);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
-            color: #fff
-        }
-
-        .cp-qf-head {
-            font-weight: 800;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: .5rem
-        }
-
-        .cp-qf-head i {
-            color: #a3e635
-        }
-
-        .cp-qf-count {
-            margin: .25rem 0 .75rem;
-            font-size: .85rem;
-            color: rgba(255, 255, 255, .72)
-        }
-
-        .cp-qf-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .45rem
-        }
-
-        .cp-qf-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: .4rem;
-            padding: .38rem .8rem;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, .18);
-            background: rgba(255, 255, 255, .08);
-            color: #fff;
-            font-size: .8rem;
-            font-weight: 700;
-            line-height: 1.2;
-            cursor: pointer;
-            transition: background-color .15s ease, color .15s ease, border-color .15s ease
-        }
-
-        .cp-qf-chip:hover {
-            background: rgba(255, 255, 255, .18)
-        }
-
-        .cp-qf-chip:focus-visible {
-            outline: 2px solid #a3e635;
-            outline-offset: 2px
-        }
-
-        .cp-qf-chip.is-active {
-            background: #a3e635;
-            border-color: #a3e635;
-            color: #14271e
-        }
-
-        .cp-qf-chip.is-empty:not(.is-active) {
-            opacity: .5
-        }
-
-        .cp-qf-n {
-            font-weight: 600;
-            font-size: .72rem;
-            opacity: .75
-        }
-
-        @media (max-width:575.98px) {
-            .cp-qf {
-                top: 10px;
-                left: 10px;
-                width: calc(100% - 20px);
-                padding: 10px 12px 12px
-            }
-
-            .cp-qf-count {
-                margin-bottom: .5rem
-            }
-
-            .cp-qf-chips {
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                padding-bottom: 2px
-            }
-
-            .cp-qf-chip {
-                flex: 0 0 auto
-            }
-        }
-
-        @media (max-width:767.98px) {
-            .section-light>.container>.interactive-card {
-                padding: 1rem !important
-            }
-
-            .section-dark-accent.py-5 {
-                padding: 1rem 0 !important
-            }
-
-            #leaflet-map {
-                height: clamp(410px, 64vh, 570px);
-                border-radius: 11px
-            }
-
-            .map-wrapper {
-                border-width: 4px;
-                border-radius: 15px
-            }
-        }
-
-        @media (max-width:575.98px) {
-            .section-light .row.g-3 {
-                row-gap: .75rem !important
-            }
-
-            .section-light .form-check-inline {
-                margin-right: .55rem
-            }
-
-            .section-light .form-check-label {
-                font-size: .83rem
-            }
-
-            #leaflet-map {
-                height: clamp(390px, 59vh, 500px)
-            }
-
-            .leaflet-popup-content {
-                width: 260px !important;
-                max-width: calc(100vw - 88px)
-            }
-
-            .section-gray .list-group-item {
-                gap: .6rem
-            }
-
-            .section-gray .list-group-item h6 {
-                font-size: .9rem
-            }
-
-            .section-gray .list-group-item span.text-muted {
-                font-size: .77rem
-            }
-        }
-
-        .picker-pin {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .3))
-        }
-
-        .picker-pin i {
-            font-size: 2.4rem;
-            color: #dc3545;
-            line-height: 1
-        }
-
-        /* Calm mode: sections and cards fade in but no longer slide sideways */
-        .js-reveal .section-reveal,
-        .js-reveal .section-reveal .cascade-item {
-            transform: none !important;
-            transition: opacity .4s ease !important;
-        }
-
-        /* When the details modal opens, Bootstrap hides the page scrollbar and its slot turns
-           into a bright empty strip on the right. Paint that slot the same dark green as the scrollbar track. */
-        html:has(body.modal-open) {
-            background-color: #12231b;
-        }
-
-        body.modal-open {
-            padding-right: 0 !important;
-        }
-    </style>
+    @vite('resources/css/pages/map.css')
+    <x-basemap-script />
+    <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -608,167 +80,127 @@
     <x-navbar />
     <main class="flex-grow-1">
 
-        <!-- SECTION 1: FILTER BAR (WHITE SECTION) -->
-        <section class="section-light py-4 shadow-sm">
-            <div class="container">
-                <div class="card interactive-card shadow-sm border-0 p-3 bg-white">
-                    <div class="row g-3 align-items-center">
-                        <div class="col-md-4">
-                            <h4 class="fw-bold text-dark mb-1">Panabo City Live Map</h4>
-                            <p class="text-muted small mb-0">Visual transparency across active & resolved public assets.
-                            </p>
-                        </div>
-                        <div class="col-md-8">
-                            <form id="searchForm" class="row g-2 align-items-center" action="#" method="GET"
-                                role="search">
-                                <div class="col-sm-8">
-                                    <div class="position-relative">
-                                        <input type="text" id="searchInput" class="form-control pe-5"
-                                            placeholder="Search street, landmark, or barangay (e.g. Cacao)..."
-                                            autocomplete="off" maxlength="100" aria-label="Search reports">
-                                        <button type="button" id="clearSearch" class="cp-search-clear d-none"
-                                            aria-label="Clear search"><i class="bi bi-x-lg"></i></button>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <button type="submit" class="btn btn-green w-100 fw-semibold">
-                                        <i class="bi bi-search me-1"></i> Search
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
+        {{-- Compact task hero (DESIGN.md): headline, the place search, then status and barangay filters.
+             Every id/name the map script reads is unchanged (searchForm, searchInput, clearSearch,
+             statusFilter radios, barangayFilter, categoryFilter, mapMoreFilters). --}}
+        <x-page-hero id="mapTitle" class="is-compact">
+            <x-slot:title>Hazard and repair <span>map</span></x-slot:title>
 
-                    <hr class="my-3 text-secondary opacity-25">
-
-                    <div class="row g-3 align-items-center">
-                        <div class="col-lg-6 d-flex flex-wrap align-items-center gap-3">
-                            <span class="fw-bold text-dark small">Filter Status:</span>
-                            <div class="form-check form-check-inline mb-0">
-                                <input class="form-check-input" type="radio" name="statusFilter" id="showAll"
-                                    value="all" checked>
-                                <label class="form-check-label fw-semibold text-dark" for="showAll">Show All (<span
-                                        data-count="all">0</span>)</label>
-                            </div>
-                            <div class="form-check form-check-inline mb-0">
-                                <input class="form-check-input" type="radio" name="statusFilter" id="showUnrepaired"
-                                    value="unrepaired">
-                                <label class="form-check-label fw-bold text-warning" for="showUnrepaired">
-                                    <i class="bi bi-geo-alt-fill me-1"></i>Unrepaired (<span
-                                        data-count="unrepaired">0</span>)
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline mb-0">
-                                <input class="form-check-input" type="radio" name="statusFilter" id="showSolved"
-                                    value="solved">
-                                <label class="form-check-label fw-bold text-success" for="showSolved">
-                                    <i class="bi bi-patch-check-fill me-1"></i>Solved (<span
-                                        data-count="solved">0</span>)
-                                </label>
-                            </div>
-                        </div>
-                        <div class="col-lg-3 d-flex align-items-center gap-2">
-                            <label for="barangayFilter"
-                                class="fw-bold text-dark small text-nowrap mb-0">Barangay:</label>
-                            <select id="barangayFilter" class="form-select form-select-sm border-secondary-subtle">
-                                <option value="">All Barangays</option>
-                                @foreach ($barangayList as $name)
-                                    <option value="{{ $name }}" @selected(request('barangay') === $name)>{{ $name }}
-                                    </option>
-                                @endforeach
-                                <option value="__none__" @selected(request('barangay') === '__none__')>Barangay not specified</option>
-                            </select>
-                        </div>
-                        <div class="col-lg-3 d-flex align-items-center gap-2">
-                            <label for="categoryFilter"
-                                class="fw-bold text-dark small text-nowrap mb-0">Category:</label>
-                            <select id="categoryFilter" class="form-select form-select-sm border-secondary-subtle">
-                                <option value="">All Categories</option>
-                                @foreach ($categoryLabels as $key => $label)
-                                    <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+            <div class="mp-head">
+                <p class="p-hero-lead mb-0">Every reported hazard in Panabo City, from first report to confirmed fix.</p>
+                <form id="searchForm" class="p-field has-btn" action="#" method="GET" role="search">
+                    <span class="p-field-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
+                    <div class="mp-search">
+                        <input type="text" id="searchInput" class="p-field-input"
+                            placeholder="Street, landmark or barangay (e.g. Cacao)"
+                            autocomplete="off" maxlength="100" aria-label="Search reports">
+                        <button type="button" id="clearSearch" class="cp-search-clear d-none"
+                            aria-label="Clear search"><i class="bi bi-x-lg"></i></button>
                     </div>
-                </div>
+                    <button type="submit" class="p-field-btn"><i class="bi bi-search" aria-hidden="true"></i><span>Search</span></button>
+                </form>
             </div>
-        </section>
 
-        <!-- SECTION 2: MAP VIEWPORT (DARK ACCENT SECTION TRANSITION) -->
-        <section class="section-dark-accent py-5">
-            <div class="container">
-                <div class="map-wrapper shadow-lg">
-                    <!-- LEAFLET MAP CONTAINER -->
-                    <div id="leaflet-map"></div>
-                    <div id="quickFilters" class="cp-qf" role="group"
-                        aria-label="Quick filters by hazard category">
-                        <div class="cp-qf-head"><i class="bi bi-funnel-fill"></i> Quick Filters</div>
-                        <p id="qfCount" class="cp-qf-count" aria-live="polite">Loading reports...</p>
-                        <div class="cp-qf-chips">
-                            <button type="button" class="cp-qf-chip is-active" data-cat="" aria-pressed="true">
-                                <i class="bi bi-grid-fill"></i> All <span class="cp-qf-n"></span>
-                            </button>
-                            @foreach ($categoryLabels as $key => $label)
-                                <button type="button" class="cp-qf-chip" data-cat="{{ $key }}"
-                                    aria-pressed="false" title="{{ $label }}">
-                                    <i class="bi {{ $chipMeta[$key][1] ?? 'bi-three-dots' }}"></i>
-                                    {{ $chipMeta[$key][0] ?? $label }} <span class="cp-qf-n"></span>
-                                </button>
+            <!-- Phones: status/barangay fold away so the map is reachable; always open from md up. -->
+            <button class="mp-more d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#mapMoreFilters"
+                aria-expanded="false" aria-controls="mapMoreFilters">
+                <i class="bi bi-sliders" aria-hidden="true"></i> More filters
+            </button>
+
+            <div class="collapse d-md-block" id="mapMoreFilters">
+                <div class="mp-filters">
+                    <fieldset class="mp-status">
+                        <legend>Status</legend>
+                        <input type="radio" name="statusFilter" id="showAll" value="all" checked>
+                        <label for="showAll">All <span data-count="all">0</span></label>
+                        <input type="radio" name="statusFilter" id="showUnrepaired" value="unrepaired">
+                        <label for="showUnrepaired"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Not fixed yet
+                            <span data-count="unrepaired">0</span></label>
+                        <input type="radio" name="statusFilter" id="showSolved" value="solved">
+                        <label for="showSolved"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Fixed
+                            <span data-count="solved">0</span></label>
+                    </fieldset>
+                    <div class="mp-barangay">
+                        <label for="barangayFilter">Barangay</label>
+                        <select id="barangayFilter" class="form-select">
+                            <option value="">All barangays</option>
+                            @foreach ($barangayList as $name)
+                                <option value="{{ $name }}" @selected(request('barangay') === $name)>{{ $name }}
+                                </option>
                             @endforeach
-                        </div>
+                            <option value="__none__" @selected(request('barangay') === '__none__')>Barangay not specified</option>
+                        </select>
+                    </div>
+                    {{-- Hazard type is chosen with the chips on the map (#quickFilters); this select only holds the value the filter code and the URL read. --}}
+                    <div class="d-none">
+                        <label for="categoryFilter">Category:</label>
+                        <select id="categoryFilter">
+                            <option value="">All hazard types</option>
+                            @foreach ($categoryLabels as $key => $label)
+                                <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </div>
-        </section>
+        </x-page-hero>
 
-        <!-- SECTION 3: MAP LEGEND & MATCHING REPORTS (GRAY SECTION TRANSITION) -->
-        <section class="section-gray py-5">
+        <!-- MAP + REPORTS SIDEBAR -->
+        <section class="p-main mp-main">
             <div class="container">
-                <div class="row g-4">
-                    <div class="col-md-5">
-                        <div class="card interactive-card shadow-sm border-0 h-100 bg-white p-3">
-                            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle text-success me-2"></i>Map
-                                Legend</h5>
-                            <ul class="list-group list-group-flush small">
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill text-danger fs-5 me-3"></i>
-                                    <div><strong>Red Pin:</strong> New report, waiting for Admin review</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill text-warning fs-5 me-3"></i>
-                                    <div><strong>Amber Pin:</strong> Reported and under review</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-geo-alt-fill text-info fs-5 me-3"></i>
-                                    <div><strong>Blue Pin:</strong> Repair in progress</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-patch-check-fill text-success fs-5 me-3"></i>
-                                    <div><strong>Green Check:</strong> Resolved</div>
-                                </li>
-                                <li class="list-group-item d-flex align-items-center px-2 py-2">
-                                    <i class="bi bi-bounding-box text-success fs-5 me-3"></i>
-                                    <div><strong>Green Dashed Outline:</strong> Panabo City area</div>
-                                </li>
-                            </ul>
+                <div class="cp-workspace">
+                    <div class="map-wrapper">
+                        <div id="quickFilters" class="cp-qf" role="group"
+                            aria-label="Quick filters by hazard category">
+                            <p id="qfCount" class="cp-qf-count" aria-live="polite">Loading reports...</p>
+                            <div class="cp-qf-chips">
+                                <button type="button" class="cp-qf-chip is-active" data-cat="" aria-pressed="true">
+                                    <i class="bi bi-grid-fill"></i> All <span class="cp-qf-n"></span>
+                                </button>
+                                @foreach ($categoryLabels as $key => $label)
+                                    <button type="button" class="cp-qf-chip" data-cat="{{ $key }}"
+                                        aria-pressed="false" title="{{ $label }}">
+                                        <i class="bi {{ $chipMeta[$key][1] ?? 'bi-three-dots' }}"></i>
+                                        {{ $chipMeta[$key][0] ?? $label }} <span class="cp-qf-n"></span>
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
+                        <!-- LEAFLET MAP CONTAINER -->
+                        <div id="leaflet-map"></div>
+                        {{-- Legend bar under the map: never on top of it. --}}
+                        <ul class="cp-legend" aria-label="Map legend">
+                            <li><i class="bi bi-geo-alt-fill st-pin-pending"></i> Received</li>
+                            <li><i class="bi bi-geo-alt-fill st-pin-in_review"></i> Verified by City</li>
+                            <li><i class="bi bi-geo-alt-fill st-pin-in_progress"></i> Crew working on it</li>
+                            <li><i class="bi bi-patch-check-fill st-pin-resolved"></i> Fixed</li>
+                            <li><span class="cp-legend-line" aria-hidden="true"></span> Panabo City boundary</li>
+                        </ul>
                     </div>
 
-                    <div class="col-md-7">
-                        <div class="card interactive-card shadow-sm border-0 h-100 bg-white p-3">
-                            <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
-                                <h5 class="fw-bold text-dark mb-0"><i
-                                        class="bi bi-list-ul text-success me-2"></i>Reports on the Map</h5>
-                                <button type="button" id="resetFilters" class="btn-reset small d-none">Clear
-                                    filters</button>
-                            </div>
-                            <p id="mapStatus" class="text-muted small map-status mb-1" aria-live="polite">Loading
-                                reports...</p>
-                            <p id="lastUpdated" class="text-muted small mb-2"></p>
-                            <div id="reportList" class="list-group list-group-flush small report-list"></div>
-                        </div>
+                    <aside class="cp-side" aria-label="Reports on the map">
+                    <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                        <h2 class="cp-side-title p-h2"><i class="bi bi-list-ul" aria-hidden="true"></i>Reports on the map</h2>
+                        <button type="button" id="resetFilters" class="btn-reset small d-none">Clear
+                            filters</button>
                     </div>
+                    <p id="mapStatus" class="text-muted small map-status mb-1" aria-live="polite">Loading
+                        reports...</p>
+                    <p id="lastUpdated" class="text-muted small mb-2"></p>
+                    {{-- Skeleton rows until the first /map/data answer; the list script replaces them. --}}
+                    <div id="reportList" class="list-group list-group-flush small report-list">
+                        @for ($i = 0; $i < 5; $i++)
+                            <div class="ix-skel-row ix-skel-late" aria-hidden="true">
+                                <div class="ix-skel-stack">
+                                    <span class="ix-skel" style="width: {{ 38 + ($i % 3) * 9 }}%; height: 1rem"></span>
+                                    <span class="ix-skel" style="width: {{ 55 - ($i % 2) * 12 }}%"></span>
+                                </div>
+                                <span class="ix-skel" style="width: 5.5rem; height: 1.4rem"></span>
+                            </div>
+                        @endfor
+                    </div>
+                    </aside>
                 </div>
             </div>
         </section>
@@ -801,7 +233,7 @@
                                 alt="Photo before the repair">
                         </div>
                         <div class="col-md-6">
-                            <p class="fw-bold small text-success text-uppercase mb-1">
+                            <p class="fw-bold small text-fixed text-uppercase mb-1">
                                 <i class="bi bi-patch-check-fill me-1"></i>After
                             </p>
                             <img id="dmAfter" class="dm-photo img-fluid rounded border d-none"
@@ -809,7 +241,7 @@
                             <div id="dmAfterNone"
                                 class="d-none d-flex align-items-center justify-content-center text-center text-muted small border rounded bg-light p-3"
                                 style="min-height: 220px;">
-                                The after photo will appear here once the repair is finished and approved.
+                                <span id="dmAfterText">The after photo will appear here once the repair is finished and approved.</span>
                             </div>
                         </div>
                     </div>
@@ -825,10 +257,21 @@
                         <dd class="col-sm-9" id="dmResolved">-</dd>
                         <dt class="col-sm-3">Repair crew</dt>
                         <dd class="col-sm-9" id="dmCrew">-</dd>
-                        <dt class="col-sm-3">Crew note</dt>
-                        <dd class="col-sm-9 mb-0" id="dmNote">-</dd>
+                        <dt class="col-sm-3">Tracking code</dt>
+                        <dd class="col-sm-9 mb-0"><a id="dmTrack" class="fw-semibold text-success" href="#">-</a></dd>
                     </dl>
-                    <p class="text-muted small mt-3 mb-0">Sample photos shown for demonstration.</p>
+
+                    <hr>
+
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Public timeline</h6>
+                    <p id="dmLoading" class="small text-muted mb-2" aria-live="polite">Loading details...</p>
+                    <div id="dmSkel" class="ix-skel-stack" data-skeleton hidden aria-hidden="true">
+                        <span class="ix-skel" style="width: 45%; height: 1rem"></span>
+                        <span class="ix-skel" style="width: 70%"></span>
+                        <span class="ix-skel mt-2" style="width: 38%; height: 1rem"></span>
+                        <span class="ix-skel" style="width: 62%"></span>
+                    </div>
+                    <ol id="dmTimeline" class="dm-timeline list-unstyled small mb-0"></ol>
                 </div>
 
                 <div class="modal-footer">
@@ -842,70 +285,31 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <x-leaflet-js />
 
-    <!-- Section reveal: inward movement with a staggered rainfall cascade -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const sections = [...document.querySelectorAll("main > section")];
-            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (reduceMotion || !("IntersectionObserver" in window)) return;
-
-            sections.forEach((section, sectionIndex) => {
-                section.classList.add("section-reveal");
-                section.style.setProperty("--section-x", sectionIndex % 2 === 0 ? "-38px" : "38px");
-
-                const items = [...section.querySelectorAll(
-                    ":scope > .container > .interactive-card, " +
-                    ":scope > .container > .map-wrapper, " +
-                    ":scope > .container > .row > [class*='col-']"
-                )];
-                const midpoint = (items.length - 1) / 2;
-                items.forEach((item, itemIndex) => {
-                    item.classList.add("cascade-item");
-                    item.style.setProperty("--cascade-delay", `${Math.min(itemIndex, 6) * 105}ms`);
-                    item.style.setProperty("--cascade-x", itemIndex < midpoint ? "-14px" : "14px");
-                });
-            });
-
-            document.documentElement.classList.add("js-reveal");
-            const observer = new IntersectionObserver((entries, currentObserver) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
-                        currentObserver.unobserve(entry.target);
-                    }
-                });
-            }, {
-                threshold: 0.12,
-                rootMargin: "0px 0px -35px 0px"
-            });
-
-            sections.forEach((section) => observer.observe(section));
-        });
-    </script>
-
-    <!-- Map: DEMO data from the session via GET /map/data, new reports sent with POST -->
+    <!-- Map: public report pins from GET /map/data -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // If the Leaflet library did not load, say so instead of failing silently.
             if (typeof L === 'undefined') {
                 document.getElementById('mapStatus').textContent =
-                    'The map library could not be loaded. Check your internet connection and refresh the page.';
+                    'The map could not load. Check your connection, then tap Try again.';
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 's-btn s-btn-secondary mt-2';
+                retry.textContent = 'Try again';
+                retry.addEventListener('click', () => location.reload());
+                document.getElementById('mapStatus').after(retry);
+                document.querySelectorAll('.ix-skel-row').forEach((row) => row.remove());
                 document.getElementById('qfCount').textContent = 'Map unavailable.';
                 return;
             }
 
-            const DATA_URL = @json($dataUrl); // GET  (session array)
-            const DEMO_STORE_URL = @json($demoStoreUrl); // POST (add report)
-            const DEMO_STATUS_BASE = @json($demoStatusBase); // POST (change status)
-            const DEMO_RESET_URL = @json($demoResetUrl); // POST (reset sample data)
-            const CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+            const DATA_URL = @json($dataUrl); // GET public pins
+            const DETAIL_URL = @json($detailUrl); // GET one report (replace :id)
+            const TRACK_URL = @json(route('track.page'));
             const CATEGORY_LABELS = @json($categoryLabels);
             const STATUS_LABELS = @json($statusLabels);
-            const PHOTOS =
-                @json($photoUrls); // your own before/after images (set at the top of this file)
             // Shown if an image file is missing or the name is wrong.
             const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
                 '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480">' +
@@ -938,6 +342,27 @@
                 position: 'bottomright'
             }).addTo(map);
 
+            // Desktop: the map panel + reports sidebar fill one screen under the navbar, and the
+            // map is never taller than it is wide. Phones fall back to the CSS height.
+            const mapEl = document.getElementById('leaflet-map');
+            const fitMapToScreen = () => {
+                let fit = '';
+                if (window.innerWidth >= 992) {
+                    const nav = document.querySelector('.navbar');
+                    const panel = mapEl.parentElement.getBoundingClientRect();
+                    const chrome = panel.height - mapEl.getBoundingClientRect().height;
+                    const room = window.innerHeight - (nav ? nav.offsetHeight : 0) - 32 - chrome;
+                    fit = Math.round(Math.max(420, Math.min(room, mapEl.clientWidth))) + 'px';
+                }
+                if (mapEl.style.getPropertyValue('--map-fit') !== fit) {
+                    fit ? mapEl.style.setProperty('--map-fit', fit) : mapEl.style.removeProperty('--map-fit');
+                    map.invalidateSize();
+                }
+            };
+            fitMapToScreen();
+            let fitTimer;
+            window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitMapToScreen, 150); });
+
             // OpenStreetMap tiles: free, no API key. (CARTO's old raster URL now asks for a key.)
             const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
@@ -946,6 +371,8 @@
             tileLayer.on('load', () => {
                 if (window.cpMapLoaded) window.cpMapLoaded();
             });
+            // Bottom-left: the quick-filter chips cover the top edge on phones.
+            if (window.cpBasemap) window.cpBasemap(map, tileLayer, 'bottomleft');
 
             // Do not let people zoom out past the city view.
             const lockZoom = () => {
@@ -980,11 +407,11 @@
             // 2) A dashed green outline. It uses config/panabo.php 'boundary' if you filled it in,
             //    otherwise the same rectangle the report form uses. It never blocks clicks on pins.
             const cityStyle = {
-                color: '#16804a',
+                color: '#111412',
                 weight: 3,
                 dashArray: '8 6',
-                fillColor: '#16804a',
-                fillOpacity: 0.06,
+                fillColor: '#111412',
+                fillOpacity: 0.03,
                 interactive: false
             };
             let cityShape = (Array.isArray(CUSTOM_BORDER) && CUSTOM_BORDER.length > 2) ?
@@ -1044,11 +471,10 @@
                 .replace(/[^a-z0-9]+/g, ' ')
                 .trim();
 
-            // If your /map/data uses different field names, change them here only.
             const normalize = (r, i) => {
                 const category = r.category ?? 'other';
-                const own = PHOTOS[category] || {};
                 const row = {
+                    reference: r.reference_code ?? '',
                     id: r.id ?? i,
                     category: category,
                     status: r.status ?? 'in_review',
@@ -1058,12 +484,7 @@
                     details: r.location_details ?? '',
                     landmark: r.landmark ?? '',
                     createdAt: r.created_at ?? r.reported_at ?? null,
-                    resolvedAt: r.resolved_at ?? null,
-                    // Your own images (top of this file) win; otherwise use what /map/data sent.
-                    beforePhoto: own.before || r.before_photo || null,
-                    afterPhoto: own.after || r.after_photo || null,
-                    crew: r.assigned_unit ?? '',
-                    fieldNote: r.field_note ?? ''
+                    resolvedAt: r.resolved_at ?? null
                 };
                 // Searchable text, built once per report. "hayCompact" lets "jplaurel" match "J.P. Laurel".
                 row.hay = normText([row.barangay, row.details, row.landmark, CATEGORY_LABELS[row.category],
@@ -1073,14 +494,13 @@
                 return row;
             };
 
+            // Colours live in resources/css/status.css (same on every screen).
+            const STATUS_KEYS = ['pending', 'in_review', 'in_progress', 'resolved', 'rejected'];
+            const statusTag = (status) => 'st-tag st-' + (STATUS_KEYS.includes(status) ? status : 'in_review');
+
             const iconFor = (status) => {
-                const html = status === 'resolved' ?
-                    '<i class="bi bi-patch-check-fill text-success fs-1"></i>' :
-                    status === 'in_progress' ?
-                    '<i class="bi bi-geo-alt-fill text-info fs-1"></i>' :
-                    status === 'pending' ?
-                    '<i class="bi bi-geo-alt-fill text-danger fs-1"></i>' :
-                    '<i class="bi bi-geo-alt-fill text-warning fs-1"></i>';
+                const icon = status === 'resolved' ? 'bi-patch-check-fill' : 'bi-geo-alt-fill';
+                const html = `<i class="bi ${icon} st-pin-${STATUS_KEYS.includes(status) ? status : 'in_review'} fs-1"></i>`;
                 return L.divIcon({
                     className: 'custom-pin',
                     html,
@@ -1090,22 +510,13 @@
                 });
             };
 
-            // DEMO: next status in the workflow (used by the "Advance status" button in the popup).
-            const NEXT_STATUS = {
-                pending: 'in_review',
-                in_review: 'in_progress',
-                in_progress: 'resolved'
-            };
-
             const popupFor = (r) => {
                 const catLabel = CATEGORY_LABELS[r.category] || 'Other';
-                const badge = r.status === 'resolved' ? 'bg-success' : (r.status === 'in_progress' ?
-                    'bg-info text-dark' : (r.status === 'pending' ? 'bg-danger' : 'bg-warning text-dark'));
+                const badge = statusTag(r.status);
                 const place = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(Boolean).map(esc).join(
                     '<br>');
                 const reported = fmtDate(r.createdAt);
                 const resolved = fmtDate(r.resolvedAt);
-                const next = NEXT_STATUS[r.status];
                 return `
                 <div class="card border-0">
                     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 border-bottom border-success">
@@ -1118,9 +529,9 @@
                         ${reported ? `<p class="small mb-1 text-muted"><strong>Reported:</strong> ${esc(reported)}</p>` : ''}
                         ${resolved ? `<p class="small mb-1 text-muted"><strong>Resolved:</strong> ${esc(resolved)}</p>` : ''}
                         <button type="button" class="btn btn-sm btn-outline-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                            onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View Details (before / after)</button>
-                        ${next ? `<button type="button" class="btn btn-sm btn-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                                    onclick="window.cpDemoAdvance(${Number(r.id)})">Demo: move to "${esc(STATUS_LABELS[next])}"</button>` : ''}
+                            onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View details and timeline</button>
+                        <a class="btn btn-sm btn-outline-dark w-100 fw-bold mt-1" style="font-size:.72rem" target="_blank" rel="noopener"
+                            href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(r.lat)},${Number(r.lng)}"><i class="bi bi-person-walking me-1"></i>See it in Street View</a>
                     </div>
                 </div>`;
             };
@@ -1265,13 +676,7 @@
                         'list-group-item report-item px-2 py-2 d-flex justify-content-between align-items-center';
                     row.tabIndex = 0;
                     row.setAttribute('role', 'button');
-                    const badge = r.status === 'resolved' ?
-                        'bg-success-subtle text-success border border-success' :
-                        (r.status === 'in_progress' ?
-                            'bg-info-subtle text-info-emphasis border border-info' : (r.status ===
-                                'pending' ?
-                                'bg-danger-subtle text-danger-emphasis border border-danger' :
-                                'bg-warning-subtle text-warning-emphasis border border-warning'));
+                    const badge = statusTag(r.status);
                     row.innerHTML = `
                         <div>
                             <h6 class="mb-0 fw-bold">${esc(CATEGORY_LABELS[r.category] || 'Other')}</h6>
@@ -1374,7 +779,7 @@
                 render();
             });
 
-            // ---------- Load reports: GET /map/data (session array in demo mode) ----------
+            // ---------- Load reports: GET /map/data ----------
             let lastSignature = null;
 
             const loadReports = (isFirst) => fetch(DATA_URL, {
@@ -1410,99 +815,16 @@
                 .catch((err) => {
                     console.error('Map data failed to load', err);
                     if (isFirst) {
+                        els.list.innerHTML = '';
                         els.qfCount.textContent = 'Reports could not be loaded.';
                         els.status.textContent = 'The map data could not be loaded (' + err.message +
                             '). Open /map/data in the browser to see the error.';
                     }
                 });
 
-            // ---------- DEMO: POST helpers (session array) ----------
-            const postJson = (url, body) => fetch(url, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': CSRF
-                },
-                body: JSON.stringify(body || {})
-            }).then(async (res) => {
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    const firstError = json.errors ? Object.values(json.errors)[0][0] : null;
-                    throw new Error(firstError || json.message || ('HTTP ' + res.status));
-                }
-                return json;
-            });
-
-            // The "add a demo report" form is not on this page any more, so every lookup below
-            // can be null. (Before, a missing element stopped the whole script, so reports never loaded.)
-            const demoForm = document.getElementById('demoReportForm');
-            const demoMsg = document.getElementById('demoMsg');
-            const demoLat = document.getElementById('demoLat');
-            const demoLng = document.getElementById('demoLng');
-            const demoResetBtn = document.getElementById('demoReset');
-            let pickMarker = null;
-
-            const demoSay = (text, ok) => {
-                if (!demoMsg) return; // no message box on this page
-                demoMsg.textContent = text;
-                demoMsg.className = 'small mb-0 mt-2 ' + (ok ? 'text-success' : 'text-danger');
-            };
-
-            // Click on the map -> fill coordinates for the new report (only if the form exists).
-            map.on('click', (e) => {
-                if (!demoLat || !demoLng) return;
-                demoLat.value = e.latlng.lat.toFixed(6);
-                demoLng.value = e.latlng.lng.toFixed(6);
-                if (pickMarker) pickMarker.setLatLng(e.latlng);
-                else pickMarker = L.circleMarker(e.latlng, {
-                    radius: 8,
-                    color: '#16804a',
-                    fillColor: '#a3e635',
-                    fillOpacity: .9,
-                    weight: 2
-                }).addTo(map);
-                demoSay('Location picked. Fill in the form and submit.', true);
-            });
-
-            // POST: add a report to the session array, then GET the fresh list.
-            if (demoForm) demoForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const payload = {
-                    category: document.getElementById('demoCategory').value,
-                    barangay: document.getElementById('demoBarangay').value,
-                    landmark: document.getElementById('demoLandmark').value.trim(),
-                    location_details: document.getElementById('demoDetails').value.trim(),
-                    latitude: demoLat.value.trim(),
-                    longitude: demoLng.value.trim()
-                };
-                if (!payload.latitude || !payload.longitude) {
-                    demoSay('Click the map to choose a location first.', false);
-                    return;
-                }
-                postJson(DEMO_STORE_URL, payload)
-                    .then((res) => {
-                        demoForm.reset();
-                        if (pickMarker) {
-                            map.removeLayer(pickMarker);
-                            pickMarker = null;
-                        }
-                        demoSay('Report added to the demo session.', true);
-                        return loadReports(false).then(() => {
-                            const m = markers.get(res.data.id);
-                            if (m) {
-                                map.setView(m.getLatLng(), 16);
-                                m.openPopup();
-                            }
-                        });
-                    })
-                    .catch((err) => demoSay('Could not save: ' + err.message, false));
-            });
-
-            // ---------- Details modal with the before / after photos ----------
-            // Photos come from the PHOTOS list at the top of this file (or from GET /map/data as a fallback).
+            // ---------- Details modal: GET /map/reports/{id} (photos + public timeline) ----------
             const detailsModalEl = document.getElementById('detailsModal');
+            let detailRequest = 0;
 
             // Set an image source, and show a "Photo not available" picture if the file is missing.
             const setPhoto = (img, src) => {
@@ -1513,71 +835,97 @@
                 img.src = src || NO_IMAGE;
             };
 
+            const badgeClass = statusTag;
+
             window.cpOpenDetails = (id) => {
                 const r = all.find(x => Number(x.id) === Number(id));
                 if (!r || !detailsModalEl || typeof bootstrap === 'undefined') return;
                 const q = (sel) => detailsModalEl.querySelector(sel);
-                const resolved = r.status === 'resolved';
+                const mine = ++detailRequest;
 
+                // Fill what the map already knows, then load photos + timeline.
                 q('#dmTitle').textContent = (CATEGORY_LABELS[r.category] || 'Other') + ' - ' + (r.barangay ||
                     NO_BARANGAY);
-
                 const badge = q('#dmStatus');
                 badge.textContent = STATUS_LABELS[r.status] || r.status;
-                badge.className = 'badge mt-1 ' + (resolved ? 'bg-success' : (r.status === 'in_progress' ?
-                    'bg-info text-dark' : (r.status === 'pending' ? 'bg-danger' :
-                        'bg-warning text-dark')));
-
-                setPhoto(q('#dmBefore'), r.beforePhoto);
-
-                const after = q('#dmAfter');
-                const none = q('#dmAfterNone');
-                if (resolved && r.afterPhoto) {
-                    setPhoto(after, r.afterPhoto);
-                    after.classList.remove('d-none');
-                    none.classList.add('d-none');
-                } else {
-                    after.removeAttribute('src');
-                    after.classList.add('d-none');
-                    none.classList.remove('d-none');
-                }
-
-                q('#dmLocation').textContent = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(
-                        Boolean)
+                badge.className = 'badge mt-1 ' + badgeClass(r.status);
+                q('#dmLocation').textContent = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(Boolean)
                     .join(' - ') || 'Panabo City';
                 q('#dmReported').textContent = fmtDate(r.createdAt) || '-';
-                q('#dmResolved').textContent = resolved ? (fmtDate(r.resolvedAt) || '-') : 'Not yet';
-                q('#dmCrew').textContent = r.crew || '-';
-                q('#dmNote').textContent = (resolved && r.fieldNote) ? r.fieldNote : 'No repair notes yet.';
+                q('#dmResolved').textContent = r.status === 'resolved' ? (fmtDate(r.resolvedAt) || '-') : 'Not yet';
+                q('#dmCrew').textContent = '-';
+                const track = q('#dmTrack');
+                track.textContent = r.reference || '-';
+                track.href = r.reference ? TRACK_URL + '?code=' + encodeURIComponent(r.reference) : '#';
+                q('#dmBefore').removeAttribute('src');
+                q('#dmAfter').classList.add('d-none');
+                q('#dmAfterNone').classList.remove('d-none');
+                q('#dmTimeline').innerHTML = '';
+                const loading = q('#dmLoading');
+                const skel = q('#dmSkel');
+                // The words are for screen readers; everyone else sees the timeline skeleton.
+                loading.textContent = 'Loading details...';
+                loading.classList.remove('d-none');
+                loading.classList.add('visually-hidden');
+                skel.hidden = false;
+                const settle = () => {
+                    skel.hidden = true;
+                    loading.classList.remove('visually-hidden');
+                };
 
                 bootstrap.Modal.getOrCreateInstance(detailsModalEl).show();
-            };
 
-            // POST: move a report to its next status (called from the popup button).
-            window.cpDemoAdvance = (id) => {
-                const r = all.find(x => Number(x.id) === Number(id));
-                if (!r || !NEXT_STATUS[r.status]) return;
-                postJson(DEMO_STATUS_BASE + '/' + Number(id) + '/status', {
-                        status: NEXT_STATUS[r.status]
+                fetch(DETAIL_URL.replace(':id', Number(id)), {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin'
                     })
-                    .then(() => loadReports(false))
-                    .then(() => {
-                        const m = markers.get(Number(id));
-                        if (m) m.openPopup();
+                    .then((res) => {
+                        if (!res.ok) throw new Error(res.status === 404 ? 'This report is no longer public.' :
+                            'Could not load details (HTTP ' + res.status + ').');
+                        return res.json();
                     })
-                    .catch((err) => demoSay('Could not update: ' + err.message, false));
-            };
+                    .then((d) => {
+                        if (mine !== detailRequest) return;
+                        settle();
+                        setPhoto(q('#dmBefore'), d.photos && d.photos.before);
+                        const after = q('#dmAfter');
+                        const none = q('#dmAfterNone');
+                        if (d.photos && d.photos.after) {
+                            setPhoto(after, d.photos.after);
+                            after.classList.remove('d-none');
+                            none.classList.add('d-none');
+                        } else {
+                            q('#dmAfterText').textContent = d.after_state === 'awaiting_verification' ?
+                                'The crew sent a repair photo. It will appear here once the City verifies it.' :
+                                'The after photo will appear here once the repair is finished and verified.';
+                        }
+                        q('#dmCrew').textContent = d.assigned_unit || 'Not yet assigned';
 
-            // POST: restore the sample data (only if a reset button exists on the page).
-            if (demoResetBtn) demoResetBtn.addEventListener('click', () => {
-                postJson(DEMO_RESET_URL)
-                    .then(() => {
-                        lastSignature = null;
-                        return loadReports(false);
+                        const list = q('#dmTimeline');
+                        const rows = d.timeline || [];
+                        list.innerHTML = '';
+                        rows.forEach((u, i) => {
+                            const li = document.createElement('li');
+                            li.className = 'dm-tl-item' + (i === rows.length - 1 ? ' is-current' : '');
+                            const title = document.createElement('div');
+                            title.className = 'fw-semibold text-dark';
+                            title.textContent = u.title || (STATUS_LABELS[u.status] || 'Update');
+                            const meta = document.createElement('div');
+                            meta.className = 'text-muted';
+                            meta.textContent = fmtDate(u.created_at) + (u.note ? ' - ' + u.note : '');
+                            li.append(title, meta);
+                            list.appendChild(li);
+                        });
+                        loading.textContent = 'No updates yet.';
+                        loading.classList.toggle('d-none', rows.length > 0);
                     })
-                    .then(() => demoSay('Demo data reset.', true))
-                    .catch((err) => demoSay('Could not reset: ' + err.message, false));
-            });
+                    .catch((err) => {
+                        if (mine !== detailRequest) return;
+                        settle();
+                        setPhoto(q('#dmBefore'), null);
+                        loading.textContent = err.message;
+                    });
+            };
 
             readUrl();
             loadReports(true);
@@ -1590,8 +938,6 @@
         });
     </script>
 
-    <!-- SLIDE-OVER DETAIL DRAWER -->
-    <x-detail-drawer />
 </body>
 
 </html>

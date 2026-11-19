@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b5134">
+    <meta name="robots" content="noindex">
+    <title>You're offline | CivicPatrol Panabo</title>
+    <link rel="icon" href="/icons/icon-192.png">
+    <style>
+        :root { --ink: #111412; --paper: #f1f2ee; --signal: #ffc414; --muted: #4b514c; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+            background: var(--paper); color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+        }
+        main { max-width: 420px; width: 100%; }
+        img { width: 64px; height: 64px; border-radius: 14px; display: block; margin-bottom: 20px; }
+        h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 8px; }
+        p { margin: 0 0 16px; color: var(--muted); }
+        ul { margin: 0 0 24px; padding-left: 20px; color: var(--muted); }
+        li { margin-bottom: 6px; }
+        button {
+            min-height: 48px; width: 100%; border: 0; border-radius: 12px; cursor: pointer;
+            background: var(--signal); color: var(--ink); font: inherit; font-weight: 700;
+        }
+        button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icons/icon-192.png" alt="">
+        <h1>No signal right now</h1>
+        <p>CivicPatrol needs the internet to send or load reports.</p>
+        <ul>
+            <li>Move to an open spot or near a window and try again.</li>
+            <li>If you're reporting, take the photo now. You can attach it once you're back online.</li>
+            <li>If someone is in danger, call <strong>911</strong>.</li>
+        </ul>
+        <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+        window.addEventListener('online', function () { location.reload(); });
+    </script>
+</body>
+</html>

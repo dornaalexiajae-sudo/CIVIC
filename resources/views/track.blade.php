@@ -4,1641 +4,379 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10251d">
-    <title>Report an Issue | CivicPatrol Panabo City</title>
+    <title>Track a report — CivicPatrol Panabo</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/components.js'])
 
-    <style>
-        :root {
-            --ease-out: cubic-bezier(.2, .7, .25, 1);
-            --ease-spring: cubic-bezier(.16, 1, .3, 1);
-            --rv-dur: .68s;
-            --rv-item-dur: .52s;
-        }
-
-        html {
-            scrollbar-gutter: stable
-        }
-
-        ::-webkit-scrollbar {
-            width: 10px
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #12231b
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #16804a;
-            border-radius: 5px
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #11663a
-        }
-
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #16804a #12231b
-        }
-
-        a,
-        button,
-        [role="button"] {
-            -webkit-tap-highlight-color: transparent
-        }
-
-        a:focus-visible,
-        button:focus-visible,
-        input:focus-visible,
-        select:focus-visible,
-        textarea:focus-visible,
-        [tabindex]:focus-visible {
-            outline: 3px solid rgba(22, 128, 74, .42);
-            outline-offset: 2px;
-        }
-
-        /* ---------- single reveal system (all pages, all hooks) ---------- */
-        .js-reveal .reveal,
-        .js-reveal .faq-reveal,
-        .js-reveal .section-reveal {
-            opacity: 0;
-            transform: translate3d(var(--faq-x, var(--section-x, 0)), 24px, 0) scale(.99);
-            transition: opacity var(--rv-dur) var(--ease-out),
-                transform calc(var(--rv-dur) + .1s) var(--ease-out);
-            will-change: opacity, transform;
-        }
-
-        .js-reveal .reveal.reveal-from-left {
-            transform: translate3d(-34px, 16px, 0)
-        }
-
-        .js-reveal .reveal.reveal-from-right {
-            transform: translate3d(34px, 16px, 0)
-        }
-
-        .js-reveal .reveal.active,
-        .js-reveal .faq-reveal.is-visible,
-        .js-reveal .section-reveal.is-visible {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
-
-        .js-reveal .cascade-item,
-        .js-reveal .rainfall-item {
-            opacity: 0;
-            transform: translate3d(var(--rain-x, var(--cascade-x, 0)), -18px, 0) scale(.985);
-            transform-origin: center;
-            transition: opacity var(--rv-item-dur) var(--ease-out),
-                transform calc(var(--rv-item-dur) + .12s) var(--ease-spring);
-            transition-delay: var(--rain-delay, var(--cascade-delay, 0ms));
-        }
-
-        .js-reveal .reveal.active .cascade-item,
-        .js-reveal .faq-reveal.is-visible .rainfall-item,
-        .js-reveal .section-reveal.is-visible .cascade-item {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-        }
-
-        /* ---------- shared footer hardening (replaces per-page override blocks) ---------- */
-        body>footer,
-        body>.site-footer,
-        body>.footer {
-            flex-shrink: 0;
-            width: 100%;
-            background: #10231a !important;
-            background-image: none !important;
-            color: rgba(255, 255, 255, .68);
-        }
-
-        body>footer .footer-link,
-        body>.site-footer .footer-link {
-            color: rgba(255, 255, 255, .64);
-            text-decoration: none;
-            transition: color .2s ease;
-        }
-
-        body>footer .footer-link:hover {
-            color: #b8e986
-        }
-
-        body>footer .col-lg-2 .footer-link {
-            text-decoration: none !important
-        }
-
-        /* ---------- reduced motion: single guard for every page ---------- */
-        @media (prefers-reduced-motion:reduce) {
-            html {
-                scroll-behavior: auto
-            }
-
-            *,
-            *::before,
-            *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-                transition-delay: 0ms !important;
-            }
-
-            .js-reveal .reveal,
-            .js-reveal .faq-reveal,
-            .js-reveal .section-reveal,
-            .js-reveal .cascade-item,
-            .js-reveal .rainfall-item {
-                opacity: 1 !important;
-                transform: none !important
-            }
-        }
-
-        /* ---------- pages that opt into the navbar offset variable ---------- */
-        @media (max-width:767.98px) {
-            body {
-                padding-top: var(--nav-h-mobile, 66px)
-            }
-        }
-
-        /* ---------- page-specific ---------- */
-        :root {
-            --ink: #15251e;
-            --muted: #708078;
-            --forest: #123c2c;
-            --forest-deep: #10251d;
-            --green: #16804a;
-            --lime: #b8ed6d;
-            --canvas: #f4f7f3;
-            --line: #e1e9e1;
-            --shadow: 0 18px 55px rgba(22, 52, 36, .08)
-        }
-
-        body {
-            display: flex;
-            min-height: 100vh;
-            flex-direction: column;
-            margin: 0;
-            padding-top: var(--nav-h, 76px);
-            color: var(--ink);
-            background: var(--canvas);
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
-        }
-
-        main {
-            flex: 1 0 auto
-        }
-
-        a {
-            text-decoration: none
-        }
-
-        .hero {
-            position: relative;
-            overflow: hidden;
-            padding: 46px 0 38px;
-            color: #fff;
-            background: radial-gradient(ellipse at 83% 5%, rgba(184, 237, 109, .16), transparent 31%), linear-gradient(125deg, #10251d 0%, #174832 100%)
-        }
-
-        .hero::after {
-            position: absolute;
-            right: -58px;
-            bottom: -168px;
-            width: 360px;
-            height: 360px;
-            border: 1px solid rgba(255, 255, 255, .09);
-            border-radius: 50%;
-            box-shadow: 0 0 0 38px rgba(255, 255, 255, .025), 0 0 0 78px rgba(255, 255, 255, .02);
-            content: "";
-            pointer-events: none
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 13px;
-            color: var(--lime);
-            font-size: .75rem;
-            font-weight: 750;
-            letter-spacing: .13em;
-            text-transform: uppercase
-        }
-
-        .eyebrow-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--lime);
-            box-shadow: 0 0 0 4px rgba(184, 237, 109, .13)
-        }
-
-        .hero h1 {
-            max-width: 650px;
-            margin: 0;
-            font-size: clamp(1.8rem, 4vw, 2.65rem);
-            font-weight: 780;
-            letter-spacing: -.04em;
-            line-height: 1.12
-        }
-
-        .hero p {
-            max-width: 590px;
-            margin: 12px 0 0;
-            color: rgba(255, 255, 255, .69);
-            font-size: .99rem;
-            line-height: 1.65
-        }
-
-        .page-wrap {
-            position: relative;
-            z-index: 1;
-            margin-top: -1px;
-            padding: 28px 0 70px
-        }
-
-        .progress-shell {
-            display: flex;
-            align-items: center;
-            max-width: 760px;
-            margin: 0 auto 28px;
-            padding: 15px 20px;
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(22, 52, 36, .045)
-        }
-
-        .progress-step {
-            display: flex;
-            flex: 1;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-            color: #98a59c
-        }
-
-        .progress-step:not(:last-child)::after {
-            flex: 1;
-            height: 1px;
-            margin: 0 12px;
-            background: #e4ebe4;
-            content: ""
-        }
-
-        .progress-step.active {
-            color: var(--forest)
-        }
-
-        .progress-step.done {
-            color: var(--green)
-        }
-
-        .step-circle {
-            display: grid;
-            flex: 0 0 31px;
-            place-items: center;
-            width: 31px;
-            height: 31px;
-            border: 1px solid #dce5dc;
-            border-radius: 50%;
-            font-size: .81rem;
-            font-weight: 750;
-            transition: background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease
-        }
-
-        .progress-step.active .step-circle {
-            color: #fff;
-            background: var(--forest);
-            border-color: var(--forest);
-            box-shadow: 0 0 0 4px rgba(22, 128, 74, .1)
-        }
-
-        .progress-step.done .step-circle {
-            color: #fff;
-            background: var(--green);
-            border-color: var(--green)
-        }
-
-        .step-label {
-            white-space: nowrap;
-            font-size: .78rem;
-            font-weight: 700
-        }
-
-        .layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 300px;
-            align-items: start;
-            gap: 22px
-        }
-
-        .form-card,
-        .side-card {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            box-shadow: var(--shadow)
-        }
-
-        .form-card {
-            position: relative;
-            overflow: hidden
-        }
-
-        .rain-transition {
-            position: absolute;
-            z-index: 5;
-            inset: 0;
-            display: none;
-            overflow: hidden;
-            pointer-events: none;
-            background: linear-gradient(180deg, rgba(117, 168, 183, .22), rgba(226, 241, 244, .78))
-        }
-
-        .rain-transition.is-raining {
-            display: block;
-            animation: rain-wash 2s ease-in-out both
-        }
-
-        .rain-drop {
-            position: absolute;
-            top: -36px;
-            left: var(--drop-x);
-            width: 2px;
-            height: var(--drop-height);
-            opacity: 0;
-            border-radius: 50%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(92, 151, 172, .75));
-            animation: rainfall var(--drop-duration) linear var(--drop-delay) both
-        }
-
-        @keyframes rainfall {
-            0% {
-                opacity: 0;
-                transform: translateY(-10px) translateX(0)
-            }
-
-            12% {
-                opacity: .8
-            }
-
-            100% {
-                opacity: 0;
-                transform: translateY(calc(100% + 70px)) translateX(-12px)
-            }
-        }
-
-        @keyframes rain-wash {
-            0% {
-                opacity: 0
-            }
-
-            22% {
-                opacity: 1
-            }
-
-            62% {
-                opacity: .94
-            }
-
-            100% {
-                opacity: 0
-            }
-        }
-
-        .form-intro {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 25px 28px 21px;
-            border-bottom: 1px solid #edf1ed
-        }
-
-        .form-intro h2 {
-            margin: 0 0 5px;
-            font-size: 1.15rem;
-            font-weight: 760;
-            letter-spacing: -.02em
-        }
-
-        .form-intro p {
-            margin: 0;
-            color: var(--muted);
-            font-size: .86rem
-        }
-
-        .required-note {
-            flex: 0 0 auto;
-            margin-top: 3px;
-            color: var(--muted);
-            font-size: .75rem
-        }
-
-        .required-note b {
-            color: #d84d4d
-        }
-
-        .form-body {
-            padding: 25px 28px 28px
-        }
-
-        .wizard-panel[hidden] {
-            display: none !important
-        }
-
-        .wizard-panel.is-entering {
-            animation: wizard-enter .36s var(--ease-out) both
-        }
-
-        @keyframes wizard-enter {
-            from {
-                opacity: 0;
-                transform: translateX(18px)
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0)
-            }
-        }
-
-        .wizard-controls {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 25px;
-            padding-top: 22px;
-            border-top: 1px solid #edf1ed
-        }
-
-        .wizard-controls .submit-btn {
-            transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease
-        }
-
-        .wizard-back {
-            min-height: 46px;
-            padding: .65rem 1rem;
-            color: var(--forest);
-            background: #fff;
-            border: 1px solid #dce5dc;
-            border-radius: 10px;
-            font-weight: 700;
-            transition: background-color .2s ease
-        }
-
-        .wizard-back:hover {
-            background: #f5f8f4
-        }
-
-        .review-list {
-            display: grid;
-            gap: 0;
-            margin: 0;
-            padding: 0;
-            list-style: none
-        }
-
-        .review-list li {
-            display: flex;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 12px 0;
-            border-bottom: 1px solid #edf1ed
-        }
-
-        .review-list li span:first-child {
-            color: var(--muted);
-            font-size: .82rem
-        }
-
-        .review-list li strong {
-            max-width: 65%;
-            text-align: right;
-            overflow-wrap: anywhere;
-            font-size: .84rem
-        }
-
-        .form-section+.form-section {
-            margin-top: 27px;
-            padding-top: 25px;
-            border-top: 1px solid #edf1ed
-        }
-
-        .section-heading {
-            display: flex;
-            align-items: flex-start;
-            gap: 11px;
-            margin-bottom: 16px
-        }
-
-        .section-number {
-            display: grid;
-            flex: 0 0 29px;
-            place-items: center;
-            width: 29px;
-            height: 29px;
-            color: var(--green);
-            background: #eaf5ed;
-            border-radius: 9px;
-            font-size: .78rem;
-            font-weight: 800
-        }
-
-        .section-heading h3 {
-            margin: 1px 0 3px;
-            font-size: .97rem;
-            font-weight: 760
-        }
-
-        .section-heading p {
-            margin: 0;
-            color: var(--muted);
-            font-size: .79rem
-        }
-
-        .form-label {
-            margin-bottom: 7px;
-            color: #34453c;
-            font-size: .81rem;
-            font-weight: 700
-        }
-
-        .form-label .req {
-            color: #d84d4d
-        }
-
-        .form-control,
-        .form-select {
-            min-height: 46px;
-            color: var(--ink);
-            border-color: #dce5dc;
-            border-radius: 10px;
-            font-size: .89rem;
-            box-shadow: none !important;
-            transition: border-color .2s ease, box-shadow .2s ease
-        }
-
-        textarea.form-control {
-            min-height: 108px;
-            resize: vertical
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: #58a876;
-            box-shadow: 0 0 0 3px rgba(22, 128, 74, .1) !important
-        }
-
-        .form-control::placeholder {
-            color: #a1aca4
-        }
-
-        .hint {
-            margin-top: 6px;
-            color: #86938a;
-            font-size: .74rem
-        }
-
-        .location-panel {
-            overflow: hidden;
-            border: 1px solid #dfe9df;
-            border-radius: 14px
-        }
-
-        .location-actions {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 14px 15px;
-            background: #f8fbf7
-        }
-
-        .location-copy {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            min-width: 0
-        }
-
-        .location-icon {
-            display: grid;
-            flex: 0 0 37px;
-            place-items: center;
-            width: 37px;
-            height: 37px;
-            color: var(--green);
-            background: #e8f4e9;
-            border-radius: 11px;
-            font-size: 1.05rem
-        }
-
-        .location-copy strong {
-            display: block;
-            font-size: .83rem
-        }
-
-        .location-copy small {
-            display: block;
-            margin-top: 2px;
-            color: var(--muted);
-            font-size: .74rem
-        }
-
-        .btn-detect {
-            flex: 0 0 auto;
-            padding: .63rem .86rem;
-            color: var(--green);
-            background: #fff;
-            border: 1px solid #cfe1d2;
-            border-radius: 9px;
-            font-size: .77rem;
-            font-weight: 750;
-            transition: background-color .2s ease, color .2s ease, border-color .2s ease
-        }
-
-        .btn-detect:hover {
-            color: #fff;
-            background: var(--green);
-            border-color: var(--green)
-        }
-
-        .map-placeholder {
-            position: relative;
-            display: grid;
-            min-height: 158px;
-            overflow: hidden;
-            place-items: center;
-            background-color: #edf3eb;
-            background-image: linear-gradient(30deg, transparent 47%, rgba(87, 139, 98, .12) 48%, rgba(87, 139, 98, .12) 51%, transparent 52%), linear-gradient(145deg, transparent 46%, rgba(87, 139, 98, .1) 47%, rgba(87, 139, 98, .1) 50%, transparent 51%), radial-gradient(#b8cdb8 .8px, transparent .8px);
-            background-size: 100% 100%, 100% 100%, 15px 15px
-        }
-
-        .map-road {
-            position: absolute;
-            width: 120%;
-            height: 13px;
-            background: rgba(255, 255, 255, .78);
-            border: 1px solid rgba(132, 160, 132, .22);
-            transform: rotate(-13deg)
-        }
-
-        .map-road.road-two {
-            width: 80%;
-            height: 10px;
-            transform: rotate(62deg)
-        }
-
-        .map-pin {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            width: 43px;
-            height: 43px;
-            place-items: center;
-            color: #fff;
-            background: #d84d4d;
-            border: 4px solid rgba(255, 255, 255, .85);
-            border-radius: 50% 50% 50% 4px;
-            box-shadow: 0 6px 15px rgba(65, 66, 46, .22);
-            transform: rotate(-45deg)
-        }
-
-        .map-pin i {
-            transform: rotate(45deg)
-        }
-
-        .map-caption {
-            position: absolute;
-            right: 12px;
-            bottom: 10px;
-            z-index: 1;
-            padding: 5px 8px;
-            color: #526457;
-            background: rgba(255, 255, 255, .9);
-            border: 1px solid rgba(219, 231, 219, .9);
-            border-radius: 6px;
-            font-size: .68rem;
-            font-weight: 650
-        }
-
-        .coords-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 13px;
-            color: #657369;
-            background: #fff;
-            font-size: .74rem
-        }
-
-        .coords-value {
-            color: var(--forest);
-            font-weight: 700
-        }
-
-        .upload-zone {
-            position: relative;
-            display: block;
-            padding: 22px 15px;
-            text-align: center;
-            background: #fafcf9;
-            border: 1.5px dashed #cbdacb;
-            border-radius: 13px;
-            cursor: pointer;
-            transition: background-color .2s ease, border-color .2s ease
-        }
-
-        .upload-zone:hover,
-        .upload-zone.dragover {
-            background: #f2f8f1;
-            border-color: #55a16d
-        }
-
-        .upload-icon {
-            display: grid;
-            width: 42px;
-            height: 42px;
-            place-items: center;
-            margin: 0 auto 9px;
-            color: var(--green);
-            background: #e8f4e9;
-            border-radius: 13px;
-            font-size: 1.1rem
-        }
-
-        .upload-zone strong {
-            display: block;
-            color: #34453c;
-            font-size: .84rem
-        }
-
-        .upload-zone strong span {
-            color: var(--green)
-        }
-
-        .upload-zone small {
-            display: block;
-            margin-top: 5px;
-            color: #87948b;
-            font-size: .72rem
-        }
-
-        .upload-input {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            clip-path: inset(50%)
-        }
-
-        .photo-preview {
-            display: none;
-            align-items: center;
-            gap: 11px;
-            margin-top: 12px;
-            padding: 9px 11px;
-            background: #f6faf5;
-            border: 1px solid #e0ebe0;
-            border-radius: 10px
-        }
-
-        .photo-preview.visible {
-            display: flex
-        }
-
-        .photo-thumb {
-            width: 42px;
-            height: 42px;
-            object-fit: cover;
-            border-radius: 8px
-        }
-
-        .photo-meta {
-            flex: 1;
-            min-width: 0
-        }
-
-        .photo-meta strong {
-            display: block;
-            overflow: hidden;
-            font-size: .77rem;
-            text-overflow: ellipsis;
-            white-space: nowrap
-        }
-
-        .photo-meta small {
-            color: var(--muted);
-            font-size: .69rem
-        }
-
-        .remove-photo {
-            padding: 5px 8px;
-            color: #a94442;
-            background: transparent;
-            border: 0;
-            font-size: .75rem;
-            font-weight: 700
-        }
-
-        .contact-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px
-        }
-
-        .privacy-note {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            margin-top: 15px;
-            padding: 12px 13px;
-            color: #637166;
-            background: #f7faf6;
-            border: 1px solid #e8eee7;
-            border-radius: 10px;
-            font-size: .75rem;
-            line-height: 1.5
-        }
-
-        .privacy-note i {
-            margin-top: 1px;
-            color: var(--green)
-        }
-
-        .form-actions {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            margin-top: 25px;
-            padding-top: 22px;
-            border-top: 1px solid #edf1ed
-        }
-
-        .form-actions small {
-            color: #86938a;
-            font-size: .74rem
-        }
-
-        .submit-btn {
-            min-height: 48px;
-            padding: .72rem 1.25rem;
-            color: #fff;
-            background: var(--green);
-            border: 0;
-            border-radius: 10px;
-            font-size: .88rem;
-            font-weight: 760;
-            box-shadow: 0 5px 12px rgba(22, 128, 74, .16);
-            transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease
-        }
-
-        .submit-btn:hover {
-            color: #fff;
-            background: #116d3d;
-            transform: translateY(-1px)
-        }
-
-        .sidebar {
-            display: grid;
-            gap: 15px
-        }
-
-        .side-card {
-            padding: 19px;
-            box-shadow: 0 10px 28px rgba(22, 52, 36, .045)
-        }
-
-        .side-card h3 {
-            margin: 0 0 12px;
-            font-size: .91rem;
-            font-weight: 760
-        }
-
-        .side-card p {
-            margin: 0;
-            color: var(--muted);
-            font-size: .78rem;
-            line-height: 1.6
-        }
-
-        .tip-icon {
-            display: grid;
-            width: 36px;
-            height: 36px;
-            place-items: center;
-            margin-bottom: 13px;
-            color: #7a6514;
-            background: #fff5d6;
-            border-radius: 11px;
-            font-size: 1rem
-        }
-
-        .help-list {
-            display: grid;
-            gap: 13px;
-            margin: 0;
-            padding: 0;
-            list-style: none
-        }
-
-        .help-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            color: #5f6f64;
-            font-size: .77rem;
-            line-height: 1.45
-        }
-
-        .help-list i {
-            margin-top: 1px;
-            color: var(--green)
-        }
-
-        .emergency-card {
-            color: #fff;
-            background: var(--forest);
-            border-color: var(--forest)
-        }
-
-        .emergency-card h3 {
-            color: #fff
-        }
-
-        .emergency-card p {
-            color: rgba(255, 255, 255, .72)
-        }
-
-        .hotline {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 14px;
-            padding: 11px 12px;
-            color: #fff;
-            background: rgba(255, 255, 255, .09);
-            border: 1px solid rgba(255, 255, 255, .12);
-            border-radius: 10px;
-            transition: background-color .2s ease
-        }
-
-        .hotline:hover {
-            background: rgba(255, 255, 255, .14)
-        }
-
-        .hotline i {
-            color: var(--lime)
-        }
-
-        .hotline strong {
-            font-size: .87rem
-        }
-
-        .hotline small {
-            display: block;
-            color: rgba(255, 255, 255, .65);
-            font-size: .67rem
-        }
-
-        .success-message {
-            display: none;
-            margin-bottom: 20px;
-            padding: 15px 17px;
-            color: #215c35;
-            background: #eaf6ec;
-            border: 1px solid #cce6d0;
-            border-radius: 12px
-        }
-
-        .success-message.show {
-            display: block
-        }
-
-        .success-message strong {
-            display: block;
-            margin-bottom: 3px
-        }
-
-        @media (max-width:991.98px) {
-            .layout {
-                grid-template-columns: minmax(0, 1fr) 260px;
-                gap: 16px
-            }
-
-            .form-body,
-            .form-intro {
-                padding-right: 22px;
-                padding-left: 22px
-            }
-        }
-
-        @media (max-width:767.98px) {
-            .hero {
-                padding: 34px 0 30px
-            }
-
-            .page-wrap {
-                padding-top: 20px
-            }
-
-            .layout {
-                grid-template-columns: 1fr
-            }
-
-            .sidebar {
-                grid-template-columns: 1fr 1fr
-            }
-
-            .emergency-card {
-                grid-column: 1/-1
-            }
-
-            .progress-shell {
-                padding: 12px 13px
-            }
-
-            .progress-step {
-                gap: 7px
-            }
-
-            .progress-step:not(:last-child)::after {
-                margin: 0 6px
-            }
-
-            .step-label {
-                font-size: .68rem
-            }
-        }
-
-        @media (max-width:575.98px) {
-            .form-intro {
-                padding: 20px 17px 17px
-            }
-
-            .form-body {
-                padding: 20px 17px 21px
-            }
-
-            .required-note {
-                display: none
-            }
-
-            .contact-grid {
-                grid-template-columns: 1fr;
-                gap: 13px
-            }
-
-            .sidebar {
-                grid-template-columns: 1fr
-            }
-
-            .emergency-card {
-                grid-column: auto
-            }
-
-            .step-circle {
-                flex-basis: 27px;
-                width: 27px;
-                height: 27px;
-                font-size: .73rem
-            }
-
-            .step-label {
-                max-width: 67px;
-                overflow: hidden;
-                text-overflow: ellipsis
-            }
-
-            .progress-step:not(:last-child)::after {
-                margin: 0 5px
-            }
-
-            .location-actions {
-                align-items: flex-start;
-                flex-direction: column
-            }
-
-            .btn-detect {
-                width: 100%
-            }
-
-            .form-actions {
-                align-items: stretch;
-                flex-direction: column
-            }
-
-            .submit-btn {
-                width: 100%
-            }
-
-            .wizard-controls {
-                flex-wrap: wrap
-            }
-
-            .wizard-controls .hint {
-                order: -1;
-                width: 100%
-            }
-
-            .wizard-controls .submit-btn {
-                width: auto;
-                flex: 1
-            }
-
-            .wizard-controls .wizard-back {
-                flex: 1
-            }
-        }
-    </style>
+    @vite('resources/css/pages/track.css')
+    <x-pwa-head />
+    <x-orion-tag />
 </head>
 
 <body>
     <!-- NAVBAR -->
     <x-navbar />
 
-    <header class="hero">
-        <div class="container position-relative" style="z-index:1">
-            <div class="eyebrow"><span class="eyebrow-dot"></span> CivicPatrol · Panabo City</div>
-            <h1>Help make our streets<br class="d-none d-sm-block"> safer for everyone.</h1>
-            <p>Report a public hazard or damaged infrastructure. Your report helps city teams find the issue and respond faster.</p>
-        </div>
-    </header>
+    @php $labels = \App\Models\Report::STATUS_LABELS; @endphp
 
-    <main class="page-wrap">
+    {{-- The search is the page: headline and the code field share the green band. --}}
+    <x-page-hero id="trackTitle">
+        <x-slot:title>Where is my <span>repair</span>?</x-slot:title>
+        <x-slot:lead>Track your report with the code you got after sending it. It starts with <strong>CP-</strong>.
+            No account needed.</x-slot:lead>
+
+        <form class="p-field has-btn" id="trackForm" action="{{ route('track.page') }}" method="GET" novalidate>
+            <label for="trackCode" class="visually-hidden">Reference code</label>
+            <span class="p-field-icon" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
+            <input type="text" id="trackCode" name="code" class="p-field-input is-code"
+                placeholder="CP-AB12CD34" maxlength="20" autocomplete="off" autocapitalize="characters"
+                spellcheck="false" value="{{ strtoupper((string) request('code')) }}" required>
+            <button type="submit" class="p-field-btn" id="trackBtn">
+                <i class="bi bi-search" aria-hidden="true"></i><span>Track</span>
+            </button>
+        </form>
+
+        <div id="trackMsg" class="track-msg d-none" role="status" aria-live="polite"></div>
+    </x-page-hero>
+
+    <main class="p-main tr-main">
         <div class="container">
-            <div class="progress-shell" aria-label="Report progress">
-                <div class="progress-step active"><span class="step-circle">1</span><span class="step-label">Report details</span></div>
-                <div class="progress-step"><span class="step-circle">2</span><span class="step-label">Your contact</span></div>
-                <div class="progress-step"><span class="step-circle">3</span><span class="step-label">Review &amp; send</span></div>
-            </div>
-
-            <div class="success-message" id="successMessage" role="status" aria-live="polite">
-                <strong><i class="bi bi-check-circle-fill me-1"></i> Report submitted. Thank you!</strong>
-                Your reference code is <b id="referenceCode">—</b>. Keep it to follow updates on your report.
-                <a href="{{ route('track.page') }}" id="trackLink" class="fw-bold">Track your report</a>
-            </div>
-
-            <div class="alert alert-danger d-none" id="errorMessage" role="alert"></div>
-
-            <div class="layout">
-                <section class="form-card" aria-labelledby="formTitle">
-                    <div class="rain-transition" id="rainTransition" aria-hidden="true"></div>
-                    <div class="form-intro">
-                        <div>
-                            <h2 id="formTitle">Submit a hazard report</h2>
-                            <p>Tell us what happened and where to find it.</p>
+            {{-- Skeleton in the shape of the ticket; shown by window.cpWait() only when the lookup is slow. --}}
+            <div id="trackSkel" class="tr-ticket" data-skeleton hidden aria-hidden="true">
+                <div class="tr-ticket-head">
+                    <div class="ix-skel-stack">
+                        <span class="ix-skel" style="width: 12rem; height: 1.8rem"></span>
+                        <span class="ix-skel" style="width: 9rem"></span>
+                    </div>
+                    <span class="ix-skel" style="width: 9rem; height: 2rem; border-radius: 99px"></span>
+                </div>
+                <div class="tr-ticket-body">
+                    <span class="ix-skel" style="width: 70%; height: 1.4rem"></span>
+                    <span class="ix-skel mt-4" style="height: 10px"></span>
+                    <div class="tr-split mt-4">
+                        <div class="ix-skel-stack">
+                            <span class="ix-skel" style="width: 60%; height: 1rem"></span>
+                            <span class="ix-skel" style="width: 40%"></span>
+                            <span class="ix-skel mt-2" style="width: 52%; height: 1rem"></span>
                         </div>
-                        <div class="required-note"><b>*</b> Required fields</div>
+                        <span class="ix-skel" style="aspect-ratio: 16 / 9"></span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- The result: a ticket for one report. --}}
+            <article id="result" class="tr-ticket d-none" aria-live="polite" aria-labelledby="rCode">
+                <header class="tr-ticket-head">
+                    <div class="tr-ticket-id">
+                        <h2 class="tr-code" id="rCode">—</h2>
+                        <p class="tr-what"><span id="rCategory"></span><span class="tr-place"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span id="rPlace"></span></span></p>
+                    </div>
+                    <span class="status-badge" id="rStatus">—</span>
+                </header>
+
+                <div class="tr-ticket-body">
+                    <p class="tr-now" id="rNow"></p>
+
+                    <ol class="tr-road" id="rSteps" aria-label="Progress">
+                        <li data-step="pending"><span class="tr-dot"><i class="bi bi-camera-fill" aria-hidden="true"></i></span>{{ $labels['pending'] }}</li>
+                        <li data-step="in_review"><span class="tr-dot"><i class="bi bi-building-check" aria-hidden="true"></i></span>{{ $labels['in_review'] }}</li>
+                        <li data-step="in_progress"><span class="tr-dot"><i class="bi bi-cone-striped" aria-hidden="true"></i></span>{{ $labels['in_progress'] }}</li>
+                        <li data-step="resolved"><span class="tr-dot"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>{{ $labels['resolved'] }}</li>
+                    </ol>
+
+                    <div id="rReject" class="reject-box d-none">
+                        <strong>Why it was not accepted:</strong> <span id="rRejectText"></span>
+                        <a id="rMerged" class="reject-link d-none" href="#">
+                            <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+                            <span>Track <span id="rMergedCode" class="text-nowrap"></span></span>
+                        </a>
                     </div>
 
-                    <form class="form-body" id="reportForm" action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data" novalidate data-bounds="{{ json_encode(config('panabo.bounds')) }}">
-                        @csrf
-                        <div class="wizard-panel is-entering" data-wizard-panel="1">
-                            <div class="form-section">
-                                <div class="section-heading"><span class="section-number">1</span>
-                                    <div>
-                                        <h3>What needs attention?</h3>
-                                        <p>Choose the category that best describes the issue.</p>
-                                    </div>
-                                </div>
-                                <label for="hazardCategory" class="form-label">Hazard category <span class="req">*</span></label>
-                                <select class="form-select" id="hazardCategory" name="category" required>
-                                    <option value="" selected disabled>Select a hazard type</option>
-                                    <option value="streetlight">Broken streetlight</option>
-                                    <option value="drainage">Clogged or damaged drainage</option>
-                                    <option value="road">Uneven or damaged road / pothole</option>
-                                    <option value="tree">Fallen or hazardous tree</option>
-                                    <option value="calamity">Storm, flood, or landslide damage</option>
-                                    <option value="other">Other hazard or concern</option>
-                                </select>
-                                <div class="hint">For urgent emergencies, contact the city hotline rather than waiting for an online report.</div>
-                            </div>
-
-                            <div class="form-section">
-                                <div class="section-heading"><span class="section-number">2</span>
-                                    <div>
-                                        <h3>Where is the issue?</h3>
-                                        <p>Pinpoint the location so the right team can find it.</p>
-                                    </div>
-                                </div>
-                                <div class="location-panel">
-                                    <div class="location-actions">
-                                        <div class="location-copy"><span class="location-icon"><i class="bi bi-geo-alt-fill"></i></span><span><strong>Set the hazard location</strong><small id="locationStatus">Use your current location or enter coordinates.</small></span></div>
-                                        <button class="btn-detect" type="button" id="detectLocation"><i class="bi bi-crosshair me-1"></i> Use my location</button>
-                                    </div>
-                                    <div class="map-placeholder" aria-label="Map preview for Panabo City">
-                                        <span class="map-road"></span><span class="map-road road-two"></span>
-                                        <span class="map-pin"><i class="bi bi-geo-fill"></i></span>
-                                        <span class="map-caption"><i class="bi bi-arrows-move me-1"></i>Map preview</span>
-                                    </div>
-                                    <div class="coords-row"><span><i class="bi bi-pin-map me-1"></i>Coordinates</span><span class="coords-value" id="coordinates">7.3061, 125.6836</span></div>
-                                </div>
-                                <input type="hidden" name="latitude" id="latitude" value="7.3061">
-                                <input type="hidden" name="longitude" id="longitude" value="125.6836">
-
-                                <div class="row g-3 mt-1">
-                                    <div class="col-md-7">
-                                        <label for="locationDetails" class="form-label">Location details <span class="text-muted fw-normal">(optional)</span></label>
-                                        <input type="text" class="form-control" id="locationDetails" name="location_details" placeholder="Street, barangay, purok, or nearby area">
-                                        <div class="hint">Use this if the map pin is not exact.</div>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <label for="landmark" class="form-label">Landmark <span class="text-muted fw-normal">(optional)</span></label>
-                                        <input type="text" class="form-control" id="landmark" name="landmark" placeholder="e.g., near Panabo Public Market">
-                                    </div>
-                                </div>
-
-                                <div class="hint mt-2">Location is approximate until you grant permission to use GPS. The map shown is a visual preview.</div>
-                            </div>
-
-                            <div class="form-section">
-                                <div class="section-heading"><span class="section-number">3</span>
-                                    <div>
-                                        <h3>Add a description and photo</h3>
-                                        <p>A few details and a clear photo help us assess the issue.</p>
-                                    </div>
-                                </div>
-                                <div class="mb-3" id="assetField" hidden>
-                                    <label for="assetTag" class="form-label">Pole ID / asset tag <span class="text-muted fw-normal">(optional)</span></label>
-                                    <input type="text" class="form-control" id="assetTag" name="asset_tag" placeholder="For example, P-402">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="description" class="form-label">Describe the issue <span class="req">*</span></label>
-                                    <textarea class="form-control" id="description" name="description" rows="4" placeholder="What is damaged, when did you notice it, and is it creating an immediate danger?" required></textarea>
-                                </div>
-                                <div>
-                                    <label for="proofPhoto" class="form-label">Photo evidence <span class="req">*</span></label>
-                                    <label class="upload-zone" id="uploadZone" for="proofPhoto">
-                                        <span class="upload-icon"><i class="bi bi-camera-fill"></i></span>
-                                        <strong><span>Choose a photo</span> or drag it here</strong>
-                                        <small>JPG, PNG, or WEBP · Up to 10 MB</small>
-                                        <input class="upload-input" type="file" id="proofPhoto" name="photo" accept="image/jpeg,image/png,image/webp" required>
-                                    </label>
-                                    <div class="photo-preview" id="photoPreview">
-                                        <img class="photo-thumb" id="photoThumb" alt="Selected hazard photo preview">
-                                        <div class="photo-meta"><strong id="photoName"></strong><small id="photoSize"></small></div>
-                                        <button class="remove-photo" id="removePhoto" type="button" aria-label="Remove selected photo"><i class="bi bi-trash3"></i> Remove</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="wizard-controls">
-                                <span class="hint mb-0">Step 1 of 3 · Report details</span>
-                                <button class="submit-btn" type="button" data-wizard-next>Continue <i class="bi bi-arrow-right ms-2"></i></button>
-                            </div>
+                    <dl class="tr-facts">
+                        <div>
+                            <dt>Sent</dt>
+                            <dd id="rSubmitted">—</dd>
                         </div>
-
-                        <div class="wizard-panel" data-wizard-panel="2" hidden>
-                            <div class="form-section">
-                                <div class="section-heading"><span class="section-number">4</span>
-                                    <div>
-                                        <h3>How can we reach you? <span class="text-muted fw-normal" style="font-size:.8rem">(Optional)</span></h3>
-                                        <p>Leave blank to report anonymously. We'll use these details only for report follow-up.</p>
-                                    </div>
-                                </div>
-                                <div class="contact-grid">
-                                    <div><label for="fullName" class="form-label">Full name <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="text" id="fullName" name="full_name" autocomplete="name" placeholder="Your name"></div>
-                                    <div><label for="phone" class="form-label">Mobile number <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+63 9XX XXX XXXX"><div class="hint">We'll text your reference code and status updates to this number.</div></div>
-                                </div>
-                                <div class="privacy-note"><i class="bi bi-shield-lock-fill"></i><span>Your contact information is used for report updates and is not shown publicly on the hazard map.</span></div>
-                            </div>
-
-                            <div class="wizard-controls">
-                                <button class="wizard-back" type="button" data-wizard-back><i class="bi bi-arrow-left me-1"></i> Back</button>
-                                <span class="hint mb-0">Step 2 of 3 · Your contact</span>
-                                <button class="submit-btn" type="button" data-wizard-next>Review report <i class="bi bi-arrow-right ms-2"></i></button>
-                            </div>
+                        <div>
+                            <dt>Last update</dt>
+                            <dd id="rUpdated">—</dd>
                         </div>
-
-                        <div class="wizard-panel" data-wizard-panel="3" hidden>
-                            <div class="section-heading"><span class="section-number"><i class="bi bi-check2"></i></span>
-                                <div>
-                                    <h3>Review your report</h3>
-                                    <p>Check the information below before sending.</p>
-                                </div>
-                            </div>
-                            <ul class="review-list">
-                                <li><span>Hazard</span><strong id="reviewCategory">—</strong></li>
-                                <li><span>Location</span><strong id="reviewCoordinates">—</strong></li>
-                                <li><span>Location details</span><strong id="reviewLocationDetails">—</strong></li>
-                                <li><span>Landmark</span><strong id="reviewLandmark">—</strong></li>
-                                <li><span>Description</span><strong id="reviewDescription">—</strong></li>
-                                <li><span>Photo</span><strong id="reviewPhoto">—</strong></li>
-                                <li><span>Contact</span><strong id="reviewContact">—</strong></li>
-                            </ul>
-                            <div class="wizard-controls">
-                                <button class="wizard-back" type="button" data-wizard-back><i class="bi bi-arrow-left me-1"></i> Back</button>
-                                <span class="hint mb-0">Step 3 of 3 · Review &amp; send</span>
-                                <button class="submit-btn" type="submit">Submit report <i class="bi bi-check2 ms-2"></i></button>
-                            </div>
+                        <div id="rResolvedWrap" class="d-none">
+                            <dt>Fixed on</dt>
+                            <dd id="rResolved">—</dd>
                         </div>
-                    </form>
+                    </dl>
+
+                    <div class="tr-split">
+                        <section aria-labelledby="tlTitle">
+                            <h3 id="tlTitle" class="tr-h3">What has happened</h3>
+                            <ol class="timeline" id="rTimeline"></ol>
+                        </section>
+                        <section aria-labelledby="phTitle">
+                            <h3 id="phTitle" class="tr-h3">Before and after</h3>
+                            <div class="photos">
+                                <figure>
+                                    <div id="rBefore"></div>
+                                    <figcaption>Before: sent with the report</figcaption>
+                                </figure>
+                                <figure>
+                                    <div id="rAfter"></div>
+                                    <figcaption>After: checked by the City</figcaption>
+                                </figure>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </article>
+
+            {{-- Before any lookup: what the tracker will show, then help. Hidden once a ticket is open. --}}
+            <section class="tr-guide" id="trackGuide" aria-labelledby="guideTitle">
+                <h2 id="guideTitle" class="p-h2">What your tracker will show</h2>
+                <ol class="tr-guide-road">
+                    <li><span class="status-badge st-pending">{{ $labels['pending'] }}</span><p>We got your report. The City will check it soon.</p></li>
+                    <li><span class="status-badge st-in_review">{{ $labels['in_review'] }}</span><p>The City confirmed the hazard and is planning the repair.</p></li>
+                    <li><span class="status-badge st-in_progress">{{ $labels['in_progress'] }}</span><p>A field crew has been sent to fix it.</p></li>
+                    <li><span class="status-badge st-resolved">{{ $labels['resolved'] }}</span><p>The repair is done, and the City checked the photo.</p></li>
+                </ol>
+            </section>
+
+            <div class="tr-help">
+                <section class="tr-help-item">
+                    <i class="bi bi-search-heart" aria-hidden="true"></i>
+                    <div>
+                        <h3>Lost your code?</h3>
+                        <p>Reports sent from this phone are listed on the <a href="{{ route('reports.create') }}" class="s-link">report page</a>
+                            under “Your recent reports”. Open reports are also on the <a href="{{ route('map.page') }}" class="s-link">hazard map</a>.</p>
+                    </div>
                 </section>
-
-                <aside class="sidebar" aria-label="Reporting guidance">
-                    <section class="side-card">
-                        <span class="tip-icon"><i class="bi bi-lightbulb-fill"></i></span>
-                        <h3>Tips for a useful report</h3>
-                        <ul class="help-list">
-                            <li><i class="bi bi-check-circle-fill"></i><span>Choose the closest matching hazard category.</span></li>
-                            <li><i class="bi bi-check-circle-fill"></i><span>Include a nearby landmark or street name in your description.</span></li>
-                            <li><i class="bi bi-check-circle-fill"></i><span>Take a clear photo from a safe distance.</span></li>
-                        </ul>
-                    </section>
-                    <section class="side-card">
-                        <h3>What happens next?</h3>
-                        <p>Your report is reviewed by the appropriate city team. You can use your reference code to follow updates after submission.</p>
-                        <div class="mt-3"><a href="{{ route('track.page') }}" class="small fw-bold" style="color:var(--green)">Track a report <i class="bi bi-arrow-up-right ms-1"></i></a></div>
-                    </section>
-                    <section class="side-card emergency-card">
-                        <h3><i class="bi bi-telephone-outbound me-1"></i> Immediate danger?</h3>
-                        <p>For urgent hazards or emergencies, call the city response hotline directly.</p>
-                        <a class="hotline" href="tel:+63846281234"><i class="bi bi-telephone-fill"></i><span><strong>(084) 628-1234</strong><small>CDRRMO Hotline</small></span></a>
-                    </section>
-                </aside>
+                <x-hotline />
             </div>
         </div>
-
     </main>
 
     <x-footer />
 
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Motion (motion.dev) vanilla build: exposes window.Motion -->
+    <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
     <script>
-        const TRACK_PAGE_URL = document.getElementById('reportForm').dataset.trackUrl;
-        const category = document.getElementById('hazardCategory');
-        const assetField = document.getElementById('assetField');
-        category.addEventListener('change', () => {
-            assetField.hidden = category.value !== 'streetlight';
-        });
+        (function() {
+            const API_BASE = @json(url('/home/track'));
+            const ORDER = ['pending', 'in_review', 'in_progress', 'resolved'];
+            const CODE_RE = /^CP-[A-Z0-9]{8}$/;
 
-        const PANABO = JSON.parse(document.getElementById('reportForm').dataset.bounds);
-        const inPanabo = (lat, lng) =>
-            lat >= PANABO.min_lat && lat <= PANABO.max_lat &&
-            lng >= PANABO.min_lng && lng <= PANABO.max_lng;
+            const form = document.getElementById('trackForm');
+            const input = document.getElementById('trackCode');
+            const btn = document.getElementById('trackBtn');
+            const msg = document.getElementById('trackMsg');
+            const result = document.getElementById('result');
+            const skel = document.getElementById('trackSkel');
+            const $ = (id) => document.getElementById(id);
+            const guide = document.getElementById('trackGuide');
+            // One plain sentence for where the report is now.
+            const NOW = {
+                pending: 'We got your report. The City will check it soon.',
+                in_review: 'The City confirmed the hazard and is planning the repair.',
+                in_progress: 'A field crew has been sent. Their repair photo shows here once the City checks it.',
+                awaiting: 'The crew sent a repair photo. The City is checking it now.',
+                resolved: 'Fixed. The City checked the repair photo and closed this report.',
+                rejected: 'The City could not accept this report. The reason is below.',
+            };
 
-        const locationButton = document.getElementById('detectLocation');
-        locationButton.addEventListener('click', () => {
-            const status = document.getElementById('locationStatus');
-            if (!navigator.geolocation) {
-                status.textContent = 'GPS is not available in this browser. The default location is shown.';
-                return;
-            }
-            locationButton.disabled = true;
-            locationButton.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Finding location…';
-            navigator.geolocation.getCurrentPosition((position) => {
-                if (!inPanabo(position.coords.latitude, position.coords.longitude)) {
-                    status.textContent = 'Your location is outside Panabo City, so it was not added. Reports are only accepted inside the city.';
-                    locationButton.disabled = false;
-                    locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Try again';
-                    return;
+            const fmt = (v) => {
+                if (!v) return '—';
+                const d = new Date(v);
+                return isNaN(d) ? '—' : new Intl.DateTimeFormat('en-PH', {
+                    timeZone: 'Asia/Manila',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                }).format(d);
+            };
+
+            // "cp ab12cd34", "ab12cd34" and "CP-AB12CD34" all become CP-AB12CD34.
+            const normalizeCode = (raw) => {
+                let c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if (c.length === 8) c = 'CP' + c;
+                return c.length === 10 && c.startsWith('CP') ? 'CP-' + c.slice(2) : String(raw || '').trim()
+                    .toUpperCase();
+            };
+
+            const say = (text, kind) => {
+                msg.textContent = text;
+                msg.className = kind === 'quiet' ? 'visually-hidden' : 'track-msg ' + (kind === 'error' ? 'is-error' : 'is-info');
+                msg.classList.toggle('d-none', !text);
+            };
+
+            const photo = (box, url, emptyText, alt) => {
+                box.textContent = '';
+                if (url) {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = alt;
+                    img.loading = 'lazy';
+                    img.addEventListener('error', () => photo(box, null, 'Photo unavailable', alt));
+                    box.appendChild(img);
+                } else {
+                    const div = document.createElement('div');
+                    div.className = 'no-photo';
+                    div.textContent = emptyText;
+                    box.appendChild(div);
                 }
-                const lat = position.coords.latitude.toFixed(5);
-                const lng = position.coords.longitude.toFixed(5);
-                document.getElementById('latitude').value = lat;
-                document.getElementById('longitude').value = lng;
-                document.getElementById('coordinates').textContent = `${lat}, ${lng}`;
-                status.textContent = 'Current location added. Check the pin before you submit.';
-                locationButton.disabled = false;
-                locationButton.innerHTML = '<i class="bi bi-check2 me-1"></i> Location added';
-            }, () => {
-                status.textContent = 'Could not access GPS. Check browser permissions or use the default location.';
-                locationButton.disabled = false;
-                locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Try again';
-            }, {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 60000
-            });
-        });
+            };
 
-        const fileInput = document.getElementById('proofPhoto');
-        const zone = document.getElementById('uploadZone');
-        const preview = document.getElementById('photoPreview');
-        const showPhoto = (file) => {
-            if (!file) return;
-            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-                fileInput.value = '';
-                alert('Choose a JPG, PNG, or WEBP image under 10 MB.');
-                return;
-            }
-            document.getElementById('photoName').textContent = file.name;
-            document.getElementById('photoSize').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
-            document.getElementById('photoThumb').src = URL.createObjectURL(file);
-            preview.classList.add('visible');
-        };
-        fileInput.addEventListener('change', () => showPhoto(fileInput.files[0]));
-        document.getElementById('removePhoto').addEventListener('click', () => {
-            fileInput.value = '';
-            preview.classList.remove('visible');
-            document.getElementById('photoThumb').removeAttribute('src');
-        });
-        ['dragenter', 'dragover'].forEach(eventName => zone.addEventListener(eventName, event => {
-            event.preventDefault();
-            zone.classList.add('dragover');
-        }));
-        ['dragleave', 'drop'].forEach(eventName => zone.addEventListener(eventName, event => {
-            event.preventDefault();
-            zone.classList.remove('dragover');
-        }));
-        zone.addEventListener('drop', event => {
-            if (event.dataTransfer.files.length) {
-                fileInput.files = event.dataTransfer.files;
-                showPhoto(fileInput.files[0]);
-            }
-        });
+            const render = (d) => {
+                $('rCode').textContent = d.reference;
+                $('rCategory').textContent = d.category || '';
+                const place = (d.barangay || '').replace(/^(brgy\.?|barangay)\s*/i, '');
+                $('rPlace').textContent = place ? 'Brgy. ' + place : '';
+                $('rNow').textContent = d.status === 'in_progress' && d.after_state === 'awaiting_verification'
+                    ? NOW.awaiting : (NOW[d.status] || '');
+                $('rNow').className = 'tr-now st-now-' + d.status;
+                const badge = $('rStatus');
+                badge.textContent = d.status_label || d.status;
+                badge.className = 'status-badge st-' + d.status;
 
-        // Three-step wizard: validate each panel, animate transitions, then show a review.
-        const reportForm = document.getElementById('reportForm');
-        const wizardPanels = [...reportForm.querySelectorAll('[data-wizard-panel]')];
-        const progressSteps = [...document.querySelectorAll('.progress-step')];
-        let currentStep = 1;
-
-        function updateProgress(step) {
-            progressSteps.forEach((item, index) => {
-                const number = index + 1;
-                item.classList.toggle('active', number === step);
-                item.classList.toggle('done', number < step);
-                const circle = item.querySelector('.step-circle');
-                circle.innerHTML = number < step ? '<i class="bi bi-check2"></i>' : String(number);
-            });
-        }
-
-        const rainTransition = document.getElementById('rainTransition');
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let transitionInProgress = false;
-
-        function renderStep(step) {
-            const panel = wizardPanels.find(item => Number(item.dataset.wizardPanel) === step);
-            if (!panel) return;
-            wizardPanels.forEach(item => {
-                item.hidden = item !== panel;
-                item.classList.remove('is-entering');
-            });
-            currentStep = step;
-            updateProgress(step);
-            requestAnimationFrame(() => panel.classList.add('is-entering'));
-            if (step === 3) updateReview();
-        }
-
-        function transitionTo(step) {
-            if (step === currentStep || transitionInProgress) return;
-            if (prefersReducedMotion.matches) {
-                renderStep(step);
-                return;
-            }
-
-            transitionInProgress = true;
-            rainTransition.replaceChildren();
-            for (let i = 0; i < 42; i++) {
-                const drop = document.createElement('span');
-                drop.className = 'rain-drop';
-                drop.style.setProperty('--drop-x', `${Math.random() * 100}%`);
-                drop.style.setProperty('--drop-height', `${16 + Math.random() * 22}px`);
-                drop.style.setProperty('--drop-delay', `${Math.random() * 0.55}s`);
-                drop.style.setProperty('--drop-duration', `${1.15 + Math.random() * 0.45}s`);
-                rainTransition.appendChild(drop);
-            }
-            rainTransition.classList.remove('is-raining');
-            void rainTransition.offsetWidth;
-            rainTransition.classList.add('is-raining');
-
-            window.setTimeout(() => renderStep(step), 800);
-            window.setTimeout(() => {
-                rainTransition.classList.remove('is-raining');
-                rainTransition.replaceChildren();
-                transitionInProgress = false;
-            }, 2100);
-        }
-
-        function validateCurrentStep() {
-            const panel = wizardPanels.find(item => Number(item.dataset.wizardPanel) === currentStep);
-            const invalid = [...panel.querySelectorAll('input, select, textarea')]
-                .find(field => !field.checkValidity());
-            if (invalid) {
-                invalid.reportValidity();
-                invalid.focus();
-                return false;
-            }
-            return true;
-        }
-
-        function updateReview() {
-            const selectedCategory = category.options[category.selectedIndex];
-            document.getElementById('reviewCategory').textContent = selectedCategory?.text || '—';
-            document.getElementById('reviewCoordinates').textContent = document.getElementById('coordinates').textContent;
-            document.getElementById('reviewLocationDetails').textContent = document.getElementById('locationDetails').value.trim() || '—';
-            document.getElementById('reviewLandmark').textContent = document.getElementById('landmark').value.trim() || '—';
-            document.getElementById('reviewDescription').textContent = document.getElementById('description').value.trim() || '—';
-            document.getElementById('reviewPhoto').textContent = fileInput.files[0]?.name || '—';
-            const name = document.getElementById('fullName').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            document.getElementById('reviewContact').textContent = [name, phone].filter(Boolean).join(' · ') || 'Anonymous';
-        }
-
-        reportForm.querySelectorAll('[data-wizard-next]').forEach(button => {
-            button.addEventListener('click', () => {
-                if (!validateCurrentStep()) return;
-                transitionTo(Math.min(currentStep + 1, wizardPanels.length));
-                document.querySelector('.progress-shell').scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
+                const reached = ORDER.indexOf(d.status);
+                $('rSteps').classList.toggle('d-none', d.status === 'rejected');
+                $('rSteps').querySelectorAll('li').forEach((li) => {
+                    const at = ORDER.indexOf(li.dataset.step);
+                    li.classList.toggle('is-done', at < reached || (at === reached && d.status === 'resolved'));
+                    li.classList.toggle('is-current', at === reached && d.status !== 'resolved');
                 });
-            });
-        });
-        reportForm.querySelectorAll('[data-wizard-back]').forEach(button => {
-            button.addEventListener('click', () => {
-                transitionTo(Math.max(currentStep - 1, 1));
-                document.querySelector('.progress-shell').scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
+
+                $('rReject').classList.toggle('d-none', !(d.status === 'rejected'));
+                $('rRejectText').textContent = d.rejection_reason || 'No reason was given.';
+                // Merged duplicate: one tap opens the original report's progress.
+                $('rMerged').classList.toggle('d-none', !d.merged_into);
+                if (d.merged_into) {
+                    $('rMergedCode').textContent = d.merged_into;
+                    $('rMerged').href = location.pathname + '?code=' + encodeURIComponent(d.merged_into);
+                }
+
+                $('rSubmitted').textContent = fmt(d.submitted);
+                $('rUpdated').textContent = fmt(d.updated);
+                $('rResolvedWrap').classList.toggle('d-none', !d.resolved);
+                $('rResolved').textContent = fmt(d.resolved);
+
+                const list = $('rTimeline');
+                list.textContent = '';
+                const rows = d.timeline || [];
+                rows.forEach((u, i) => {
+                    const li = document.createElement('li');
+                    if (i === rows.length - 1) li.className = 'is-current';
+                    const t = document.createElement('strong');
+                    t.textContent = u.title || 'Update';
+                    const time = document.createElement('time');
+                    time.dateTime = u.created_at || '';
+                    time.textContent = fmt(u.created_at);
+                    li.append(t, time);
+                    if (u.note) {
+                        const p = document.createElement('p');
+                        p.textContent = u.note;
+                        li.appendChild(p);
+                    }
+                    list.appendChild(li);
                 });
-            });
-        });
 
-        const successBox = document.getElementById('successMessage');
-        const errorBox = document.getElementById('errorMessage');
+                photo($('rBefore'), d.before_photo_url, 'No photo', 'Photo sent with the report');
+                const afterText = d.after_state === 'awaiting_verification' ?
+                    'Repair photo sent. Waiting for the City to verify it.' :
+                    (d.status === 'resolved' ? 'No after photo' : 'Shown here once the repair is verified');
+                photo($('rAfter'), d.after_photo_url, afterText, 'Photo after the repair');
 
-        function showErrors(messages) {
-            errorBox.innerHTML = '<ul class="mb-0 ps-3">' +
-                messages.map(m => `<li>${m.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</li>`).join('') +
-                '</ul>';
-            errorBox.classList.remove('d-none');
-            errorBox.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center'
-            });
-        }
+                result.classList.remove('d-none');
+                guide.hidden = true;
+                // Restart the short rise-in each time a result arrives (interactions.css .ix-loaded).
+                result.classList.remove('ix-loaded');
+                void result.offsetWidth;
+                result.classList.add('ix-loaded');
+                driveRoad();
+            };
 
-        reportForm.addEventListener('submit', async event => {
-            event.preventDefault();
-            if (currentStep !== 3 || !validateCurrentStep()) return;
-
-            const submitBtn = reportForm.querySelector('button[type="submit"]');
-            const originalLabel = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Sending…';
-            errorBox.classList.add('d-none');
-
-            try {
-                const response = await fetch(reportForm.action, {
-                    method: 'POST',
-                    body: new FormData(reportForm),
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
+            // Road drive: the green lane fills stop by stop up to where the report is now, and each
+            // stop's sign pops as the lane reaches it. Under reduced motion the road just shows.
+            const driveRoad = () => {
+                const M = window.Motion;
+                if (!M || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const ease = [0.16, 1, 0.3, 1];
+                const reached = [...$('rSteps').querySelectorAll('li.is-done, li.is-current')];
+                reached.forEach((li, i) => {
+                    const lane = i === 0 ? 0 : 0.15 + (i - 1) * 0.42;
+                    if (i > 0) {
+                        li.style.setProperty('--fill', '0');
+                        M.animate(li, { '--fill': [0, 1] }, { duration: 0.42, delay: lane, ease: 'easeInOut' });
+                    }
+                    M.animate(li.querySelector('.tr-dot'),
+                        { transform: ['scale(0.55)', 'scale(1)'] },
+                        { type: 'spring', duration: 0.7, bounce: 0.5, delay: lane + (i > 0 ? 0.34 : 0.1) });
+                    if (i === reached.length - 1) {
+                        M.animate(li.querySelector('.tr-dot i'),
+                            { transform: ['rotate(-25deg) scale(0.6)', 'rotate(0deg) scale(1)'] },
+                            { type: 'spring', duration: 0.8, bounce: 0.55, delay: lane + 0.4 });
                     }
                 });
-                const data = await response.json().catch(() => ({}));
+            };
 
-                if (response.status === 422) {
-                    showErrors(Object.values(data.errors || {}).flat());
+            const lookup = async (raw) => {
+                const code = normalizeCode(raw);
+                input.value = code;
+                if (!CODE_RE.test(code)) {
+                    result.classList.add('d-none');
+                    say('Enter a code like CP-AB12CD34 (CP, a dash, then 8 letters or numbers).', 'error');
+                    input.focus();
                     return;
                 }
-                if (response.status === 429) {
-                    showErrors(['You have sent several reports recently. Please wait a while and try again.']);
-                    return;
+                history.replaceState(null, '', location.pathname + '?code=' + encodeURIComponent(code));
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                result.classList.add('d-none');
+                // Screen readers hear the lookup; sighted users get the skeleton when the wait is long enough to notice.
+                say('Looking up ' + code + '…', 'quiet');
+                const done = window.cpWait ? window.cpWait(skel) : () => Promise.resolve();
+                try {
+                    const res = await fetch(API_BASE + '/' + encodeURIComponent(code), {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin'
+                    });
+                    if (res.status === 404) throw new Error('We could not find ' + code + '. Check the code and try again.');
+                    if (res.status === 429) throw new Error('Too many lookups. Please wait a minute and try again.');
+                    if (!res.ok) throw new Error('Something went wrong (HTTP ' + res.status + '). Please try again.');
+                    const data = await res.json();
+                    await done();
+                    render(data);
+                    say('', 'info');
+                } catch (err) {
+                    await done();
+                    result.classList.add('d-none');
+                    guide.hidden = false;
+                    // fetch() itself failing (offline) gives a TypeError with a browser-worded message.
+                    say(err instanceof TypeError ? 'No connection. Check your signal and try again.' : err.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.removeAttribute('aria-busy');
                 }
-                if (!response.ok) {
-                    showErrors([data.message || 'Something went wrong. Please try again.']);
-                    return;
-                }
+            };
 
-                document.getElementById('referenceCode').textContent = data.reference;
-                document.getElementById('trackLink').href =
-                    TRACK_PAGE_URL + '?code=' + encodeURIComponent(data.reference);
-                successBox.classList.add('show');
-                reportForm.reset();
-                preview.classList.remove('visible');
-                document.getElementById('photoThumb').removeAttribute('src');
-                assetField.hidden = true;
-                document.getElementById('latitude').value = '7.3061';
-                document.getElementById('longitude').value = '125.6836';
-                document.getElementById('coordinates').textContent = '7.3061, 125.6836';
-                locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Use my location';
-                renderStep(1);
-                successBox.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
-            } catch (err) {
-                showErrors(['Network error. Check your connection and try again.']);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalLabel;
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                lookup(input.value);
+            });
+
+            $('rMerged').addEventListener('click', (e) => {
+                e.preventDefault();
+                lookup($('rMergedCode').textContent);
+            });
+
+            // Opened as /track?code=…: look it up once the shared scripts (window.cpWait) are ready.
+            if (input.value.trim()) {
+                document.addEventListener('DOMContentLoaded', () => lookup(input.value));
             }
-        });
+        })();
     </script>
 </body>
 

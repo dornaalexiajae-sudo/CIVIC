@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(php artisan route:list:*)",
+      "Bash(php artisan test:*)",
+      "Bash(php artisan about:*)",
+      "Bash(php artisan optimize:clear:*)",
+      "Bash(php -l:*)",
+      "Bash(vendor/bin/pint --dirty:*)",
+      "Bash(vendor/bin/pint --test:*)",
+      "Bash(npm run build:*)",
+      "Bash(playwright-cli:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./vendor/**)",
+      "Read(./node_modules/**)",
+      "Read(./storage/logs/**)"
+    ]
+  }
+}

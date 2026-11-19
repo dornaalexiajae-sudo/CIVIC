@@ -1,0 +1,136 @@
+
+
+.track-msg { max-width: 40rem; margin: .9rem 0 0; padding: .75rem 1rem; border-radius: var(--b-radius-lg); font-size: .92rem; }
+.track-msg.is-error { color: #8a1f1f; background: #fff; border: 2px solid #b42318; }
+.track-msg.is-info { color: var(--b-ink-2); background: #fff; }
+
+/* --------------------------------------------------------------------------
+   Main: the ticket (or its skeleton), the status guide, help.
+   -------------------------------------------------------------------------- */
+.tr-main > .container { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); }
+.tr-h3 { margin: 0 0 .9rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--b-ink-3); }
+
+/* The ticket: a white stub with a perforated line under the header. */
+.tr-ticket {
+    position: relative;
+    border-radius: var(--s-radius);
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(17, 20, 18, .05), 0 24px 48px -30px rgba(11, 81, 52, .45);
+}
+.tr-ticket[hidden] { display: none; }
+
+.tr-ticket-head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding: clamp(1.1rem, 3vw, 1.6rem) clamp(1.1rem, 3vw, 1.75rem);
+    border-bottom: 2px dashed var(--s-line);
+}
+/* Notches where a ticket would tear. */
+.tr-ticket-head::before, .tr-ticket-head::after {
+    content: "";
+    position: absolute;
+    bottom: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--b-green-wash);
+}
+.tr-ticket-head::before { left: -10px; }
+.tr-ticket-head::after { right: -10px; }
+
+.tr-ticket-id { min-width: 0; }
+.tr-code { margin: 0; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.tr-what { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .2rem 0 0; color: var(--b-ink-2); }
+.tr-place:has(#rPlace:empty) { display: none; }
+.tr-place i { margin-right: .3rem; color: var(--b-green); }
+
+.tr-ticket-body { display: grid; gap: 1.4rem; padding: clamp(1.1rem, 3vw, 1.6rem) clamp(1.1rem, 3vw, 1.75rem) clamp(1.3rem, 3vw, 1.9rem); }
+
+.status-badge { display: inline-flex; align-items: center; gap: 7px; padding: .5rem .95rem; border-radius: var(--b-radius); font-size: .92rem; font-weight: 800; white-space: nowrap; }
+.status-badge::before { width: 8px; height: 8px; border-radius: 50%; background: currentColor; content: ""; }
+
+/* Where it is now, in one sentence. */
+.tr-now { margin: 0; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: clamp(1.15rem, 1rem + .7vw, 1.5rem); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+.tr-now:empty { display: none; }
+.tr-now.st-now-resolved { color: var(--b-green); }
+
+/* The four-stop road: done = green, current = yellow, upcoming = white. */
+.tr-road { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.tr-road.d-none { display: none; }
+.tr-road li { position: relative; display: grid; justify-items: center; gap: .5rem; text-align: center; font-size: .86rem; font-weight: 700; color: var(--b-ink-3); }
+.tr-road li::before { content: ""; position: absolute; top: 21px; left: -50%; right: 50%; height: 6px; background: var(--b-asphalt); opacity: .14; }
+.tr-road li:first-child::before { display: none; }
+.tr-road li.is-done::before, .tr-road li.is-current::before { background: var(--b-green); opacity: 1; }
+/* Road drive (track.blade.php): JS fills each reached segment from left to right via --fill. */
+@property --fill { syntax: "<number>"; inherits: true; initial-value: 1; }
+.tr-road li.is-done::before, .tr-road li.is-current::before { transform: scaleX(var(--fill)); transform-origin: left center; }
+.tr-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border: 3px solid var(--b-ink); border-radius: 50%; background: #fff; color: var(--b-ink); font-size: 1.1rem; }
+.tr-road li.is-done { color: var(--b-ink); }
+.tr-dot i { display: inline-block; }
+.tr-road li.is-done .tr-dot { background: var(--b-green); border-color: var(--b-green); color: #fff; }
+.tr-road li.is-current { color: var(--b-ink); }
+.tr-road li.is-current .tr-dot { background: var(--b-signal); box-shadow: 0 0 0 6px rgba(11, 81, 52, .14); }
+
+.reject-box { padding: .9rem 1rem; border-radius: var(--b-radius-lg); background: #f4f5f6; color: var(--b-ink-2); }
+.reject-box.d-none { display: none; }
+.reject-link { display: flex; align-items: center; gap: .45rem; min-height: 44px; margin-top: .4rem; font-weight: 700; color: var(--b-ink); text-decoration: underline; text-underline-offset: .2em; }
+.reject-link.d-none { display: none; }
+
+.tr-facts { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: 0; padding: .9rem 0 0; border-top: 1px solid var(--s-line); }
+.tr-facts > div.d-none { display: none; }
+.tr-facts dt { font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--b-ink-3); }
+.tr-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.tr-split { display: grid; gap: 1.75rem; }
+
+.timeline { position: relative; margin: 0; padding: 0 0 0 26px; list-style: none; }
+.timeline::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 7px; width: 2px; background: var(--s-line); }
+.timeline li { position: relative; padding-bottom: 1rem; }
+.timeline li::before { content: ""; position: absolute; top: 4px; left: -24px; width: 16px; height: 16px; border: 3px solid var(--b-green); border-radius: 50%; background: #fff; }
+.timeline li.is-current::before { background: var(--b-signal); border-color: var(--b-ink); }
+.timeline strong { display: block; font-size: .98rem; }
+.timeline time { display: block; color: var(--b-ink-3); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.timeline p { margin: .25rem 0 0; color: var(--b-ink-2); font-size: .9rem; line-height: 1.5; }
+
+.photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.photos figure { margin: 0; }
+.photos img, .photos .no-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--b-radius-lg); background: var(--b-green-wash); }
+.photos .no-photo { display: grid; place-items: center; padding: .75rem; border: 2px dashed rgba(11, 81, 52, .2); color: var(--b-ink-3); font-size: .84rem; text-align: center; }
+.photos figcaption { margin-top: .4rem; color: var(--b-ink-3); font-size: .8rem; font-weight: 600; }
+
+@media (min-width: 992px) {
+    .tr-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem; }
+}
+
+/* Status guide before any lookup: the four stops, left to right. */
+.tr-guide[hidden] { display: none; }
+.tr-guide-road { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.tr-guide-road li { display: grid; align-content: start; justify-items: start; gap: .55rem; padding-top: 1rem; border-top: 4px solid var(--b-green); }
+.tr-guide-road li:first-child { border-top-color: var(--b-ink); }
+.tr-guide-road li:nth-child(3) { border-top-color: var(--b-signal); }
+.tr-guide-road p { margin: 0; color: var(--b-ink-2); line-height: 1.5; font-size: .95rem; }
+
+/* Help: lost code and emergencies, side by side, quiet. */
+.tr-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.tr-help-item { display: flex; gap: .9rem; padding: 1.1rem 1.2rem; border-radius: var(--s-radius); background: #fff; }
+.tr-help-item > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--b-green-tint); color: var(--b-green); font-size: 1.1rem; }
+.tr-help-item h3 { margin: 0 0 .3rem; font-size: 1.02rem; font-weight: 800; }
+.tr-help-item p { margin: 0; color: var(--b-ink-2); line-height: 1.55; font-size: .94rem; }
+
+@media (max-width: 991.98px) {
+    .tr-guide-road { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tr-help { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 575.98px) {
+    .tr-road li { font-size: .72rem; }
+    .tr-dot { width: 40px; height: 40px; font-size: .95rem; }
+    .tr-road li::before { top: 17px; }
+    .tr-guide-road { grid-template-columns: minmax(0, 1fr); }
+    .photos { gap: .5rem; }
+    .photos .no-photo { font-size: .76rem; }
+}

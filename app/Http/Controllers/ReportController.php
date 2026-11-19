@@ -2,109 +2,98 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReportStatus;
+use App\Http\Requests\StoreReportRequest;
+use App\Models\Report;
+use App\Services\DuplicateReportFinder;
+use App\Services\PanaboLocationChecker;
+use App\Support\PhotoStore;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class ReportController extends Controller
 {
-    private const OUTSIDE_MSG = 'This location is outside Panabo City. Reports can only be filed inside Panabo City, so this report was not saved.';
-
     /**
      * Show the report submission form view.
      */
-    public function create()
+    public function create(): View
     {
-        return view('report'); // Adjust this to match your actual blade file name if needed
+        return view('report');
     }
 
-    public function store(Request $request): JsonResponse
+    /**
+     * GET /track/{reference}: short shareable link, opens the tracker page for that code.
+     */
+    /** GET /report/sent/{reference}: the confirmation page residents land on after sending. */
+    public function sent(string $reference): View
     {
-        $b = config('panabo.bounds');
+        $report = Report::where('reference_code', strtoupper($reference))->firstOrFail();
 
-        $data = $request->validate([
-            'category'         => ['required', 'in:streetlight,drainage,road,tree,calamity,other'],
-            'latitude'         => ['required', 'numeric', "between:{$b['min_lat']},{$b['max_lat']}"],
-            'longitude'        => ['required', 'numeric', "between:{$b['min_lng']},{$b['max_lng']}"],
-            'barangay'         => ['nullable', 'string', 'max:100'],
-            'location_details' => ['nullable', 'string', 'max:255'],
-            'landmark'         => ['nullable', 'string', 'max:150'],
-            'asset_tag'        => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9][A-Za-z0-9\-_\/ ]{0,29}$/'],
-            'description'      => ['required', 'string', 'min:10', 'max:1000'],
-            'photo'            => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'full_name'        => ['nullable', 'string', 'min:2', 'max:100', "regex:/^[\\p{L}][\\p{L}\\p{M}\\s.'-]*$/u"],
-            'phone'            => ['nullable', 'regex:/^(?:\+639|639|09)\d{9}$/'],
-        ], [
-            'latitude.between'  => self::OUTSIDE_MSG,
-            'longitude.between' => self::OUTSIDE_MSG,
-            'phone.regex'       => 'Enter a valid PH mobile number, e.g. 09XX XXX XXXX or +63 9XX XXX XXXX.',
+        return view('report-sent', [
+            'reference' => $report->reference_code,
+            'categoryLabel' => $report->category_label,
+            'statusLabel' => $report->public_status_label,
         ]);
+    }
 
-        // Second check: ask OpenStreetMap which city this point is in (fails open if unreachable).
-        if ($this->isOutsidePanabo((float) $data['latitude'], (float) $data['longitude'])) {
-            throw ValidationException::withMessages(['latitude' => self::OUTSIDE_MSG]);
+    public function track(string $reference): RedirectResponse
+    {
+        return redirect()->route('track.page', ['code' => strtoupper($reference)]);
+    }
+
+    public function store(StoreReportRequest $request, PanaboLocationChecker $locationChecker, DuplicateReportFinder $duplicates): JsonResponse
+    {
+        $data = $request->validated();
+
+        // Same resident, same hazard, same spot, still open: point them to the ticket they already have.
+        $existing = $duplicates->findFromSameReporter(
+            $data['category'], (float) $data['latitude'], (float) $data['longitude'], $request->ip(), $data['phone'] ?? null
+        );
+        if ($existing) {
+            return response()->json([
+                'message' => "You already reported this. Track it with code {$existing->reference_code}.",
+                'reference' => $existing->reference_code,
+                'track_url' => route('track.page', ['code' => $existing->reference_code]),
+                'duplicate' => true,
+            ], 409);
         }
 
-        $reference = $this->makeReference();
-        $photoPath = $request->file('photo')->store('reports', 'public');
-        $now = now();
+        // Second check: boundary polygon and, when config('panabo.verify_with_osm') is on,
+        // an OpenStreetMap lookup (fails open if the service is unreachable).
+        $location = $locationChecker->check((float) $data['latitude'], (float) $data['longitude']);
+        if (! $location['inside']) {
+            throw ValidationException::withMessages(['latitude' => StoreReportRequest::OUTSIDE_MESSAGE]);
+        }
 
-        DB::table('reports')->insert([
-            'reference_code'   => $reference,
-            'category'         => $data['category'],
-            'status'           => 'pending',
-            'latitude'         => $data['latitude'],
-            'longitude'        => $data['longitude'],
-            'barangay'         => $data['barangay'] ?? null,
+        // Another resident's open report of the same hazard nearby: save, but flag it for staff.
+        $original = $duplicates->findPossibleOriginal($data['category'], (float) $data['latitude'], (float) $data['longitude']);
+
+        $report = Report::create([
+            'duplicate_of_id' => $original?->id,
+            'category' => $data['category'],
+            'status' => ReportStatus::Pending->value,
+            'source' => 'resident',
+            'priority' => $request->boolean('urgent') || $data['category'] === 'calamity' ? 'urgent' : 'normal',
+            'latitude' => $data['latitude'],
+            'longitude' => $data['longitude'],
+            'barangay' => $data['barangay'] ?? null,
             'location_details' => $data['location_details'] ?? null,
-            'landmark'         => $data['landmark'] ?? null,
-            'asset_tag'        => $data['category'] === 'streetlight' ? ($data['asset_tag'] ?? null) : null,
-            'description'      => $data['description'],
-            'photo_path'       => $photoPath,
-            'reporter_name'    => $data['full_name'] ?? null,
-            'reporter_phone'   => $data['phone'] ?? null,
-            'submitted_ip'     => $request->ip(),
-            'created_at'       => $now,
-            'updated_at'       => $now,
+            'landmark' => $data['landmark'] ?? null,
+            'asset_tag' => $data['category'] === 'streetlight' ? ($data['asset_tag'] ?? null) : null,
+            'description' => $data['description'],
+            'photo_path' => PhotoStore::save($request->file('photo'), 'reports'),
+            'reporter_name' => $data['full_name'] ?? null,
+            'reporter_phone' => $data['phone'] ?? null,
+            'sms_updates' => $request->boolean('sms_updates') && ! empty($data['phone']),
+            'submitted_ip' => $request->ip(),
         ]);
 
         return response()->json([
-            'reference' => $reference,
-            'message'   => 'Report submitted.',
+            'reference' => $report->reference_code,
+            'confirm_url' => route('reports.sent', $report->reference_code),
+            'message' => 'Report submitted.',
         ], 201);
-    }
-
-    /** True only when OSM clearly says the point is in another city. */
-    private function isOutsidePanabo(float $lat, float $lng): bool
-    {
-        try {
-            $res = Http::timeout(4)
-                ->withHeaders(['User-Agent' => 'CivicPatrol-Panabo/1.0 (student project)'])
-                ->get('https://nominatim.openstreetmap.org/reverse', [
-                    'format' => 'jsonv2', 'addressdetails' => 1, 'zoom' => 14,
-                    'accept-language' => 'en', 'lat' => $lat, 'lon' => $lng,
-                ]);
-            if (!$res->ok()) return false;
-
-            $a = $res->json('address') ?? [];
-            $city = $a['city'] ?? $a['municipality'] ?? $a['town'] ?? null;
-            if (!$city) return false;
-
-            return !Str::contains(Str::lower($city), 'panabo');
-        } catch (\Throwable $e) {
-            return false;
-        }
-    }
-
-    private function makeReference(): string
-    {
-        do {
-            $ref = 'CVC-' . now()->format('ymd') . '-' . strtoupper(Str::random(5));
-        } while (DB::table('reports')->where('reference_code', $ref)->exists());
-
-        return $ref;
     }
 }

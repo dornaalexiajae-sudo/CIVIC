@@ -1,0 +1,32 @@
+{
+    "name": "CivicPatrol Panabo",
+    "short_name": "CivicPatrol",
+    "description": "Report road, drainage and safety hazards in Panabo City and track the repair.",
+    "id": "/",
+    "start_url": "/?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0b5134",
+    "theme_color": "#0b5134",
+    "lang": "en-PH",
+    "categories": ["government", "utilities"],
+    "share_target": {
+        "action": "/report/share",
+        "method": "POST",
+        "enctype": "multipart/form-data",
+        "params": {
+            "files": [{ "name": "photo", "accept": ["image/jpeg", "image/png", "image/webp"] }]
+        }
+    },
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Report a hazard", "short_name": "Report", "url": "/report", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Track my report", "short_name": "Track", "url": "/track", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Hazard map", "short_name": "Map", "url": "/map", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

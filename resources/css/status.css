@@ -1,0 +1,90 @@
+/* ==========================================================================
+   CivicPatrol — report status colours (single source of truth)
+   One look per Report::STATUSES value, used on the map, tracker, home,
+   admin and technician screens. Wording differs by audience (resident vs staff);
+   the look never does.
+
+   ADR-0007 (three colours, flat): status is told by FILL, not by hue.
+     pending      paper fill, ink edge   — received, nobody has acted yet
+     in_review    solid ink              — verified by the city, waiting for a crew
+     in_progress  signal yellow, ink edge — a crew is on it (the one highlight)
+     resolved     green                  — fixed (the only green in the system)
+     rejected     grey                   — closed without repair (inactive)
+   -pin  is the fill of a dot, bar or map marker; it is always drawn with an ink edge.
+   -on   is the colour of an icon or text sitting on that fill.
+   Text on every fill is ≥ 4.5:1.
+   Loaded by app.css (public pages) and directly by layouts/admin.
+   ========================================================================== */
+
+:root {
+    --st-edge: #111412;
+
+    --st-pending-ink: #111412;
+    --st-pending-bg: #ffffff;
+    --st-pending-line: #111412;
+    --st-pending-pin: #ffffff;
+    --st-pending-on: #111412;
+
+    --st-in_review-ink: #ffffff;
+    --st-in_review-bg: #111412;
+    --st-in_review-line: #111412;
+    --st-in_review-pin: #111412;
+    --st-in_review-on: #ffffff;
+
+    --st-in_progress-ink: #111412;
+    --st-in_progress-bg: #ffc414;
+    --st-in_progress-line: #111412;
+    --st-in_progress-pin: #ffc414;
+    --st-in_progress-on: #111412;
+
+    --st-resolved-ink: #ffffff;
+    --st-resolved-bg: #0f7a43;
+    --st-resolved-line: #0f7a43;
+    --st-resolved-pin: #0f7a43;
+    --st-resolved-on: #ffffff;
+
+    --st-rejected-ink: #5c625d;
+    --st-rejected-bg: #f1f2ee;
+    --st-rejected-line: #d9dcd5;
+    --st-rejected-pin: #b4b9b3;
+    --st-rejected-on: #111412;
+}
+
+/* Status tag: sentence case, solid fill, hard edge (not a button). */
+.st-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
+    padding: .3em .6em;
+    border: 1.5px solid transparent;
+    border-radius: var(--b-radius, 4px);
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.st-pending { color: var(--st-pending-ink); background: var(--st-pending-bg); border: 1.5px solid var(--st-pending-line); }
+.st-in_review { color: var(--st-in_review-ink); background: var(--st-in_review-bg); border: 1.5px solid var(--st-in_review-line); }
+.st-in_progress { color: var(--st-in_progress-ink); background: var(--st-in_progress-bg); border: 1.5px solid var(--st-in_progress-line); }
+.st-resolved { color: var(--st-resolved-ink); background: var(--st-resolved-bg); border: 1.5px solid var(--st-resolved-line); }
+.st-rejected { color: var(--st-rejected-ink); background: var(--st-rejected-bg); border: 1.5px solid var(--st-rejected-line); }
+
+/* Map markers: icon-font glyphs filled with the status fill and outlined in ink. */
+.st-pin-pending { color: var(--st-pending-pin); }
+.st-pin-in_review { color: var(--st-in_review-pin); }
+.st-pin-in_progress { color: var(--st-in_progress-pin); }
+.st-pin-resolved { color: var(--st-resolved-pin); }
+.st-pin-rejected { color: var(--st-rejected-pin); }
+:is(.st-pin-pending, .st-pin-in_review, .st-pin-in_progress, .st-pin-resolved, .st-pin-rejected) {
+    -webkit-text-stroke: 1.5px var(--st-edge);
+    paint-order: stroke fill;
+}
+
+/* Dots and bars that take a status fill inline (style="background:var(--st-…-pin)"):
+   a paper or yellow fill needs the ink edge to be seen on paper. */
+[style*="background:var(--st-pending-pin)"],
+[style*="background:var(--st-in_progress-pin)"],
+[style*="background:var(--st-rejected-pin)"] { box-shadow: inset 0 0 0 1.5px var(--st-edge); }

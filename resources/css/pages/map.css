@@ -1,0 +1,602 @@
+/* Hazard & repair map page (resources/views/map.blade.php).
+   Moved out of the page's <style> block on 2026-11-17; loaded with @vite in the same place,
+   so it still comes after app.css in the cascade. */
+
+/* Map-only rules. Shared rules (body, scrollbar, buttons, forms, navbar, footer, reveal) live in styles.css */
+:root {
+    --map-green: #111412;
+    --map-green-dark: #111412;
+    --map-green-glow: rgba(17, 20, 18, .17);
+    --map-transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s cubic-bezier(.2, .7, .25, 1)
+}
+
+.btn-green {
+    min-height: 43px;
+    border-radius: var(--b-radius);
+    font-weight: 700;
+    background: var(--map-green);
+    color: #fff;
+    border: 1px solid var(--map-green);
+    transition: var(--map-transition)
+}
+
+.btn-green:hover {
+    background: var(--map-green-dark);
+    border-color: var(--map-green-dark);
+    color: #fff;
+    box-shadow: none
+}
+
+/* Map panel (chips / map / legend) + reports sidebar, side by side from 992px. */
+.cp-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px
+}
+
+@media (min-width: 992px) {
+    .cp-workspace {
+        grid-template-columns: minmax(0, 1fr) clamp(320px, 30%, 400px);
+        align-items: stretch
+    }
+}
+
+.map-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: var(--b-radius-lg);
+    background: #eaece9;
+    box-shadow: none !important;
+    overflow: hidden;
+    min-width: 0
+}
+
+.map-wrapper #leaflet-map {
+    border-radius: 0
+}
+
+.cp-side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 1.1rem 1.1rem .5rem;
+    border-radius: var(--b-radius-lg);
+    background: #fff;
+    color: #111412
+}
+
+.cp-side-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -.02em
+}
+
+.cp-side .report-list {
+    margin: 0 -1.1rem;
+    border-top: 1px solid #eff0ee
+}
+
+.cp-side .list-group-item {
+    border-color: #eff0ee;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem
+}
+
+/* Desktop: the sidebar is exactly as tall as the map panel; its list scrolls. */
+@media (min-width: 992px) {
+    .cp-side {
+        contain: size; /* the list never makes the row taller than the map */
+        overflow: hidden
+    }
+
+    .cp-side .report-list {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none
+    }
+}
+
+.map-wrapper:hover #leaflet-map {
+    border-color: var(--map-green)
+}
+
+#leaflet-map {
+    height: var(--map-fit, clamp(440px, 68vh, 680px));
+    width: 100%;
+    border-radius: var(--b-radius-lg);
+    background: #e5ece5;
+    z-index: 1;
+
+}
+
+/* Popup buttons: no lift on hover, so they don't slide out from under the cursor */
+.leaflet-popup-content .btn {
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.leaflet-popup-content .btn:hover,
+.leaflet-popup-content .btn:focus-visible {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.leaflet-container {
+    font: inherit
+}
+
+.leaflet-control-zoom a {
+    color: #173d2a !important;
+    background: #fff !important;
+    border-color: #e0e8e0 !important
+}
+
+.leaflet-control-zoom a:hover {
+    color: #fff !important;
+    background: var(--map-green) !important
+}
+
+/* Touch: 44px tap targets for zoom buttons and quick-filter chips (audit U13). */
+@media (pointer: coarse) {
+    .leaflet-touch .leaflet-control-zoom a {
+        width: 44px;
+        height: 44px;
+        line-height: 44px;
+        font-size: 22px
+    }
+
+    .cp-qf-chip {
+        min-height: 44px;
+        padding-top: .5rem;
+        padding-bottom: .5rem
+    }
+}
+
+/* Bootstrap's .text-warning (#ffc107) is ~1.6:1 on white; amber-700 is ~5:1. */
+.text-unrepaired {
+    color: #b45309
+}
+
+.leaflet-control-attribution {
+    font-size: 10px
+}
+
+.leaflet-popup-content-wrapper {
+    background: #fff;
+    border-radius: var(--b-radius-lg);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, .1);
+    box-shadow: none
+}
+
+.leaflet-popup-content {
+    margin: 0 !important;
+    width: 320px !important;
+    max-width: calc(100vw - 90px)
+}
+
+.leaflet-popup-content .card {
+    border-radius: var(--b-radius-lg);
+    overflow: hidden
+}
+
+.leaflet-popup-content .card-header {
+    border-radius: 0 !important
+}
+
+.leaflet-popup-tip {
+    background: #fff
+}
+
+.leaflet-popup-close-button {
+    z-index: 2
+}
+
+/* Leaflet positions pins with transform, so never transition or transform the pin itself */
+.custom-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .2));
+}
+
+.custom-pin i {
+    display: block;
+    transform-origin: 50% 100%;
+    transition: transform .2s ease;
+}
+
+.custom-pin:hover i {
+    transform: translateY(-2px) scale(1.08);
+}
+
+/* "This is Panabo City" badge (top right of the map) */
+.cp-city-badge {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .4rem .85rem;
+    border-radius: var(--b-radius);
+    background: #fff;
+    color: #111412;
+    border: 2px solid var(--map-green);
+    box-shadow: none;
+    font-size: .8rem;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap
+}
+
+.cp-city-badge i {
+    color: var(--map-green)
+}
+
+@media (max-width:575.98px) {
+    .cp-city-badge {
+        font-size: .7rem;
+        padding: .3rem .65rem
+    }
+}
+
+/* Barangay filter + report list */
+.report-list {
+    max-height: 320px;
+    overflow-y: auto
+}
+
+.report-item {
+    cursor: pointer;
+    transition: background-color .15s ease
+}
+
+.report-item:hover,
+.report-item:focus-visible {
+    background: #f4f5f3;
+    outline: none
+}
+
+.map-status {
+    min-height: 1.4em
+}
+
+.btn-reset {
+    border: 0;
+    background: none;
+    color: var(--map-green-dark);
+    font-weight: 600;
+    padding: 0;
+    text-decoration: underline
+}
+
+/* Search box clear button */
+.cp-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    border: 0;
+    background: none;
+    color: #708078;
+    padding: 4px 6px;
+    line-height: 1;
+    border-radius: var(--b-radius)
+}
+
+.cp-search-clear:hover {
+    color: #111412;
+    background: #f0f1f0
+}
+
+/* Before / after photos in the details modal */
+.dm-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #f0f1f0
+}
+
+.dm-timeline {
+    position: relative;
+    padding-left: 1.25rem;
+}
+
+.dm-timeline::before {
+    content: "";
+    position: absolute;
+    left: .35rem;
+    top: .35rem;
+    bottom: .35rem;
+    width: 2px;
+    background: #d9dbd7;
+}
+
+.dm-tl-item {
+    position: relative;
+    padding-bottom: .75rem;
+}
+
+.dm-tl-item::before {
+    content: "";
+    position: absolute;
+    left: -1.15rem;
+    top: .3rem;
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #111412;
+}
+
+.dm-tl-item.is-current::before {
+    background: #111412;
+}
+
+/* Quick Filters overlay on the map */
+/* Chip bar above the map (not over it) */
+.cp-qf {
+    padding: 8px;
+    background: #1c211e;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+    color: #fff
+}
+
+.cp-qf-head {
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem
+}
+
+.cp-qf-head i {
+    color: #ffc414
+}
+
+/* Read out to screen readers; the same count shows in "Reports on the map". */
+.cp-qf-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap
+}
+
+.cp-qf-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: .4rem
+}
+
+.cp-qf-chip {
+    flex: 0 0 auto
+}
+
+/* Legend bar attached under the map */
+.cp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.5rem;
+    margin: 0;
+    padding: .7rem 1rem;
+    list-style: none;
+    background: #fff;
+    color: #111412;
+    font-size: .88rem;
+    font-weight: 600
+}
+
+.cp-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem
+}
+
+.cp-legend i {
+    font-size: 1.15rem;
+    line-height: 1
+}
+
+/* White pin needs an edge to show on the white bar */
+.cp-legend .st-pin-pending {
+    -webkit-text-stroke: 1px #111412
+}
+
+.cp-legend-line {
+    width: 22px;
+    border-top: 2px dashed #111412
+}
+
+.cp-qf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .38rem .8rem;
+    border-radius: var(--b-radius);
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease
+}
+
+.cp-qf-chip:hover {
+    background: rgba(255, 255, 255, .18)
+}
+
+.cp-qf-chip:focus-visible {
+    outline: 2px solid #ffc414;
+    outline-offset: 2px
+}
+
+.cp-qf-chip.is-active {
+    background: #ffc414;
+    border-color: #ffc414;
+    color: #111412
+}
+
+.cp-qf-chip.is-empty:not(.is-active) {
+    opacity: .5
+}
+
+.cp-qf-n {
+    font-weight: 600;
+    font-size: .72rem;
+    opacity: .75
+}
+
+@media (max-width:575.98px) {
+    /* Phones: only the chip row sits on the map, so most of the map stays visible. */
+    .cp-qf {
+        padding: 6px
+    }
+
+    .cp-city-badge {
+        display: none
+    }
+
+    .cp-legend {
+        gap: .45rem 1rem;
+        padding: .6rem .75rem;
+        font-size: .8rem
+    }
+}
+
+@media (max-width:767.98px) {
+
+    #leaflet-map {
+        height: var(--map-fit, clamp(410px, 64vh, 570px));
+        border-radius: var(--b-radius-lg)
+    }
+
+    .map-wrapper {
+        border-width: 4px;
+        border-radius: var(--b-radius-lg)
+    }
+}
+
+@media (max-width:575.98px) {
+
+    #leaflet-map {
+        height: var(--map-fit, clamp(390px, 59vh, 500px))
+    }
+
+    .leaflet-popup-content {
+        width: 260px !important;
+        max-width: calc(100vw - 88px)
+    }
+}
+
+.picker-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 3px 5px rgba(12, 31, 19, .3))
+}
+
+.picker-pin i {
+    font-size: 2.4rem;
+    color: #dc3545;
+    line-height: 1
+}
+
+/* When the details modal opens, Bootstrap hides the page scrollbar and its slot turns
+   into a bright empty strip on the right. Paint that slot the same dark green as the scrollbar track. */
+html:has(body.modal-open) {
+    background-color: #111412;
+}
+
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+/* ==========================================================================
+   Design-system pass (2026-11-18, DESIGN.md): compact task hero holding the
+   search and filters; body on green wash; hazard chips are system pills.
+   ========================================================================== */
+.mp-head { display: grid; gap: .9rem; }
+.mp-search { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.mp-search .p-field-input { padding-right: 2.25rem; }
+.mp-search .cp-search-clear { right: 4px; }
+
+@media (min-width: 992px) {
+    .mp-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 2rem; }
+    .mp-head .p-field { max-width: none; }
+}
+
+.mp-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 1.1rem; }
+
+/* Status: radio inputs stay real (the map script reads them); the labels are pills. */
+.mp-status { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.mp-status legend { float: left; width: auto; margin: 0 .35rem 0 0; padding: 0; font-size: .9rem; font-weight: 700; color: rgba(255, 255, 255, .8); }
+.mp-status input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.mp-status label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 40px;
+    padding: .4rem .85rem;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+    font-size: .92rem;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.mp-status label span { padding: .05rem .45rem; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.mp-status label:hover { border-color: #fff; }
+.mp-status input:checked + label { background: #fff; border-color: #fff; color: var(--b-green); }
+.mp-status input:checked + label span { background: var(--b-green-tint); color: var(--b-green); }
+.mp-status input:focus-visible + label { outline: 3px solid var(--b-signal); outline-offset: 2px; }
+
+.mp-barangay { display: flex; align-items: center; gap: .6rem; }
+.mp-barangay label { margin: 0; font-size: .9rem; font-weight: 700; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+.mp-barangay .form-select { min-width: 14rem; min-height: 40px; border: 0; border-radius: var(--b-radius-lg); font-weight: 600; }
+.mp-barangay .form-select:focus { outline: 3px solid var(--b-signal); outline-offset: 2px; box-shadow: none; }
+
+.mp-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    width: 100%;
+    min-height: 44px;
+    margin-top: .8rem;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: var(--b-radius-lg);
+    background: transparent;
+    color: #fff;
+    font-weight: 700;
+}
+
+.mp-main { padding: clamp(1rem, 2.5vw, 1.75rem) 0 clamp(2rem, 5vw, 3rem); }
+.mp-main .map-wrapper { border: 1px solid var(--b-line); background: #fff; }
+
+/* Hazard chips: white bar, system pills (selected = green, yellow icon). */
+.mp-main .cp-qf { padding: .55rem; background: #fff; border-bottom: 1px solid var(--b-line); color: var(--b-ink); }
+.mp-main .cp-qf-chip { min-height: 38px; padding: .38rem .85rem; border: 1px solid var(--b-line); border-radius: 999px; background: #fff; color: var(--b-ink); font-size: .85rem; }
+.mp-main .cp-qf-chip i { color: var(--b-green); }
+.mp-main .cp-qf-chip:hover { background: #fff; border-color: var(--b-green); }
+.mp-main .cp-qf-chip:focus-visible { outline: 3px solid var(--b-green); }
+.mp-main .cp-qf-chip.is-active { background: var(--b-green); border-color: var(--b-green); color: #fff; }
+.mp-main .cp-qf-chip.is-active i { color: var(--b-signal); }
+.mp-main .cp-qf-n { opacity: .7; }
+.mp-main .cp-side { border: 1px solid var(--b-line); }
+.mp-main .cp-side-title { font-size: 1.25rem; margin: 0; }
+
+@media (max-width: 767.98px) {
+    .mp-filters { flex-direction: column; align-items: stretch; }
+    .mp-barangay .form-select { min-width: 0; flex: 1; }
+    .mp-main .map-wrapper { border-width: 1px; }
+}

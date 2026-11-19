@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M560 -30C500 110 640 210 590 330S650 520 730 640" stroke="#0b5134" stroke-width="30" opacity=".07"/>
+<g transform="rotate(-14 400 300)" stroke="#0b5134">
+<path d="M-40 -120V720 M22 -120V720 M84 -120V720 M146 -120V720 M208 -120V720 M270 -120V720 M332 -120V720 M394 -120V720 M456 -120V720 M518 -120V720 M580 -120V720 M642 -120V720 M704 -120V720 M766 -120V720 M828 -120V720 M890 -120V720 M-120 -60H920 M-120 -6H920 M-120 48H920 M-120 102H920 M-120 156H920 M-120 210H920 M-120 264H920 M-120 318H920 M-120 372H920 M-120 426H920 M-120 480H920 M-120 534H920 M-120 588H920 M-120 642H920 M-120 696H920" stroke-width="1.4" opacity=".16"/>
+<path d="M-120 222H920M330 -120V720M-120 438H920" stroke-width="5" opacity=".14"/>
+<path d="M144 168h56v40h-56zM392 276h50v54h-50zM516 114h58v44h-58z" fill="#0b5134" stroke="none" opacity=".1"/>
+</g>
+<path d="M-30 560C190 470 410 420 830 160" stroke="#111412" stroke-width="16" opacity=".08"/>
+<path d="M-30 560C190 470 410 420 830 160" stroke="#ffc414" stroke-width="2.5" stroke-dasharray="14 12" opacity=".75"/>
+<g transform="translate(470 268)"><path d="M0 0c-14 0-24 10-24 23 0 17 24 37 24 37s24-20 24-37C24 10 14 0 0 0z" fill="#0b5134" opacity=".85"/><circle cx="0" cy="23" r="8" fill="#ffc414"/></g>
+</svg>

@@ -1,175 +1,165 @@
 @extends('layouts.admin', ['active' => 'trends'])
 
-@section('title', 'Trends & Barangays')
-@section('page-title', 'Trend Analytics & Barangay Hotspots')
-@section('page-subtitle', 'Average issues reported vs. resolved, and which barangays need the most attention.')
+@section('title', 'Trends')
+@section('page-title', 'Trends and busy barangays')
+@section('page-subtitle', 'How many reports came in and got fixed, and which barangays need the most attention.')
 
 @section('head')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 @endsection
 
 @section('header-actions')
+    {{-- The range switch lives in the header so it doesn't take a row of its own. --}}
+    <div class="ov-seg range-toggle" role="group" aria-label="Time range">
+        <button type="button" data-range="week" aria-pressed="true">Week</button>
+        <button type="button" data-range="month" aria-pressed="false">Month</button>
+        <button type="button" data-range="year" aria-pressed="false">Year</button>
+    </div>
     <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold" onclick="location.reload()">
         <i class="bi bi-arrow-clockwise me-1"></i> Refresh
     </button>
 @endsection
 
 @section('content')
-<section id="trends" class="mb-5">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <div></div>
-        <div class="btn-group range-toggle" role="group" aria-label="Time range">
-            <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold me-1 active" data-range="week">Week</button>
-            <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold me-1" data-range="month">Month</button>
-            <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold" data-range="year">Year</button>
+<section id="trends" class="ov">
+    <div class="ov-stats">
+        <div class="ov-card ov-stat">
+            <span class="ov-stat-label">Avg reported <span id="trendAvgReportedLabel"></span></span>
+            <span class="ov-stat-value" id="trendAvgReported">—</span>
+            <span class="ov-delta" id="trendAvgReportedChange"></span>
+        </div>
+        <div class="ov-card ov-stat">
+            <span class="ov-stat-label">Avg resolved <span id="trendAvgResolvedLabel"></span></span>
+            <span class="ov-stat-value" id="trendAvgResolved">—</span>
+            <span class="ov-delta" id="trendAvgResolvedChange"></span>
+        </div>
+        <div class="ov-card ov-stat">
+            <span class="ov-stat-label">Resolution rate</span>
+            <span class="ov-stat-value" id="trendResolutionRate">—</span>
+            <span class="ov-delta" id="trendResolutionRateChange"></span>
+        </div>
+        <div class="ov-card ov-stat">
+            <span class="ov-stat-label">Top hotspot</span>
+            <span class="ov-stat-value is-sm" id="trendTopBarangay">—</span>
+            <span class="ov-delta" id="trendTopBarangayCount"></span>
         </div>
     </div>
 
-    <div class="row g-3 mb-3">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-uppercase text-muted fw-bold small">Avg Reported</span>
-                        <h3 class="fw-bold mb-0 mt-1 text-dark" id="trendAvgReported">—</h3>
-                        <small class="text-muted"><span id="trendAvgReportedLabel"></span> <span class="trend-change" id="trendAvgReportedChange"></span></small>
-                    </div>
-                    <div class="icon-box bg-light text-dark"><i class="bi bi-inbox fs-5"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-uppercase text-muted fw-bold small">Avg Resolved</span>
-                        <h3 class="fw-bold mb-0 mt-1 text-success" id="trendAvgResolved">—</h3>
-                        <small class="text-muted"><span id="trendAvgResolvedLabel"></span> <span class="trend-change" id="trendAvgResolvedChange"></span></small>
-                    </div>
-                    <div class="icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle fs-5"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-uppercase text-muted fw-bold small">Resolution Rate</span>
-                        <h3 class="fw-bold mb-0 mt-1 text-dark" id="trendResolutionRate">—</h3>
-                        <small class="text-muted">of avg reported <span class="trend-change" id="trendResolutionRateChange"></span></small>
-                    </div>
-                    <div class="icon-box bg-light text-dark"><i class="bi bi-pie-chart fs-5"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card p-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-uppercase text-muted fw-bold small">Top Hotspot</span>
-                        <h3 class="fw-bold mb-0 mt-1 text-dark" style="font-size: 1.25rem;" id="trendTopBarangay">—</h3>
-                        <small class="text-muted" id="trendTopBarangayCount"></small>
-                    </div>
-                    <div class="icon-box bg-danger bg-opacity-10 text-danger"><i class="bi bi-geo-alt-fill fs-5"></i></div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <div class="ov-row ov-row-wide">
+        <section class="ov-card ov-panel" aria-labelledby="trend-title">
+            <header class="ov-panel-head">
+                <h2 id="trend-title" class="ov-panel-title">Reported vs resolved <span class="ov-muted fw-normal" id="trendChartRangeLabel"></span></h2>
+                <ul class="ov-legend" aria-label="Legend">
+                    <li><span class="ov-swatch ov-swatch-line" style="--c:#111412" data-dashed></span>Reported</li>
+                    <li><span class="ov-swatch ov-swatch-line" style="--c:#0f7a43"></span>Resolved</li>
+                </ul>
+            </header>
+            <div class="ov-chart ov-chart-tall"><canvas id="trendChart" role="img" aria-label="Reports received and resolved over the selected range"></canvas></div>
+        </section>
 
-    <div class="row g-3">
-        <div class="col-lg-7">
-            <div class="stat-card p-3 h-100">
-                <h6 class="fw-bold mb-3">Reported vs. Resolved <span class="text-muted fw-normal" id="trendChartRangeLabel"></span></h6>
-                <div style="min-height: 240px;"><canvas id="trendChart"></canvas></div>
-            </div>
-        </div>
-        <div class="col-lg-5">
-            <div class="stat-card p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <h6 class="fw-bold mb-0">Average Reports by Barangay</h6>
-                    <select class="form-select form-select-sm category-filter" id="categoryFilter" aria-label="Filter barangay chart by issue category">
-                        <option value="all" selected>All Categories</option>
-                        <option value="Streetlights">Streetlights</option>
-                        <option value="Drainage">Drainage / Flood</option>
-                        <option value="Road Damage">Road Damage</option>
-                        <option value="Fallen Trees">Fallen Trees</option>
-                        <option value="Manmade">Manmade</option>
-                        <option value="Other">Other Hazards</option>
-                    </select>
-                </div>
-                <div style="min-height: 190px;"><canvas id="barangayChart"></canvas></div>
-                <div class="d-flex align-items-start gap-2 mt-3 p-2 rounded" style="background:#fdf2ee;border:1px solid rgba(220,53,69,.18);">
-                    <i class="bi bi-exclamation-triangle-fill text-danger mt-1"></i>
-                    <small class="text-dark" id="barangayCallout" aria-live="polite">Loading barangay breakdown…</small>
-                </div>
-            </div>
-        </div>
+        <section class="ov-card ov-panel" aria-labelledby="brgy-title">
+            <header class="ov-panel-head">
+                <h2 id="brgy-title" class="ov-panel-title">Reports by barangay</h2>
+                <select class="form-select ov-select" id="categoryFilter" aria-label="Filter barangay chart by issue category">
+                    <option value="all" selected>All categories</option>
+                    @foreach ($categories as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </header>
+            <div class="ov-chart"><canvas id="barangayChart" role="img" aria-label="Reports per barangay, most first"></canvas></div>
+            <p class="ov-callout mb-0">
+                <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                <span id="barangayCallout" aria-live="polite">Loading barangay breakdown…</span>
+            </p>
+        </section>
     </div>
 </section>
 @endsection
 
 @section('scripts')
 <script>
-    Chart.defaults.color = '#68786d';
+    const INK = '#5c625d', GRID = '#eceee9', GREEN = '#0f7a43', AMBER = '#111412', BLUE = '#b4b9b3', HOT = '#ffc414';
+    Chart.defaults.color = INK;
     Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-    Chart.defaults.plugins.legend.labels.usePointStyle = true;
-    Chart.defaults.plugins.legend.labels.boxWidth = 9;
+    Chart.defaults.font.size = 12;
+    Chart.defaults.plugins.legend.display = false;
+    Chart.defaults.plugins.tooltip.backgroundColor = '#111412';
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.boxPadding = 4;
 
-    const trendData = {
-        week: { unit: 'per day', rangeLabel: '— last 7 days', labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], reported: [9,7,11,8,13,10,6], resolved: [6,5,9,7,10,8,5], prevAvgReported: 8, prevAvgResolved: 6 },
-        month: { unit: 'per week', rangeLabel: '— last 4 weeks', labels: ['Week 1','Week 2','Week 3','Week 4'], reported: [52,61,47,58], resolved: [41,49,38,46], prevAvgReported: 44, prevAvgResolved: 35 },
-        year: { unit: 'per year', rangeLabel: '— 2024–2026', labels: ['2024','2025','2026'], reported: [180,210,245], resolved: [140,168,196], prevAvgReported: 155, prevAvgResolved: 118 }
-    };
+    // Real counts from the reports table (DashboardController::trends).
+    const trendData = @json($trendData);
+    const barangayCategoryData = @json($barangayData);
+    const categoryLabels = @json($categories);
 
-    const barangayCategoryData = {
-        week: { labels: ['New Pandan','Gredu','San Francisco','Poblacion','J.P. Laurel','Kasilak'], categories: { 'Streetlights':[6,2,1,1,0,0], 'Drainage':[1,2,3,1,1,0], 'Road Damage':[1,1,1,2,2,1], 'Fallen Trees':[0,1,0,0,1,1], 'Manmade':[1,1,1,1,0,1], 'Other':[0,0,0,0,0,0] } },
-        month: { labels: ['New Pandan','Gredu','San Francisco','Poblacion','J.P. Laurel','Kasilak'], categories: { 'Streetlights':[18,7,4,4,2,1], 'Drainage':[4,8,10,3,3,2], 'Road Damage':[5,5,5,7,6,4], 'Fallen Trees':[2,2,1,1,2,3], 'Manmade':[4,3,3,3,1,1], 'Other':[1,1,1,1,1,1] } },
-        year: { labels: ['New Pandan','Gredu','San Francisco','Poblacion','J.P. Laurel','Kasilak'], categories: { 'Streetlights':[84,34,20,18,10,6], 'Drainage':[20,40,48,16,14,10], 'Road Damage':[25,26,24,36,30,20], 'Fallen Trees':[10,10,8,6,10,14], 'Manmade':[24,16,14,16,10,7], 'Other':[8,6,4,4,6,4] } }
-    };
-
-    const avg = (arr) => Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+    const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+    const avg = (arr) => arr.length ? Math.round((sum(arr) / arr.length) * 10) / 10 : 0;
+    const brgy = (name) => name === 'Unknown' ? 'Unknown barangay' : 'Brgy. ' + name.replace(/^(brgy\.?|barangay)\s*/i, '');
     const totalsForRange = (range) => {
-        const cats = barangayCategoryData[range].categories;
-        const labels = barangayCategoryData[range].labels;
-        return labels.map((_, i) => Object.values(cats).reduce((sum, arr) => sum + arr[i], 0));
+        const src = barangayCategoryData[range];
+        return src.labels.map((_, i) => Object.values(src.categories).reduce((total, arr) => total + arr[i], 0));
     };
 
-    function renderChangeBadge(el, current, previous, higherIsBetter = true) {
-        if (!previous) { el.innerHTML = ''; return; }
+    function renderChangeBadge(el, current, previous) {
+        el.innerHTML = '';
+        if (!previous) { el.textContent = 'No earlier data to compare'; return; }
         const pct = Math.round(((current - previous) / previous) * 100);
-        const good = higherIsBetter ? pct >= 0 : pct <= 0;
-        const cls = pct === 0 ? 'flat' : (good ? 'up' : 'down');
-        const arrow = pct === 0 ? '•' : (pct > 0 ? '▲' : '▼');
-        el.className = 'trend-change ' + cls;
-        el.innerHTML = arrow + ' ' + Math.abs(pct) + '% vs prior period';
+        const icon = document.createElement('i');
+        icon.className = 'bi ' + (pct === 0 ? 'bi-dash' : (pct > 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right'));
+        icon.setAttribute('aria-hidden', 'true');
+        el.append(icon, (pct > 0 ? '+' : '') + pct + '% vs prior period');
     }
 
-    const trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+    const crosshair = {
+        id: 'crosshair',
+        afterDatasetsDraw(chart) {
+            const a = chart.tooltip?.getActiveElements?.() || [];
+            if (!a.length) return;
+            const { ctx, chartArea } = chart, x = a[0].element.x;
+            ctx.save();
+            ctx.strokeStyle = '#c9cec6'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, chartArea.top); ctx.lineTo(x, chartArea.bottom); ctx.stroke();
+            ctx.restore();
+        }
+    };
+
+    const trendCtx = document.getElementById('trendChart').getContext('2d');
+    const fade = trendCtx.createLinearGradient(0, 0, 0, 300);
+    fade.addColorStop(0, 'rgba(15,122,67,.12)');
+    fade.addColorStop(1, 'rgba(15,122,67,.12)');
+
+    const trendChart = new Chart(trendCtx, {
         type: 'line',
         data: {
-            labels: trendData.week.labels,
+            labels: [],
             datasets: [
-                { label: 'Reported', data: trendData.week.reported, borderColor: '#e6ad43', backgroundColor: 'rgba(230,173,67,.12)', tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: '#e6ad43' },
-                { label: 'Resolved', data: trendData.week.resolved, borderColor: '#16804a', backgroundColor: 'rgba(22,128,74,.12)', tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: '#16804a' }
+                { label: 'Reported', data: [], borderColor: AMBER, borderWidth: 2, borderDash: [5, 4], cubicInterpolationMode: 'monotone', fill: false, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: '#fff', pointHoverBackgroundColor: AMBER },
+                { label: 'Resolved', data: [], borderColor: GREEN, borderWidth: 2, cubicInterpolationMode: 'monotone', fill: true, backgroundColor: fade, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: '#fff', pointHoverBackgroundColor: GREEN }
             ]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
-            scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, grid: { color: '#edf1ed' }, border: { display: false }, ticks: { precision: 0 } } },
-            plugins: { legend: { position: 'bottom' } }
-        }
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0 } },
+                y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { precision: 0, maxTicksLimit: 5 } }
+            }
+        },
+        plugins: [crosshair]
     });
 
     const barangayChart = new Chart(document.getElementById('barangayChart').getContext('2d'), {
         type: 'bar',
-        data: {
-            labels: barangayCategoryData.week.labels,
-            datasets: [{ label: 'Avg reports', data: totalsForRange('week'), backgroundColor: barangayCategoryData.week.labels.map((_, i) => i === 0 ? '#dc3545' : '#4d84a5'), borderRadius: 5, borderSkipped: false }]
-        },
+        data: { labels: [], datasets: [{ label: 'Reports', data: [], backgroundColor: [], borderRadius: 4, borderSkipped: false, maxBarThickness: 22 }] },
         options: {
             indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, grid: { color: '#edf1ed' }, border: { display: false }, ticks: { precision: 0 } }, y: { grid: { display: false }, border: { display: false } } }
+            scales: {
+                x: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { precision: 0, maxTicksLimit: 5 } },
+                // Short tick names (no "Brgy." / "(Poblacion)") so long names are not clipped; tooltip keeps the full name.
+                y: { grid: { display: false }, border: { display: false }, ticks: { callback(v) { return String(this.getLabelForValue(v)).replace(/^Brgy\. /, '').replace(/ \(Poblacion\)$/, ''); } } }
+            }
         }
     });
 
@@ -178,25 +168,42 @@
 
     function updateBarangayChart() {
         const src = barangayCategoryData[currentRange];
-        const labels = src.labels;
-        const values = currentCategory === 'all' ? totalsForRange(currentRange) : src.categories[currentCategory];
-        const order = labels.map((label, i) => ({ label, value: values[i] })).sort((a, b) => b.value - a.value);
+        const values = currentCategory === 'all' ? totalsForRange(currentRange) : (src.categories[currentCategory] || []);
+        const order = src.labels.map((label, i) => ({ label, value: values[i] || 0 }))
+            .filter(o => o.value > 0)
+            .sort((a, b) => b.value - a.value);
 
-        barangayChart.data.labels = order.map(o => o.label);
+        barangayChart.data.labels = order.map(o => brgy(o.label));
         barangayChart.data.datasets[0].data = order.map(o => o.value);
-        barangayChart.data.datasets[0].backgroundColor = order.map((_, i) => i === 0 ? '#dc3545' : '#4d84a5');
+        // The top hotspot is the only highlighted bar; it is also named in the callout below.
+        barangayChart.data.datasets[0].backgroundColor = order.map((_, i) => i === 0 ? HOT : BLUE);
         barangayChart.update();
 
+        const callout = document.getElementById('barangayCallout');
         const top = order[0];
-        const totalCityWide = order.reduce((sum, o) => sum + o.value, 0);
-        document.getElementById('trendTopBarangay').innerText = 'Brgy. ' + top.label;
-        document.getElementById('trendTopBarangayCount').innerText = top.value + ' avg reports';
+        if (!top) {
+            document.getElementById('trendTopBarangay').textContent = '—';
+            document.getElementById('trendTopBarangayCount').textContent = 'No reports in this period';
+            callout.textContent = 'No reports in this period' + (currentCategory === 'all' ? '.' : ' for this category.');
+            return;
+        }
 
+        const totalCityWide = sum(order.map(o => o.value));
+        document.getElementById('trendTopBarangay').textContent = brgy(top.label);
+        document.getElementById('trendTopBarangayCount').textContent = top.value + (top.value === 1 ? ' report' : ' reports');
+
+        callout.innerHTML = '';
+        const strong = (text) => { const el = document.createElement('strong'); el.textContent = text; return el; };
         if (currentCategory === 'all') {
-            const catsForTop = Object.entries(src.categories).map(([name, arr]) => ({ name, count: arr[labels.indexOf(top.label)] })).sort((a, b) => b.count - a.count)[0];
-            document.getElementById('barangayCallout').innerHTML = '<strong>Brgy. ' + top.label + '</strong> has the most reports this ' + currentRange + ' — mostly <strong>' + catsForTop.name.toLowerCase() + '</strong> (' + catsForTop.count + ' of ' + top.value + ' issues there).';
+            const idx = src.labels.indexOf(top.label);
+            const mostly = Object.entries(src.categories)
+                .map(([key, arr]) => ({ key, count: arr[idx] }))
+                .sort((a, b) => b.count - a.count)[0];
+            callout.append(strong(brgy(top.label)), ' has the most reports this ' + currentRange + ' — mostly ',
+                strong((categoryLabels[mostly.key] || mostly.key).toLowerCase()), ' (' + mostly.count + ' of ' + top.value + ').');
         } else {
-            document.getElementById('barangayCallout').innerHTML = 'For <strong>' + currentCategory.toLowerCase() + '</strong>, <strong>Brgy. ' + top.label + '</strong> has the most reports this ' + currentRange + ' (' + top.value + ' of ' + totalCityWide + ' citywide).';
+            callout.append('For ', strong((categoryLabels[currentCategory] || currentCategory).toLowerCase()), ', ',
+                strong(brgy(top.label)), ' has the most reports this ' + currentRange + ' (' + top.value + ' of ' + totalCityWide + ' citywide).');
         }
     }
 
@@ -205,19 +212,20 @@
         const t = trendData[range];
         const avgReported = avg(t.reported);
         const avgResolved = avg(t.resolved);
-        const rate = Math.round((avgResolved / avgReported) * 100);
+        const totalReported = sum(t.reported);
+        const rate = totalReported ? Math.round((sum(t.resolved) / totalReported) * 100) : null;
         const prevRate = t.prevAvgReported ? Math.round((t.prevAvgResolved / t.prevAvgReported) * 100) : null;
 
-        document.getElementById('trendAvgReported').innerText = avgReported;
-        document.getElementById('trendAvgResolved').innerText = avgResolved;
-        document.getElementById('trendAvgReportedLabel').innerText = t.unit;
-        document.getElementById('trendAvgResolvedLabel').innerText = t.unit;
-        document.getElementById('trendResolutionRate').innerText = rate + '%';
-        document.getElementById('trendChartRangeLabel').innerText = t.rangeLabel;
+        document.getElementById('trendAvgReported').textContent = avgReported;
+        document.getElementById('trendAvgResolved').textContent = avgResolved;
+        document.getElementById('trendAvgReportedLabel').textContent = t.unit;
+        document.getElementById('trendAvgResolvedLabel').textContent = t.unit;
+        document.getElementById('trendResolutionRate').textContent = rate === null ? '—' : rate + '%';
+        document.getElementById('trendChartRangeLabel').textContent = t.rangeLabel;
 
-        renderChangeBadge(document.getElementById('trendAvgReportedChange'), avgReported, t.prevAvgReported, true);
-        renderChangeBadge(document.getElementById('trendAvgResolvedChange'), avgResolved, t.prevAvgResolved, true);
-        renderChangeBadge(document.getElementById('trendResolutionRateChange'), rate, prevRate, true);
+        renderChangeBadge(document.getElementById('trendAvgReportedChange'), avgReported, t.prevAvgReported);
+        renderChangeBadge(document.getElementById('trendAvgResolvedChange'), avgResolved, t.prevAvgResolved);
+        renderChangeBadge(document.getElementById('trendResolutionRateChange'), rate || 0, prevRate);
 
         trendChart.data.labels = t.labels;
         trendChart.data.datasets[0].data = t.reported;
@@ -229,8 +237,8 @@
 
     document.querySelectorAll('.range-toggle [data-range]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.range-toggle [data-range]').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
+            document.querySelectorAll('.range-toggle [data-range]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+            btn.setAttribute('aria-pressed', 'true');
             applyRange(btn.dataset.range);
         });
     });

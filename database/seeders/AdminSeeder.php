@@ -13,9 +13,9 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@panabocity.gov.ph'],
             [
-                'name'      => 'System Admin',
-                'password'  => Hash::make('change-me-now'),
-                'role'      => 'admin',
+                'name' => 'System Admin',
+                'password' => Hash::make('admin123'), // defense demo password: change before any public deployment
+                'role' => 'admin',
                 'is_active' => true,
             ]
         );
