@@ -119,6 +119,19 @@ class ReportIntakeTest extends TestCase
         Queue::assertPushed(ProcessIncomingReport::class, 1);
     }
 
+    public function test_resending_a_report_that_gave_up_queues_a_fresh_attempt(): void
+    {
+        Queue::fake();
+        $payload = $this->payload();
+
+        $this->postJson('/api/reports', $payload)->assertStatus(202);
+        IntakeStatus::failed(self::KEY, 'We could not save this report. Please send it again.');
+
+        $this->postJson('/api/reports', $payload)->assertStatus(202)->assertJsonPath('status', 'queued');
+
+        Queue::assertPushed(ProcessIncomingReport::class, 2);
+    }
+
     public function test_retry_after_the_report_was_saved_returns_the_reference(): void
     {
         $report = new Report([

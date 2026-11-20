@@ -59,6 +59,11 @@ class ReportIntakeController extends Controller
             return response()->json(['status' => IntakeStatus::DONE, 'reference' => $saved], 200);
         }
 
+        // The first try gave up ("Please send it again"): let the same key queue a fresh attempt.
+        if ((IntakeStatus::get($key)['status'] ?? null) === IntakeStatus::FAILED) {
+            IntakeStatus::release($key);
+        }
+
         // Retry while the first copy is queued or running: same answer, no second job.
         if (! IntakeStatus::claim($key)) {
             return response()->json(IntakeStatus::get($key) ?? ['status' => IntakeStatus::QUEUED], 202);

@@ -17,6 +17,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -127,7 +128,15 @@ class ProcessIncomingReport implements ShouldBeEncrypted, ShouldQueue
             $report->idempotency_key = $key; // not mass-assignable on purpose
 
             try {
-                $report->save();
+                // One transaction: a failure while adding extra photos must not leave a saved report
+                // whose photos were just deleted (the retry would then report it as done).
+                DB::transaction(function () use ($report, $storedPaths) {
+                    $report->save();
+
+                    foreach (array_slice($storedPaths, 1) as $index => $path) {
+                        $report->photos()->create(['path' => $path, 'sort_order' => $index + 1]);
+                    }
+                });
             } catch (UniqueConstraintViolationException) {
                 // A parallel worker saved the same key first: drop our copy of the photos and report theirs.
                 array_map([PhotoStore::class, 'delete'], $storedPaths);
@@ -135,10 +144,6 @@ class ProcessIncomingReport implements ShouldBeEncrypted, ShouldQueue
                 $this->deleteStaged();
 
                 return;
-            }
-
-            foreach (array_slice($storedPaths, 1) as $index => $path) {
-                $report->photos()->create(['path' => $path, 'sort_order' => $index + 1]);
             }
         } catch (ValidationException $e) {
             // Can never succeed (outside Panabo, not an image, too big, clear AI fake): no retries.
