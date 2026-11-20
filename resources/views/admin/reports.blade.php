@@ -360,7 +360,7 @@
             </div>
             @endif
 
-            <div class="modal-footer d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-start gap-2">
+            <div class="modal-footer d-flex flex-column flex-md-row justify-content-between align-items-stretch gap-2">
                 <form method="POST" action="{{ $actionRoute('reject', $report) }}" class="d-flex gap-2 flex-grow-1">
                     @csrf
                     <label class="visually-hidden" for="reject-reason-{{ $report->id }}">Reason for rejecting</label>
@@ -370,9 +370,9 @@
                     <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Reject</button>
                 </form>
                 @if ($report->status === 'pending')
-                <form method="POST" action="{{ $actionRoute('verify', $report) }}">
+                <form method="POST" action="{{ $actionRoute('verify', $report) }}" class="d-flex">
                     @csrf
-                    <button type="submit" class="btn btn-success btn-sm px-3 w-100">
+                    <button type="submit" class="btn btn-success btn-sm px-3 w-100 text-nowrap">
                         <i class="bi bi-check-circle me-1" aria-hidden="true"></i> Verify as valid
                     </button>
                 </form>
