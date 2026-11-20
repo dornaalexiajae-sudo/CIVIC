@@ -154,10 +154,12 @@
 .ab-tabs:not(.is-ready) .ab-panel + .ab-panel { margin-top: 1.5rem; }
 
 /* All panels share one grid cell, so the box always keeps the tallest panel's height and the
-   page doesn't jump when you switch tabs. Inactive panels are hidden with visibility, not display. */
+   page doesn't jump when you switch tabs. Inactive panels are hidden with visibility, not display.
+   Bootstrap's reboot sets [hidden] { display: none !important }, so display needs !important here
+   too, otherwise the box shrinks to the active panel and the tab row jumps. */
 .ab-tabs.is-ready .ab-panels { display: grid; }
 .ab-tabs.is-ready .ab-panel { grid-area: 1 / 1; }
-.ab-tabs.is-ready .ab-panel[hidden] { display: block; visibility: hidden; pointer-events: none; }
+.ab-tabs.is-ready .ab-panel[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
 
 .ab-panel { padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--s-radius); background: var(--b-green-wash); }
 .ab-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
