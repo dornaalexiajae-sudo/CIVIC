@@ -197,6 +197,7 @@ class StaffWorkflowTest extends TestCase
             'longitude' => 125.6850,
             'priority' => 'high',
             'description' => 'Deep pothole reported by phone call.',
+            'photo' => UploadedFile::fake()->image('pothole.jpg'),
         ])->assertRedirect(route('admin.reports', ['status' => 'in_review']));
 
         $report = Report::sole();
@@ -204,9 +205,10 @@ class StaffWorkflowTest extends TestCase
         $this->assertSame('in_review', $report->status);
         $this->assertSame('high', $report->priority);
         $this->assertSame($this->admin->id, $report->verified_by);
+        $this->assertNotNull($report->photo_path);
     }
 
-    public function test_logged_incident_description_must_be_real_words(): void
+    public function test_logged_incident_needs_a_photo(): void
     {
         $this->actingAs($this->admin)->post(route('admin.incidents.store'), [
             'category' => 'road',
@@ -214,8 +216,25 @@ class StaffWorkflowTest extends TestCase
             'latitude' => 7.3085,
             'longitude' => 125.6850,
             'priority' => 'normal',
-            'description' => 'sdfghjkl qwrtzx asdf',
-        ])->assertSessionHasErrors(['description'], null, 'incident');
+            'description' => 'Deep pothole reported by phone call.',
+        ])->assertSessionHasErrors(['photo'], null, 'incident');
+
+        $this->assertDatabaseCount('reports', 0);
+    }
+
+    public function test_logged_incident_description_must_be_real_words(): void
+    {
+        foreach (['sdfghjkl qwrtzx asdf', 'asdasd lkjlkj fghfgh', 'deep asdfgh on road'] as $description) {
+            $this->actingAs($this->admin)->post(route('admin.incidents.store'), [
+                'category' => 'road',
+                'barangay' => 'Gredu (Poblacion)',
+                'latitude' => 7.3085,
+                'longitude' => 125.6850,
+                'priority' => 'normal',
+                'description' => $description,
+                'photo' => UploadedFile::fake()->image('pothole.jpg'),
+            ])->assertSessionHasErrors(['description'], null, 'incident');
+        }
 
         $this->assertDatabaseCount('reports', 0);
     }
@@ -231,6 +250,7 @@ class StaffWorkflowTest extends TestCase
             'longitude' => 125.6128,
             'priority' => 'normal',
             'description' => 'Deep pothole reported by phone call.',
+            'photo' => UploadedFile::fake()->image('pothole.jpg'),
         ])->assertSessionHasErrors(['latitude'], null, 'incident');
 
         $this->assertDatabaseCount('reports', 0);

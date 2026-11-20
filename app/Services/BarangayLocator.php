@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Report;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -31,8 +32,29 @@ class BarangayLocator
         }
 
         $address = $this->reverse($lat, $lng);
+        $place = $address === null ? $empty : $this->fromAddress($address);
 
-        return $address === null ? $empty : $this->fromAddress($address);
+        // OpenStreetMap is slow, down, or does not name a barangay here: use the closest logged report's.
+        $place['barangay'] ??= $this->nearestReportBarangay($lat, $lng);
+
+        return $place;
+    }
+
+    /** Barangay of the closest report within about 1 km of the pin, or null when there is none. */
+    private function nearestReportBarangay(float $lat, float $lng): ?string
+    {
+        $span = 0.009; // ~1 km of latitude; longitude is close enough at Panabo's latitude for a fallback
+
+        $nearest = Report::query()
+            ->whereNotNull('barangay')
+            ->whereIn('barangay', config('barangays'))
+            ->whereBetween('latitude', [$lat - $span, $lat + $span])
+            ->whereBetween('longitude', [$lng - $span, $lng + $span])
+            ->get(['barangay', 'latitude', 'longitude'])
+            ->sortBy(fn (Report $report) => ($report->latitude - $lat) ** 2 + ($report->longitude - $lng) ** 2)
+            ->first();
+
+        return $nearest?->barangay;
     }
 
     /**

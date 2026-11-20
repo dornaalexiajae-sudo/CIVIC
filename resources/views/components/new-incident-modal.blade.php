@@ -97,8 +97,8 @@
                         </div>
 
                         <div class="col-12">
-                            <label for="incPhoto" class="form-label small text-muted fw-bold mb-1">Photo <span class="fw-normal">(optional)</span></label>
-                            <input type="file" class="form-control" id="incPhoto" name="photo" accept="image/jpeg,image/png,image/webp">
+                            <label for="incPhoto" class="form-label small text-muted fw-bold mb-1">Photo</label>
+                            <input type="file" class="form-control" id="incPhoto" name="photo" accept="image/jpeg,image/png,image/webp" required>
                         </div>
                     </div>
                 </div>

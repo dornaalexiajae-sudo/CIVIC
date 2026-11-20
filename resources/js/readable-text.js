@@ -22,9 +22,20 @@ function cpTextProblem(text, rules) {
     if (words.length < rules.minWords) return M.too_few_words;
     const letters = (t.match(/\p{L}/gu) || []).length;
     if (letters / Math.max(1, [...t.replace(/\s/gu, '')].length) < rules.minLetterShare) return M.symbols;
+    const plainOf = (w) => w.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    // Mashing that still has vowels ("asdasd", "ababab", "asdfgh"): one such word fails the text.
+    const isMashed = (w) => {
+        const plain = plainOf(w);
+        const chars = [...plain];
+        if (chars.length >= 6 && /^(\p{L}{2,4})+$/u.test(plain)) return true;
+        if (chars.length >= 5 && new Set(chars).size <= 2) return true;
+        const backwards = chars.reverse().join('');
+        return (rules.keyboardRuns || []).some((run) => plain.includes(run) || backwards.includes(run));
+    };
+    if (words.some(isMashed)) return M.gibberish;
     const isJunk = (w) => {
         if (rules.placeholderWords.includes(w)) return true;
-        const plain = w.normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const plain = plainOf(w);
         if ([...plain].length >= 5 && !/[aeiouy]/.test(plain)) return true;
         return /[bcdfghjklmnpqrstvwxz]{6,}/.test(plain);
     };

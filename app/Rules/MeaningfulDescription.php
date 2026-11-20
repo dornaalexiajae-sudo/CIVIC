@@ -54,6 +54,16 @@ class MeaningfulDescription implements ValidationRule
     /** Words that only ever appear in fake or placeholder text. */
     public const PLACEHOLDER_WORDS = ['test', 'testing', 'asdf', 'asdfgh', 'qwerty', 'qwer', 'zxcv', 'lorem', 'ipsum', 'dolor', 'blah', 'blahblah', 'sample', 'dummy', 'xyz', 'abc', 'abcd', 'hjkl', 'jkl'];
 
+    /**
+     * Neighbouring keys that no real word contains: 4 on the home and bottom rows, 5 on the top row
+     * ("property" has "erty"). Each is also checked backwards.
+     */
+    public const KEYBOARD_RUNS = [
+        'qwert', 'werty', 'ertyu', 'rtyui', 'tyuio', 'yuiop',
+        'asdf', 'sdfg', 'dfgh', 'fghj', 'ghjk', 'hjkl',
+        'zxcv', 'xcvb', 'cvbn', 'vbnm',
+    ];
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value)) {
@@ -126,6 +136,12 @@ class MeaningfulDescription implements ValidationRule
             return 'symbols';
         }
 
+        foreach ($words as $word) {
+            if (self::isMashedWord(self::plain($word))) {
+                return 'gibberish';
+            }
+        }
+
         $junk = count(array_filter($words, fn (string $word) => self::isJunkWord($word)));
         if ($junk / count($words) > self::MAX_JUNK_SHARE) {
             return 'gibberish';
@@ -138,6 +154,12 @@ class MeaningfulDescription implements ValidationRule
         return null;
     }
 
+    /** The word without accents, so "niño" is checked as "nino". */
+    private static function plain(string $word): string
+    {
+        return strtr($word, ['ñ' => 'n', 'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']);
+    }
+
     /** Keyboard mashing ("sdfghj", "xkcdqw") or placeholder words ("asdf", "lorem"). */
     private static function isJunkWord(string $word): bool
     {
@@ -145,7 +167,7 @@ class MeaningfulDescription implements ValidationRule
             return true;
         }
 
-        $plain = strtr($word, ['ñ' => 'n', 'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']);
+        $plain = self::plain($word);
 
         // Real English and Filipino words have vowels; mashing often does not.
         if (mb_strlen($plain) >= 5 && ! preg_match('/[aeiouy]/', $plain)) {
@@ -153,7 +175,34 @@ class MeaningfulDescription implements ValidationRule
         }
 
         // Six or more consonants in a row ("sdfghj") does not occur in either language.
-        return (bool) preg_match('/[bcdfghjklmnpqrstvwxz]{6,}/', $plain);
+        if (preg_match('/[bcdfghjklmnpqrstvwxz]{6,}/', $plain)) {
+            return true;
+        }
+
+        return self::isMashedWord($plain);
+    }
+
+    /**
+     * Mashing that still has vowels: a short chunk typed again and again ("asdasd", "lkjlkj"), one or two
+     * letters only ("ababab"), or neighbouring keys on a keyboard row ("asdfgh", "hjkl", "zxcv", "qwert").
+     * One such word is enough to reject the text, however many real words surround it.
+     */
+    private static function isMashedWord(string $plain): bool
+    {
+        if (mb_strlen($plain) >= 6 && preg_match('/^(\p{L}{2,4})+$/u', $plain)) {
+            return true;
+        }
+        if (mb_strlen($plain) >= 5 && count(array_unique(mb_str_split($plain))) <= 2) {
+            return true;
+        }
+
+        foreach (self::KEYBOARD_RUNS as $run) {
+            if (str_contains($plain, $run) || str_contains($plain, strrev($run))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -173,6 +222,7 @@ class MeaningfulDescription implements ValidationRule
             'blockedPhrases' => self::BLOCKED_PHRASES,
             'testPhrases' => self::TEST_PHRASES,
             'placeholderWords' => self::PLACEHOLDER_WORDS,
+            'keyboardRuns' => self::KEYBOARD_RUNS,
         ];
     }
 }

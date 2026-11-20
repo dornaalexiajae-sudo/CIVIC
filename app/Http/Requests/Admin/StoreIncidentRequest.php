@@ -34,7 +34,7 @@ class StoreIncidentRequest extends FormRequest
             'longitude' => ['required', 'numeric'],
             'priority' => ['required', Rule::in(['normal', 'high', 'urgent'])],
             'description' => ['required', 'string', 'min:10', 'max:1000', new MeaningfulDescription],
-            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }
 
@@ -46,6 +46,9 @@ class StoreIncidentRequest extends FormRequest
         return [
             'latitude.required' => 'Drop a pin on the map (or type the latitude and longitude).',
             'longitude.required' => 'Drop a pin on the map (or type the latitude and longitude).',
+            'photo.required' => 'Please attach a photo of the hazard.',
+            'photo.max' => 'The photo must be 10 MB or smaller.',
+            'photo.mimes' => 'The photo must be a JPG, PNG, or WEBP image.',
         ];
     }
 }
