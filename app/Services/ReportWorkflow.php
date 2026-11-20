@@ -151,8 +151,28 @@ class ReportWorkflow
     }
 
     /**
-     * City admin refers the report to its barangay. No status change; from now on the barangay
-     * official may dispatch it too. The resident sees "Referred to your barangay" on the tracker.
+     * A barangay hands the report up to the City LGU because the fix is beyond its equipment or
+     * budget. No status change; from now on only the City can send or reassign a crew. The resident
+     * sees a plain "Passed to the City" row; the reason and note stay staff-only.
+     */
+    public function escalate(Report $report, User $staff, string $reason, ?string $note): void
+    {
+        DB::transaction(function () use ($report, $staff, $reason, $note) {
+            $report->update([
+                'escalated_at' => now(),
+                'escalated_by' => $staff->id,
+                'escalation_reason' => $reason,
+                'escalation_note' => $note,
+            ]);
+
+            $this->logUpdate($report, $staff, 'Passed to the City',
+                "Brgy. {$report->barangay} asked the City government to take over this repair.", $report->status, $report->status);
+        });
+    }
+
+    /**
+     * City admin refers the report to its barangay. No status change; the barangay sees it flagged
+     * as referred by the City, with the City's note. The resident sees "Referred to your barangay".
      */
     public function forward(Report $report, User $staff, ?string $note): void
     {

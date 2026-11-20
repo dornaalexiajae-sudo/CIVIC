@@ -50,7 +50,15 @@ class Report extends Model
     ];
 
     /** Extra Citizen Stream filters on top of the statuses. */
-    public const STREAM_FILTERS = ['blocked', 'urgent', 'overdue', 'forwarded'];
+    public const STREAM_FILTERS = ['blocked', 'urgent', 'overdue', 'forwarded', 'escalated'];
+
+    /** Why a barangay hands a report up to the City LGU (staff-only; shown in both portals). */
+    public const ESCALATION_REASONS = [
+        'equipment' => 'Needs equipment we do not have',
+        'budget' => 'Beyond our barangay budget',
+        'both' => 'Needs more equipment and budget',
+        'other' => 'Other (explain in the note)',
+    ];
 
     /** Field crews a report can be dispatched to (also users.unit for technicians). */
     public const UNITS = [
@@ -92,6 +100,10 @@ class Report extends Model
         'forwarded_at',
         'forwarded_by',
         'forward_note',
+        'escalated_at',
+        'escalated_by',
+        'escalation_reason',
+        'escalation_note',
     ];
 
     protected $casts = [
@@ -104,6 +116,7 @@ class Report extends Model
         'ai_confidence_score' => 'float',
         'is_ai_generated' => 'boolean',
         'forwarded_at' => 'datetime',
+        'escalated_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -223,30 +236,63 @@ class Report extends Model
         return $this->belongsTo(User::class, 'forwarded_by');
     }
 
-    /** The City referred this report to its barangay, so the barangay may dispatch it too. */
+    /** The City referred this report to its barangay (a flag and a note; it does not gate dispatching). */
     public function isForwarded(): bool
     {
         return $this->forwarded_at !== null;
     }
 
     /**
-     * The City can forward a report that is still open, not yet forwarded, and pinned to a barangay
-     * from config/barangays.php (there must be a barangay to send it to).
+     * The City can forward a report that is still open, not yet forwarded or escalated, and pinned to a
+     * barangay from config/barangays.php (there must be a barangay to send it to).
      */
     public function canBeForwarded(): bool
     {
         return ! $this->isForwarded()
+            && ! $this->isEscalated()
             && in_array($this->status, ReportStatus::activeValues(), true)
             && in_array($this->barangay, config('barangays'), true);
     }
 
+    /** The barangay official who handed this report up to the City LGU. */
+    public function escalator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'escalated_by');
+    }
+
+    /** The barangay handed this report up to the City LGU (beyond its equipment or budget). */
+    public function isEscalated(): bool
+    {
+        return $this->escalated_at !== null;
+    }
+
+    /** Staff-facing reason text, e.g. "Beyond our barangay budget". */
+    public function getEscalationReasonLabelAttribute(): ?string
+    {
+        return self::ESCALATION_REASONS[$this->escalation_reason] ?? null;
+    }
+
     /**
-     * Who may send a crew: the City admin always; a barangay official only once the City forwarded it.
-     * (The status rules canBeDispatched() / canBeReassigned() still apply on top.)
+     * A barangay can escalate a verified report, or a job its crew flagged as blocked, that has not
+     * been escalated already. Closed reports and ones still waiting for review cannot.
+     */
+    public function canBeEscalated(): bool
+    {
+        if ($this->isEscalated() || ! $this->barangay) {
+            return false;
+        }
+
+        return $this->status === ReportStatus::InReview->value
+            || $this->canBeReassigned();
+    }
+
+    /**
+     * Who may send a crew: the City admin always; a barangay official until the report is escalated
+     * to the City. (The status rules canBeDispatched() / canBeReassigned() still apply on top.)
      */
     public function dispatchAllowedFor(User $user): bool
     {
-        return $user->isAdmin() || ($user->isBarangayOfficial() && $this->isForwarded());
+        return $user->isAdmin() || ($user->isBarangayOfficial() && ! $this->isEscalated());
     }
 
     public function verifier(): BelongsTo
@@ -407,6 +453,7 @@ class Report extends Model
             'urgent' => $query->urgentOpen(),
             'overdue' => $query->overdue(),
             'forwarded' => $query->whereNotNull('forwarded_at')->active(),
+            'escalated' => $query->whereNotNull('escalated_at')->active(),
             default => $query->where('status', $filter),
         };
     }

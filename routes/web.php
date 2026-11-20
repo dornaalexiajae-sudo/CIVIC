@@ -227,8 +227,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 |--------------------------------------------------------------------------
 | BARANGAY PORTAL (role barangay; sees only reports in users.barangay)
 |--------------------------------------------------------------------------
-| Officials sign in on /adminlogin. They verify, reject and dispatch; the City admin
-| still checks the crew's proof photo.
+| Officials sign in on /adminlogin. They verify, reject and dispatch their own crews, and escalate
+| to the City LGU what exceeds their equipment or budget; the City admin still checks the crew's proof photo.
 */
 Route::prefix('barangay')->name('barangay.')->middleware(['auth', 'role:barangay'])->group(function () {
     Route::get('/', BarangayOverviewController::class)->name('dashboard');
@@ -254,6 +254,7 @@ Route::prefix('barangay')->name('barangay.')->middleware(['auth', 'role:barangay
         Route::post('/reports/{report}/reject', [BarangayDashboardController::class, 'rejectReport'])->whereNumber('report')->name('reports.reject');
         Route::post('/reports/{report}/merge', [BarangayDashboardController::class, 'mergeDuplicate'])->whereNumber('report')->name('reports.merge');
         Route::post('/reports/{report}/not-duplicate', [BarangayDashboardController::class, 'dismissDuplicate'])->whereNumber('report')->name('reports.not-duplicate');
+        Route::post('/reports/{report}/escalate', [BarangayDashboardController::class, 'escalateReport'])->whereNumber('report')->name('reports.escalate');
         Route::post('/reports/{report}/dispatch', [BarangayDashboardController::class, 'dispatchReport'])->whereNumber('report')->name('reports.dispatch');
         Route::get('/reports/{report}/dispatch-suggestion', DispatchSuggestionController::class)->whereNumber('report')->name('reports.dispatch-suggestion');
         Route::post('/reports/{report}/reassign', [BarangayDashboardController::class, 'reassignReport'])->whereNumber('report')->name('reports.reassign');

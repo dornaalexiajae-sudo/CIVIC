@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Stores and serves report photos on the "public" disk.
+ * Stores and serves report photos on the disk named by config('reports.photo_disk') ("public" by default).
  *
  * New uploads are re-encoded as JPEG: phone rotation is applied, the longest edge is capped,
  * and ALL metadata (including GPS coordinates in EXIF) is dropped. Needs the GD extension;
@@ -16,7 +16,11 @@ use Illuminate\Validation\ValidationException;
  */
 class PhotoStore
 {
-    public const DISK = 'public';
+    /** Disk name for stored photos: "public" unless REPORT_PHOTO_DISK points at another (e.g. "r2"). */
+    public static function disk(): string
+    {
+        return (string) config('reports.photo_disk', 'public');
+    }
 
     public const MAX_SIDE = 1600;            // longest edge in pixels after resizing
 
@@ -39,7 +43,7 @@ class PhotoStore
         $bytes = self::reencode($file->getRealPath(), $info['mime']);
         if ($bytes !== null) {
             $path = $dir.'/'.Str::random(24).'.jpg';
-            Storage::disk(self::DISK)->put($path, $bytes);
+            Storage::disk(self::disk())->put($path, $bytes);
 
             return $path;
         }
@@ -51,7 +55,7 @@ class PhotoStore
             throw ValidationException::withMessages(['photo' => 'Only JPEG, PNG or WebP photos are allowed.']);
         }
         $path = $dir.'/'.Str::random(24).'.'.$ext;
-        Storage::disk(self::DISK)->putFileAs($dir, $file, basename($path));
+        Storage::disk(self::disk())->putFileAs($dir, $file, basename($path));
 
         return $path;
     }
@@ -61,7 +65,7 @@ class PhotoStore
     {
         $path = self::normalize($path);
         if ($path !== null) {
-            Storage::disk(self::DISK)->delete($path);
+            Storage::disk(self::disk())->delete($path);
         }
     }
 
@@ -75,7 +79,14 @@ class PhotoStore
             return $path;
         }
         $path = self::normalize($path);
-        if ($path === null || ! Storage::disk(self::DISK)->exists($path)) {
+        if ($path === null) {
+            return null;
+        }
+        if (self::disk() !== 'public') {
+            // Remote disk (R2): absolute URL, no per-photo existence check (that would be a network call each).
+            return Storage::disk(self::disk())->url($path);
+        }
+        if (! Storage::disk(self::disk())->exists($path)) {
             return null;
         }
 

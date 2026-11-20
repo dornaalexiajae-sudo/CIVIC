@@ -69,7 +69,9 @@ return [
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
-            'block_for' => null,
+            // Seconds a worker waits inside one Redis call. On Upstash's free command quota set this to
+            // 20-30 so an idle worker does not burn commands by polling.
+            'block_for' => env('REDIS_QUEUE_BLOCK_FOR') !== null ? (int) env('REDIS_QUEUE_BLOCK_FOR') : null,
             'after_commit' => false,
         ],
 

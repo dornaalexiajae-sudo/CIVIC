@@ -59,7 +59,10 @@
             <div>
                 <dt>Barangay</dt>
                 <dd>
-                    @if ($report->isForwarded())
+                    @if ($report->isEscalated())
+                        Escalated to the City LGU {{ $report->escalated_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}
+                        <span class="d-block small ov-muted">{{ $report->escalation_reason_label }}@if ($report->escalation_note) — {{ $report->escalation_note }}@endif</span>
+                    @elseif ($report->isForwarded())
                         Forwarded to Brgy. {{ $report->barangay }} {{ $report->forwarded_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}
                         @if ($report->forward_note)<span class="d-block small ov-muted">Note: {{ $report->forward_note }}</span>@endif
                     @elseif ($report->barangay)

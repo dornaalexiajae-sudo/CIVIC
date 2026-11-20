@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Barangay;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DispatchReportRequest;
 use App\Http\Requests\Admin\RejectReportRequest;
+use App\Http\Requests\Barangay\EscalateReportRequest;
 use App\Http\Requests\Barangay\StoreReportNoteRequest;
 use App\Models\Report;
 use App\Models\WorkOrder;
@@ -17,14 +18,15 @@ use Illuminate\View\View;
 
 /**
  * Barangay portal: a barangay official (users.role = barangay) sees only reports whose
- * reports.barangay matches users.barangay, and can verify and reject them. Dispatching (and
- * reassigning) a crew needs the City admin to forward the report first (Report::dispatchAllowedFor()).
+ * reports.barangay matches users.barangay, and can verify, reject, dispatch and reassign a crew
+ * for them. When a fix is beyond the barangay's equipment or budget they escalate it to the City
+ * LGU, after which only the City can send a crew (Report::dispatchAllowedFor()).
  * Approving repair proof stays with the City admin.
  */
 class DashboardController extends Controller
 {
-    /** Shown when a barangay tries to send a crew for a report the City has not forwarded. */
-    public const NOT_FORWARDED = 'The City has not forwarded this report to your barangay yet, so only the City can send a crew for now.';
+    /** Shown when a barangay tries to send a crew for a report it already escalated to the City. */
+    public const ESCALATED = 'This report was escalated to the City LGU, so the City will send the crew.';
 
     public function __construct(private ReportWorkflow $workflow) {}
 
@@ -60,6 +62,7 @@ class DashboardController extends Controller
             'blockedCount' => $mine()->blocked()->count(),
             'overdueCount' => $mine()->overdue()->count(),
             'forwardedCount' => $mine()->streamFilter('forwarded')->count(),
+            'escalatedCount' => $mine()->streamFilter('escalated')->count(),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
         ]);
     }
@@ -137,12 +140,29 @@ class DashboardController extends Controller
         return back()->with('success', "{$report->reference_code} kept as its own report.");
     }
 
+    /** The barangay cannot cover this one (equipment or budget): hand it up to the City LGU. */
+    public function escalateReport(EscalateReportRequest $request, Report $report): RedirectResponse
+    {
+        $this->ensureInBarangay($request, $report);
+
+        if (! $report->canBeEscalated()) {
+            return back()->withErrors(['report' => $report->isEscalated()
+                ? "{$report->reference_code} was already escalated to the City."
+                : 'Only verified reports, or jobs a crew flagged as blocked, can be escalated.']);
+        }
+
+        $note = trim((string) $request->validated('escalation_note'));
+        $this->workflow->escalate($report, $request->user(), $request->validated('escalation_reason'), $note === '' ? null : $note);
+
+        return back()->with('success', "{$report->reference_code} escalated to the City LGU. The City will send a crew.");
+    }
+
     public function dispatchReport(DispatchReportRequest $request, Report $report): RedirectResponse
     {
         $this->ensureInBarangay($request, $report);
 
         if (! $report->dispatchAllowedFor($request->user())) {
-            return back()->withErrors(['report' => self::NOT_FORWARDED]);
+            return back()->withErrors(['report' => self::ESCALATED]);
         }
 
         if (! $report->canBeDispatched()) {
@@ -161,7 +181,7 @@ class DashboardController extends Controller
         $this->ensureInBarangay($request, $report);
 
         if (! $report->dispatchAllowedFor($request->user())) {
-            return back()->withErrors(['report' => self::NOT_FORWARDED]);
+            return back()->withErrors(['report' => self::ESCALATED]);
         }
 
         if (! $report->canBeReassigned()) {

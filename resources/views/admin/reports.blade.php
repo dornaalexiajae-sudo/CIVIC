@@ -15,7 +15,7 @@
 @section('title', 'Reports')
 @section('page-title', $isBarangay ? 'Reports · Brgy. ' . $barangayName : 'Reports from residents')
 @section('page-subtitle', $isBarangay
-    ? 'Reports from your barangay. Verify them, then dispatch a City crew.'
+    ? 'Reports from your barangay. Verify them, then send a field crew. Escalate to the City LGU what is beyond your equipment or budget.'
     : 'Check new reports, confirm they are real, and send a crew.')
 
 @section('header-actions')
@@ -44,6 +44,7 @@
         'blocked' => ['Blocked', $blockedCount],
         'overdue' => ['Overdue', $overdueCount],
         'forwarded' => [$isBarangay ? 'Forwarded to you' : 'Forwarded', $forwardedCount ?? 0],
+        'escalated' => [$isBarangay ? 'With the City' : 'Escalated', $escalatedCount ?? 0],
         'resolved' => ['Resolved', $counts['resolved'] ?? 0],
         'rejected' => ['Rejected', $counts['rejected'] ?? 0],
     ];
@@ -51,10 +52,10 @@
 
 @section('content')
 
-@if ($errors->hasAny(['rejection_reason', 'assigned_unit', 'note', 'scheduled_for']))
+@if ($errors->hasAny(['rejection_reason', 'assigned_unit', 'note', 'scheduled_for', 'escalation_reason', 'escalation_note']))
 <div class="alert alert-danger alert-dismissible fade show small" role="alert">
     <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
-    {{ $errors->first('rejection_reason') ?: ($errors->first('assigned_unit') ?: ($errors->first('note') ?: $errors->first('scheduled_for'))) }}
+    {{ $errors->first('rejection_reason') ?: ($errors->first('assigned_unit') ?: ($errors->first('note') ?: ($errors->first('scheduled_for') ?: ($errors->first('escalation_reason') ?: $errors->first('escalation_note'))))) }}
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 @endif
@@ -65,6 +66,14 @@
     <span><i class="bi bi-exclamation-octagon-fill me-1" aria-hidden="true"></i>
         <strong>{{ $blockedCount }} {{ Str::plural('job', $blockedCount) }} blocked</strong> — a crew can't finish and needs your help.</span>
     <a href="{{ route($listRoute, ['status' => 'blocked']) }}" class="btn btn-sm ov-btn ov-btn-danger">Show blocked</a>
+</div>
+@endif
+
+@if (! $isBarangay && ($escalatedCount ?? 0) > 0 && $filter !== 'escalated')
+<div class="ov-alert" role="status">
+    <span><i class="bi bi-arrow-up-circle-fill me-1" aria-hidden="true"></i>
+        <strong>{{ $escalatedCount }} {{ Str::plural('report', $escalatedCount) }} escalated by barangays</strong> — beyond their equipment or budget, waiting for a City crew.</span>
+    <a href="{{ route($listRoute, ['status' => 'escalated']) }}" class="btn btn-sm ov-btn ov-btn-danger">Show escalated</a>
 </div>
 @endif
 
@@ -158,6 +167,13 @@
                         @if ($report->duplicates_count > 0)
                         <span class="ov-dup-note"><i class="bi bi-people me-1" aria-hidden="true"></i>Reported by {{ $report->duplicates_count + 1 }} residents</span>
                         @endif
+                        @if ($report->isEscalated())
+                        <span class="ov-dup-note is-escalated" title="Escalated {{ $report->escalated_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}">
+                            <i class="bi bi-arrow-up-circle me-1" aria-hidden="true"></i>{{ $isBarangay ? 'Escalated to the City LGU' : 'Escalated by Brgy. '.$report->barangay }}
+                            · {{ $report->escalated_at->diffForHumans(short: true) }}
+                        </span>
+                        <span class="ov-note text-dark">{{ $report->escalation_reason_label }}@if ($report->escalation_note) — {{ $report->escalation_note }}@endif</span>
+                        @endif
                         @if ($report->isForwarded())
                         <span class="ov-dup-note" title="Forwarded {{ $report->forwarded_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}@if ($report->forward_note): {{ $report->forward_note }}@endif">
                             <i class="bi bi-send-check me-1" aria-hidden="true"></i>{{ $isBarangay ? 'Forwarded to you by the City' : 'Forwarded to Brgy. '.$report->barangay }}
@@ -190,9 +206,9 @@
                         <span class="ov-note">{{ $blockReasons[$wo->blocked_reason] ?? 'Blocked' }}@if ($wo->blocked_note) — {{ $wo->blocked_note }}@endif</span>
                         @endif
                     </td>
-                    {{-- City admin can always send a crew; a barangay only after the City forwarded the report.
+                    {{-- City admin can always send a crew; a barangay until it escalates the report to the City.
                          Inline @php() on purpose: a block form here would pair with the @php() above it. --}}
-                    @php($canSendCrew = ! $isBarangay || $report->isForwarded())
+                    @php($canSendCrew = ! $isBarangay || ! $report->isEscalated())
                     <td class="text-end">
                         <div class="ov-actions justify-content-end">
                         @if ($report->status === 'pending')
@@ -218,8 +234,8 @@
                                 Dispatch
                             </button>
                             @else
-                            <span class="small ov-muted text-nowrap" title="Only the City can send a crew until it forwards this report to your barangay">
-                                <i class="bi bi-hourglass me-1" aria-hidden="true"></i>Waiting for City to forward
+                            <span class="small ov-muted text-nowrap" title="You escalated this report. The City will send the crew.">
+                                <i class="bi bi-building me-1" aria-hidden="true"></i>City will send a crew
                             </span>
                             @endif
                         @elseif ($report->status === 'in_progress' && $wo && $wo->review_status === 'submitted')
@@ -251,6 +267,14 @@
                         <span class="small ov-muted d-inline-block text-truncate" style="max-width: 220px;" title="{{ $report->rejection_reason }}">
                             {{ $report->rejection_reason }}
                         </span>
+                        @endif
+                        @if ($isBarangay && $report->canBeEscalated())
+                        <button type="button" class="btn btn-sm ov-btn escalate-btn"
+                            data-url="{{ route('barangay.reports.escalate', $report) }}"
+                            data-ref="{{ $report->reference_code }}"
+                            data-bs-toggle="modal" data-bs-target="#escalateModal">
+                            <i class="bi bi-arrow-up-circle me-1" aria-hidden="true"></i>Escalate to City LGU
+                        </button>
                         @endif
                         @if (! $isBarangay && $report->canBeForwarded())
                         <button type="button" class="btn btn-sm ov-btn forward-btn"
@@ -398,7 +422,7 @@
             </div>
             <div class="modal-body p-4">
                 <p class="small mb-3">
-                    <strong id="forwardBarangay">Brgy.</strong> will be able to dispatch a crew for this report, as well as the City.
+                    <strong id="forwardBarangay">Brgy.</strong> will see this report marked as referred by the City, with your note.
                     The resident's tracker will show "Referred to your barangay".
                 </p>
                 <label for="forwardNote" class="form-label small text-muted fw-bold mb-1">Note for the barangay <span class="fw-normal">(optional, staff only)</span></label>
@@ -413,6 +437,45 @@
     </div>
 </div>
 @endunless
+
+@if ($isBarangay)
+{{-- ============ Escalate modal (barangay; single, filled by JS) ============ --}}
+<div class="modal fade" id="escalateModal" tabindex="-1" aria-labelledby="escalateModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" id="escalateForm" action="#" class="modal-content border-0 shadow">
+            @csrf
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <span class="badge bg-dark text-white" id="escalateTicketId">#</span>
+                    <h6 class="modal-title fw-bold text-dark mt-1" id="escalateModalTitle">Escalate to the City LGU</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small mb-3">
+                    Use this when the fix is beyond your barangay's equipment or budget. The City will send a crew, and you will no longer be able to dispatch this report.
+                </p>
+                <div class="mb-3">
+                    <label for="escalateReason" class="form-label small text-muted fw-bold mb-1">Why does it need the City?</label>
+                    <select class="form-select fw-semibold" id="escalateReason" name="escalation_reason" required>
+                        <option value="" disabled selected>Choose a reason</option>
+                        @foreach (\App\Models\Report::ESCALATION_REASONS as $key => $label)
+                        <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <label for="escalateNote" class="form-label small text-muted fw-bold mb-1">Note for the City <span class="fw-normal">(staff only; required for "Other")</span></label>
+                <textarea class="form-control" id="escalateNote" name="escalation_note" rows="3" maxlength="500"
+                    placeholder="e.g. Needs a backhoe to clear the canal. Our truck cannot reach it."></textarea>
+                <div class="d-flex justify-content-end gap-2 pt-3">
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-brand btn-sm rounded-pill px-4"><i class="bi bi-arrow-up-circle me-1" aria-hidden="true"></i>Escalate</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 
 {{-- ============ Dispatch modal (single, filled by JS) ============ --}}
 <div class="modal fade" id="dispatchModal" tabindex="-1" aria-labelledby="dispatchModalTitle" aria-hidden="true">
@@ -529,6 +592,16 @@
             document.getElementById('forwardTicketId').textContent = btn.dataset.ref;
             document.getElementById('forwardBarangay').textContent = 'Brgy. ' + btn.dataset.barangay;
             document.getElementById('forwardNote').value = '';
+        });
+    });
+
+    // Escalate modal (barangay only): point the form at the clicked report.
+    document.querySelectorAll('.escalate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('escalateForm').action = btn.dataset.url;
+            document.getElementById('escalateTicketId').textContent = btn.dataset.ref;
+            document.getElementById('escalateReason').value = '';
+            document.getElementById('escalateNote').value = '';
         });
     });
 

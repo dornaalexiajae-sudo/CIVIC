@@ -56,8 +56,6 @@ class BarangayPortalTest extends TestCase
         $this->assertSame($this->official->id, $report->verified_by);
         $this->assertDatabaseHas('report_updates', ['report_id' => $report->id, 'title' => 'Verified by your barangay']);
 
-        $report->update(['forwarded_at' => now()]); // the City referred it to the barangay
-
         $this->post(route('barangay.reports.dispatch', $report), [
             'assigned_unit' => 'Road Repair Team',
             'scheduled_for' => $visit,

@@ -60,6 +60,39 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Cloudflare R2 (S3-compatible), two buckets with the same API token (keys in .env, see
+         * docker/free-tier.env.example). Failures throw so the queue job retries.
+         *
+         * r2         PRIVATE staging bucket. Devices upload with a presigned PUT; photos still carry
+         *            their EXIF GPS here, so this bucket must never be made public.
+         * r2_public  Public bucket with the final, metadata-free photos (REPORT_PHOTO_DISK=r2_public).
+         */
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => true,
+            'report' => false,
+        ],
+
+        'r2_public' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_PUBLIC_BUCKET'),
+            'url' => env('R2_PUBLIC_URL'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('R2_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

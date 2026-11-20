@@ -188,6 +188,12 @@
                     <p id="mapStatus" class="text-muted small map-status mb-1" aria-live="polite">Loading
                         reports...</p>
                     <p id="lastUpdated" class="text-muted small mb-2"></p>
+                    <div id="groupBy" class="cp-group" role="group" aria-label="Group the report list">
+                        <span class="cp-group-label" aria-hidden="true">Group by</span>
+                        <button type="button" class="cp-group-btn is-active" data-group="date" aria-pressed="true">Date</button>
+                        <button type="button" class="cp-group-btn" data-group="category" aria-pressed="false">Category</button>
+                        <button type="button" class="cp-group-btn" data-group="none" aria-pressed="false">None</button>
+                    </div>
                     {{-- Skeleton rows until the first /map/data answer; the list script replaces them. --}}
                     <div id="reportList" class="list-group list-group-flush small report-list">
                         @for ($i = 0; $i < 5; $i++)
@@ -503,7 +509,7 @@
                 const place = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(Boolean).map(esc).join(
                     '<br>');
                 const reported = fmtDate(r.createdAt);
-                const resolved = fmtDate(r.resolvedAt);
+                const resolved = r.status === 'resolved' ? fmtDate(r.resolvedAt) : '';
                 return `
                 <div class="card border-0">
                     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 border-bottom border-success">
@@ -534,6 +540,7 @@
                 status: document.getElementById('mapStatus'),
                 reset: document.getElementById('resetFilters'),
                 qf: document.getElementById('quickFilters'),
+                group: document.getElementById('groupBy'),
                 qfCount: document.getElementById('qfCount'),
                 updated: document.getElementById('lastUpdated'),
                 radios: document.querySelectorAll('input[name="statusFilter"]')
@@ -542,6 +549,36 @@
             // filtering, search and counting); `counts` holds meta.counts from the same response.
             let all = [];
             let counts = { status: {}, category: {}, barangay: {} };
+
+            // How the sidebar list is grouped: 'date' (default), 'category' or 'none'. Remembered per browser.
+            const GROUPS = ['date', 'category', 'none'];
+            let groupBy = 'date';
+            try {
+                const saved = localStorage.getItem('cpMapGroup');
+                if (GROUPS.includes(saved)) groupBy = saved;
+            } catch (e) { /* storage blocked: keep the default */ }
+
+            const manilaDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
+            const dayNumber = (ymd) => {
+                const [y, m, d] = ymd.split('-').map(Number);
+                return Date.UTC(y, m - 1, d) / 864e5;
+            };
+            // Date group of a report, by calendar day in Panabo (Asia/Manila).
+            const dateGroup = (iso) => {
+                const t = Date.parse(iso || '');
+                if (isNaN(t)) return { key: 'unknown', label: 'Date unknown' };
+                const ago = dayNumber(manilaDay(Date.now())) - dayNumber(manilaDay(t));
+                if (ago <= 0) return { key: 'today', label: 'Today' };
+                if (ago === 1) return { key: 'yesterday', label: 'Yesterday' };
+                if (ago < 7) return { key: 'week', label: 'Last 7 days' };
+                if (ago < 30) return { key: 'month', label: 'Last 30 days' };
+                const label = new Date(t).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'Asia/Manila' });
+                return { key: label, label };
+            };
+            const categoryGroup = (key) => {
+                const k = CATEGORY_LABELS[key] ? key : 'other';
+                return { key: k, label: CATEGORY_LABELS[k] || 'Other' };
+            };
             const markers = new Map();
 
             const toggleClear = () => els.clear.classList.toggle('d-none', !els.search.value);
@@ -658,17 +695,24 @@
 
                 // List
                 els.list.innerHTML = '';
-                shown.slice(0, 50).forEach((r) => {
+                const buildRow = (r) => {
                     const row = document.createElement('div');
                     row.className =
                         'list-group-item report-item px-2 py-2 d-flex justify-content-between align-items-center';
                     row.tabIndex = 0;
                     row.setAttribute('role', 'button');
                     const badge = statusTag(r.status);
+                    const reportedOn = fmtDate(r.createdAt);
+                    const resolvedOn = r.status === 'resolved' ? fmtDate(r.resolvedAt) : '';
+                    const dateLine = [
+                        reportedOn ? 'Reported ' + reportedOn : '',
+                        resolvedOn ? 'Resolved ' + resolvedOn : ''
+                    ].filter(Boolean).join(' • ');
                     row.innerHTML = `
                         <div>
                             <h6 class="mb-0 fw-bold">${esc(CATEGORY_LABELS[r.category] || 'Other')}</h6>
                             <span class="text-muted">${esc(r.barangay || NO_BARANGAY)}${r.landmark ? ' &bull; Near ' + esc(r.landmark) : ''}</span>
+                            ${dateLine ? `<span class="d-block text-muted small"><i class="bi bi-calendar-event me-1"></i>${esc(dateLine)}</span>` : ''}
                         </div>
                         <span class="badge ${badge}">${esc(STATUS_LABELS[r.status] || r.status)}</span>`;
                     const go = () => {
@@ -688,8 +732,33 @@
                             go();
                         }
                     });
-                    els.list.appendChild(row);
-                });
+                    return row;
+                };
+
+                // The list shows the newest 50 (the server sends newest first); groups keep that order.
+                const rows = shown.slice(0, 50);
+                if (groupBy === 'none') {
+                    rows.forEach((r) => els.list.appendChild(buildRow(r)));
+                } else {
+                    const groups = new Map();
+                    rows.forEach((r) => {
+                        const g = groupBy === 'category' ? categoryGroup(r.category) : dateGroup(r.createdAt);
+                        if (!groups.has(g.key)) groups.set(g.key, { label: g.label, items: [] });
+                        groups.get(g.key).items.push(r);
+                    });
+                    const ordered = [...groups.entries()];
+                    if (groupBy === 'category') {
+                        const order = Object.keys(CATEGORY_LABELS);
+                        ordered.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+                    }
+                    ordered.forEach(([, g]) => {
+                        const head = document.createElement('h3');
+                        head.className = 'report-group-head';
+                        head.innerHTML = `<span>${esc(g.label)}</span><span class="report-group-n">${g.items.length}</span>`;
+                        els.list.appendChild(head);
+                        g.items.forEach((r) => els.list.appendChild(buildRow(r)));
+                    });
+                }
 
                 // Status line (textContent only, so typed text can never inject HTML)
                 const typed = els.search.value.trim();
@@ -727,6 +796,20 @@
                         c.setAttribute('aria-pressed', on ? 'true' : 'false');
                     });
                     loadReports(true);
+                });
+            });
+            els.group.querySelectorAll('.cp-group-btn').forEach((btn) => {
+                const on = btn.dataset.group === groupBy;
+                btn.classList.toggle('is-active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.addEventListener('click', () => {
+                    groupBy = btn.dataset.group;
+                    try { localStorage.setItem('cpMapGroup', groupBy); } catch (e) { /* not remembered */ }
+                    els.group.querySelectorAll('.cp-group-btn').forEach((b) => {
+                        b.classList.toggle('is-active', b === btn);
+                        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                    });
+                    render(false); // same reports, regrouped; the map does not move
                 });
             });
             els.barangay.addEventListener('change', () => loadReports(true));

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Barangay\DashboardController as BarangayDashboard;
 use App\Models\Report;
 use App\Models\User;
 use App\Models\WorkOrder;
@@ -11,8 +10,9 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
- * Hierarchy: every report is visible to the City and to its barangay. The City can always dispatch;
- * the barangay can dispatch only after the City forwards (refers) the report to it.
+ * Hierarchy: every report is visible to the City and to its barangay. Both can dispatch a crew; the
+ * City can also forward (refer) a report to its barangay with a note. Escalation to the City is in
+ * BarangayEscalationTest.
  */
 class ReportForwardingTest extends TestCase
 {
@@ -52,14 +52,14 @@ class ReportForwardingTest extends TestCase
         $this->actingAs($this->official)->get(route('barangay.reports'))->assertOk()->assertSee($report->reference_code);
     }
 
-    public function test_barangay_cannot_dispatch_a_report_that_was_not_forwarded(): void
+    public function test_barangay_can_dispatch_its_own_report_without_a_forward(): void
     {
         $report = $this->verifiedReport();
 
-        $this->dispatchAs($this->official, $report)->assertSessionHasErrors(['report' => BarangayDashboard::NOT_FORWARDED]);
+        $this->dispatchAs($this->official, $report)->assertSessionHasNoErrors();
 
-        $this->assertSame('in_review', $report->refresh()->status);
-        $this->assertSame(0, WorkOrder::count());
+        $this->assertSame('in_progress', $report->refresh()->status);
+        $this->assertSame($this->official->id, $report->workOrders()->sole()->assigned_by);
     }
 
     public function test_the_city_can_dispatch_without_forwarding(): void
@@ -71,7 +71,7 @@ class ReportForwardingTest extends TestCase
         $this->assertSame('in_progress', $report->refresh()->status);
     }
 
-    public function test_city_forwards_a_report_and_then_the_barangay_can_dispatch(): void
+    public function test_city_forwards_a_report_with_a_note(): void
     {
         $report = $this->verifiedReport();
 
@@ -85,10 +85,6 @@ class ReportForwardingTest extends TestCase
         $this->assertSame('Please check the canal first.', $report->forward_note);
         $this->assertSame('in_review', $report->status); // forwarding does not change the status
         $this->assertDatabaseHas('report_updates', ['report_id' => $report->id, 'user_id' => $this->admin->id, 'title' => 'Referred to your barangay']);
-
-        $this->dispatchAs($this->official, $report)->assertSessionHasNoErrors();
-        $this->assertSame('in_progress', $report->refresh()->status);
-        $this->assertSame($this->official->id, $report->workOrders()->sole()->assigned_by);
     }
 
     public function test_after_forwarding_the_city_can_still_dispatch(): void
@@ -100,7 +96,7 @@ class ReportForwardingTest extends TestCase
         $this->assertSame('in_progress', $report->refresh()->status);
     }
 
-    public function test_barangay_can_still_verify_and_reject_before_forwarding(): void
+    public function test_barangay_can_verify_and_reject_before_forwarding(): void
     {
         $pending = Report::factory()->create(['barangay' => self::HOME]);
         $other = Report::factory()->create(['barangay' => self::HOME]);
@@ -112,16 +108,16 @@ class ReportForwardingTest extends TestCase
         $this->assertSame('rejected', $other->refresh()->status);
     }
 
-    public function test_barangay_cannot_reassign_a_blocked_job_that_was_not_forwarded(): void
+    public function test_barangay_can_reassign_a_blocked_job_without_a_forward(): void
     {
         $report = Report::factory()->status('in_progress')->create(['barangay' => self::HOME, 'assigned_unit' => 'Road Repair Team']);
         $job = WorkOrder::factory()->create(['report_id' => $report->id, 'unit' => 'Road Repair Team', 'status' => 'assigned', 'blocked_at' => now(), 'blocked_reason' => 'no_access']);
 
         $this->actingAs($this->official)
             ->post(route('barangay.reports.reassign', $report), ['assigned_unit' => 'Road Repair Team'])
-            ->assertSessionHasErrors(['report' => BarangayDashboard::NOT_FORWARDED]);
+            ->assertSessionHasNoErrors();
 
-        $this->assertNotSame('cancelled', $job->refresh()->status);
+        $this->assertSame('cancelled', $job->refresh()->status);
     }
 
     public function test_a_report_cannot_be_forwarded_twice_or_without_a_barangay_or_once_closed(): void
@@ -152,6 +148,7 @@ class ReportForwardingTest extends TestCase
     {
         $waiting = $this->verifiedReport();
         $forwarded = $this->verifiedReport(['forwarded_at' => now(), 'forward_note' => 'Your call on the crew.']);
+        $escalated = $this->verifiedReport(['escalated_at' => now(), 'escalation_reason' => 'budget']);
 
         // City: a Forward button for the one not yet forwarded, a tag for the other.
         $this->actingAs($this->admin)->get(route('admin.reports'))
@@ -160,14 +157,15 @@ class ReportForwardingTest extends TestCase
             ->assertDontSee(route('admin.reports.forward', $forwarded), false)
             ->assertSee('Forwarded to Brgy. '.self::HOME);
 
-        // Barangay: no Dispatch for the waiting one, Dispatch + City note for the forwarded one.
+        // Barangay: Dispatch for both open ones, the City note on the forwarded one, none for the escalated one.
         $this->actingAs($this->official)->get(route('barangay.reports'))
             ->assertOk()
-            ->assertSee('Waiting for City to forward')
             ->assertSee('Forwarded to you by the City')
             ->assertSee('City note: Your call on the crew.')
+            ->assertSee('City will send a crew')
             ->assertSee('data-id="'.$forwarded->id.'"', false)
-            ->assertDontSee('data-id="'.$waiting->id.'"', false);
+            ->assertSee('data-id="'.$waiting->id.'"', false)
+            ->assertDontSee('data-id="'.$escalated->id.'"', false);
     }
 
     public function test_forwarded_tab_lists_only_open_forwarded_reports(): void

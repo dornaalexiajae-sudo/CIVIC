@@ -67,4 +67,39 @@ return [
         'timeout' => (int) env('AI_CHECK_TIMEOUT', 10),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Photo storage disk
+    |--------------------------------------------------------------------------
+    | Where App\Support\PhotoStore keeps report photos. "public" is the local disk (default, fine on
+    | a normal server). Set REPORT_PHOTO_DISK=r2_public on hosts with an ephemeral filesystem (free
+    | containers); that disk needs R2_PUBLIC_BUCKET and a public URL (R2_PUBLIC_URL).
+    */
+    'photo_disk' => env('REPORT_PHOTO_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Queued intake (GET /api/upload-url, POST /api/reports)
+    |--------------------------------------------------------------------------
+    | Devices upload photos straight to R2, then POST the report. The endpoint answers 202 and
+    | App\Jobs\ProcessIncomingReport writes it to the database from the queue.
+    */
+    'intake' => [
+        // Disk holding presigned uploads until the worker has processed them.
+        'staging_disk' => env('INTAKE_STAGING_DISK', 'r2'),
+
+        // How long a presigned upload URL stays valid.
+        'upload_url_minutes' => (int) env('INTAKE_UPLOAD_URL_MINUTES', 10),
+
+        // How long a retry with the same idempotency_key is recognised from the cache. The unique
+        // index on reports.idempotency_key still catches later retries.
+        'claim_hours' => (int) env('INTAKE_CLAIM_HOURS', 24),
+
+        // Queue name used for intake jobs.
+        'queue' => env('INTAKE_QUEUE', 'default'),
+
+        // Cache store holding claims and job status. null = the default store (use redis in production).
+        'cache_store' => env('INTAKE_CACHE_STORE'),
+    ],
+
 ];
