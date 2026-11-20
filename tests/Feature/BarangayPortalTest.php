@@ -39,7 +39,7 @@ class BarangayPortalTest extends TestCase
         $mine = Report::factory()->create(['barangay' => 'Gredu (Poblacion)']);
         $other = Report::factory()->create(['barangay' => 'Cagangohan']);
 
-        $this->actingAs($this->official)->get(route('barangay.dashboard'))
+        $this->actingAs($this->official)->get(route('barangay.reports'))
             ->assertOk()
             ->assertSee('Brgy. Gredu (Poblacion)')
             ->assertSee($mine->reference_code)
@@ -55,6 +55,8 @@ class BarangayPortalTest extends TestCase
         $this->assertSame('in_review', $report->refresh()->status);
         $this->assertSame($this->official->id, $report->verified_by);
         $this->assertDatabaseHas('report_updates', ['report_id' => $report->id, 'title' => 'Verified by your barangay']);
+
+        $report->update(['forwarded_at' => now()]); // the City referred it to the barangay
 
         $this->post(route('barangay.reports.dispatch', $report), [
             'assigned_unit' => 'Road Repair Team',

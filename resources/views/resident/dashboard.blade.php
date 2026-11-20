@@ -123,7 +123,12 @@
             </section>
 
             <section class="rd-card rd-profile" aria-labelledby="rdProfileTitle">
-                <h2 id="rdProfileTitle" class="rd-card-title">My details</h2>
+                <div class="rd-card-head mb-0">
+                    <h2 id="rdProfileTitle" class="rd-card-title">My details</h2>
+                    <a href="{{ route('resident.account') }}" class="rd-row-link">
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit details or password
+                    </a>
+                </div>
                 <dl class="rd-profile-list">
                     <div><dt>Name</dt><dd>{{ $user->name }}</dd></div>
                     <div><dt>Email</dt><dd>{{ $user->email }}</dd></div>

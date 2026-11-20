@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ReadableText;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RejectReportRequest extends FormRequest
@@ -11,13 +12,19 @@ class RejectReportRequest extends FormRequest
         return true; // routes are behind role:admin or role:barangay
     }
 
+    /** The reason is texted to the resident and shown on the tracker, so it must be real words. */
+    public static function reasonRule(): ReadableText
+    {
+        return new ReadableText(2, 'Give the reason in a few words, for example "Outside Panabo City" or "Already reported".');
+    }
+
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
-            'rejection_reason' => ['required', 'string', 'min:3', 'max:255'],
+            'rejection_reason' => ['required', 'string', 'min:3', 'max:255', self::reasonRule()],
         ];
     }
 

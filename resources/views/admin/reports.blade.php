@@ -4,18 +4,27 @@
     // Shared by the City admin stream and the barangay portal (Barangay\DashboardController).
     $portal ??= 'admin';
     $isBarangay = $portal === 'barangay';
-    $listRoute = $isBarangay ? 'barangay.dashboard' : 'admin.reports';
+    $listRoute = $isBarangay ? 'barangay.reports' : 'admin.reports';
+    // Barangay-only narrowing (search word and hazard category); the City admin page passes neither.
+    $search ??= null;
+    $category ??= null;
+    $narrow = fn (?string $status) => array_filter(['status' => $status, 'q' => $search, 'category' => $category]);
     $actionRoute = fn (string $action, $report) => route(($isBarangay ? 'barangay' : 'admin') . '.reports.' . $action, $report);
 @endphp
 
 @section('title', 'Reports')
-@section('page-title', $isBarangay ? 'Brgy. ' . $barangayName : 'Reports from residents')
+@section('page-title', $isBarangay ? 'Reports · Brgy. ' . $barangayName : 'Reports from residents')
 @section('page-subtitle', $isBarangay
     ? 'Reports from your barangay. Verify them, then dispatch a City crew.'
     : 'Check new reports, confirm they are real, and send a crew.')
 
 @section('header-actions')
-<a href="{{ route($listRoute, array_filter(['status' => $filter])) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+@if ($isBarangay)
+<a href="{{ route('barangay.reports.export', $narrow($filter)) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+    <i class="bi bi-download me-1" aria-hidden="true"></i> Export CSV
+</a>
+@endif
+<a href="{{ route($listRoute, $narrow($filter)) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
     <i class="bi bi-arrow-clockwise me-1"></i> Refresh
 </a>
 @unless ($isBarangay)
@@ -34,6 +43,7 @@
         'in_progress' => ['In progress', $counts['in_progress'] ?? 0],
         'blocked' => ['Blocked', $blockedCount],
         'overdue' => ['Overdue', $overdueCount],
+        'forwarded' => [$isBarangay ? 'Forwarded to you' : 'Forwarded', $forwardedCount ?? 0],
         'resolved' => ['Resolved', $counts['resolved'] ?? 0],
         'rejected' => ['Rejected', $counts['rejected'] ?? 0],
     ];
@@ -59,13 +69,30 @@
 @endif
 
 @if ($isBarangay)
-    @include('barangay.partials.summary')
+{{-- Barangay queue tools: find a report by code, street, landmark or pole ID, or narrow to one hazard type. --}}
+<form method="GET" action="{{ route($listRoute) }}" class="bo-toolbar" role="search" aria-label="Search your barangay's reports">
+    @if ($filter)<input type="hidden" name="status" value="{{ $filter }}">@endif
+    <label for="bo-search" class="visually-hidden">Search reports</label>
+    <input type="search" id="bo-search" name="q" value="{{ $search }}" class="form-control bo-search" maxlength="80"
+        placeholder="Search code, street, landmark or pole ID">
+    <label for="bo-category" class="visually-hidden">Hazard type</label>
+    <select id="bo-category" name="category" class="form-select ov-select" onchange="this.form.requestSubmit()">
+        <option value="">All hazard types</option>
+        @foreach ($categories as $key => $label)
+        <option value="{{ $key }}" @selected($category === $key)>{{ $label }}</option>
+        @endforeach
+    </select>
+    <button type="submit" class="btn btn-sm ov-btn ov-btn-primary">Search</button>
+    @if ($search || $category)
+    <a href="{{ route($listRoute, array_filter(['status' => $filter])) }}" class="ov-link">Clear</a>
+    @endif
+</form>
 @endif
 
 <nav class="ov-tabs" aria-label="Filter reports by status">
     @foreach ($tabs as $key => [$label, $count])
         @php $isActive = ($filter ?? '') === ($key ?? ''); @endphp
-        <a href="{{ route($listRoute, array_filter(['status' => $key])) }}"
+        <a href="{{ route($listRoute, $narrow($key)) }}"
             @class(['ov-tab', 'is-alert' => in_array($key, ['blocked', 'urgent', 'overdue'], true) && $count])
             @if ($isActive) aria-current="page" @endif>
             {{ $label }} <span class="ov-tab-n">{{ $count }}</span>
@@ -107,6 +134,9 @@
                             @if ($report->source === 'admin')
                             <span class="ov-tag" title="Logged by City staff">Staff</span>
                             @endif
+                            @if ($report->is_ai_generated)
+                            <span class="ov-tag-line is-danger" title="The AI photo check thinks this photo may be AI-made"><i class="bi bi-robot" aria-hidden="true"></i>AI photo?</span>
+                            @endif
                         </span>
                         <span class="ov-cell-meta">
                             <a href="{{ $actionRoute('show', $report) }}" class="ov-code ov-code-link"
@@ -127,6 +157,15 @@
                         @endif
                         @if ($report->duplicates_count > 0)
                         <span class="ov-dup-note"><i class="bi bi-people me-1" aria-hidden="true"></i>Reported by {{ $report->duplicates_count + 1 }} residents</span>
+                        @endif
+                        @if ($report->isForwarded())
+                        <span class="ov-dup-note" title="Forwarded {{ $report->forwarded_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}@if ($report->forward_note): {{ $report->forward_note }}@endif">
+                            <i class="bi bi-send-check me-1" aria-hidden="true"></i>{{ $isBarangay ? 'Forwarded to you by the City' : 'Forwarded to Brgy. '.$report->barangay }}
+                            · {{ $report->forwarded_at->diffForHumans(short: true) }}
+                        </span>
+                        @if ($isBarangay && $report->forward_note)
+                        <span class="ov-note text-dark">City note: {{ $report->forward_note }}</span>
+                        @endif
                         @endif
                     </td>
                     <td data-label="Crew">
@@ -151,34 +190,46 @@
                         <span class="ov-note">{{ $blockReasons[$wo->blocked_reason] ?? 'Blocked' }}@if ($wo->blocked_note) — {{ $wo->blocked_note }}@endif</span>
                         @endif
                     </td>
+                    {{-- City admin can always send a crew; a barangay only after the City forwarded the report.
+                         Inline @php() on purpose: a block form here would pair with the @php() above it. --}}
+                    @php($canSendCrew = ! $isBarangay || $report->isForwarded())
                     <td class="text-end">
+                        <div class="ov-actions justify-content-end">
                         @if ($report->status === 'pending')
                         <button type="button" class="btn btn-sm ov-btn"
                             data-bs-toggle="modal" data-bs-target="#review-{{ $report->id }}">
                             Review
                         </button>
                         @elseif ($report->status === 'in_review')
-                        <div class="ov-actions">
                             <button type="button" class="btn btn-sm ov-btn"
                                 data-bs-toggle="modal" data-bs-target="#review-{{ $report->id }}">
                                 Details
                             </button>
+                            @if ($canSendCrew)
                             <button type="button" class="btn btn-sm ov-btn ov-btn-primary dispatch-btn"
                                 data-id="{{ $report->id }}"
                                 data-ref="{{ $report->reference_code }}"
                                 data-category="{{ $report->category }}"
                                 data-category-label="{{ $report->category_label }}"
                                 data-location="{{ $report->location_label }}"
+                                data-urgent="{{ $report->priority === 'urgent' ? '1' : '0' }}"
+                                data-suggest-url="{{ $actionRoute('dispatch-suggestion', $report) }}"
                                 data-bs-toggle="modal" data-bs-target="#dispatchModal">
                                 Dispatch
                             </button>
-                        </div>
+                            @else
+                            <span class="small ov-muted text-nowrap" title="Only the City can send a crew until it forwards this report to your barangay">
+                                <i class="bi bi-hourglass me-1" aria-hidden="true"></i>Waiting for City to forward
+                            </span>
+                            @endif
                         @elseif ($report->status === 'in_progress' && $wo && $wo->review_status === 'submitted')
                         @if ($isBarangay)
                         <span class="small ov-muted">City is checking the repair</span>
                         @else
                         <a href="{{ route('admin.verification') }}" class="btn btn-sm ov-btn">Check proof</a>
                         @endif
+                        @elseif ($report->status === 'in_progress' && $isBlocked && ! $canSendCrew)
+                        <span class="small ov-muted text-nowrap"><i class="bi bi-building me-1" aria-hidden="true"></i>City will reassign</span>
                         @elseif ($report->status === 'in_progress' && $isBlocked)
                         <button type="button" class="btn btn-sm ov-btn ov-btn-primary dispatch-btn"
                             data-mode="reassign"
@@ -187,6 +238,8 @@
                             data-category="{{ $report->category }}"
                             data-category-label="{{ $report->category_label }}"
                             data-location="{{ $report->location_label }}"
+                            data-urgent="{{ $report->priority === 'urgent' ? '1' : '0' }}"
+                            data-suggest-url="{{ $actionRoute('dispatch-suggestion', $report) }}"
                             data-bs-toggle="modal" data-bs-target="#dispatchModal">
                             Reassign
                         </button>
@@ -199,11 +252,21 @@
                             {{ $report->rejection_reason }}
                         </span>
                         @endif
+                        @if (! $isBarangay && $report->canBeForwarded())
+                        <button type="button" class="btn btn-sm ov-btn forward-btn"
+                            data-url="{{ route('admin.reports.forward', $report) }}"
+                            data-ref="{{ $report->reference_code }}"
+                            data-barangay="{{ $report->barangay }}"
+                            data-bs-toggle="modal" data-bs-target="#forwardModal">
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>Forward
+                        </button>
+                        @endif
+                        </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="4" class="text-center ov-muted py-5">No reports here yet.</td>
+                    <td colspan="4" class="text-center ov-muted py-5">{{ $search || $category ? 'No reports match your search.' : 'No reports here yet.' }}</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -243,6 +306,8 @@
                         @else
                         <div class="text-muted small p-4 text-center border rounded">No photo attached</div>
                         @endif
+                        @include('admin.partials.extra-photos', ['report' => $report])
+                        <div class="mt-2">@include('admin.partials.photo-check', ['report' => $report])</div>
                     </div>
                     <div class="col-md-7">
                         <div class="small text-muted mb-2">
@@ -300,7 +365,8 @@
                     @csrf
                     <label class="visually-hidden" for="reject-reason-{{ $report->id }}">Reason for rejecting</label>
                     <input type="text" id="reject-reason-{{ $report->id }}" name="rejection_reason" class="form-control form-control-sm"
-                        placeholder="Reason for rejecting (resident sees this)" minlength="3" maxlength="255" required>
+                        placeholder="Reason for rejecting (resident sees this)" minlength="3" maxlength="255" required
+                        data-readable-rules='@json(\App\Http\Requests\Admin\RejectReportRequest::reasonRule()->clientConfig())'>
                     <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Reject</button>
                 </form>
                 @if ($report->status === 'pending')
@@ -316,6 +382,37 @@
     </div>
 </div>
 @endforeach
+
+@unless ($isBarangay)
+{{-- ============ Forward modal (City admin; single, filled by JS) ============ --}}
+<div class="modal fade" id="forwardModal" tabindex="-1" aria-labelledby="forwardModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" id="forwardForm" action="#" class="modal-content border-0 shadow">
+            @csrf
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <span class="badge bg-dark text-white" id="forwardTicketId">#</span>
+                    <h6 class="modal-title fw-bold text-dark mt-1" id="forwardModalTitle">Forward to the barangay</h6>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small mb-3">
+                    <strong id="forwardBarangay">Brgy.</strong> will be able to dispatch a crew for this report, as well as the City.
+                    The resident's tracker will show "Referred to your barangay".
+                </p>
+                <label for="forwardNote" class="form-label small text-muted fw-bold mb-1">Note for the barangay <span class="fw-normal">(optional, staff only)</span></label>
+                <textarea class="form-control" id="forwardNote" name="forward_note" rows="3" maxlength="500"
+                    placeholder="e.g. Please check the drainage on site before sending a crew."></textarea>
+                <div class="d-flex justify-content-end gap-2 pt-3">
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-brand btn-sm rounded-pill px-4"><i class="bi bi-send me-1" aria-hidden="true"></i>Forward</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endunless
 
 {{-- ============ Dispatch modal (single, filled by JS) ============ --}}
 <div class="modal fade" id="dispatchModal" tabindex="-1" aria-labelledby="dispatchModalTitle" aria-hidden="true">
@@ -345,14 +442,29 @@
                     <select class="form-select fw-semibold" id="technicianSelect" name="assigned_unit" required></select>
                 </div>
                 <div class="mb-3">
-                    <label for="dispatchDate" class="form-label small text-muted fw-bold mb-1">Crew visit date</label>
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <label for="dispatchDate" class="form-label small text-muted fw-bold mb-0">Crew visit date</label>
+                        <span class="badge text-bg-danger" id="dispatchUrgent" hidden><i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>Urgent</span>
+                    </div>
                     <input type="date" class="form-control" id="dispatchDate" name="scheduled_for"
-                        value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(60)->toDateString() }}" required>
+                        value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(\App\Services\DispatchScheduler::MAX_DAYS_AHEAD)->toDateString() }}"
+                        aria-describedby="dispatchSuggestion" required>
+                    {{-- Filled from GET .../dispatch-suggestion (App\Services\DispatchScheduler). --}}
+                    <div class="dispatch-suggestion small mt-2" id="dispatchSuggestion" role="status" aria-live="polite" hidden>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-calendar-check mt-1" aria-hidden="true"></i>
+                            <div class="flex-grow-1">
+                                <div><strong>Suggested: <span id="dispatchSuggestedLabel"></span></strong></div>
+                                <div class="text-muted" id="dispatchSuggestedReason"></div>
+                                <button type="button" class="btn btn-link btn-sm p-0 mt-1" id="dispatchUseSuggested" hidden>Use the suggested date</button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-text">Shows on the crew's job calendar.</div>
                 </div>
                 <div class="mb-3">
                     <label for="dispatchNotes" class="form-label small text-muted fw-bold mb-1">Instructions for the crew <span class="fw-normal">(staff only)</span></label>
-                    <textarea class="form-control" id="dispatchNotes" name="note" rows="3" maxlength="500"
+                    <textarea class="form-control" id="dispatchNotes" name="note" rows="3" maxlength="500" data-readable-rules='@json(\App\Http\Requests\Admin\DispatchReportRequest::noteRule()->clientConfig())'
                         placeholder="Add specific details or field notes..."></textarea>
                 </div>
                 <div class="d-flex justify-content-end gap-2 pt-2">
@@ -410,6 +522,16 @@
         }
     }
 
+    // Forward modal (City admin only): point the form at the clicked report.
+    document.querySelectorAll('.forward-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('forwardForm').action = btn.dataset.url;
+            document.getElementById('forwardTicketId').textContent = btn.dataset.ref;
+            document.getElementById('forwardBarangay').textContent = 'Brgy. ' + btn.dataset.barangay;
+            document.getElementById('forwardNote').value = '';
+        });
+    });
+
     document.querySelectorAll('.dispatch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             // Same modal for a first dispatch and for reassigning a job a crew flagged as blocked.
@@ -421,9 +543,71 @@
             document.getElementById('dispatchCategory').value = btn.dataset.categoryLabel;
             document.getElementById('dispatchLocation').value = btn.dataset.location;
             document.getElementById('dispatchNotes').value = '';
-            document.getElementById('dispatchDate').value = document.getElementById('dispatchDate').min;
+            dispatchDate.value = dispatchDate.min;
+            delete dispatchDate.dataset.userSet;
+            suggestUrl = btn.dataset.suggestUrl || null;
+            document.getElementById('dispatchUrgent').hidden = btn.dataset.urgent !== '1';
             fillUnitSelect(btn.dataset.category);
+            loadSuggestion();
         });
+    });
+
+    // Rejection reason and crew instructions: real words only (resources/js/readable-text.js).
+
+    // ---------- Suggested visit date (urgent -> today; normal -> the crew's first open day) ----------
+    const dispatchDate = document.getElementById('dispatchDate');
+    const unitSelect = document.getElementById('technicianSelect');
+    const suggestionBox = document.getElementById('dispatchSuggestion');
+    const useSuggestedBtn = document.getElementById('dispatchUseSuggested');
+    let suggestUrl = null;
+    let suggestedDate = null;
+    let suggestionRequest = 0;
+
+    const syncUseSuggested = () => {
+        useSuggestedBtn.hidden = !suggestedDate || dispatchDate.value === suggestedDate;
+    };
+
+    async function loadSuggestion() {
+        const mine = ++suggestionRequest;
+        suggestedDate = null;
+        syncUseSuggested();
+        if (!suggestUrl || !unitSelect.value) {
+            suggestionBox.hidden = true;
+            return;
+        }
+        try {
+            const res = await fetch(suggestUrl + '?unit=' + encodeURIComponent(unitSelect.value), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            if (!res.ok || mine !== suggestionRequest) return;
+            const s = await res.json();
+            if (mine !== suggestionRequest) return;
+            suggestedDate = s.date;
+            document.getElementById('dispatchSuggestedLabel').textContent = s.label;
+            document.getElementById('dispatchSuggestedReason').textContent = s.reason;
+            suggestionBox.classList.toggle('is-urgent', !!s.urgent);
+            suggestionBox.hidden = false;
+            // Fill the calendar automatically unless staff already picked a day themselves.
+            if (!dispatchDate.dataset.userSet) dispatchDate.value = s.date;
+            syncUseSuggested();
+        } catch (e) {
+            // No suggestion (offline, server error): staff pick the day themselves as before.
+            if (mine === suggestionRequest) suggestionBox.hidden = true;
+        }
+    }
+
+    unitSelect.addEventListener('change', loadSuggestion);
+    dispatchDate.addEventListener('input', () => {
+        dispatchDate.dataset.userSet = '1';
+        syncUseSuggested();
+    });
+    useSuggestedBtn.addEventListener('click', () => {
+        if (!suggestedDate) return;
+        dispatchDate.value = suggestedDate;
+        delete dispatchDate.dataset.userSet;
+        syncUseSuggested();
+        dispatchDate.focus();
     });
 </script>
 @endsection

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff portal — CivicPatrol Panabo</title>
+    <title>Sign in — CivicPatrol Panabo</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -28,8 +28,8 @@
         <div class="container s-portal-main">
             <section aria-labelledby="portal-title">
                 <header class="s-portal-head">
-                    <h1 id="portal-title" class="s-h1">Staff sign-in</h1>
-                    <p class="s-lead mb-0">Two portals, two jobs. Pick the one that matches your work.</p>
+                    <h1 id="portal-title" class="s-h1">Sign in</h1>
+                    <p class="s-lead mb-0">Three accounts, three jobs. Pick the one that matches you.</p>
                 </header>
 
                 <div class="s-portals">
@@ -69,6 +69,8 @@
                             <a href="{{ url('/adminlogin') }}" class="s-btn s-btn-primary w-100">
                                 Sign in as City or barangay staff <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
+                            {{-- Same footer line on every card so the three buttons line up. --}}
+                            <p class="s-portal-alt">No account? The City admin sets one up.</p>
                         </div>
                     </article>
 
@@ -103,12 +105,52 @@
                             <a href="{{ url('/techlogin') }}" class="s-btn s-btn-primary w-100">
                                 Sign in as a crew member <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
+                            <p class="s-portal-alt">No login? Ask your supervisor.</p>
+                        </div>
+                    </article>
+                    {{-- Resident side: a preview of the My reports list. --}}
+                    <article class="s-portal" aria-labelledby="portal-resident">
+                        <div class="s-portal-preview is-resident" aria-hidden="true">
+                            <div class="s-pv-window">
+                                <div class="s-pv-bar"><strong>My reports</strong><span>3 sent</span></div>
+                                <div class="s-pv-row">
+                                    <span class="s-pv-ico"><i class="bi bi-droplet"></i></span>
+                                    <span class="s-pv-text"><strong>Clogged drain</strong><small>Brgy. San Francisco</small></span>
+                                    <span class="st-tag st-in_progress">{{ $labels['in_progress'] }}</span>
+                                </div>
+                                <div class="s-pv-row">
+                                    <span class="s-pv-ico"><i class="bi bi-cone-striped"></i></span>
+                                    <span class="s-pv-text"><strong>Pothole</strong><small>Brgy. New Visayas</small></span>
+                                    <span class="st-tag st-resolved">{{ $labels['resolved'] }}</span>
+                                </div>
+                                <div class="s-pv-row">
+                                    <span class="s-pv-ico"><i class="bi bi-lightbulb"></i></span>
+                                    <span class="s-pv-text"><strong>Streetlight out</strong><small>Brgy. Gredu (Poblacion)</small></span>
+                                    <span class="st-tag st-pending">{{ $labels['pending'] }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="s-portal-body">
+                            <h2 id="portal-resident" class="s-portal-title">Residents</h2>
+                            <p class="s-portal-desc">You spot it, you send it. An account is optional, but it keeps every
+                                report you send in one place.</p>
+                            <ul class="s-portal-tasks">
+                                <li><strong>Report</strong> a hazard with your details filled in</li>
+                                <li><strong>See</strong> every report you sent on one page</li>
+                                <li><strong>Follow</strong> each one from Received to Fixed</li>
+                                <li><strong>Keep</strong> your reference codes without writing them down</li>
+                            </ul>
+                            <a href="{{ route('resident.login') }}" class="s-btn s-btn-primary w-100">
+                                Sign in as a resident <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                            <p class="s-portal-alt">New here? <a href="{{ route('resident.register') }}" class="s-link">Create an account</a></p>
                         </div>
                     </article>
                 </div>
 
                 <p class="s-portal-aside">
-                    Not staff? You don’t need an account to
+                    No account needed to
                     <a href="{{ route('reports.create') }}" class="s-link">report a hazard</a> or
                     <a href="{{ route('track.page') }}" class="s-link">track a report</a>.
                 </p>

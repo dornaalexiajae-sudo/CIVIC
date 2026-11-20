@@ -8,27 +8,39 @@
     $stops = [
         ['status' => 'pending', 'icon' => 'bi-camera-fill', 'who' => 'You', 'whoIcon' => 'bi-person-fill',
             'title' => 'You send a report',
-            'text' => 'Pin the spot on the map, pick the hazard and add a photo. You get a CP- code right away.'],
+            'text' => 'Pin the spot on the map, pick the hazard and add a photo. You get a CP- code right away.',
+            'photo' => 'images/stages/received.jpg', 'caption' => 'A flooded road, the kind of photo residents send in.'],
         ['status' => 'in_review', 'icon' => 'bi-building-check', 'who' => 'Barangay & City', 'whoIcon' => 'bi-building',
             'title' => 'The City checks it',
-            'text' => 'Your barangay or City staff confirm the hazard is real, then send the right crew: electrical, drainage, roads or forestry.'],
+            'text' => 'Your barangay or City staff confirm the hazard is real, then send the right crew: electrical, drainage, roads or forestry.',
+            'photo' => 'images/cityhall.jpg', 'caption' => 'Panabo City Hall checks the report and picks a crew.'],
         ['status' => 'in_progress', 'icon' => 'bi-cone-striped', 'who' => 'Repair crew', 'whoIcon' => 'bi-tools',
             'title' => 'A crew fixes it',
-            'text' => 'The crew goes to your pin, does the repair and uploads an after-repair photo.'],
+            'text' => 'The crew goes to your pin, does the repair and uploads an after-repair photo.',
+            'photo' => 'images/stages/crew.jpg', 'caption' => 'A road crew seals the crack.'],
         ['status' => 'resolved', 'icon' => 'bi-patch-check-fill', 'who' => 'City admin', 'whoIcon' => 'bi-shield-check',
             'title' => 'The City confirms it',
-            'text' => 'An admin compares the before and after photos. Only then does your report say Fixed.'],
+            'text' => 'An admin compares the before and after photos. Only then does your report say Fixed.',
+            'photo' => 'images/stages/fixed.jpg', 'caption' => 'The highway is open again.'],
     ];
+    // Commons photos, credited under the road; swap in the City's own photos when there are some.
 @endphp
 <section class="s-section {{ $alt ? 's-section-alt' : '' }} s-journey s-streets" aria-labelledby="how-title" data-journey>
     <div class="container">
-        <div class="s-section-head-row">
-            <div class="s-section-head">
+        <div class="s-section-head">
                 <h2 id="how-title" class="s-h2">What happens after you report</h2>
                 <p class="s-lead">Four stops, from your photo to a checked repair. Type your CP- code in the tracker
-                    any time to see which stop your report is at.</p>
-            </div>
-            {{-- What the stop looks like on screen: one small drawn screen per stop; the current one shows. --}}
+                any time to see which stop your report is at.</p>
+        </div>
+
+        {{-- The photo window: what the current stop looks like on the street, with the screen
+             the person at that stop is looking at inset on the right. --}}
+        <div class="s-journey-view" aria-hidden="true">
+            @foreach ($stops as $i => $stop)
+                <img class="s-journey-shot {{ $i === 0 ? 'is-shown' : '' }}" src="{{ asset($stop['photo']) }}" alt=""
+                    data-shot="{{ $stop['status'] }}" data-caption="{{ $stop['caption'] }}" loading="lazy" decoding="async">
+            @endforeach
+            <p class="s-journey-caption" data-journey-caption>{{ $stops[0]['caption'] }}</p>
             <figure class="s-scene" aria-hidden="true" data-journey-scene>
                 <div class="s-scene-pane" data-scene="pending">
                     <div class="s-scene-phone">
@@ -89,7 +101,7 @@
             <div class="s-ticket" aria-hidden="true" data-journey-ticket>
                 <span class="s-ticket-kicker">Your report</span>
                 <span class="s-ticket-code">CP-AB12CD34</span>
-                <span class="st-tag st-pending" data-journey-tag>{{ $labels['pending'] }}</span>
+                <span class="s-ticket-status" data-status="pending" data-journey-tag>{{ $labels['pending'] }}</span>
             </div>
 
             <ol class="s-stops">
@@ -104,13 +116,16 @@
                             <span class="s-stop-who"><i class="bi {{ $stop['whoIcon'] }}" aria-hidden="true"></i>{{ $stop['who'] }}</span>
                             <h3 class="s-h3">{{ $stop['title'] }}</h3>
                             <p>{{ $stop['text'] }}</p>
-                            <p class="s-stop-shows">Tracker shows
-                                <span class="st-tag st-{{ $stop['status'] }}">{{ $labels[$stop['status']] }}</span></p>
+                            <p class="s-stop-shows">Your tracker says <strong>{{ $labels[$stop['status']] }}</strong></p>
                         </div>
                     </li>
                 @endforeach
             </ol>
         </div>
+        <p class="s-journey-credit">Photos via Wikimedia Commons:
+                    <a href="https://commons.wikimedia.org/wiki/File:Flooded_road_in_Anahao_Bag-o.jpg">flooded road</a> by Rektz, CC BY 4.0;
+                    <a href="https://commons.wikimedia.org/wiki/File:0048Hot-mix_asphalt_concrete_manual_pouring-paving_26.jpg">road crew</a> by Judgefloro, CC0;
+                    <a href="https://commons.wikimedia.org/wiki/File:Panabo_City_heading_to_Tagum_City.jpg">Panabo highway</a> by Choy4311, CC BY-SA 4.0.</p>
     </div>
 </section>
 
@@ -143,6 +158,7 @@
 
                 var scene = section.querySelector('[data-journey-scene]');
                 var sceneNow = 'pending';
+                var caption = section.querySelector('[data-journey-caption]');
 
                 // Swaps the small screen to the one for this stop.
                 function showScene(status) {
@@ -166,7 +182,11 @@
                     });
                     var s = stops[stage];
                     tag.textContent = s.dataset.label;
-                    tag.className = 'st-tag st-' + s.dataset.status;
+                    tag.dataset.status = s.dataset.status;
+                    section.querySelectorAll('[data-shot]').forEach(function(img) {
+                        img.classList.toggle('is-shown', img.dataset.shot === s.dataset.status);
+                        if (img.dataset.shot === s.dataset.status) caption.textContent = img.dataset.caption;
+                    });
                     showScene(s.dataset.status);
                     place();
                     document.dispatchEvent(new CustomEvent('cp:stop', { detail: s }));

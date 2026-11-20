@@ -125,6 +125,7 @@ class WorkOrderReassignTest extends TestCase
     {
         $official = User::factory()->create(['role' => 'barangay', 'barangay' => 'Gredu (Poblacion)', 'is_active' => true]);
         $blocked = $this->blockedJob();
+        $blocked->report->update(['forwarded_at' => now()]); // the City referred it to the barangay
 
         $this->actingAs($official)
             ->post(route('barangay.reports.reassign', $blocked->report), ['assigned_unit' => 'Electrical Crew B'])

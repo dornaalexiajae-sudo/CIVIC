@@ -358,3 +358,55 @@ html .btn-primary {
 }
 html .text-primary { color: var(--b-ink) !important; }
 html .bg-primary { background-color: var(--b-ink) !important; }
+
+/* Decluttered navbar: secondary actions are borderless "ghost" buttons, so the
+   yellow "Report a hazard" is the only boxed control (Von Restorff). */
+html .topbar .nav-portal-btn.nav-ghost-btn {
+    border-color: transparent !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    font-weight: 600;
+}
+/* Never underline the navbar's Sign in / Install controls, in any state, nor their label. */
+html .topbar .topbar-actions .nav-portal-btn,
+html .topbar .topbar-actions .nav-portal-btn:hover,
+html .topbar .topbar-actions .nav-portal-btn:focus,
+html .topbar .topbar-actions .nav-portal-btn:focus-visible,
+html .topbar .topbar-actions .nav-portal-btn * {
+    text-decoration: none !important;
+}
+html .topbar .nav-portal-btn.nav-ghost-btn:hover,
+html .topbar .nav-portal-btn.nav-ghost-btn:focus-visible,
+html .topbar .nav-portal-btn.nav-ghost-btn[aria-expanded="true"] {
+    border-color: transparent !important;
+    background: rgba(255, 255, 255, .1) !important;
+}
+html .topbar .nav-portal-btn.nav-ghost-btn:focus-visible {
+    outline: 3px solid var(--b-signal);
+    outline-offset: 2px;
+}
+html .topbar .nav-portal-btn.nav-ghost-btn.active { color: var(--b-signal) !important; }
+/* Option A: Sign in reads as a secondary item, same grey and weight as the nav links. */
+html .topbar .nav-portal-btn.nav-ghost-btn { color: rgba(255, 255, 255, .72) !important; }
+html .topbar .nav-portal-btn.nav-ghost-btn:hover,
+html .topbar .nav-portal-btn.nav-ghost-btn:focus-visible,
+html .topbar .nav-portal-btn.nav-ghost-btn[aria-expanded="true"] { color: #fff !important; }
+@media (min-width: 992px) {
+    /* Links grouped right after the logo; one even gap between them. */
+    html .topbar .topbar-links { gap: 1.25rem; }
+    html .topbar .topbar-links .nav-link { padding-inline: .25rem; }
+    html .topbar .topbar-actions { gap: 1rem !important; }
+}
+
+/* Footer "Install app": looks like the other footer links. */
+.s-footer .s-footer-install[hidden] { display: none !important; }
+.s-footer .s-footer-install button {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 40px;
+    padding: 0; border: 0; background: none; color: #fff; font: inherit; font-weight: 600;
+    text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .3); text-underline-offset: .25em; cursor: pointer;
+}
+.s-footer .s-footer-install button:hover,
+.s-footer .s-footer-install button:focus-visible { color: var(--b-signal); text-decoration-color: currentColor; }
+.s-footer .s-footer-install p { margin: .25rem 0 .5rem; font-size: .9rem; }
+@media (max-width: 991.98px) { .s-footer .s-footer-install button { min-height: 44px; } }
+html .topbar .portal-menu .portal-menu-divider { margin: .35rem .15rem; border-color: #eff0ee; opacity: 1; }

@@ -158,7 +158,7 @@
                                         <input type="text" class="form-control" id="locationDetails"
                                             name="location_details" maxlength="255"
                                             placeholder="Street, barangay, purok, or nearby area">
-                                        <div class="hint">Use this if the map pin is not exact.</div>
+                                        <div class="hint">Filled in from the map pin when we can. Edit it if it is not exact.</div>
                                     </div>
                                     <div class="col-md-5">
                                         <label for="landmark" class="form-label">Landmark <span
@@ -194,22 +194,28 @@
                                 </div>
                                 <div>
                                     <label for="proofPhoto" class="form-label">Photo evidence <span
-                                            class="req">*</span></label>
+                                            class="req">*</span> <span class="text-muted fw-normal">(up to
+                                            {{ \App\Http\Requests\StoreReportRequest::MAX_EXTRA_PHOTOS + 1 }})</span></label>
+                                    {{-- Camera: opens the phone camera and takes GPS at the same moment, so the pin,
+                                         Barangay and Location details follow the spot where the photo was taken. --}}
+                                    <button class="camera-btn" type="button" id="takePhotoBtn">
+                                        <i class="bi bi-camera-fill" aria-hidden="true"></i>
+                                        <span><strong>Take a photo</strong>
+                                            <small>Uses your GPS to set the location</small></span>
+                                    </button>
+                                    <input class="upload-input" type="file" id="cameraPhoto" accept="image/*"
+                                        capture="environment" tabindex="-1" aria-hidden="true">
                                     <label class="upload-zone" id="uploadZone" for="proofPhoto">
-                                        <span class="upload-icon"><i class="bi bi-camera-fill"></i></span>
-                                        <strong><span>Choose a photo</span> or drag it here</strong>
-                                        <small>JPG, PNG, or WEBP · Up to 10 MB</small>
-                                        <input class="upload-input" type="file" id="proofPhoto" name="photo"
-                                            accept="image/jpeg,image/png,image/webp" required>
+                                        <span class="upload-icon"><i class="bi bi-images"></i></span>
+                                        <strong><span>Choose photos</span> or drag them here</strong>
+                                        <small>JPG, PNG, or WEBP · Up to 10 MB each</small>
+                                        <input class="upload-input" type="file" id="proofPhoto"
+                                            accept="image/jpeg,image/png,image/webp" multiple>
                                     </label>
-                                    <div class="photo-preview" id="photoPreview" data-orion-mask>
-                                        <img class="photo-thumb" id="photoThumb" alt="Selected hazard photo preview">
-                                        <div class="photo-meta"><strong id="photoName"></strong><small
-                                                id="photoSize"></small></div>
-                                        <button class="remove-photo" id="removePhoto" type="button"
-                                            aria-label="Remove selected photo"><i class="bi bi-trash3"></i>
-                                            Remove</button>
-                                    </div>
+                                    <ul class="photo-preview" id="photoPreview" data-orion-mask
+                                        aria-label="Selected photos" aria-live="polite"></ul>
+                                    <small class="hint d-block mt-1" id="photoHint">The first photo is the main one
+                                        staff see first.</small>
                                 </div>
                             </div>
 
@@ -297,6 +303,73 @@
                             </div>
                         </div>
                     </form>
+
+                    {{-- In-page camera for "Take a photo" (phone or laptop camera). Browsers that can't
+                         open a camera stream fall back to the phone's own camera app (#cameraPhoto). --}}
+                    <div class="modal fade" id="cameraModal" tabindex="-1" aria-labelledby="cameraTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+                            <div class="modal-content cam-modal">
+                                <div class="modal-header border-0 pb-0">
+                                    <h2 class="modal-title fs-6 fw-bold" id="cameraTitle">Take a photo of the hazard</h2>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                        aria-label="Close camera"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="cam-stage">
+                                        <video id="camVideo" playsinline muted autoplay></video>
+                                        <img id="camShot" alt="Photo you just took" hidden>
+                                        <p class="cam-msg" id="camMsg" role="status" aria-live="polite">Opening the camera…</p>
+                                    </div>
+                                    <p class="cam-gps" id="camGps" aria-live="polite"><i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                        <span>Finding your location…</span></p>
+                                </div>
+                                <div class="modal-footer border-0 cam-controls">
+                                    <div class="cam-live">
+                                        <button type="button" class="cam-side" id="camSwitch" hidden
+                                            aria-label="Switch camera"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                                        <button type="button" class="cam-shutter" id="camShutter" disabled
+                                            aria-label="Take photo"></button>
+                                        <button type="button" class="cam-side" id="camUpload"
+                                            aria-label="Choose a photo from your files instead"><i class="bi bi-images" aria-hidden="true"></i></button>
+                                    </div>
+                                    <div class="cam-review" hidden>
+                                        <button type="button" class="btn btn-outline-light" id="camRetake">
+                                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Retake</button>
+                                        <button type="button" class="btn btn-light fw-bold" id="camUse">
+                                            <i class="bi bi-check2 me-1" aria-hidden="true"></i>Use photo</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Tap a selected photo to see it full size. --}}
+                    <div class="modal fade" id="photoViewer" tabindex="-1" aria-labelledby="viewerTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+                            <div class="modal-content cam-modal">
+                                <div class="modal-header border-0 pb-0">
+                                    <h2 class="modal-title fs-6 fw-bold text-truncate" id="viewerTitle">Photo</h2>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                        aria-label="Close photo"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="viewer-stage">
+                                        <img id="viewerImg" alt="">
+                                        <button type="button" class="viewer-nav is-prev" id="viewerPrev" aria-label="Previous photo"><i
+                                                class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                                        <button type="button" class="viewer-nav is-next" id="viewerNext" aria-label="Next photo"><i
+                                                class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                                    </div>
+                                    <p class="viewer-meta" id="viewerMeta"></p>
+                                </div>
+                                <div class="modal-footer border-0">
+                                    <button type="button" class="btn btn-outline-light" id="viewerRemove">
+                                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Remove</button>
+                                    <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Done</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <aside class="sidebar" aria-label="Reporting guidance">
@@ -347,6 +420,9 @@
         const POST_URL = reportForm.action; // POST /reports (reports.store)
         const TRACK_URL = @json(route('track.page'));
         const NEARBY_URL = @json(route('map.nearby'));
+        const PLACE_URL = @json(route('map.place'));
+        // Same limits, word lists and messages as the server rule (App\Rules\MeaningfulDescription).
+        const DESC_RULES = @json(\App\Rules\MeaningfulDescription::clientConfig());
 
         // HTML escape helper (defined early so every function can use it)
         const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({
@@ -367,17 +443,32 @@
         } catch (e) {
             // Fallback so the page still works if the config is missing or malformed.
             PANABO = {
-                min_lat: 7.20,
-                max_lat: 7.42,
-                min_lng: 125.55,
-                max_lng: 125.80
+                min_lat: 7.220,
+                max_lat: 7.452,
+                min_lng: 125.546,
+                max_lng: 125.740
             };
+        }
+
+        // Panabo City's real border ([lat, lng] points, config('panabo.boundary')). The server checks the same
+        // polygon on submit (PanaboLocationChecker), so a pin outside it can never be sent.
+        const PANABO_BOUNDARY = @json(config('panabo.boundary') ?? []);
+
+        function inBoundary(lat, lng) {
+            if (PANABO_BOUNDARY.length < 3) return true; // no polygon configured: the rectangle decides
+            let inside = false;
+            for (let i = 0, j = PANABO_BOUNDARY.length - 1; i < PANABO_BOUNDARY.length; j = i++) {
+                const [latI, lngI] = PANABO_BOUNDARY[i], [latJ, lngJ] = PANABO_BOUNDARY[j];
+                if ((latI > lat) !== (latJ > lat) && lng < (lngJ - lngI) * (lat - latI) / (latJ - latI) + lngI) inside = !inside;
+            }
+            return inside;
         }
 
         const inPanabo = (lat, lng) =>
             Number.isFinite(lat) && Number.isFinite(lng) &&
             lat >= PANABO.min_lat && lat <= PANABO.max_lat &&
-            lng >= PANABO.min_lng && lng <= PANABO.max_lng;
+            lng >= PANABO.min_lng && lng <= PANABO.max_lng &&
+            inBoundary(lat, lng);
 
         const category = document.getElementById('hazardCategory');
         const assetField = document.getElementById('assetField');
@@ -480,15 +571,12 @@
                 if (v.length < 10) return 'Please add a little more detail (at least 10 characters).';
                 if (v.length > 1000) return 'Description must be 1000 characters or fewer.';
                 if (CONTROL_CHARS_RE.test(v)) return 'Description contains invalid characters.';
-                return '';
+                return descriptionProblem(v);
             },
-            proofPhoto(f) {
-                const file = f.files && f.files[0];
-                if (!file) return 'Please attach a photo of the hazard.';
-                if (!ALLOWED_TYPES.includes(file.type)) return 'Photo must be a JPG, PNG, or WEBP image.';
-                if (file.size === 0) return 'The selected photo is empty.';
-                if (file.size > MAX_PHOTO_BYTES) return 'Photo must be 10 MB or smaller.';
-                if (photoBroken) return 'That photo could not be read. Please choose another image.';
+            proofPhoto() {
+                if (!photos.length) return 'Please take or attach a photo of the hazard.';
+                const broken = photos.find(p => p.broken);
+                if (broken) return `"${broken.file.name}" could not be read. Remove it or choose another photo.`;
                 return '';
             },
             fullName(f) {
@@ -509,6 +597,33 @@
                 return '';
             }
         };
+
+        // Mirrors App\Rules\MeaningfulDescription::problem(): real words, no mashing, profanity, links or test posts.
+        function descriptionProblem(text) {
+            const R = DESC_RULES, M = R.messages;
+            const t = text.replace(/\s+/gu, ' ').trim();
+            const lower = t.toLowerCase();
+            if (!t) return '';
+            if (/(https?:\/\/|www\.)/i.test(t)) return M.link;
+            if (R.blockedPhrases.some(p => lower.includes(p))) return M.rude;
+            const all = lower.match(/\p{L}+/gu) || [];
+            if (all.some(w => R.blockedWords.includes(w))) return M.rude;
+            if (R.testPhrases.some(p => lower.includes(p))) return M.test;
+            if (/(\p{L})\1{3,}/u.test(lower)) return M.stretched;
+            const words = all.filter(w => [...w].length >= 2);
+            if (words.length < R.minWords) return M.too_few_words;
+            const letters = (t.match(/\p{L}/gu) || []).length;
+            if (letters / Math.max(1, [...t.replace(/\s/gu, '')].length) < R.minLetterShare) return M.symbols;
+            const isJunk = (w) => {
+                if (R.placeholderWords.includes(w)) return true;
+                const plain = w.normalize('NFD').replace(/[̀-ͯ]/g, '');
+                if ([...plain].length >= 5 && !/[aeiouy]/.test(plain)) return true;
+                return /[bcdfghjklmnpqrstvwxz]{6,}/.test(plain);
+            };
+            if (words.filter(isJunk).length / words.length > R.maxJunkShare) return M.gibberish;
+            if (words.length >= 4 && new Set(words).size / words.length < R.minUniqueShare) return M.repeated;
+            return '';
+        }
 
         // Returns true if valid; shows an inline message if not.
         function validateField(field) {
@@ -547,11 +662,66 @@
             coordsText.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
             clearFieldError(latInput);
             if (message) locationStatus.textContent = message;
-            if (!quiet) scheduleNearbyCheck(lat, lng);
+            if (!quiet) {
+                scheduleNearbyCheck(lat, lng);
+                schedulePlaceLookup(lat, lng);
+            }
+        }
+
+        // ---------- Autofill Barangay + Location details from the pin ----------
+        // Fills only fields the resident has not typed into themselves, so a manual choice is never overwritten.
+        const barangayField = document.getElementById('barangay');
+        const detailsField = document.getElementById('locationDetails');
+        let placeTimer, placeRequest = 0;
+
+        [barangayField, detailsField].forEach(field => {
+            const mark = () => { field.dataset.userSet = field.value.trim() ? '1' : ''; };
+            field.addEventListener('input', mark);
+            field.addEventListener('change', mark);
+        });
+
+        function schedulePlaceLookup(lat, lng) {
+            clearTimeout(placeTimer);
+            placeTimer = setTimeout(() => lookupPlace(lat, lng), 600); // waits for the pin to settle (drag, double tap)
+        }
+
+        async function lookupPlace(lat, lng) {
+            const mine = ++placeRequest;
+            try {
+                const res = await fetch(PLACE_URL + '?latitude=' + lat.toFixed(6) + '&longitude=' + lng.toFixed(6), {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                });
+                if (!res.ok || mine !== placeRequest) return;
+                const place = await res.json();
+                if (mine !== placeRequest) return;
+
+                const filled = [];
+                if (place.barangay && !barangayField.dataset.userSet &&
+                    [...barangayField.options].some(o => o.value === place.barangay)) {
+                    barangayField.value = place.barangay;
+                    filled.push('Brgy. ' + place.barangay);
+                }
+                if (place.details && !detailsField.dataset.userSet) {
+                    detailsField.value = place.details;
+                    clearFieldError(detailsField);
+                    filled.push(place.details);
+                }
+                if (filled.length) {
+                    locationStatus.textContent = 'Location set: ' + filled.join(' · ') + '. Change it below if it is not right.';
+                }
+            } catch (e) {
+                // Lookup is a convenience: on any failure the resident fills the fields in by hand.
+            }
         }
 
         function resetPicker() {
+            pinSource = 'default';
             hideNearby();
+            clearTimeout(placeTimer);
+            placeRequest++;
+            delete barangayField.dataset.userSet;
+            delete detailsField.dataset.userSet;
             if (mapReady) {
                 placePin(DEFAULT_POS[0], DEFAULT_POS[1], 'Tap the map or drag the pin to set the exact spot.', true);
                 pickerMap.setView(DEFAULT_POS, 15);
@@ -595,13 +765,27 @@
                 })
             }).addTo(pickerMap);
 
+            // Show where the city ends; it flashes red when someone taps outside it.
+            const cityOutline = PANABO_BOUNDARY.length >= 3 ? L.polygon(PANABO_BOUNDARY, {
+                color: '#0b5134', weight: 2.5, dashArray: '6 6', fill: false, interactive: false
+            }).addTo(pickerMap) : null;
+            let outlineTimer;
+            function flashOutline() {
+                if (!cityOutline) return;
+                clearTimeout(outlineTimer);
+                cityOutline.setStyle({ color: '#b42318', weight: 4, dashArray: null });
+                outlineTimer = setTimeout(() => cityOutline.setStyle({ color: '#0b5134', weight: 2.5, dashArray: '6 6' }), 1600);
+            }
+
             pickerMap.on('click', (e) => {
                 if (!inPanabo(e.latlng.lat, e.latlng.lng)) {
                     locationStatus.textContent =
-                        'That spot is outside Panabo City. Reports are only accepted inside the city.';
+                        'That spot is outside Panabo City (dashed line). Reports are only accepted inside the city.';
+                    flashOutline();
                     return;
                 }
                 placePin(e.latlng.lat, e.latlng.lng, 'Location set. Drag the pin to adjust it.');
+                pinSource = 'map';
             });
 
             pin.on('dragend', () => {
@@ -610,9 +794,11 @@
                     pin.setLatLng(lastValid);
                     locationStatus.textContent =
                         'That spot is outside Panabo City, so the pin went back to the last valid spot.';
+                    flashOutline();
                     return;
                 }
                 placePin(p.lat, p.lng, 'Location set. Drag the pin to adjust it.');
+                pinSource = 'map';
             });
 
             // Make sure tiles render correctly once layout/CSS/fonts have settled.
@@ -669,6 +855,7 @@
                 }
                 placePin(latitude, longitude, 'Current location added. Drag the pin if it is not exact.');
                 pickerMap.setView([latitude, longitude], 17);
+                pinSource = 'map';
                 locationButton.innerHTML = '<i class="bi bi-check2 me-1"></i> Location added';
             }, (err) => {
                 const reasons = {
@@ -688,60 +875,485 @@
         });
 
         // ---------- Photo handling ----------
+        // The resident can add up to MAX_PHOTOS photos. `photos` is the source of truth; the file
+        // inputs are only pickers and are cleared after each pick. The first photo is sent as
+        // "photo" (the main one), the rest as "photos[]" (see StoreReportRequest).
+        const MAX_PHOTOS = {{ \App\Http\Requests\StoreReportRequest::MAX_EXTRA_PHOTOS + 1 }};
         const fileInput = document.getElementById('proofPhoto');
+        const cameraInput = document.getElementById('cameraPhoto');
+        const takePhotoBtn = document.getElementById('takePhotoBtn');
         const zone = document.getElementById('uploadZone');
         const preview = document.getElementById('photoPreview');
-        const photoThumb = document.getElementById('photoThumb');
-        let photoBroken = false;
-        let currentObjectUrl = null;
+        // Each item: id, file (File), url (preview object URL), broken (could not decode), gps ({lat, lng} or null).
+        let photos = [];
+        let photoSeq = 0;
+
+        const formatSize = (bytes) => bytes >= 1024 * 1024 ?
+            `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+        function renderPhotos() {
+            preview.innerHTML = '';
+            photos.forEach((p, index) => {
+                const li = document.createElement('li');
+                li.className = 'photo-tile' + (p.broken ? ' is-broken' : '');
+
+                const img = document.createElement('img');
+                img.className = 'photo-thumb';
+                img.alt = `Photo ${index + 1}: ${p.file.name}`;
+                img.decoding = 'async';
+                // A corrupted or fake image fails to decode; mark it so it can't be sent.
+                img.onerror = () => {
+                    if (p.broken) return;
+                    p.broken = true;
+                    li.classList.add('is-broken');
+                    showFieldError(fileInput, `"${p.file.name}" could not be read. Remove it or choose another photo.`);
+                };
+                img.src = p.url;
+
+                // Tap the thumbnail to see the photo full size.
+                const view = document.createElement('button');
+                view.type = 'button';
+                view.className = 'photo-view';
+                view.setAttribute('aria-label', `View photo ${index + 1} full size`);
+                view.addEventListener('click', () => openViewer(p.id));
+                view.append(img);
+
+                const meta = document.createElement('div');
+                meta.className = 'photo-meta';
+                const name = document.createElement('strong');
+                name.textContent = p.file.name;
+                const info = document.createElement('small');
+                info.textContent = (index === 0 ? 'Main photo · ' : '') + formatSize(p.file.size) +
+                    (p.gps ? ' · has location' : '');
+                meta.append(name, info);
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'remove-photo';
+                remove.setAttribute('aria-label', `Remove photo ${index + 1}, ${p.file.name}`);
+                remove.innerHTML = '<i class="bi bi-trash3" aria-hidden="true"></i><span>Remove</span>';
+                remove.addEventListener('click', () => removePhoto(p.id));
+
+                li.append(view, meta, remove);
+                preview.appendChild(li);
+            });
+            preview.classList.toggle('visible', photos.length > 0);
+            const full = photos.length >= MAX_PHOTOS;
+            zone.classList.toggle('is-full', full);
+            fileInput.disabled = full;
+            takePhotoBtn.disabled = full;
+            document.getElementById('photoHint').textContent = full ?
+                `That's the most photos (${MAX_PHOTOS}). Remove one to add another.` :
+                (photos.length ? `${photos.length} of ${MAX_PHOTOS} photos. The first one is the main photo.` :
+                    'The first photo is the main one staff see first.');
+        }
+
+        // ---------- Full-size photo viewer ----------
+        const viewerEl = document.getElementById('photoViewer');
+        const viewerImg = document.getElementById('viewerImg');
+        let viewerId = null;
+
+        function showInViewer(id) {
+            const index = photos.findIndex(x => x.id === id);
+            if (index < 0) return;
+            const p = photos[index];
+            viewerId = id;
+            viewerImg.src = p.url;
+            viewerImg.alt = `Photo ${index + 1} of ${photos.length}: ${p.file.name}`;
+            document.getElementById('viewerTitle').textContent = p.file.name;
+            document.getElementById('viewerMeta').textContent =
+                `Photo ${index + 1} of ${photos.length}` + (index === 0 ? ' · Main photo' : '') +
+                ' · ' + formatSize(p.file.size) + (p.gps ? ' · has location' : '');
+            const many = photos.length > 1;
+            document.getElementById('viewerPrev').hidden = !many;
+            document.getElementById('viewerNext').hidden = !many;
+        }
+
+        function openViewer(id) {
+            if (typeof bootstrap === 'undefined') {
+                const p = photos.find(x => x.id === id);
+                if (p) window.open(p.url, '_blank', 'noopener');
+                return;
+            }
+            showInViewer(id);
+            bootstrap.Modal.getOrCreateInstance(viewerEl).show();
+        }
+
+        const stepViewer = (step) => {
+            const index = photos.findIndex(x => x.id === viewerId);
+            if (index < 0 || photos.length < 2) return;
+            showInViewer(photos[(index + step + photos.length) % photos.length].id);
+        };
+
+        document.getElementById('viewerPrev').addEventListener('click', () => stepViewer(-1));
+        document.getElementById('viewerNext').addEventListener('click', () => stepViewer(1));
+        viewerEl.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') stepViewer(-1);
+            if (e.key === 'ArrowRight') stepViewer(1);
+        });
+        // Swipe left/right on phones.
+        let swipeX = null;
+        viewerImg.addEventListener('touchstart', (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+        viewerImg.addEventListener('touchend', (e) => {
+            if (swipeX === null) return;
+            const dx = e.changedTouches[0].clientX - swipeX;
+            swipeX = null;
+            if (Math.abs(dx) > 50) stepViewer(dx < 0 ? 1 : -1);
+        });
+        document.getElementById('viewerRemove').addEventListener('click', () => {
+            const id = viewerId;
+            bootstrap.Modal.getOrCreateInstance(viewerEl).hide();
+            removePhoto(id);
+        });
+        viewerEl.addEventListener('hidden.bs.modal', () => {
+            viewerImg.removeAttribute('src');
+            viewerId = null;
+        });
+
+        function removePhoto(id) {
+            const p = photos.find(x => x.id === id);
+            if (p) URL.revokeObjectURL(p.url);
+            photos = photos.filter(x => x.id !== id);
+            renderPhotos();
+            if (!photos.some(x => x.broken)) clearFieldError(fileInput);
+        }
 
         const clearPhoto = () => {
+            photos.forEach(p => URL.revokeObjectURL(p.url));
+            photos = [];
             fileInput.value = '';
-            preview.classList.remove('visible');
-            photoThumb.removeAttribute('src');
-            photoThumb.onerror = null;
-            photoBroken = false;
-            if (currentObjectUrl) {
-                URL.revokeObjectURL(currentObjectUrl);
-                currentObjectUrl = null;
-            }
+            cameraInput.value = '';
+            renderPhotos();
         };
 
-        const showPhoto = (file) => {
-            if (!file) return;
-            photoBroken = false;
-            if (!ALLOWED_TYPES.includes(file.type)) {
-                clearPhoto();
-                showFieldError(fileInput, 'Photo must be a JPG, PNG, or WEBP image.');
-                return;
+        /** Checks and adds files; returns the photos that were added. */
+        function addPhotos(fileList) {
+            const added = [];
+            const problems = [];
+            [...(fileList || [])].forEach(file => {
+                if (photos.length >= MAX_PHOTOS) {
+                    problems.push(`You can add up to ${MAX_PHOTOS} photos.`);
+                } else if (!ALLOWED_TYPES.includes(file.type)) {
+                    problems.push(`"${file.name}" must be a JPG, PNG, or WEBP image.`);
+                } else if (file.size === 0) {
+                    problems.push(`"${file.name}" is empty.`);
+                } else if (file.size > MAX_PHOTO_BYTES) {
+                    problems.push(`"${file.name}" is over 10 MB.`);
+                } else {
+                    const p = { id: ++photoSeq, file, url: URL.createObjectURL(file), broken: false, gps: null };
+                    photos.push(p);
+                    added.push(p);
+                }
+            });
+            fileInput.value = '';
+            cameraInput.value = '';
+            renderPhotos();
+            if (problems.length) {
+                showFieldError(fileInput, [...new Set(problems)].join(' '));
+            } else if (added.length) {
+                clearFieldError(fileInput);
             }
-            if (file.size === 0) {
-                clearPhoto();
-                showFieldError(fileInput, 'The selected photo is empty.');
-                return;
+            return added;
+        }
+
+        // ---------- GPS stored inside a JPEG (EXIF) ----------
+        // Many phone cameras save where a photo was taken. Read it before upload (the server and
+        // the upload compressor both strip it, so it never leaves the phone inside the file).
+        async function readPhotoGps(file) {
+            try {
+                if (file.type !== 'image/jpeg') return null;
+                const view = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+                if (view.getUint16(0) !== 0xFFD8) return null;
+                let offset = 2;
+                while (offset + 4 <= view.byteLength) {
+                    const marker = view.getUint16(offset);
+                    if ((marker & 0xFF00) !== 0xFF00) return null;
+                    const size = view.getUint16(offset + 2);
+                    if (marker === 0xFFE1) return parseExifGps(view, offset + 4);
+                    if (marker === 0xFFDA) return null; // image data starts: no EXIF
+                    offset += 2 + size;
+                }
+            } catch (e) {
+                // Unreadable or unusual EXIF: just carry on without a location.
             }
-            if (file.size > MAX_PHOTO_BYTES) {
-                clearPhoto();
-                showFieldError(fileInput, 'Photo must be 10 MB or smaller.');
-                return;
+            return null;
+        }
+
+        function parseExifGps(view, start) {
+            if (view.getUint32(start) !== 0x45786966) return null; // "Exif"
+            const tiff = start + 6;
+            const little = view.getUint16(tiff) === 0x4949;
+            const u16 = (o) => view.getUint16(o, little);
+            const u32 = (o) => view.getUint32(o, little);
+            const ifd0 = tiff + u32(tiff + 4);
+            let gpsIfd = null;
+            for (let i = 0, n = u16(ifd0); i < n; i++) {
+                const entry = ifd0 + 2 + i * 12;
+                if (u16(entry) === 0x8825) {
+                    gpsIfd = tiff + u32(entry + 8);
+                    break;
+                }
             }
-            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-            currentObjectUrl = URL.createObjectURL(file);
-            // A corrupted or fake image fails to decode; catch that here.
-            photoThumb.onerror = () => {
-                photoBroken = true;
-                showFieldError(fileInput, 'That photo could not be read. Please choose another image.');
-                preview.classList.remove('visible');
-            };
-            photoThumb.onload = () => clearFieldError(fileInput);
-            document.getElementById('photoName').textContent = file.name;
-            document.getElementById('photoSize').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
-            photoThumb.src = currentObjectUrl;
-            preview.classList.add('visible');
+            if (gpsIfd === null) return null;
+            const tags = {};
+            for (let i = 0, n = u16(gpsIfd); i < n; i++) {
+                const entry = gpsIfd + 2 + i * 12;
+                const tag = u16(entry);
+                if (tag === 1 || tag === 3) {
+                    tags[tag] = String.fromCharCode(view.getUint8(entry + 8)); // N/S, E/W
+                } else if ((tag === 2 || tag === 4) && u16(entry + 2) === 5 && u32(entry + 4) === 3) {
+                    const at = tiff + u32(entry + 8);
+                    const part = (k) => u32(at + k * 8) / (u32(at + k * 8 + 4) || 1);
+                    tags[tag] = part(0) + part(1) / 60 + part(2) / 3600; // degrees, minutes, seconds
+                }
+            }
+            if (tags[2] == null || tags[4] == null) return null;
+            const lat = tags[2] * (tags[1] === 'S' ? -1 : 1);
+            const lng = tags[4] * (tags[3] === 'W' ? -1 : 1);
+            return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0) ? { lat, lng } : null;
+        }
+
+        // Where the pin came from: a photo or the camera may move it only when the resident has
+        // not placed it by hand ('map'), except "Take a photo", which always uses where it was taken.
+        let pinSource = 'default';
+
+        /** Moves the pin to a photo's location and fills Barangay + Location details from it. */
+        function usePhotoLocation(lat, lng, message) {
+            if (!inPanabo(lat, lng)) {
+                locationStatus.textContent =
+                    'This photo was taken outside Panabo City, so its location was not used. Set the spot on the map.';
+                return false;
+            }
+            // The resident asked for this spot: let the lookup fill the fields again.
+            delete barangayField.dataset.userSet;
+            delete detailsField.dataset.userSet;
+            placePin(lat, lng, message);
+            pickerMap.setView([lat, lng], 17);
+            pinSource = 'photo';
+            return true;
+        }
+
+        async function applyGpsFromFiles(added) {
+            for (const p of added) {
+                p.gps = await readPhotoGps(p.file);
+            }
+            renderPhotos();
+            const withGps = added.find(p => p.gps);
+            if (withGps && (pinSource === 'default' || pinSource === 'photo')) {
+                usePhotoLocation(withGps.gps.lat, withGps.gps.lng,
+                    'Location taken from your photo. Drag the pin if it is not exact.');
+            }
+        }
+
+        fileInput.addEventListener('change', () => applyGpsFromFiles(addPhotos(fileInput.files)));
+
+        // ---------- "Take a photo": camera + GPS at the moment the photo is taken ----------
+        // GPS starts when the camera opens, so the fix is where the resident is standing.
+        let cameraFix = null; // {lat, lng, at}
+        let cameraWatch = null;
+
+        const stopCameraGps = () => {
+            if (cameraWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(cameraWatch);
+            cameraWatch = null;
         };
 
-        fileInput.addEventListener('change', () => showPhoto(fileInput.files[0]));
-        document.getElementById('removePhoto').addEventListener('click', clearPhoto);
+        const startCameraGps = () => {
+            stopCameraGps();
+            cameraFix = null;
+            if (!navigator.geolocation) return;
+            cameraWatch = navigator.geolocation.watchPosition((pos) => {
+                cameraFix = { lat: pos.coords.latitude, lng: pos.coords.longitude, at: Date.now() };
+                const metres = Math.round(pos.coords.accuracy || 0);
+                if (typeof setCamGps === 'function') {
+                    setCamGps(inPanabo(cameraFix.lat, cameraFix.lng) ?
+                        `Location found${metres ? ` (within about ${metres} m)` : ''}` :
+                        'You seem to be outside Panabo City. You can set the spot on the map after.', true);
+                }
+            }, (err) => {
+                if (typeof setCamGps === 'function') {
+                    setCamGps(err && err.code === 1 ?
+                        'Location is blocked. You can set the spot on the map after.' :
+                        'Still looking for your location…', false);
+                }
+            }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+            setTimeout(stopCameraGps, 120000); // never keep GPS on longer than two minutes
+        };
+
+        /** Waits briefly for a fresh GPS fix (the camera may have closed before the first one). */
+        const waitForFix = (ms) => new Promise((resolve) => {
+            if (cameraFix && Date.now() - cameraFix.at < 120000) return resolve(cameraFix);
+            if (!navigator.geolocation) return resolve(null);
+            navigator.geolocation.getCurrentPosition(
+                (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, at: Date.now() }),
+                () => resolve(cameraFix),
+                { enableHighAccuracy: true, maximumAge: 30000, timeout: ms }
+            );
+        });
+
+        // ---------- In-page camera (getUserMedia): works on phones and on laptops with a webcam ----------
+        // Needs https or localhost. Without it, "Take a photo" falls back to the phone's camera app.
+        const camModalEl = document.getElementById('cameraModal');
+        // Modals must sit directly in <body>: inside the animated form section they end up under
+        // the backdrop and the fixed navbar.
+        [camModalEl, viewerEl].forEach(el => document.body.appendChild(el));
+        const camVideo = document.getElementById('camVideo');
+        const camShot = document.getElementById('camShot');
+        const camMsg = document.getElementById('camMsg');
+        const camGps = document.getElementById('camGps');
+        const camShutter = document.getElementById('camShutter');
+        const camSwitch = document.getElementById('camSwitch');
+        const camLive = camModalEl.querySelector('.cam-live');
+        const camReview = camModalEl.querySelector('.cam-review');
+        const canStream = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
+            window.isSecureContext && typeof bootstrap !== 'undefined';
+        let camStream = null;
+        let camFacing = 'environment';
+        let camBlob = null;
+        let camShotUrl = null;
+        let camUsed = false;
+
+        function setCamGps(text, found) {
+            camGps.classList.toggle('is-found', !!found);
+            camGps.querySelector('span').textContent = text;
+        }
+
+        function stopStream() {
+            if (camStream) camStream.getTracks().forEach(track => track.stop());
+            camStream = null;
+            camVideo.srcObject = null;
+        }
+
+        function showLive() {
+            if (camShotUrl) URL.revokeObjectURL(camShotUrl);
+            camShotUrl = null;
+            camBlob = null;
+            camShot.hidden = true;
+            camVideo.hidden = false;
+            camLive.hidden = false;
+            camReview.hidden = true;
+        }
+
+        async function startStream() {
+            stopStream();
+            showLive();
+            camShutter.disabled = true;
+            camMsg.hidden = false;
+            camMsg.textContent = 'Opening the camera…';
+            try {
+                camStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: camFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    audio: false
+                });
+                if (!camModalEl.classList.contains('show')) return stopStream(); // closed while opening
+                camVideo.srcObject = camStream;
+                camVideo.classList.toggle('is-mirrored', camFacing === 'user');
+                await camVideo.play().catch(() => {});
+                camMsg.hidden = true;
+                camShutter.disabled = false;
+                camShutter.focus();
+                const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+                camSwitch.hidden = devices.filter(d => d.kind === 'videoinput').length < 2;
+            } catch (err) {
+                const name = err && err.name;
+                camMsg.textContent = name === 'NotAllowedError' ?
+                    'Camera access is blocked. Allow the camera in your browser settings, or choose a photo from your files.' :
+                    (name === 'NotFoundError' || name === 'OverconstrainedError') ?
+                    'No camera was found on this device. Choose a photo from your files instead.' :
+                    'The camera could not be opened. Another app may be using it. Choose a photo from your files instead.';
+            }
+        }
+
+        camShutter.addEventListener('click', () => {
+            const w = camVideo.videoWidth;
+            const h = camVideo.videoHeight;
+            if (!w || !h) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(camVideo, 0, 0, w, h);
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                camBlob = blob;
+                camShotUrl = URL.createObjectURL(blob);
+                camShot.src = camShotUrl;
+                camShot.hidden = false;
+                camVideo.hidden = true;
+                camLive.hidden = true;
+                camReview.hidden = false;
+                document.getElementById('camUse').focus();
+            }, 'image/jpeg', 0.9);
+        });
+
+        document.getElementById('camRetake').addEventListener('click', () => {
+            showLive();
+            camShutter.focus();
+        });
+
+        document.getElementById('camUse').addEventListener('click', () => {
+            if (!camBlob) return;
+            const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+            const file = new File([camBlob], `hazard-photo-${stamp}.jpg`, { type: 'image/jpeg' });
+            camUsed = true;
+            bootstrap.Modal.getOrCreateInstance(camModalEl).hide();
+            useCameraFiles([file]);
+        });
+
+        camSwitch.addEventListener('click', () => {
+            camFacing = camFacing === 'environment' ? 'user' : 'environment';
+            startStream();
+        });
+
+        document.getElementById('camUpload').addEventListener('click', () => {
+            fileInput.click(); // still inside the tap, so the browser allows the file picker
+            bootstrap.Modal.getOrCreateInstance(camModalEl).hide();
+        });
+
+        camModalEl.addEventListener('shown.bs.modal', startStream);
+        camModalEl.addEventListener('hidden.bs.modal', () => {
+            stopStream();
+            showLive();
+            if (!camUsed) stopCameraGps();
+            takePhotoBtn.focus();
+        });
+
+        takePhotoBtn.addEventListener('click', () => {
+            if (photos.length >= MAX_PHOTOS) return;
+            startCameraGps();
+            if (!canStream) {
+                cameraInput.click(); // phone camera app (or the file picker on old browsers)
+                return;
+            }
+            camUsed = false;
+            setCamGps('Finding your location…', false);
+            bootstrap.Modal.getOrCreateInstance(camModalEl).show();
+        });
+
+        cameraInput.addEventListener('change', () => useCameraFiles(cameraInput.files));
+
+        // A photo from the camera: add it, then set the pin where it was taken.
+        async function useCameraFiles(files) {
+            const added = addPhotos(files);
+            if (!added.length) {
+                stopCameraGps();
+                return;
+            }
+            const photo = added[0];
+            locationStatus.textContent = 'Finding where you took the photo…';
+            // The photo's own GPS is the most exact; otherwise use the phone's GPS from the camera moment.
+            photo.gps = await readPhotoGps(photo.file);
+            const fix = photo.gps || await waitForFix(10000);
+            stopCameraGps();
+            if (!photo.gps && fix) photo.gps = { lat: fix.lat, lng: fix.lng };
+            renderPhotos();
+
+            if (!fix || !Number.isFinite(fix.lat) || !Number.isFinite(fix.lng)) {
+                locationStatus.textContent =
+                    'We could not get your GPS location. Allow location access, or tap the map to set the spot.';
+                return;
+            }
+            usePhotoLocation(fix.lat, fix.lng, 'Location set from where you took the photo. Drag the pin if it is not exact.');
+        }
+
         ['dragenter', 'dragover'].forEach(eventName => zone.addEventListener(eventName, event => {
             event.preventDefault();
             zone.classList.add('dragover');
@@ -753,17 +1365,7 @@
         zone.addEventListener('drop', event => {
             const files = event.dataTransfer && event.dataTransfer.files;
             if (!files || !files.length) return;
-            if (files.length > 1) {
-                showFieldError(fileInput, 'Please drop only one photo.');
-                return;
-            }
-            try {
-                fileInput.files = files;
-            } catch (e) {
-                showFieldError(fileInput, 'Could not attach that file. Use the "Choose a photo" option instead.');
-                return;
-            }
-            showPhoto(fileInput.files[0]);
+            applyGpsFromFiles(addPhotos(files));
         });
 
         // ---------- Live validation: clear errors as the user fixes them ----------
@@ -773,6 +1375,18 @@
             el.addEventListener('input', () => {
                 if (el.classList.contains('is-invalid')) validateField(el);
             });
+        });
+
+        // "Text me when the status changes" needs a mobile number: ask for it as soon as the box is ticked.
+        const smsBox = document.getElementById('smsUpdates');
+        const phoneField = document.getElementById('phone');
+        smsBox.addEventListener('change', () => {
+            if (smsBox.checked && !phoneField.value.trim()) {
+                phoneField.focus();
+                showFieldError(phoneField, 'Add your mobile number so we can text you updates, or untick the box.');
+                return;
+            }
+            validateField(phoneField);
         });
 
         // Three-step wizard: validate each panel, animate transitions, then show a review.
@@ -895,11 +1509,13 @@
             document.getElementById('reviewLandmark').textContent = document.getElementById('landmark').value.trim() || '—';
             document.getElementById('reviewDescription').textContent = document.getElementById('description').value
                 .trim() || '—';
-            document.getElementById('reviewPhoto').textContent = fileInput.files[0]?.name || '—';
+            document.getElementById('reviewPhoto').textContent = photos.length ?
+                (photos.length === 1 ? photos[0].file.name : `${photos.length} photos`) : '—';
             document.getElementById('reviewBarangay').textContent = document.getElementById('barangay').value || '—';
             const name = document.getElementById('fullName').value.trim();
             const phone = document.getElementById('phone').value.trim();
-            document.getElementById('reviewContact').textContent = [name, phone].filter(Boolean).join(' · ') || 'Anonymous';
+            document.getElementById('reviewContact').textContent = ([name, phone].filter(Boolean).join(' · ') || 'Anonymous') +
+                (phone && document.getElementById('smsUpdates').checked ? ' · Text updates on' : '');
         }
 
         reportForm.querySelectorAll('[data-wizard-next]').forEach(button => {
@@ -1067,15 +1683,7 @@
             const blob = await response.blob();
             const name = decodeURIComponent(response.headers.get('X-File-Name') || 'shared-photo');
             const file = new File([blob], name, { type: blob.type });
-            try {
-                const transfer = new DataTransfer();
-                transfer.items.add(file);
-                fileInput.files = transfer.files;
-            } catch (e) {
-                showFieldError(fileInput, 'Could not attach the shared photo. Use the "Choose a photo" option instead.');
-                return;
-            }
-            showPhoto(fileInput.files[0]);
+            applyGpsFromFiles(addPhotos([file]));
         })();
 
         // ---------- Arriving from a hazard photo on the home page (/report?category=road) ----------
@@ -1199,7 +1807,7 @@
 
         function applyServerErrors(errors) {
             Object.entries(errors || {}).forEach(([key, msgs]) => {
-                const id = SERVER_FIELD_MAP[key];
+                const id = SERVER_FIELD_MAP[key] || (key.startsWith('photos') ? 'proofPhoto' : null);
                 const el = id && document.getElementById(id);
                 if (el && el.type !== 'hidden') showFieldError(el, [].concat(msgs)[0]);
             });
@@ -1249,11 +1857,15 @@
                 if (category.value !== 'streetlight') formData.delete('asset_tag');
 
                 // Shrink big phone photos before upload (falls back to the original on any error).
-                if (fileInput.files[0]) {
+                // The first is the main "photo"; the rest go as "photos[]".
+                formData.delete('photo');
+                formData.delete('photos[]');
+                for (let i = 0; i < photos.length; i++) {
                     submitBtn.innerHTML =
-                        '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Preparing photo…';
-                    const photo = await compressPhoto(fileInput.files[0]);
-                    formData.set('photo', photo, photo.name);
+                        '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Preparing photo' +
+                        (photos.length > 1 ? ` ${i + 1} of ${photos.length}` : '') + '…';
+                    const photo = await compressPhoto(photos[i].file);
+                    formData.append(i === 0 ? 'photo' : 'photos[]', photo, photo.name);
                 }
 
                 const response = await sendForm(POST_URL, formData, (fraction) => {

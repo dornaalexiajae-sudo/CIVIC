@@ -322,7 +322,8 @@
             }
 
             // Agencies: scatter the cards, then let people pick one up and move it.
-            var wide = window.matchMedia('(min-width: 768px)');
+            // Only on laptops with a mouse: on tablets and touch screens dragging adds nothing, so the cards stay a plain grid.
+            var wide = window.matchMedia('(min-width: 992px) and (hover: hover) and (pointer: fine)');
             if (pile && wide.matches) {
                 var cards = [].slice.call(pile.querySelectorAll('.ab-card'));
                 var top = cards.length;

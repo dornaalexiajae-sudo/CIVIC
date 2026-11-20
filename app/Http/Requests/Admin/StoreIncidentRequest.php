@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Report;
 use App\Rules\InsidePanabo;
+use App\Rules\MeaningfulDescription;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,7 +33,7 @@ class StoreIncidentRequest extends FormRequest
             'latitude' => ['required', 'numeric', new InsidePanabo],
             'longitude' => ['required', 'numeric'],
             'priority' => ['required', Rule::in(['normal', 'high', 'urgent'])],
-            'description' => ['required', 'string', 'min:10', 'max:1000'],
+            'description' => ['required', 'string', 'min:10', 'max:1000', new MeaningfulDescription],
             'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }

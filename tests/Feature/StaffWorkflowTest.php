@@ -206,6 +206,45 @@ class StaffWorkflowTest extends TestCase
         $this->assertSame($this->admin->id, $report->verified_by);
     }
 
+    public function test_logged_incident_description_must_be_real_words(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.incidents.store'), [
+            'category' => 'road',
+            'barangay' => 'Gredu (Poblacion)',
+            'latitude' => 7.3085,
+            'longitude' => 125.6850,
+            'priority' => 'normal',
+            'description' => 'sdfghjkl qwrtzx asdf',
+        ])->assertSessionHasErrors(['description'], null, 'incident');
+
+        $this->assertDatabaseCount('reports', 0);
+    }
+
+    public function test_logged_incident_pin_must_be_inside_panabo(): void
+    {
+        config(['panabo.verify_with_osm' => false]);
+
+        $this->actingAs($this->admin)->post(route('admin.incidents.store'), [
+            'category' => 'road',
+            'barangay' => 'Gredu (Poblacion)',
+            'latitude' => 7.0731, // Davao City
+            'longitude' => 125.6128,
+            'priority' => 'normal',
+            'description' => 'Deep pothole reported by phone call.',
+        ])->assertSessionHasErrors(['latitude'], null, 'incident');
+
+        $this->assertDatabaseCount('reports', 0);
+    }
+
+    public function test_the_log_a_report_window_checks_words_and_pins_in_the_browser(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.reports'))
+            ->assertOk()
+            ->assertSee('id="incMapStatus"', false)
+            ->assertSee(json_encode(route('map.place')), false)
+            ->assertSee('data-readable-rules=', false);
+    }
+
     public function test_dashboard_pages_render_with_real_data(): void
     {
         Report::factory()->count(3)->create();

@@ -6,6 +6,8 @@ use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -56,7 +58,7 @@ class ResidentAccountTest extends TestCase
             ->assertRedirect(route('resident.dashboard'));
         $this->assertAuthenticatedAs($resident);
 
-        auth()->logout();
+        Auth::logout();
 
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $this->post(route('resident.login'), ['login' => $admin->email, 'password' => 'password'])
@@ -103,6 +105,47 @@ class ResidentAccountTest extends TestCase
             ->assertOk()
             ->assertSee($report->reference_code)
             ->assertDontSee('Someone else report text');
+    }
+
+    public function test_resident_can_update_details_and_password(): void
+    {
+        $resident = $this->resident();
+
+        $this->actingAs($resident)->get(route('resident.account'))->assertOk()->assertSee($resident->email);
+
+        $this->actingAs($resident)->put(route('resident.account.update'), [
+            'name' => 'Ana Reyes',
+            'email' => 'ana@example.com',
+            'phone' => '0918 222 3333',
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $resident->refresh();
+        $this->assertSame('Ana Reyes', $resident->name);
+        $this->assertSame('09182223333', $resident->phone);
+
+        $this->actingAs($resident)->put(route('resident.account.password'), [
+            'current_password' => 'wrong-one',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertSessionHasErrors('current_password');
+
+        $this->actingAs($resident)->put(route('resident.account.password'), [
+            'current_password' => 'password',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('newpass123', $resident->fresh()->password));
+    }
+
+    public function test_sent_page_links_to_my_reports_only_for_the_owner(): void
+    {
+        $resident = $this->resident();
+        $mine = Report::factory()->create(['user_id' => $resident->id]);
+        $guest = Report::factory()->create(['user_id' => null]);
+
+        $this->actingAs($resident)->get(route('reports.sent', $mine->reference_code))->assertSee('View in My reports');
+        $this->actingAs($resident)->get(route('reports.sent', $guest->reference_code))->assertDontSee('View in My reports');
     }
 
     public function test_guest_reports_have_no_owner(): void

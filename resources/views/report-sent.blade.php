@@ -53,6 +53,11 @@
                             <a href="{{ route('track.page', ['code' => $reference]) }}" class="s-btn s-btn-primary s-btn-lg">
                                 <i class="bi bi-search" aria-hidden="true"></i>Track this report
                             </a>
+                            @if ($ownReport ?? false)
+                                <a href="{{ route('resident.dashboard') }}" class="s-btn s-btn-secondary s-btn-lg">
+                                    <i class="bi bi-list-check" aria-hidden="true"></i>View in My reports
+                                </a>
+                            @endif
                             <a href="{{ url('/report') }}" class="s-btn s-btn-secondary s-btn-lg">Report another hazard</a>
                         </div>
 

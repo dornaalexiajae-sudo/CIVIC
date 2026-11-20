@@ -45,6 +45,12 @@ return [
         'queue' => env('SMS_QUEUE', false),
     ],
 
+    'sightengine' => [
+        // AI-generated photo check (App\Services\AiImageChecker). Keys: sightengine.com > Dashboard > API keys.
+        'api_user' => env('SIGHTENGINE_API_USER'),
+        'api_secret' => env('SIGHTENGINE_API_SECRET'),
+    ],
+
     'orion' => [
         // Orion session recording on staff pages; the tag is left out when this is empty.
         'script_id' => env('ORION_SCRIPT_ID'),

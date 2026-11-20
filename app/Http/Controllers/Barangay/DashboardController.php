@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers\Barangay;
 
-use App\Enums\ReportStatus;
-use App\Enums\ReviewStatus;
-use App\Enums\WorkOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DispatchReportRequest;
 use App\Http\Requests\Admin\RejectReportRequest;
+use App\Http\Requests\Barangay\StoreReportNoteRequest;
 use App\Models\Report;
 use App\Models\WorkOrder;
 use App\Services\ReportWorkflow;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\BarangayReports;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,39 +17,34 @@ use Illuminate\View\View;
 
 /**
  * Barangay portal: a barangay official (users.role = barangay) sees only reports whose
- * reports.barangay matches users.barangay, and can verify, reject and dispatch them.
+ * reports.barangay matches users.barangay, and can verify and reject them. Dispatching (and
+ * reassigning) a crew needs the City admin to forward the report first (Report::dispatchAllowedFor()).
  * Approving repair proof stays with the City admin.
  */
 class DashboardController extends Controller
 {
+    /** Shown when a barangay tries to send a crew for a report the City has not forwarded. */
+    public const NOT_FORWARDED = 'The City has not forwarded this report to your barangay yet, so only the City can send a crew for now.';
+
     public function __construct(private ReportWorkflow $workflow) {}
 
-    public function index(Request $request): View
+    /** The full report queue for this barangay: status tabs, search and category filter. */
+    public function reports(Request $request): View
     {
         $barangay = (string) $request->user()->barangay;
-
         $filter = Report::normalizeStreamFilter($request->query('status'));
+        $criteria = BarangayReports::criteria($request);
 
         $mine = fn () => Report::query()->where('barangay', $barangay);
 
-        $reports = $mine()
-            ->with(['latestWorkOrder', 'duplicateOf:id,reference_code'])
+        $reports = BarangayReports::query($barangay, $filter, $criteria)
+            ->with(['latestWorkOrder', 'duplicateOf:id,reference_code', 'photos'])
             ->withCount('duplicates')
-            ->streamFilter($filter)
             ->urgentFirst()
             ->paginate(15)
             ->withQueryString();
 
         $counts = $mine()->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
-
-        $upcoming = WorkOrder::query()
-            ->with('report')
-            ->whereHas('report', fn (Builder $q) => $q->where('barangay', $barangay))
-            ->whereIn('status', WorkOrderStatus::openValues())
-            ->where('review_status', '!=', ReviewStatus::Approved->value)
-            ->orderByRaw('COALESCE(scheduled_at, created_at)')
-            ->limit(6)
-            ->get();
 
         return view('admin.reports', [
             'portal' => 'barangay',
@@ -59,31 +52,38 @@ class DashboardController extends Controller
             'reports' => $reports,
             'units' => Report::UNITS,
             'filter' => $filter,
+            'search' => $criteria['q'],
+            'category' => $criteria['category'],
+            'categories' => Report::CATEGORIES,
             'counts' => $counts,
             'urgentCount' => $mine()->urgentOpen()->count(),
             'blockedCount' => $mine()->blocked()->count(),
             'overdueCount' => $mine()->overdue()->count(),
+            'forwardedCount' => $mine()->streamFilter('forwarded')->count(),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
-            'summary' => [
-                'needsAction' => ($counts[ReportStatus::Pending->value] ?? 0) + ($counts[ReportStatus::InReview->value] ?? 0),
-                'inProgress' => (int) ($counts[ReportStatus::InProgress->value] ?? 0),
-                'resolvedThisMonth' => $mine()->where('resolved_at', '>=', now()->startOfMonth())->count(),
-                'total' => (int) $counts->sum(),
-            ],
-            'upcoming' => $upcoming,
         ]);
     }
 
-    /** Staff history of one report in this barangay (same page as the City admin's). */
+    /** Staff history of one report in this barangay (same page as the City admin's, plus staff notes). */
     public function showReport(Request $request, Report $report): View
     {
         $this->ensureInBarangay($request, $report);
 
         return view('admin.report-history', [
             'portal' => 'barangay',
-            'report' => $report->loadHistory(),
+            'report' => $report->loadHistory()->load(['notes' => fn ($notes) => $notes->latest()->latest('id')->with('author:id,name')]),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
         ]);
+    }
+
+    /** Add a staff-only note to a report in this barangay. */
+    public function storeNote(StoreReportNoteRequest $request, Report $report): RedirectResponse
+    {
+        $this->ensureInBarangay($request, $report);
+
+        $report->notes()->create(['user_id' => $request->user()->id, 'body' => trim($request->validated('body'))]);
+
+        return back()->with('success', 'Note saved. Only staff can see it.');
     }
 
     /** Barangay confirms a report in its area is real (pending -> in_review). */
@@ -141,6 +141,10 @@ class DashboardController extends Controller
     {
         $this->ensureInBarangay($request, $report);
 
+        if (! $report->dispatchAllowedFor($request->user())) {
+            return back()->withErrors(['report' => self::NOT_FORWARDED]);
+        }
+
         if (! $report->canBeDispatched()) {
             return back()->withErrors(['report' => 'Verify this report before dispatching a crew.']);
         }
@@ -155,6 +159,10 @@ class DashboardController extends Controller
     public function reassignReport(DispatchReportRequest $request, Report $report): RedirectResponse
     {
         $this->ensureInBarangay($request, $report);
+
+        if (! $report->dispatchAllowedFor($request->user())) {
+            return back()->withErrors(['report' => self::NOT_FORWARDED]);
+        }
 
         if (! $report->canBeReassigned()) {
             return back()->withErrors(['report' => 'Only jobs a crew has flagged as blocked can be reassigned.']);

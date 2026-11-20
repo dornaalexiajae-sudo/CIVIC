@@ -3,7 +3,7 @@
 @php
     // Shared by the City admin (Admin\DashboardController) and the barangay portal (Barangay\DashboardController).
     $portal ??= 'admin';
-    $listRoute = $portal === 'barangay' ? 'barangay.dashboard' : 'admin.reports';
+    $listRoute = $portal === 'barangay' ? 'barangay.reports' : 'admin.reports';
 
     $workOrderLabels = [
         'assigned' => 'Assigned',
@@ -39,6 +39,7 @@
     </a>
     @endif
     <div class="rh-facts">
+        @include('admin.partials.extra-photos', ['report' => $report])
         <div class="d-flex flex-wrap gap-1 align-items-center">
             @include('admin.partials.status-badge', ['status' => $report->status])
             @if ($report->priority === 'urgent')
@@ -55,6 +56,20 @@
         <dl class="rh-meta">
             <div><dt>Reported</dt><dd>{{ $report->created_at->format('M j, Y g:i A') }}</dd></div>
             <div><dt>Crew</dt><dd>{{ $report->assigned_unit ?? 'Not dispatched yet' }}</dd></div>
+            <div>
+                <dt>Barangay</dt>
+                <dd>
+                    @if ($report->isForwarded())
+                        Forwarded to Brgy. {{ $report->barangay }} {{ $report->forwarded_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}
+                        @if ($report->forward_note)<span class="d-block small ov-muted">Note: {{ $report->forward_note }}</span>@endif
+                    @elseif ($report->barangay)
+                        Brgy. {{ $report->barangay }} · not forwarded
+                    @else
+                        No barangay given
+                    @endif
+                </dd>
+            </div>
+            <div><dt>Photo check</dt><dd>@include('admin.partials.photo-check', ['report' => $report])</dd></div>
             <div>
                 <dt>Location</dt>
                 <dd>
@@ -186,6 +201,35 @@
         @endforelse
     </section>
 </div>
+
+@if ($portal === 'barangay')
+{{-- Barangay staff notes: for the barangay's own follow-up. Residents never see them. --}}
+<section class="ov-card ov-panel" aria-labelledby="bo-notes-title">
+    <div class="ov-panel-head">
+        <h2 class="ov-panel-title" id="bo-notes-title">Barangay notes</h2>
+        <span class="small ov-muted"><i class="bi bi-eye-slash me-1" aria-hidden="true"></i>Staff only, never shown to residents</span>
+    </div>
+
+    <form method="POST" action="{{ route('barangay.reports.notes.store', $report) }}" class="bo-note-form">
+        @csrf
+        <label for="bo-note-body" class="visually-hidden">Add a note</label>
+        <textarea id="bo-note-body" name="body" rows="2" maxlength="500" required
+            @class(['form-control', 'is-invalid' => $errors->has('body')])
+            placeholder="e.g. Spoke with the purok leader; pole belongs to the electric coop.">{{ old('body') }}</textarea>
+        @error('body') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+        <button type="submit" class="btn btn-sm ov-btn ov-btn-primary align-self-start">Save note</button>
+    </form>
+
+    @forelse ($report->notes as $note)
+    <div class="bo-note">
+        <p class="mb-1">{{ $note->body }}</p>
+        <span class="small ov-muted">{{ $note->author?->name ?? 'Former staff' }} · {{ $note->created_at->format('M j, g:i A') }}</span>
+    </div>
+    @empty
+    <p class="ov-muted mb-0">No notes yet.</p>
+    @endforelse
+</section>
+@endif
 
 </div>
 @endsection

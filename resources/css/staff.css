@@ -889,3 +889,59 @@ html .ov-seg button[aria-pressed="true"] { background: var(--b-green) !important
 .tp-next::before { left: -11px; box-shadow: inset -1px 0 0 var(--ov-line, #d9dcd5); }
 .tp-next::after { right: -11px; box-shadow: inset 1px 0 0 var(--ov-line, #d9dcd5); }
 .tp-next .tp-tag.is-ok { background: var(--b-green); color: #fff; }
+
+/* ---------- Barangay portal: overview, queue tools, map, advisories, notes ---------- */
+.bo-overview { gap: 1.5rem; }
+.bo-visit, .bo-activity { display: flex; align-items: center; gap: .9rem; padding: .65rem 0; border-top: 1px solid var(--ov-line); font-size: .9rem; }
+.bo-visit:first-of-type, .bo-activity:first-of-type { border-top: 0; padding-top: 0; }
+.bo-visit .brgy-visit-date { flex: 0 0 auto; text-align: center; }
+.bo-visit-title { display: block; overflow: hidden; font-weight: 700; color: var(--ov-ink); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.bo-visit-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bo-activity .ov-code { margin-right: .35rem; }
+
+/* Advisory type chip: outlined like the other staff tags; urgent is red, "heads up" is dashed. */
+.bo-sev { display: inline-flex; align-items: center; padding: .25em .6em; border: 1.5px solid var(--b-ink, #111412); border-radius: var(--b-radius, 4px); background: #fff; color: var(--b-ink, #111412); font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.bo-sev.is-warning { border-style: dashed; }
+.bo-sev.is-urgent { border-color: #b42318; color: #b42318; }
+
+/* Queue search row above the status tabs. */
+.bo-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.bo-search { flex: 1 1 16rem; max-width: 26rem; min-height: 36px; border-color: var(--ov-line); border-radius: var(--b-radius); font-size: .88rem; }
+.bo-toolbar .ov-select { flex: 0 1 15rem; }
+
+/* Staff-only notes on a report. */
+.bo-note-form { display: flex; flex-direction: column; gap: .6rem; }
+.bo-note { padding: .75rem .9rem; border-radius: var(--b-radius-lg); background: var(--b-green-wash); color: var(--ov-ink); font-size: .9rem; }
+
+/* Barangay map. */
+.bo-map-wrap { display: flex; flex-direction: column; overflow: hidden; }
+.bo-map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.1rem; border-bottom: 1px solid var(--ov-line); }
+.bo-map-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.bo-map-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .2rem .75rem; border: 1px solid var(--ov-line); border-radius: 999px; background: #fff; color: var(--ov-ink-2); font-size: .85rem; cursor: pointer; }
+.bo-map-chip:has(input:checked) { border-color: var(--b-ink, #111412); color: var(--ov-ink); }
+.bo-map-chip:has(input:focus-visible) { outline: 3px solid var(--b-ink, #111412); outline-offset: 2px; }
+.bo-map-chip input { width: 1rem; height: 1rem; accent-color: var(--b-green); }
+.bo-map-chip strong { font-variant-numeric: tabular-nums; color: var(--ov-ink); }
+.bo-map { height: min(68vh, 640px); min-height: 360px; background: #e8ece6; }
+.bo-map-empty { padding: .85rem 1.1rem; }
+
+.bo-form { max-width: 46rem; }
+
+@media (max-width: 575.98px) {
+    .bo-overview { gap: 1rem; }
+    .bo-toolbar .bo-search, .bo-toolbar .ov-select { flex: 1 1 100%; max-width: none; }
+    .bo-map { min-height: 320px; height: 60vh; }
+}
+
+/* Dispatch window: suggested crew visit date (App\Services\DispatchScheduler). */
+.dispatch-suggestion {
+    padding: .6rem .75rem;
+    color: var(--ov-ink, #111412);
+    background: #eef6f0;
+    border: 1px solid #cfe3d5;
+    border-radius: .5rem;
+}
+.dispatch-suggestion i { color: var(--ov-green, #0b5134); }
+.dispatch-suggestion.is-urgent { background: #fdf0ee; border-color: #f2c4bd; }
+.dispatch-suggestion.is-urgent i { color: #b42318; }
+.dispatch-suggestion .btn-link { min-height: 32px; font-weight: 600; color: var(--ov-green, #0b5134); }

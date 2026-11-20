@@ -3,22 +3,42 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ReportStatus;
+use App\Http\Requests\MapDataRequest;
 use App\Http\Requests\NearbyReportsRequest;
+use App\Http\Requests\PlaceSearchRequest;
 use App\Models\Report;
+use App\Services\BarangayLocator;
+use App\Services\PlaceSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 
 class MapController extends Controller
 {
     /** Distance (metres) within which an open report counts as "already reported nearby". */
     public const NEARBY_RADIUS_M = 150;
 
-    /** Public map data. Only safe fields are selected; no name, phone, IP or photo path. */
-    public function data(): JsonResponse
+    /** Most pins the map draws in one response. */
+    public const MAX_PINS = 2000;
+
+    /** Most search words used; extra words are ignored. */
+    public const MAX_SEARCH_TOKENS = 8;
+
+    /**
+     * Public map data, filtered by barangay, category, status group and search text.
+     * Only safe fields are selected; no name, phone, IP or photo path.
+     *
+     * Counts let the page label each option with what it would show: status counts ignore the
+     * status filter, category counts ignore the category filter, barangay counts ignore the barangay.
+     */
+    public function data(MapDataRequest $request): JsonResponse
     {
-        $reports = Report::query()
-            ->where('status', '!=', ReportStatus::Rejected->value)
+        $filters = $request->filters();
+        $tokens = $this->searchTokens($filters['q']);
+
+        $reports = $this->filteredQuery($filters, $tokens)
             ->latest()
-            ->limit(2000)
+            ->limit(self::MAX_PINS)
             ->get([
                 'id',
                 'reference_code',
@@ -37,9 +57,198 @@ class MapController extends Controller
         return response()
             ->json([
                 'data' => $reports,
-                'meta' => ['generated_at' => now()->toIso8601String(), 'count' => $reports->count()],
+                'meta' => [
+                    'generated_at' => now()->toIso8601String(),
+                    'count' => $reports->count(),
+                    'filters' => $filters,
+                    'counts' => [
+                        'status' => $this->statusCounts($filters, $tokens),
+                        'category' => $this->categoryCounts($filters, $tokens),
+                        'barangay' => $this->barangayCounts($filters, $tokens),
+                    ],
+                ],
             ])
             ->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Public (not rejected) reports inside Panabo that match the filters, minus any filter named in $ignore.
+     *
+     * @param  array{barangay: ?string, category: ?string, status: string, q: string}  $filters
+     * @param  list<string>  $tokens
+     * @param  list<string>  $ignore  'barangay', 'category' and/or 'status'
+     * @return Builder<Report>
+     */
+    private function filteredQuery(array $filters, array $tokens, array $ignore = []): Builder
+    {
+        $bounds = (array) config('panabo.bounds');
+
+        $query = Report::query()
+            ->where('status', '!=', ReportStatus::Rejected->value)
+            ->whereBetween('latitude', [$bounds['min_lat'], $bounds['max_lat']])
+            ->whereBetween('longitude', [$bounds['min_lng'], $bounds['max_lng']]);
+
+        if ($filters['barangay'] !== null && ! in_array('barangay', $ignore, true)) {
+            if ($filters['barangay'] === MapDataRequest::NO_BARANGAY) {
+                $query->where(fn (Builder $q) => $q->whereNull('barangay')->orWhere('barangay', ''));
+            } else {
+                $query->where('barangay', $filters['barangay']);
+            }
+        }
+
+        if ($filters['category'] !== null && ! in_array('category', $ignore, true)) {
+            $query->where('category', $filters['category']);
+        }
+
+        if ($filters['status'] !== 'all' && ! in_array('status', $ignore, true)) {
+            $query->when(
+                $filters['status'] === 'solved',
+                fn (Builder $q) => $q->where('status', ReportStatus::Resolved->value),
+                fn (Builder $q) => $q->where('status', '!=', ReportStatus::Resolved->value),
+            );
+        }
+
+        foreach ($tokens as $token) {
+            $this->applySearchToken($query, $token);
+        }
+
+        return $query;
+    }
+
+    /**
+     * One search word must match the barangay, street details, landmark, reference code,
+     * category or resident status wording. "jplaurel" also matches "J.P. Laurel".
+     *
+     * @param  Builder<Report>  $query
+     */
+    private function applySearchToken(Builder $query, string $token): void
+    {
+        $like = '%'.$token.'%'; // tokens are [a-z0-9] only, so no LIKE wildcards can slip in
+
+        $categories = array_keys(array_filter(
+            Report::CATEGORIES,
+            fn (string $label, string $key) => str_contains($key.' '.$this->normalizeText($label), $token),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+
+        $statuses = array_keys(array_filter(
+            Report::STATUS_LABELS,
+            fn (string $label) => str_contains($this->normalizeText($label), $token),
+        ));
+
+        $query->where(function (Builder $q) use ($like, $categories, $statuses) {
+            foreach (['barangay', 'location_details', 'landmark', 'reference_code'] as $column) {
+                $q->orWhere($column, 'like', $like)
+                    ->orWhereRaw("REPLACE(REPLACE(REPLACE(LOWER({$column}), '.', ''), ' ', ''), '-', '') LIKE ?", [$like]);
+            }
+
+            if ($categories !== []) {
+                $q->orWhereIn('category', $categories);
+            }
+
+            if ($statuses !== []) {
+                $q->orWhereIn('status', $statuses);
+            }
+        });
+    }
+
+    /**
+     * Search text split into lowercase ASCII words ("J.P. Laurel, Niño" -> ["j", "p", "laurel", "nino"]).
+     *
+     * @return list<string>
+     */
+    private function searchTokens(string $text): array
+    {
+        $words = array_values(array_filter(explode(' ', $this->normalizeText($text))));
+
+        return array_slice(array_values(array_unique($words)), 0, self::MAX_SEARCH_TOKENS);
+    }
+
+    private function normalizeText(string $text): string
+    {
+        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($text))));
+    }
+
+    /**
+     * @param  array{barangay: ?string, category: ?string, status: string, q: string}  $filters
+     * @param  list<string>  $tokens
+     * @return array{all: int, unrepaired: int, solved: int}
+     */
+    private function statusCounts(array $filters, array $tokens): array
+    {
+        $row = $this->filteredQuery($filters, $tokens, ['status'])
+            ->toBase()
+            ->selectRaw('COUNT(*) AS total, COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS solved', [
+                ReportStatus::Resolved->value,
+            ])
+            ->first();
+
+        $total = (int) ($row->total ?? 0);
+        $solved = (int) ($row->solved ?? 0);
+
+        return ['all' => $total, 'unrepaired' => $total - $solved, 'solved' => $solved];
+    }
+
+    /**
+     * Reports per category key, every category present (0 when none), plus 'all'.
+     *
+     * @param  array{barangay: ?string, category: ?string, status: string, q: string}  $filters
+     * @param  list<string>  $tokens
+     * @return array<string, int>
+     */
+    private function categoryCounts(array $filters, array $tokens): array
+    {
+        $found = $this->filteredQuery($filters, $tokens, ['category'])
+            ->toBase()
+            ->selectRaw('category, COUNT(*) AS total')
+            ->groupBy('category')
+            ->pluck('total', 'category');
+
+        $counts = ['all' => (int) $found->sum()];
+        foreach (array_keys(Report::CATEGORIES) as $key) {
+            $counts[$key] = (int) ($found[$key] ?? 0);
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Reports per barangay name; reports with no barangay are counted under NO_BARANGAY.
+     *
+     * @param  array{barangay: ?string, category: ?string, status: string, q: string}  $filters
+     * @param  list<string>  $tokens
+     * @return array<string, int>
+     */
+    private function barangayCounts(array $filters, array $tokens): array
+    {
+        $counts = [];
+
+        $this->filteredQuery($filters, $tokens, ['barangay'])
+            ->toBase()
+            ->selectRaw('barangay, COUNT(*) AS total')
+            ->groupBy('barangay')
+            ->get()
+            ->each(function (object $row) use (&$counts) {
+                $name = trim((string) $row->barangay) === '' ? MapDataRequest::NO_BARANGAY : (string) $row->barangay;
+                $counts[$name] = ($counts[$name] ?? 0) + (int) $row->total;
+            });
+
+        return $counts;
+    }
+
+    /** Barangay and street for a map pin, so the report form can fill them in (nulls when unknown). */
+    public function place(NearbyReportsRequest $request, BarangayLocator $locator): JsonResponse
+    {
+        return response()->json($locator->locate(
+            (float) $request->validated('latitude'),
+            (float) $request->validated('longitude'),
+        ));
+    }
+
+    /** Where a place typed in the map's search bar is, inside Panabo ('place' is null when not found). */
+    public function searchPlace(PlaceSearchRequest $request, PlaceSearch $places): JsonResponse
+    {
+        return response()->json(['place' => $places->find((string) $request->validated('q'))]);
     }
 
     /** Open (not resolved, not rejected) reports within NEARBY_RADIUS_M of a point, nearest first. */

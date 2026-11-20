@@ -107,7 +107,7 @@ class OverdueReportsTest extends TestCase
         $this->pending('2026-11-14 09:00', 'Gredu (Poblacion)');
 
         $this->actingAs($official)
-            ->get(route('barangay.dashboard', ['status' => 'overdue']))
+            ->get(route('barangay.reports', ['status' => 'overdue']))
             ->assertOk()
             ->assertViewHas('overdueCount', 1)
             ->assertViewHas('reports', fn ($reports) => $reports->pluck('id')->all() === [$mine->id]);

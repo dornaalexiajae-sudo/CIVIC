@@ -307,6 +307,7 @@
 
             const DATA_URL = @json($dataUrl); // GET public pins
             const DETAIL_URL = @json($detailUrl); // GET one report (replace :id)
+            const PLACE_URL = @json(route('map.search-place')); // GET where a typed place is
             const TRACK_URL = @json(route('track.page'));
             const CATEGORY_LABELS = @json($categoryLabels);
             const STATUS_LABELS = @json($statusLabels);
@@ -462,15 +463,6 @@
                 });
             };
 
-            const group = (status) => status === 'resolved' ? 'solved' : 'unrepaired';
-
-            // Lowercase, strip accents (Niño -> nino) and turn punctuation into spaces (J.P. -> j p).
-            const normText = (s) => String(s ?? '')
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, ' ')
-                .trim();
-
             const normalize = (r, i) => {
                 const category = r.category ?? 'other';
                 const row = {
@@ -486,11 +478,6 @@
                     createdAt: r.created_at ?? r.reported_at ?? null,
                     resolvedAt: r.resolved_at ?? null
                 };
-                // Searchable text, built once per report. "hayCompact" lets "jplaurel" match "J.P. Laurel".
-                row.hay = normText([row.barangay, row.details, row.landmark, CATEGORY_LABELS[row.category],
-                    STATUS_LABELS[row.status]
-                ].join(' '));
-                row.hayCompact = row.hay.replace(/ /g, '');
                 return row;
             };
 
@@ -551,8 +538,10 @@
                 updated: document.getElementById('lastUpdated'),
                 radios: document.querySelectorAll('input[name="statusFilter"]')
             };
+            // `all` holds the reports the server returned for the current filters (GET /map/data does the
+            // filtering, search and counting); `counts` holds meta.counts from the same response.
             let all = [];
-            let activeTokens = [];
+            let counts = { status: {}, category: {}, barangay: {} };
             const markers = new Map();
 
             const toggleClear = () => els.clear.classList.toggle('d-none', !els.search.value);
@@ -569,30 +558,31 @@
             const currentStatus = () => (document.querySelector('input[name="statusFilter"]:checked') || {})
                 .value || 'all';
 
-            const matches = (r, ignoreStatus, ignoreCategory) => {
-                if (els.barangay.value) {
-                    if (els.barangay.value === '__none__' ? r.barangay : r.barangay !== els.barangay.value)
-                        return false;
-                }
-                if (!ignoreCategory && els.category.value && r.category !== els.category.value) return false;
-                if (!ignoreStatus) {
-                    const s = currentStatus();
-                    if (s !== 'all' && group(r.status) !== s) return false;
-                }
-                if (activeTokens.length && !activeTokens.every(t => r.hay.includes(t) || r.hayCompact.includes(
-                        t))) return false;
-                return true;
-            };
-
-            // ---------- URL sync (shareable filters) ----------
-            const writeUrl = () => {
+            // ---------- Filters -> query string (same keys for GET /map/data and the shareable page URL) ----------
+            const filterParams = () => {
                 const p = new URLSearchParams();
                 if (els.barangay.value) p.set('barangay', els.barangay.value);
                 if (els.category.value) p.set('category', els.category.value);
                 if (currentStatus() !== 'all') p.set('status', currentStatus());
                 if (els.search.value.trim()) p.set('q', els.search.value.trim());
-                const qs = p.toString();
+                return p;
+            };
+
+            const writeUrl = () => {
+                const qs = filterParams().toString();
                 history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+            };
+
+            // Barangay dropdown: each option shows how many reports it would give (from the server).
+            const barangayOptionLabels = new Map([...els.barangay.options].map(o => [o, o.textContent.trim()]));
+            const updateBarangayCounts = () => {
+                const byName = counts.barangay || {};
+                let total = 0;
+                Object.values(byName).forEach(n => { total += Number(n) || 0; });
+                barangayOptionLabels.forEach((label, option) => {
+                    const n = option.value ? Number(byName[option.value] || 0) : total;
+                    option.textContent = `${label} (${n})`;
+                });
             };
 
             const readUrl = () => {
@@ -615,27 +605,25 @@
 
             const render = (fit) => {
                 fit = fit !== false;
-                activeTokens = normText(els.search.value).split(' ').filter(Boolean).slice(0, 8);
                 toggleClear();
                 markerLayer.clearLayers();
                 markers.clear();
 
-                // Counts reflect the other filters, so the numbers show what each status option would give.
-                const base = all.filter(r => matches(r, true));
-                document.querySelector('[data-count="all"]').textContent = base.length;
-                document.querySelector('[data-count="unrepaired"]').textContent = base.filter(r => group(r
-                    .status) === 'unrepaired').length;
-                document.querySelector('[data-count="solved"]').textContent = base.filter(r => group(r
-                    .status) === 'solved').length;
+                // Counts come from the server and ignore the status filter, so each option shows what it would give.
+                const sc = counts.status || {};
+                document.querySelector('[data-count="all"]').textContent = Number(sc.all || 0);
+                document.querySelector('[data-count="unrepaired"]').textContent = Number(sc.unrepaired || 0);
+                document.querySelector('[data-count="solved"]').textContent = Number(sc.solved || 0);
+                updateBarangayCounts();
 
-                const shown = all.filter(r => matches(r, false));
+                const shown = all;
                 const bounds = [];
 
-                // Quick Filter chips: counts come from the report rows, ignoring only the category filter.
-                const catBase = all.filter(r => matches(r, false, true));
+                // Quick Filter chips: server counts that ignore only the category filter.
+                const cc = counts.category || {};
                 els.qf.querySelectorAll('.cp-qf-chip').forEach((chip) => {
                     const cat = chip.dataset.cat;
-                    const n = cat ? catBase.filter(r => r.category === cat).length : catBase.length;
+                    const n = Number((cat ? cc[cat] : cc.all) || 0);
                     const active = els.category.value === cat;
                     chip.querySelector('.cp-qf-n').textContent = n;
                     chip.classList.toggle('is-active', active);
@@ -732,95 +720,203 @@
             els.qf.querySelectorAll('.cp-qf-chip').forEach((chip) => {
                 chip.addEventListener('click', () => {
                     els.category.value = chip.dataset.cat;
-                    render();
+                    // Show the choice right away; the counts and pins follow from the server.
+                    els.qf.querySelectorAll('.cp-qf-chip').forEach((c) => {
+                        const on = c === chip;
+                        c.classList.toggle('is-active', on);
+                        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    });
+                    loadReports(true);
                 });
             });
-            els.barangay.addEventListener('change', () => render());
-            els.category.addEventListener('change', () => render());
-            els.radios.forEach(r => r.addEventListener('change', () => render()));
+            els.barangay.addEventListener('change', () => loadReports(true));
+            els.category.addEventListener('change', () => loadReports(true));
+            els.radios.forEach(r => r.addEventListener('change', () => loadReports(true)));
 
             let searchTimer;
             els.search.addEventListener('input', () => {
                 cleanSearchInput();
                 toggleClear();
                 clearTimeout(searchTimer);
-                // Update the list and pins while typing, without moving the map.
-                searchTimer = setTimeout(() => render(false), 200);
+                // Ask the server while typing (after a short pause), without moving the map.
+                searchTimer = setTimeout(() => loadReports(false), 300);
             });
             els.search.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && els.search.value) {
+                    clearTimeout(searchTimer);
                     els.search.value = '';
-                    render(true);
+                    clearPlace();
+                    loadReports(true);
                 }
             });
             els.clear.addEventListener('click', () => {
+                clearTimeout(searchTimer);
                 els.search.value = '';
-                render(true);
+                clearPlace();
+                loadReports(true);
                 els.search.focus();
             });
+
+            // ---------- Search button: move the map to the place typed (GET /map/search-place?q=) ----------
+            const placeLayer = L.layerGroup().addTo(map);
+            const searchBtn = els.form.querySelector('button[type="submit"]');
+            let placeRequest = 0;
+
+            const clearPlace = () => placeLayer.clearLayers();
+
+            // null when the place is not found or the lookup fails; the map then falls back to the report pins.
+            const findPlace = (text) => text.length < 2 ? Promise.resolve(null) :
+                fetch(PLACE_URL + '?q=' + encodeURIComponent(text), {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                })
+                .then((res) => res.ok ? res.json() : null)
+                .then((json) => (json && json.place) || null)
+                .catch(() => null);
+
+            const showPlace = (place) => {
+                clearPlace();
+                const at = [Number(place.latitude), Number(place.longitude)];
+                const b = Array.isArray(place.bounds) ? L.latLngBounds(place.bounds) : null;
+                // A barangay or long street has a real area: show all of it. A single point gets a close zoom.
+                if (b && b.isValid() && map.distance(b.getSouthWest(), b.getNorthEast()) > 60) {
+                    map.fitBounds(b, { padding: [40, 40], maxZoom: 17, animate: false });
+                } else {
+                    map.setView(at, 17, { animate: false });
+                }
+                L.circleMarker(at, {
+                    radius: 9,
+                    color: '#ffffff',
+                    weight: 3,
+                    fillColor: '#111412',
+                    fillOpacity: 0.9,
+                    interactive: false
+                }).bindTooltip(String(place.label || '').split(',')[0], {
+                    permanent: true,
+                    direction: 'top',
+                    offset: [0, -10]
+                }).addTo(placeLayer);
+            };
+
             els.form.addEventListener('submit', (e) => {
                 e.preventDefault();
                 clearTimeout(searchTimer);
                 cleanSearchInput();
-                render(true); // the Search button zooms the map to the matches
-                if (!els.search.value.trim()) return;
-                document.getElementById('leaflet-map').scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
+                const typed = els.search.value.trim();
+                const mine = ++placeRequest;
+                clearPlace();
+
+                if (!typed) {
+                    loadReports(true);
+                    return;
+                }
+
+                searchBtn.disabled = true;
+                searchBtn.setAttribute('aria-busy', 'true');
+
+                // Load the matching reports and look up the place at the same time.
+                Promise.all([loadReports(false), findPlace(typed)]).then(([, place]) => {
+                    if (mine !== placeRequest || els.search.value.trim() !== typed) return; // a newer search won
+
+                    const found = [...markers.values()];
+                    if (place) {
+                        showPlace(place);
+                    } else if (found.length) {
+                        map.fitBounds(found.map(m => m.getLatLng()), { padding: [40, 40], maxZoom: 16, animate: false });
+                    } else {
+                        els.status.textContent = `We could not find "${typed}" in Panabo City. ` +
+                            'Try a barangay, street or landmark name.';
+                        return;
+                    }
+
+                    document.getElementById('leaflet-map').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                    if (found.length === 1) setTimeout(() => found[0].openPopup(), 400);
+                }).finally(() => {
+                    if (mine !== placeRequest) return;
+                    searchBtn.disabled = false;
+                    searchBtn.removeAttribute('aria-busy');
                 });
-                const found = [...markers.values()];
-                if (found.length === 1) setTimeout(() => found[0].openPopup(), 400);
             });
             els.reset.addEventListener('click', () => {
+                clearTimeout(searchTimer);
+                clearPlace();
                 els.barangay.value = '';
                 els.category.value = '';
                 els.search.value = '';
                 document.getElementById('showAll').checked = true;
-                render();
+                loadReports(true);
             });
 
-            // ---------- Load reports: GET /map/data ----------
+            // ---------- Load reports: GET /map/data?barangay=&category=&status=&q= ----------
+            // The server filters, searches and counts. Only the newest request may update the page,
+            // so a slow answer for an old search can never overwrite a newer one.
             let lastSignature = null;
+            let loadSeq = 0;
+            let loadAbort = null;
 
-            const loadReports = (isFirst) => fetch(DATA_URL, {
-                    headers: {
-                        'Accept': 'application/json'
-                    },
-                    cache: 'no-store',
-                    credentials: 'same-origin'
-                })
-                .then((res) => {
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return res.json();
-                })
-                .then((json) => {
-                    const rows = Array.isArray(json) ? json : (json.data || json.reports || json.features ||
-                []);
-                    // Only reports with usable coordinates inside Panabo City are shown, so the map, list and counts agree.
-                    const next = rows.map(normalize).filter(r =>
-                        isFinite(r.lat) && isFinite(r.lng) && CITY_BOUNDS.contains([r.lat, r.lng]));
-                    const signature = next.map(r => r.id + ':' + r.status + ':' + r.barangay).join('|');
-                    const stamp = (json.meta && json.meta.generated_at) ? new Date(json.meta.generated_at) :
-                        new Date();
-                    els.updated.textContent = 'Updated ' + (isNaN(stamp) ? '' : stamp.toLocaleTimeString(
-                        'en-PH', {
-                            hour: 'numeric',
-                            minute: '2-digit'
-                        }));
-                    if (signature === lastSignature) return; // nothing changed, keep the open popup
-                    lastSignature = signature;
-                    all = next;
-                    render(isFirst || firstRender);
-                })
-                .catch((err) => {
-                    console.error('Map data failed to load', err);
-                    if (isFirst) {
-                        els.list.innerHTML = '';
-                        els.qfCount.textContent = 'Reports could not be loaded.';
-                        els.status.textContent = 'The map data could not be loaded (' + err.message +
-                            '). Open /map/data in the browser to see the error.';
-                    }
-                });
+            const loadReports = (fit, isPoll) => {
+                const seq = ++loadSeq;
+                if (loadAbort) loadAbort.abort();
+                loadAbort = ('AbortController' in window) ? new AbortController() : null;
+                const qs = filterParams().toString();
+                if (!isPoll) els.list.setAttribute('aria-busy', 'true');
+
+                return fetch(DATA_URL + (qs ? '?' + qs : ''), {
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        cache: 'no-store',
+                        credentials: 'same-origin',
+                        signal: loadAbort ? loadAbort.signal : undefined
+                    })
+                    .then((res) => {
+                        if (res.status === 422) throw new Error('One of the filters is not valid. Try "Clear filters".');
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then((json) => {
+                        if (seq !== loadSeq) return false;
+                        const rows = Array.isArray(json) ? json : (json.data || []);
+                        // Only reports with usable coordinates inside Panabo City are shown, so the map, list and counts agree.
+                        const next = rows.map(normalize).filter(r =>
+                            isFinite(r.lat) && isFinite(r.lng) && CITY_BOUNDS.contains([r.lat, r.lng]));
+                        const nextCounts = (json.meta && json.meta.counts) || { status: {}, category: {}, barangay: {} };
+                        const signature = qs + '#' + JSON.stringify(nextCounts) + '#' +
+                            next.map(r => r.id + ':' + r.status + ':' + r.barangay).join('|');
+                        const stamp = (json.meta && json.meta.generated_at) ? new Date(json.meta.generated_at) :
+                            new Date();
+                        els.updated.textContent = 'Updated ' + (isNaN(stamp) ? '' : stamp.toLocaleTimeString(
+                            'en-PH', {
+                                hour: 'numeric',
+                                minute: '2-digit'
+                            }));
+                        if (isPoll && signature === lastSignature) return true; // nothing changed, keep the open popup
+                        lastSignature = signature;
+                        all = next;
+                        counts = nextCounts;
+                        render(fit || firstRender);
+                        return true;
+                    })
+                    .catch((err) => {
+                        if (err.name === 'AbortError' || seq !== loadSeq) return false;
+                        console.error('Map data failed to load', err);
+                        if (firstRender) {
+                            els.list.innerHTML = '';
+                            els.qfCount.textContent = 'Reports could not be loaded.';
+                            els.status.textContent = 'The map data could not be loaded (' + err.message + ').';
+                        } else if (!isPoll) {
+                            els.status.textContent = 'The map could not be updated (' + err.message +
+                                '). Check your connection and try again.';
+                        }
+                        return false;
+                    })
+                    .finally(() => {
+                        if (seq === loadSeq) els.list.removeAttribute('aria-busy');
+                    });
+            };
 
             // ---------- Details modal: GET /map/reports/{id} (photos + public timeline) ----------
             const detailsModalEl = document.getElementById('detailsModal');
@@ -930,10 +1026,10 @@
             readUrl();
             loadReports(true);
             setInterval(() => {
-                if (document.visibilityState === 'visible') loadReports(false);
+                if (document.visibilityState === 'visible') loadReports(false, true);
             }, POLL_MS);
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') loadReports(false);
+                if (document.visibilityState === 'visible') loadReports(false, true);
             });
         });
     </script>

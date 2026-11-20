@@ -1,0 +1,30 @@
+/* Public Barangay advisories page (resources/views/advisories.blade.php). */
+
+.ad-layout { display: grid; gap: 2rem; max-width: 52rem; }
+
+.ad-office { display: grid; gap: .75rem; padding: 1.25rem 1.4rem; border: 1px solid var(--s-line); border-radius: var(--b-radius-lg); background: #fff; }
+.ad-office .p-h2 { margin: 0; }
+.ad-office .p-h2 i { margin-right: .5rem; color: var(--b-green); }
+.ad-office-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .9rem 1.5rem; margin: 0; }
+.ad-office-facts dt { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--b-ink-3); }
+.ad-office-facts dd { margin: .15rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.ad-card { display: grid; gap: .5rem; margin-top: 1rem; padding: 1.25rem 1.4rem; border: 1px solid var(--s-line); border-radius: var(--b-radius-lg); background: #fff; }
+.ad-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.ad-sev { display: inline-flex; align-items: center; padding: .25em .65em; border: 1.5px solid var(--b-ink); border-radius: var(--b-radius); background: #fff; color: var(--b-ink); font-size: .78rem; font-weight: 700; line-height: 1.2; }
+.ad-sev.is-warning { border-style: dashed; }
+.ad-sev.is-urgent { border-color: var(--b-danger); background: var(--b-danger); color: #fff; }
+.ad-where { font-size: .9rem; font-weight: 700; color: var(--b-green); text-decoration: none; }
+.ad-where:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ad-where:focus-visible { outline: 3px solid var(--b-green); outline-offset: 2px; }
+.ad-title { margin: 0; font-family: var(--b-font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.ad-body { margin: 0; color: var(--b-ink-2); overflow-wrap: anywhere; }
+.ad-meta { margin: 0; font-size: .85rem; color: var(--b-ink-3); }
+
+.ad-empty { display: grid; justify-items: start; gap: .5rem; margin-top: 1rem; padding: 2rem 1.4rem; border: 1px dashed var(--s-line); border-radius: var(--b-radius-lg); background: #fff; }
+.ad-empty > i { font-size: 1.8rem; color: var(--b-green); }
+.ad-empty .p-h2, .ad-empty p { margin: 0; }
+
+@media (max-width: 575.98px) {
+    .ad-card, .ad-office { padding: 1rem; }
+}

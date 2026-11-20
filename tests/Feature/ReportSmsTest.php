@@ -43,6 +43,32 @@ class ReportSmsTest extends TestCase
         Bus::assertNotDispatchedAfterResponse(SendReportStatusSms::class);
     }
 
+    public function test_sms_test_command_sends_through_the_provider(): void
+    {
+        config(['services.sms.enabled' => true, 'services.sms.key' => 'test-key', 'services.sms.sender' => 'CIVICPATROL']);
+        Http::fake(['api.semaphore.co/*' => Http::response(['ok' => true])]);
+
+        $this->artisan('sms:test', ['phone' => '0917 555 0101'])
+            ->expectsOutputToContain('Test SMS sent to 6391')
+            ->assertSuccessful();
+
+        Http::assertSent(fn (HttpRequest $request) => $request['number'] === '639175550101'
+            && $request['apikey'] === 'test-key'
+            && str_contains($request['message'], 'SMS updates are working'));
+    }
+
+    public function test_sms_test_command_explains_when_sms_is_turned_off(): void
+    {
+        config(['services.sms.enabled' => false]);
+        Http::fake();
+
+        $this->artisan('sms:test', ['phone' => '09175550101'])
+            ->expectsOutputToContain('SMS_ENABLED is false')
+            ->assertFailed();
+
+        Http::assertNothingSent();
+    }
+
     public function test_opting_in_without_a_phone_number_is_rejected(): void
     {
         $this->submitReport(['sms_updates' => '1'])

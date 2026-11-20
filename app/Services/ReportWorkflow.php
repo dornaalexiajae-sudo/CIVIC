@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ReportWorkflow
 {
+    public function __construct(private DispatchScheduler $scheduler) {}
+
     /** pending -> in_review, recording who verified it. */
     public function verify(Report $report, User $staff): void
     {
@@ -67,7 +69,8 @@ class ReportWorkflow
     /** in_review -> in_progress: opens a work order for the crew, scheduled for the given day (default today). */
     public function dispatch(Report $report, User $staff, string $unit, ?string $note, ?string $scheduledFor): WorkOrder
     {
-        $scheduledAt = $this->scheduledAt($scheduledFor);
+        // No day picked: use the suggested one (urgent -> today, normal -> crew's first open day).
+        $scheduledAt = $this->scheduledAt($scheduledFor ?? $this->scheduler->suggest($report, $unit)['date']);
 
         return DB::transaction(function () use ($report, $staff, $unit, $note, $scheduledAt) {
             $old = $report->status;
@@ -144,6 +147,24 @@ class ReportWorkflow
 
             $this->logUpdate($report, $staff, 'Repair needs another look',
                 'The City asked the crew to redo or re-photograph the repair.', $report->status, $report->status);
+        });
+    }
+
+    /**
+     * City admin refers the report to its barangay. No status change; from now on the barangay
+     * official may dispatch it too. The resident sees "Referred to your barangay" on the tracker.
+     */
+    public function forward(Report $report, User $staff, ?string $note): void
+    {
+        DB::transaction(function () use ($report, $staff, $note) {
+            $report->update([
+                'forwarded_at' => now(),
+                'forwarded_by' => $staff->id,
+                'forward_note' => $note,
+            ]);
+
+            $this->logUpdate($report, $staff, 'Referred to your barangay',
+                "The City sent this report to Brgy. {$report->barangay} so they can act on it.", $report->status, $report->status);
         });
     }
 

@@ -81,6 +81,42 @@ class SubmitReportTest extends TestCase
         $this->assertDatabaseCount('reports', 0);
     }
 
+    public function test_extra_photos_are_stored_in_order_after_the_main_photo(): void
+    {
+        $this->postJson(route('reports.store'), $this->validPayload([
+            'photos' => [
+                UploadedFile::fake()->image('second.jpg', 640, 480),
+                UploadedFile::fake()->image('third.png', 640, 480),
+            ],
+        ]))->assertCreated();
+
+        $report = Report::sole();
+        $this->assertNotNull($report->photo_url);
+        $this->assertSame([1, 2], $report->photos->pluck('sort_order')->all());
+        $report->photos->each(fn ($photo) => Storage::disk('public')->assertExists($photo->path));
+        $this->assertCount(3, Storage::disk('public')->allFiles('reports'));
+    }
+
+    public function test_at_most_four_photos_are_accepted(): void
+    {
+        $this->postJson(route('reports.store'), $this->validPayload([
+            'photos' => array_map(fn (int $i) => UploadedFile::fake()->image("extra{$i}.jpg", 320, 240), range(1, 4)),
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['photos' => 'You can add up to 4 photos.']);
+
+        $this->assertDatabaseCount('reports', 0);
+    }
+
+    public function test_every_extra_photo_must_be_an_image(): void
+    {
+        $this->postJson(route('reports.store'), $this->validPayload([
+            'photos' => [UploadedFile::fake()->create('notes.pdf', 20, 'application/pdf')],
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['photos.0']);
+    }
+
     public function test_barangay_must_be_one_of_panabos_barangays(): void
     {
         $response = $this->postJson(route('reports.store'), $this->validPayload(['barangay' => 'Gredu']));

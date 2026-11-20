@@ -106,13 +106,113 @@
     .tr-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2.5rem; }
 }
 
-/* Status guide before any lookup: the four stops, left to right. */
+/* Status guide before any lookup: a stretch of asphalt with a painted centre line.
+   The four stops sit on the road; the pin (the report) drives between them (track.blade.php). */
 .tr-guide[hidden] { display: none; }
-.tr-guide-road { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: none; }
-.tr-guide-road li { display: grid; align-content: start; justify-items: start; gap: .55rem; padding-top: 1rem; border-top: 4px solid var(--b-green); }
-.tr-guide-road li:first-child { border-top-color: var(--b-ink); }
-.tr-guide-road li:nth-child(3) { border-top-color: var(--b-signal); }
-.tr-guide-road p { margin: 0; color: var(--b-ink-2); line-height: 1.5; font-size: .95rem; }
+.tr-lane { --road: 92px; --pin-room: 2.9rem; position: relative; margin-top: .5rem; }
+.tr-lane-stops::before, .tr-lane-stops::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+/* Asphalt with white edge lines. */
+.tr-lane-stops::before {
+    top: 0;
+    height: var(--road);
+    border-radius: var(--b-radius-lg);
+    background:
+        linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, .5)) left 0 top 11px / 100% 2px no-repeat,
+        linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, .5)) left 0 bottom 11px / 100% 2px no-repeat,
+        var(--b-asphalt);
+}
+/* Yellow centre dashes; painted left to right when the road scrolls into view. */
+.tr-lane-stops::after {
+    top: calc(var(--road) / 2 - 2px);
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--b-signal) 0 28px, transparent 28px 52px);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1);
+}
+.tr-lane.is-unpainted .tr-lane-stops::after { clip-path: inset(0 100% 0 0); }
+
+.tr-lane-stops { position: relative; margin-top: var(--pin-room); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.tr-lane-stops li { display: grid; grid-template-rows: var(--road) auto; padding: 0 1rem 0 1.25rem; cursor: default; }
+.tr-lane-disc {
+    position: relative; z-index: 1; align-self: center;
+    display: grid; place-items: center; width: 50px; height: 50px;
+    border: 3px solid var(--b-asphalt); border-radius: 50%;
+    background: #fff; color: var(--b-ink); font-size: 1.15rem;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .9);
+    transition: background-color .3s, color .3s, transform .45s var(--b-ease);
+}
+.tr-lane-stops li.is-done .tr-lane-disc { background: var(--b-fixed); color: #fff; }
+.tr-lane-stops li.is-current .tr-lane-disc { background: var(--b-signal); transform: scale(1.12); }
+.tr-lane-text { padding-top: 1rem; }
+.tr-lane-text h3 {
+    margin: 0 0 .3rem; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch);
+    font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; color: var(--b-ink-3); transition: color .3s;
+}
+.tr-lane-stops li.is-done h3, .tr-lane-stops li.is-current h3 { color: var(--b-ink); }
+.tr-lane-text p { margin: 0; max-width: 26ch; color: var(--b-ink-2); line-height: 1.5; font-size: .95rem; }
+
+/* The photo above the road: what the stop under the pin looks like in real life. */
+.tr-lane-view { position: relative; height: clamp(220px, 26vw, 360px); margin: 0; overflow: hidden; border-radius: var(--b-radius-lg); background: var(--b-asphalt); }
+.tr-lane-view img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transform: scale(1.06);
+    transition: opacity .6s ease, transform 1.6s var(--b-ease);
+}
+.tr-lane-view img.is-shown { opacity: 1; transform: scale(1); }
+.tr-lane-caption {
+    position: absolute; left: 0; bottom: 0; max-width: calc(100% - 2rem); margin: 0 0 1rem 1rem;
+    padding: .5rem .8rem; border-radius: var(--b-radius); background: var(--b-asphalt); color: #fff;
+    font-size: .92rem; font-weight: 700; line-height: 1.35;
+}
+
+/* The report, as a pin. */
+.tr-lane-pin {
+    position: absolute; top: 0; left: 0; z-index: 2;
+    font-size: 2.5rem; line-height: 1; color: var(--b-signal);
+    -webkit-text-stroke: 2px var(--b-ink);
+    transition: transform .7s var(--b-ease);
+    will-change: transform;
+}
+.tr-lane-pin i { display: block; transform-origin: 50% 100%; }
+.tr-lane.is-parked .tr-lane-pin { transition: none; }
+.tr-lane-pin.is-landing i { animation: tr-pin-land .6s .45s var(--b-ease) both; }
+@keyframes tr-pin-land {
+    0% { transform: translateY(0) scale(1, 1); }
+    35% { transform: translateY(-9px) scale(.94, 1.06); }
+    70% { transform: translateY(0) scale(1.08, .9); }
+    100% { transform: translateY(0) scale(1, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tr-lane-stops::after, .tr-lane-pin, .tr-lane-disc, .tr-lane-view img { transition: none; }
+    .tr-lane-pin.is-landing i { animation: none; }
+}
+
+/* Phone: the road turns and runs down the left edge, stops stacked beside it. */
+@media (max-width: 575.98px) {
+    .tr-lane { --road: 68px; --pin-room: 0px; }
+    .tr-lane-stops::before {
+        top: 0; bottom: 0; right: auto; width: var(--road); height: auto;
+        background:
+            linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, .5)) left 8px top 0 / 2px 100% no-repeat,
+            linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, .5)) right 8px top 0 / 2px 100% no-repeat,
+            var(--b-asphalt);
+    }
+    .tr-lane-stops::after {
+        top: 0; bottom: 0; left: calc(var(--road) / 2 - 2px); right: auto; width: 4px; height: auto;
+        background: repeating-linear-gradient(180deg, var(--b-signal) 0 22px, transparent 22px 40px);
+    }
+    .tr-lane.is-unpainted .tr-lane-stops::after { clip-path: inset(0 0 100% 0); }
+    .tr-lane-view { height: auto; aspect-ratio: 4 / 3; }
+    .tr-lane-stops { grid-template-columns: minmax(0, 1fr); }
+    .tr-lane-stops li { grid-template-rows: none; grid-template-columns: var(--road) minmax(0, 1fr); padding: 2.4rem 0 .6rem; }
+    .tr-lane-stops li:last-child { padding-bottom: 1.4rem; }
+    .tr-lane-disc { justify-self: center; align-self: start; width: 42px; height: 42px; font-size: 1rem; }
+    .tr-lane-text { padding: .2rem 0 0 1rem; }
+    .tr-lane-text h3 { font-size: 1.05rem; }
+    .tr-lane-text p { max-width: none; font-size: .9rem; }
+    .tr-lane-pin { font-size: 2.1rem; }
+}
 
 /* Help: lost code and emergencies, side by side, quiet. */
 .tr-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -122,7 +222,7 @@
 .tr-help-item p { margin: 0; color: var(--b-ink-2); line-height: 1.55; font-size: .94rem; }
 
 @media (max-width: 991.98px) {
-    .tr-guide-road { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tr-lane-stops li { padding: 0 .6rem 0 .9rem; }
     .tr-help { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -130,7 +230,10 @@
     .tr-road li { font-size: .72rem; }
     .tr-dot { width: 40px; height: 40px; font-size: .95rem; }
     .tr-road li::before { top: 17px; }
-    .tr-guide-road { grid-template-columns: minmax(0, 1fr); }
     .photos { gap: .5rem; }
     .photos .no-photo { font-size: .76rem; }
 }
+
+/* Credit line for the Wikimedia Commons stage photos (required by CC BY / BY-SA). */
+.tr-credit { margin: 1.25rem 0 0; color: var(--b-ink-3); font-size: .78rem; line-height: 1.5; }
+.tr-credit a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }

@@ -3,7 +3,11 @@
     // [path pattern, route, icon, label] per staff role
     $links = match ($user?->role) {
         'barangay' => [
-            ['barangay', 'barangay.dashboard', 'bi-house-door-fill', 'Reports'],
+            ['barangay', 'barangay.dashboard', 'bi-speedometer2', 'Overview'],
+            ['barangay/reports*', 'barangay.reports', 'bi-exclamation-triangle-fill', 'Reports'],
+            ['barangay/map', 'barangay.map', 'bi-geo-alt-fill', 'Map'],
+            ['barangay/advisories*', 'barangay.advisories.index', 'bi-megaphone-fill', 'Advisories'],
+            ['barangay/profile', 'barangay.profile.edit', 'bi-building', 'Barangay details'],
         ],
         'technician' => [
             ['tech', 'tech.dashboard', 'bi-speedometer2', 'Overview'],

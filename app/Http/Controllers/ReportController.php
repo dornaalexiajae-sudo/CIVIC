@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use App\Enums\ReportStatus;
 use App\Http\Requests\StoreReportRequest;
 use App\Models\Report;
+use App\Services\AiImageChecker;
 use App\Services\DuplicateReportFinder;
 use App\Services\PanaboLocationChecker;
 use App\Support\PhotoStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ReportController extends Controller
 {
+    public const AI_PHOTO_MESSAGE = 'This photo looks AI-generated or edited. Please upload a real photo you took of the hazard.';
+
     /**
      * Show the report submission form view.
      */
@@ -35,6 +39,8 @@ class ReportController extends Controller
             'reference' => $report->reference_code,
             'categoryLabel' => $report->category_label,
             'statusLabel' => $report->public_status_label,
+            // Signed-in resident looking at their own report: offer a link to My reports.
+            'ownReport' => $report->user_id !== null && $report->user_id === auth()->id(),
         ]);
     }
 
@@ -43,7 +49,7 @@ class ReportController extends Controller
         return redirect()->route('track.page', ['code' => strtoupper($reference)]);
     }
 
-    public function store(StoreReportRequest $request, PanaboLocationChecker $locationChecker, DuplicateReportFinder $duplicates): JsonResponse
+    public function store(StoreReportRequest $request, PanaboLocationChecker $locationChecker, DuplicateReportFinder $duplicates, AiImageChecker $aiImageChecker): JsonResponse
     {
         $data = $request->validated();
 
@@ -74,8 +80,30 @@ class ReportController extends Controller
             throw ValidationException::withMessages(['latitude' => StoreReportRequest::OUTSIDE_MESSAGE]);
         }
 
+        // AI-generated photo check (Sightengine) on every photo: refuse clear fakes, flag doubtful
+        // ones for staff. The report keeps the highest score so one doubtful photo flags it.
+        $extraPhotos = array_values((array) $request->file('photos', []));
+        $highestScore = null;
+        foreach (['photo' => $request->file('photo')] + $extraPhotos as $key => $file) {
+            $photoCheck = $aiImageChecker->check($file);
+            if ($photoCheck['status'] === 'ok' && $aiImageChecker->shouldReject($photoCheck['score'])) {
+                throw ValidationException::withMessages([
+                    $key === 'photo' ? 'photo' : "photos.{$key}" => self::AI_PHOTO_MESSAGE,
+                ]);
+            }
+            if ($photoCheck['status'] === 'error' && config('reports.ai_check.fail_mode') === 'closed') {
+                return response()->json(['message' => 'We could not check your photo right now. Please try again in a few minutes.'], 503);
+            }
+            if ($photoCheck['score'] !== null) {
+                $highestScore = max($highestScore ?? 0.0, (float) $photoCheck['score']);
+            }
+        }
+
         // Another resident's open report of the same hazard nearby: save, but flag it for staff.
         $original = $duplicates->findPossibleOriginal($data['category'], (float) $data['latitude'], (float) $data['longitude']);
+
+        $mainPhotoPath = PhotoStore::save($request->file('photo'), 'reports');
+        $extraPhotoPaths = array_map(fn (UploadedFile $file) => PhotoStore::save($file, 'reports'), $extraPhotos);
 
         $report = Report::create([
             'user_id' => $resident?->id,
@@ -91,12 +119,18 @@ class ReportController extends Controller
             'landmark' => $data['landmark'] ?? null,
             'asset_tag' => $data['category'] === 'streetlight' ? ($data['asset_tag'] ?? null) : null,
             'description' => $data['description'],
-            'photo_path' => PhotoStore::save($request->file('photo'), 'reports'),
+            'photo_path' => $mainPhotoPath,
+            'ai_confidence_score' => $highestScore,
+            'is_ai_generated' => $highestScore !== null && $aiImageChecker->shouldFlag($highestScore),
             'reporter_name' => $data['full_name'] ?? null,
             'reporter_phone' => $data['phone'] ?? null,
             'sms_updates' => $request->boolean('sms_updates') && ! empty($data['phone']),
             'submitted_ip' => $request->ip(),
         ]);
+
+        foreach ($extraPhotoPaths as $index => $path) {
+            $report->photos()->create(['path' => $path, 'sort_order' => $index + 1]);
+        }
 
         return response()->json([
             'reference' => $report->reference_code,

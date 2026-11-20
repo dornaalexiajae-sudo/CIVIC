@@ -50,7 +50,7 @@ class Report extends Model
     ];
 
     /** Extra Citizen Stream filters on top of the statuses. */
-    public const STREAM_FILTERS = ['blocked', 'urgent', 'overdue'];
+    public const STREAM_FILTERS = ['blocked', 'urgent', 'overdue', 'forwarded'];
 
     /** Field crews a report can be dispatched to (also users.unit for technicians). */
     public const UNITS = [
@@ -87,6 +87,11 @@ class Report extends Model
         'source',
         'priority',
         'duplicate_of_id',
+        'ai_confidence_score',
+        'is_ai_generated',
+        'forwarded_at',
+        'forwarded_by',
+        'forward_note',
     ];
 
     protected $casts = [
@@ -96,6 +101,9 @@ class Report extends Model
         'dispatched_at' => 'datetime',
         'verified_at' => 'datetime',
         'sms_updates' => 'boolean',
+        'ai_confidence_score' => 'float',
+        'is_ai_generated' => 'boolean',
+        'forwarded_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -163,6 +171,12 @@ class Report extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Extra resident photos (2 to 4), in the order they were added. The main photo is photo_path. */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ReportPhoto::class)->orderBy('sort_order');
+    }
+
     public function updates(): HasMany
     {
         return $this->hasMany(ReportUpdate::class);
@@ -171,6 +185,12 @@ class Report extends Model
     public function workOrders(): HasMany
     {
         return $this->hasMany(WorkOrder::class);
+    }
+
+    /** Staff-only notes (barangay officials write them; never shown to residents). */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ReportNote::class);
     }
 
     /** The most recent work order (the one the crew is working on now). */
@@ -195,6 +215,38 @@ class Report extends Model
     public function isPossibleDuplicate(): bool
     {
         return $this->duplicate_of_id !== null && $this->canBeRejected();
+    }
+
+    /** The City admin who forwarded this report to its barangay. */
+    public function forwarder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'forwarded_by');
+    }
+
+    /** The City referred this report to its barangay, so the barangay may dispatch it too. */
+    public function isForwarded(): bool
+    {
+        return $this->forwarded_at !== null;
+    }
+
+    /**
+     * The City can forward a report that is still open, not yet forwarded, and pinned to a barangay
+     * from config/barangays.php (there must be a barangay to send it to).
+     */
+    public function canBeForwarded(): bool
+    {
+        return ! $this->isForwarded()
+            && in_array($this->status, ReportStatus::activeValues(), true)
+            && in_array($this->barangay, config('barangays'), true);
+    }
+
+    /**
+     * Who may send a crew: the City admin always; a barangay official only once the City forwarded it.
+     * (The status rules canBeDispatched() / canBeReassigned() still apply on top.)
+     */
+    public function dispatchAllowedFor(User $user): bool
+    {
+        return $user->isAdmin() || ($user->isBarangayOfficial() && $this->isForwarded());
     }
 
     public function verifier(): BelongsTo
@@ -238,6 +290,7 @@ class Report extends Model
         return $this->load([
             'updates' => fn ($query) => $query->oldest()->oldest('id')->with('user:id,name,role'),
             'workOrders' => fn ($query) => $query->oldest('id')->with(['technician:id,name', 'assigner:id,name']),
+            'photos',
         ]);
     }
 
@@ -353,6 +406,7 @@ class Report extends Model
             'blocked' => $query->blocked(),
             'urgent' => $query->urgentOpen(),
             'overdue' => $query->overdue(),
+            'forwarded' => $query->whereNotNull('forwarded_at')->active(),
             default => $query->where('status', $filter),
         };
     }

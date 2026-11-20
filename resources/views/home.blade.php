@@ -139,7 +139,11 @@
                                 </div>
                                 <div class="hm-map"><span class="hm-map-pin"><i class="bi bi-geo-alt-fill"></i></span></div>
                                 <div class="hm-field"><i class="bi bi-geo-alt"></i>Brgy. Gredu (Poblacion)</div>
-                                <div class="hm-shot" style="background-image: url(/images/road.jpg)"><span><i class="bi bi-camera-fill"></i>Photo added</span></div>
+                                {{-- Empty upload tile on step 1; the photo drops into it on step 2. --}}
+                                <div class="hm-photo">
+                                    <span class="hm-photo-empty"><i class="bi bi-camera"></i>Add a photo</span>
+                                    <div class="hm-shot" style="background-image: url(/images/road.jpg)"><span><i class="bi bi-camera-fill"></i>Photo added</span></div>
+                                </div>
                                 <div class="hm-send" data-hm-send>Send report</div>
                                 <div class="hm-sent">
                                     <i class="bi bi-check-circle-fill"></i>
@@ -281,12 +285,19 @@
                         </noscript>
                     </div>
 
-                    <div class="s-panel">
+                    <div class="s-panel {{ $solved->isEmpty() ? 'is-empty' : '' }}">
                         <div class="s-panel-head">
                             <h3 class="s-h3">Recently fixed</h3>
                         </div>
                         @if ($solved->isEmpty())
-                            <p class="s-muted px-4 py-5 mb-0 text-center">No confirmed fixes yet.</p>
+                            {{-- Empty state: fills the panel's height and says what happens next. --}}
+                            <div class="s-panel-empty">
+                                <span class="s-panel-empty-icon" aria-hidden="true"><i class="bi bi-cone-striped"></i></span>
+                                <p class="s-panel-empty-title">No confirmed fixes yet</p>
+                                <p class="s-panel-empty-text">When the City confirms a repair, it shows up here with the barangay and the date it was fixed.</p>
+                                <a href="{{ url('/report') }}" class="s-btn s-btn-primary">
+                                    <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Report a hazard</a>
+                            </div>
                         @else
                             <ul class="s-fixed-list">
                                 @foreach ($solved as $issue)
@@ -478,22 +489,29 @@
             const ease = [0.16, 1, 0.3, 1];
             let i = 0, visible = true, busy = false;
 
-            const flip = async (word) => {
+            // The next word rises into the same cell while the old one leaves, so the line is never empty.
+            const flip = async (box) => {
                 busy = true;
-                await M.animate(word, { transform: ["translateY(0%)", "translateY(-110%)"], filter: ["blur(0px)", "blur(3px)"] },
-                    { duration: 0.32, ease: [0.7, 0, 0.84, 0] }).finished;
+                const old = box.querySelector(".m-word-in");
+                const next = old.cloneNode();
                 i = (i + 1) % words.length;
-                word.textContent = words[i];
-                await M.animate(word, { transform: ["translateY(110%) rotate(3deg)", "translateY(0%) rotate(0deg)"], filter: ["blur(3px)", "blur(0px)"] },
-                    { duration: 0.6, ease }).finished;
+                next.textContent = words[i];
+                box.appendChild(next);
+                await Promise.all([
+                    M.animate(old, { transform: ["translateY(0%)", "translateY(-105%)"] },
+                        { duration: 0.5, ease: [0.7, 0, 0.3, 1] }).finished,
+                    M.animate(next, { transform: ["translateY(105%) rotate(3deg)", "translateY(0%) rotate(0deg)"] },
+                        { duration: 0.6, ease }).finished,
+                ]);
+                old.remove();
                 busy = false;
             };
 
             window.addEventListener("load", () => setTimeout(() => {
-                const word = document.querySelector(".hm-hero .is-split .m-word.is-mark .m-word-in");
-                if (!word) return;
-                new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(word);
-                setInterval(() => { if (visible && !document.hidden && !busy) flip(word); }, 2600);
+                const box = document.querySelector(".hm-hero .is-split .m-word.is-mark");
+                if (!box) return;
+                new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(box);
+                setInterval(() => { if (visible && !document.hidden && !busy) flip(box); }, 2600);
             }, 1200));
         })();
     </script>
@@ -824,6 +842,9 @@
                     document.querySelectorAll('[data-live-bar]').forEach(seg => {
                         seg.style.flexGrow = Math.max(countOf(GROUPS[seg.dataset.liveBar]), 0.001);
                     });
+                    // No open or fixed reports: show one empty track, not three slivers.
+                    if (board) board.classList.toggle('is-empty',
+                        !countOf(['pending', 'in_review', 'in_progress', 'resolved']));
                     if (board) board.classList.add('is-loaded');
                     const stamp = document.querySelector('[data-live-updated]');
                     if (stamp) stamp.textContent = 'Updated ' + new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });

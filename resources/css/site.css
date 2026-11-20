@@ -326,6 +326,21 @@ html.js-reveal .rainfall-item,
 @media (min-width: 1200px) { .s-hero { --s-container: 1140px; } }
 @media (min-width: 1400px) { .s-hero { --s-container: 1320px; } }
 
+/* Large monitors: Bootstrap stops .container at 1320px, which left ~300px of empty margin
+   each side on a 1920px screen. Widen the public site's column instead. --s-container must
+   match, so the hero photo still runs exactly to the right edge. Text keeps its own ch caps. */
+@media (min-width: 1600px) {
+    body:not(.admin-body) .container { max-width: 1480px; }
+    .s-hero { --s-container: 1480px; }
+    .s-portal-main { max-width: 1480px; }
+}
+@media (min-width: 1800px) {
+    body:not(.admin-body) .container { max-width: 1640px; }
+    .s-hero { --s-container: 1640px; }
+    .s-hero .s-h1 { font-size: 4.75rem; }
+    .s-portal-main { max-width: 1640px; }
+}
+
 /* --------------------------------------------------------------------------
    Inner page header (about, faq, track, map, report, portal).
    -------------------------------------------------------------------------- */
@@ -404,6 +419,8 @@ html.js-reveal .rainfall-item,
 .s-board-bar span { flex: 1 1 0; min-width: 0; transition: flex-grow .9s var(--s-ease), opacity .2s ease; }
 .s-board:not(.is-loaded) .s-board-bar span { opacity: .18; }
 .s-board.is-filtered .s-board-bar span:not(.is-on) { opacity: .2; }
+.s-board.is-empty .s-board-bar { background: var(--s-line); }
+.s-board.is-empty .s-board-bar span { opacity: 0; }
 
 .s-stats { display: grid; gap: 2px; margin: .75rem -.6rem 0; }
 
@@ -494,6 +511,29 @@ html.js-reveal .rainfall-item,
 .s-fixed-title { display: block; font-weight: 700; color: var(--s-ink); line-height: 1.3; }
 .s-fixed-meta { display: block; font-size: .9rem; color: var(--s-ink-3); margin-top: .15rem; }
 .s-fixed-date { flex: none; display: inline-flex; align-items: center; gap: .3rem; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--st-resolved-ink); }
+.s-panel-empty {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+.s-panel-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: .25rem;
+    border-radius: 50%;
+    background: var(--b-green-wash);
+    color: var(--b-green);
+    font-size: 1.5rem;
+}
+.s-panel-empty-title { margin: 0; font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 700; font-size: 1.1rem; }
+.s-panel-empty-text { margin: 0 0 .5rem; max-width: 30ch; color: var(--b-ink-3); font-size: .92rem; }
 .s-panel-foot { margin-top: auto; padding: .9rem 1.25rem; border-top: 1px solid var(--s-line); }
 
 @media (min-width: 992px) {
@@ -574,8 +614,13 @@ html.js-reveal .rainfall-item,
 .s-footer ul a { display: inline-flex; align-items: center; min-height: 40px; }
 .s-footer a.cp-brand { text-decoration: none; }
 /* Staff menu: the link to the portal comparison is a real, tappable link. */
-.topbar .portal-menu .portal-menu-footer { display: flex !important; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 700; color: var(--b-green); text-underline-offset: .2em; }
-.topbar .portal-menu .portal-menu-footer:hover { color: var(--b-green-hover); }
+.topbar .portal-menu .portal-menu-footer { display: flex !important; align-items: center; gap: .35rem; min-height: 44px; font-size: .82rem; white-space: nowrap; text-decoration: none; }
+.topbar .portal-menu .portal-menu-footer-q { color: var(--b-ink-3, #5c625d); font-weight: 500; }
+.topbar .portal-menu .portal-menu-footer-link { color: var(--b-green); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.topbar .portal-menu .portal-menu-footer:hover .portal-menu-footer-link,
+.topbar .portal-menu .portal-menu-footer:focus-visible .portal-menu-footer-link { color: var(--b-green-hover); text-decoration-thickness: 2px; }
+/* Wide enough that each option's description stays on one line. */
+@media (min-width: 992px) { .topbar .portal-menu { --bs-dropdown-min-width: 23rem; } }
 .s-footer a:hover, .s-footer a:focus-visible { color: var(--b-signal); text-decoration-color: currentColor; }
 .s-footer .s-footer-tel { color: var(--s-lime); font-weight: 700; }
 .s-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1fr; gap: 2rem; }
@@ -636,12 +681,12 @@ html.js-reveal .rainfall-item,
    person works in, then a headline, what they do, and one sign-in button.
    -------------------------------------------------------------------------- */
 .s-portal-wrap { background: var(--b-green-wash); }
-.s-portal-main { max-width: 1040px; padding-block: clamp(2rem, 5vw, 3.5rem); }
+.s-portal-main { max-width: 1320px; padding-block: clamp(2rem, 5vw, 3.5rem); }
 .s-portal-head { margin-bottom: 2rem; }
 .s-portal-head .s-h1 { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.5rem); margin-bottom: .35rem; }
 .s-portal-aside { margin: 1.75rem 0 0; text-align: center; color: var(--b-ink-2); }
 
-.s-portals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.s-portals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 
 .s-portal {
     display: flex;
@@ -665,6 +710,9 @@ html.js-reveal .rainfall-item,
 .s-portal-preview { position: relative; isolation: isolate; display: grid; place-items: center; height: 232px; padding: 1.5rem; overflow: hidden; }
 .s-portal-preview.is-office { background: var(--b-green); }
 .s-portal-preview.is-field { background: var(--b-asphalt); }
+.s-portal-preview.is-resident { background: var(--b-signal); }
+.s-portal-preview.is-resident::before { filter: brightness(0); opacity: .1; }
+.s-portal-alt { margin: .75rem 0 0; text-align: center; color: var(--b-ink-2); font-size: .95rem; }
 .s-portal-preview::before {
     content: "";
     position: absolute;
@@ -701,6 +749,11 @@ html.js-reveal .rainfall-item,
 @media (prefers-reduced-motion: no-preference) {
     .s-portal { transition: transform .35s var(--b-ease), box-shadow .35s var(--b-ease); }
     .s-portal:has(.s-btn:hover) { transform: translateY(-3px); box-shadow: 0 1px 2px rgba(17, 20, 18, .04), 0 22px 40px -20px rgba(11, 81, 52, .5); }
+}
+
+@media (max-width: 1199.98px) {
+    .s-portals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .s-portal:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 767.98px) {
@@ -892,10 +945,8 @@ html.js-reveal .rainfall-item,
     display: inline-flex;
     align-items: center;
     gap: .35rem;
-    font-size: .78rem;
+    font-size: .88rem;
     font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
     color: var(--b-green);
 }
 
@@ -904,30 +955,48 @@ html.js-reveal .rainfall-item,
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: .45rem;
+    gap: .3rem;
     margin-top: .85rem;
-    font-size: .85rem;
+    font-size: .88rem;
     color: var(--b-ink-3);
 }
+.s-stop-shows strong { display: inline-block; color: var(--b-ink); }
 
 /* Upcoming stops step back so the eye lands on the current one. */
 .s-stop:not(.is-active):not(.is-done) .s-stop-body { opacity: .62; transition: opacity .35s ease; }
 .s-stop .s-stop-body { transition: opacity .35s ease; }
 
-/* The small screen beside the road heading: what the current stop looks like. */
-/* Every stop's screen sits in the same fixed frame, so switching stops never moves the page. */
-.s-scene { flex: 0 0 340px; min-width: 0; margin: 0; }
+/* The photo window above the road: the current stop on the street, crossfading as the ticket moves. */
+.s-journey-view {
+    position: relative;
+    height: clamp(280px, 30vw, 420px);
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+    overflow: hidden;
+    border-radius: var(--b-radius-lg);
+    background: var(--b-asphalt);
+}
+.s-journey-shot {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transform: scale(1.06);
+    transition: opacity .6s ease, transform 1.6s var(--b-ease);
+}
+.s-journey-shot.is-shown { opacity: 1; transform: scale(1); }
+.s-journey-caption {
+    position: absolute; z-index: 1; left: 0; bottom: 0; max-width: min(28rem, calc(100% - 2rem)); margin: 0 0 1rem 1rem;
+    padding: .55rem .85rem; border-radius: var(--b-radius); background: var(--b-asphalt); color: #fff;
+    font-size: .95rem; font-weight: 700; line-height: 1.35;
+}
+
+/* The screen inset on the photo: what the person at this stop sees. Fixed frame, so switching never jumps. */
+.s-scene { position: absolute; z-index: 1; top: 50%; right: clamp(1rem, 3vw, 2rem); width: 340px; margin: 0; transform: translateY(-50%); }
 .s-scene-pane {
     display: grid;
     grid-template-rows: 248px auto;
     gap: .5rem;
     place-items: center;
-    padding: .75rem .75rem .6rem;
-    border-radius: var(--s-radius);
-    background: rgba(11, 81, 52, .06);
 }
 .s-scene-pane[hidden] { display: none; }
-.s-scene figcaption { font-size: .8rem; font-weight: 700; color: var(--b-ink-3); }
+.s-scene figcaption { padding: .2rem .55rem; border-radius: var(--b-radius); background: var(--b-asphalt); color: #fff; font-size: .8rem; font-weight: 700; }
 .s-scene .s-pv-window, .s-scene .s-pv-job { box-shadow: 0 18px 36px -20px rgba(11, 81, 52, .55); border: 1px solid var(--s-line); }
 
 .s-scene-phone {
@@ -953,8 +1022,8 @@ html.js-reveal .rainfall-item,
 .s-scene-shot span { position: absolute; left: .35rem; top: .35rem; padding: .05rem .4rem; border-radius: 4px; background: rgba(17, 20, 18, .78); color: #fff; font-size: .68rem; font-weight: 700; }
 .s-scene-ok { grid-column: 1 / -1; display: flex; align-items: center; gap: .45rem; padding-top: .25rem; color: var(--b-ink-2); }
 
-@media (max-width: 767.98px) {
-    .s-scene { flex: 1 1 100%; }
+@media (prefers-reduced-motion: reduce) {
+    .s-journey-shot { transition: none; }
 }
 
 .s-ticket {
@@ -989,7 +1058,11 @@ html.js-reveal .rainfall-item,
     transform: rotate(45deg);
 }
 
-.s-ticket-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--b-ink-3); }
+.s-ticket-kicker { font-size: .8rem; font-weight: 700; color: var(--b-ink-3); }
+/* The status in plain bold words, with a colour bar that matches the stop. */
+.s-ticket-status { padding-left: .5rem; border-left: 4px solid var(--b-ink); font-size: .85rem; font-weight: 800; }
+.s-ticket-status[data-status="in_progress"] { border-left-color: var(--b-signal); }
+.s-ticket-status[data-status="resolved"] { border-left-color: var(--b-fixed); }
 .s-ticket-code { font-family: var(--b-font-display); font-stretch: var(--b-display-stretch); font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1559,3 +1632,79 @@ html.js-reveal .rainfall-item,
 .s-dateline::before { content: ""; flex: 0 0 clamp(1.5rem, 6vw, 5rem); height: 4px; background: var(--b-ink); }
 .s-dateline::after { content: ""; flex: 1; height: 4px; background: var(--b-ink); }
 .s-dateline small { font: 400 .9rem/1.2 var(--b-font-body); color: var(--s-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* --------------------------------------------------------------------------
+   Phone trim (2026-11-19): phone pages ran 1.5-1.8x longer than desktop.
+   Desktop is unchanged; these rules only fold, hide or tighten blocks on phones.
+   -------------------------------------------------------------------------- */
+.s-footer ul .s-footer-staff-link { display: none; }
+
+/* About "What happens after you report": the screen inset needs room on the photo; below tablet
+   width it would cover the photo, so phones get the photo and its caption only. */
+@media (max-width: 767.98px) {
+    .s-journey .s-scene { display: none; }
+    .s-journey-view { height: auto; aspect-ratio: 4 / 3; }
+    /* About hero: the example pin chips crowd the headline on narrow screens. */
+    .ab-hero-pins, .ab-hero-note { display: none; }
+}
+
+/* Staff portal: on phones and tablets the screen previews push both sign-in buttons down. */
+@media (max-width: 991.98px) {
+    .s-portal-preview { display: none; }
+}
+
+@media (max-width: 575.98px) {
+    /* Footer, 941px -> about 450px: links in two columns, staff portal folded in, no blurb. */
+    .s-footer { padding: 2rem 0 calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+    .s-footer-grid { gap: 1.25rem; }
+    .s-footer-about, .s-footer-staff { display: none; }
+    .s-footer ul .s-footer-staff-link { display: list-item; }
+    .s-footer h2 { margin-bottom: .35rem; }
+    .s-footer nav[aria-labelledby="footer-use"] ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+    .s-footer-base { margin-top: 1.25rem; padding-top: 1rem; flex-direction: column; gap: .25rem; }
+
+    /* Closing band: the hotline is already in the hero and the footer, so phones keep only the actions. */
+    .s-band .s-band-hotline { display: none; }
+    .s-band-grid { gap: 0; }
+    .s-band-actions { flex-wrap: nowrap; }
+    .s-band-actions .s-btn { width: auto; flex: 1 1 auto; padding-inline: .7rem; font-size: .95rem; white-space: nowrap; }
+    .s-band-actions .s-btn .bi { display: none; }
+
+    /* Home live board: three counts in one row, no hint line, no empty "Recently fixed" box. */
+    .s-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: .75rem 0 0; }
+    .s-stat { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: .3rem; min-height: 72px; padding: .55rem; background: var(--s-paper-2); }
+    .s-stat-label { font-size: .78rem; line-height: 1.2; gap: .35rem; align-items: flex-start; }
+    .s-stat-label .s-dot { margin-top: .2rem; }
+    .s-board-hint { display: none; }
+    .s-panel.is-empty { display: none; }
+    .s-map-frame { min-height: 300px; }
+
+    /* Home "What you can report": a 2-column photo grid with names only. */
+    .s-hazard-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; border-bottom: 0; }
+    .s-hazard-list li { border-top: 0; }
+    .s-hazard { grid-template-columns: minmax(0, 1fr); gap: .45rem; padding: 0; }
+    .s-hazard-thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+    .s-hazard-name { font-size: .98rem; }
+    .s-hazard-line, .s-hazard-go { display: none; }
+
+    /* About "What happens after you report": drop the decorative phone scene and the repeated badge line. */
+    .s-journey .s-stop-shows { display: none; }
+
+    /* About "Who may respond": a compact list of logo + name + role, no "pick a card" placeholder. */
+    .ab-pile { grid-template-columns: minmax(0, 1fr) !important; gap: .5rem !important; }
+    .ab-pile .ab-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .75rem; align-items: center; text-align: left; padding: .6rem .8rem; min-height: 0; width: auto; }
+    .ab-pile .ab-card img { grid-row: 1 / 3; width: 40px; height: 40px; margin: 0; }
+    .ab-pile .ab-card strong, .ab-pile .ab-card span { margin: 0; }
+    .ab-dossier:has(.ab-dossier-empty:not([hidden])) { display: none; }
+
+    /* Report: the top banner already carries the hotline; drop the generic "What happens next" card. */
+    .report-hotline { display: none; }
+    .sidebar .side-card:nth-of-type(2) { display: none; }
+
+    /* Staff portal: staff come to sign in, so phones skip the screen previews and task lists. */
+    .s-portal-preview, .s-portal-tasks { display: none; }
+}
+
+/* Credit line for the Wikimedia Commons stage photos (required by CC BY / BY-SA). */
+.s-journey-credit { margin: 1.25rem 0 0; color: var(--b-ink-3); font-size: .78rem; line-height: 1.5; }
+.s-journey-credit a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }

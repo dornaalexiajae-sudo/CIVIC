@@ -104,9 +104,33 @@
     .hm-field { display: flex; align-items: center; gap: .4rem; padding: .45rem .55rem; border: 1px solid var(--s-line); border-radius: 8px; }
     .hm-field i { color: var(--b-green); }
 
-    .hm-shot {
+    /* Photo slot: a dashed upload tile until the photo lands in it. */
+    .hm-photo {
         position: relative;
-        height: 96px;
+        display: grid;
+        place-items: center;
+        height: 84px;
+        border: 1.5px dashed #b9bfba;
+        border-radius: 10px;
+        background: var(--s-paper-2, #f1f2ee);
+    }
+    .hm-photo-empty {
+        display: grid;
+        justify-items: center;
+        gap: .15rem;
+        color: var(--b-ink-3, #5c625d);
+        font-size: .72rem;
+        font-weight: 700;
+        transition: opacity .3s ease;
+    }
+    .hm-photo-empty i { font-size: 1.35rem; color: var(--b-green); }
+    .hm-phone[data-step="1"] .hm-photo-empty { animation: hm-tap 1.1s ease-in-out .9s 2 alternate; }
+    .hm-phone:not([data-step="1"]) .hm-photo-empty { opacity: 0; }
+    @keyframes hm-tap { to { transform: scale(1.06); } }
+
+    .hm-shot {
+        position: absolute;
+        inset: -1.5px;
         border-radius: 10px;
         background: #dfe1de center / cover no-repeat;
         opacity: 0;
@@ -115,7 +139,6 @@
     }
     .hm-shot span { position: absolute; left: .4rem; bottom: .4rem; display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .45rem; border-radius: 6px; background: rgba(17, 20, 18, .8); color: #fff; font-size: .7rem; font-weight: 700; }
     .hm-phone:not([data-step="1"]) .hm-shot { opacity: 1; transform: none; }
-    .hm-shot { height: 84px; }
 
     /* Send: the form's one yellow button; it fills in once there is a photo, and is pressed on step 3. */
     .hm-send {
@@ -185,7 +208,7 @@
     .hm-hero .s-hero-media { aspect-ratio: auto; min-height: 510px; }
     .hm-phone { top: 1rem; right: 1rem; width: 188px; gap: .5rem; transform: none; }
     .hm-phone-screen { height: 330px; padding: .7rem .6rem; border-width: 6px; border-radius: 24px; font-size: .72rem; gap: .45rem; }
-    .hm-shot { height: 70px; }
+    .hm-photo { height: 70px; }
     .hm-send { height: 30px; }
     .hm-sent strong { font-size: 1rem; }
     .hm-phone-cap { font-size: .78rem; }
@@ -198,9 +221,13 @@
    -------------------------------------------------------------------------- */
 .hm-hero .s-h1 .s-mark,
 .hm-hero .s-h1 .m-word.is-mark { display: block; width: max-content; }
+/* During a flip the old and new word share one cell. */
+.hm-hero .s-h1 .m-word.is-mark { display: grid; }
+.hm-hero .s-h1 .m-word.is-mark .m-word-in { grid-area: 1 / 1; }
 
 @media (prefers-reduced-motion: reduce) {
-    .hm-shot, .hm-sent, .hm-dots i, .hm-send { transition: none; }
+    .hm-shot, .hm-sent, .hm-dots i, .hm-send, .hm-photo-empty { transition: none; }
+    .hm-phone[data-step="1"] .hm-photo-empty { animation: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -287,4 +314,11 @@
         row-gap: 1.75rem;
         align-items: start;
     }
+}
+
+/* Phone trim (2026-11-19): stacked under the buttons, the phone demo only re-acts "Report a hazard".
+   Phones and tablets drop it and keep the city hall photo as a short strip (room for the latest-fix ticket). */
+@media (max-width: 991.98px) {
+    .hm-hero .hm-phone { display: none; }
+    .hm-hero .s-hero-media { aspect-ratio: auto; min-height: 0; height: clamp(180px, 34vw, 280px); }
 }

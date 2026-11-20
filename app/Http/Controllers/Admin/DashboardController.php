@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Enums\WorkOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DispatchReportRequest;
+use App\Http\Requests\Admin\ForwardReportRequest;
 use App\Http\Requests\Admin\RejectProofRequest;
 use App\Http\Requests\Admin\RejectReportRequest;
 use App\Http\Requests\Admin\StoreIncidentRequest;
@@ -231,7 +232,7 @@ class DashboardController extends Controller
         $filter = Report::normalizeStreamFilter($request->query('status'));
 
         $reports = Report::query()
-            ->with(['latestWorkOrder', 'duplicateOf:id,reference_code'])
+            ->with(['latestWorkOrder', 'duplicateOf:id,reference_code', 'photos'])
             ->withCount('duplicates')
             ->streamFilter($filter)
             ->urgentFirst()
@@ -248,6 +249,7 @@ class DashboardController extends Controller
             'urgentCount' => Report::query()->urgentOpen()->count(),
             'blockedCount' => Report::query()->blocked()->count(),
             'overdueCount' => Report::query()->overdue()->count(),
+            'forwardedCount' => Report::query()->streamFilter('forwarded')->count(),
             'blockReasons' => WorkOrder::BLOCK_REASONS,
         ]);
     }
@@ -306,6 +308,20 @@ class DashboardController extends Controller
     }
 
     /** Admin assigns a crew to a verified report (in_review -> in_progress) and opens a work order. */
+    /** Refer the report to the barangay it was reported in; that barangay may then dispatch it as well. */
+    public function forwardReport(ForwardReportRequest $request, Report $report): RedirectResponse
+    {
+        if (! $report->canBeForwarded()) {
+            return back()->withErrors(['report' => $report->isForwarded()
+                ? "{$report->reference_code} was already forwarded to its barangay."
+                : 'Only open reports with a barangay can be forwarded.']);
+        }
+
+        $this->workflow->forward($report, $request->user(), $request->validated('forward_note'));
+
+        return back()->with('success', "{$report->reference_code} forwarded to Brgy. {$report->barangay}. They can now dispatch a crew.");
+    }
+
     public function dispatchReport(DispatchReportRequest $request, Report $report): RedirectResponse
     {
         if (! $report->canBeDispatched()) {

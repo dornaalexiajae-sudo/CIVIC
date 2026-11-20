@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ asset('css/civic-shared.css') }}">
     {{-- Layout rules (top bar, off-canvas sidebar, stacked tables) live in staff.css under "Staff layout shell". --}}
-    @vite(['resources/css/brand.css', 'resources/css/status.css', 'resources/css/staff.css', 'resources/css/interactions.css', 'resources/js/interactions.js'])
+    @vite(['resources/css/brand.css', 'resources/css/status.css', 'resources/css/staff.css', 'resources/css/interactions.css', 'resources/js/interactions.js', 'resources/js/readable-text.js'])
 
     @yield('head')
     <x-pwa-head />

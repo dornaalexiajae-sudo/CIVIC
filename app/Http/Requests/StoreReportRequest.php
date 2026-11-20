@@ -3,11 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Models\Report;
+use App\Rules\MeaningfulDescription;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreReportRequest extends FormRequest
 {
+    /** Photos a resident may add besides the main one (4 photos in total). */
+    public const MAX_EXTRA_PHOTOS = 3;
+
     public const OUTSIDE_MESSAGE = 'This location is outside Panabo City. Reports can only be filed inside Panabo City, so this report was not saved.';
 
     protected function prepareForValidation(): void
@@ -37,8 +41,11 @@ class StoreReportRequest extends FormRequest
             'location_details' => ['nullable', 'string', 'max:255'],
             'landmark' => ['nullable', 'string', 'max:150'],
             'asset_tag' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9][A-Za-z0-9\-_\/ ]{0,29}$/'],
-            'description' => ['required', 'string', 'min:10', 'max:1000'],
+            'description' => ['required', 'string', 'min:10', 'max:1000', new MeaningfulDescription],
             'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            // Extra photos: up to MAX_EXTRA_PHOTOS more, same rules as the main one.
+            'photos' => ['nullable', 'array', 'max:'.self::MAX_EXTRA_PHOTOS],
+            'photos.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'full_name' => ['nullable', 'string', 'min:2', 'max:100', "regex:/^[\p{L}][\p{L}\p{M}\s.'-]*$/u"],
             'phone' => ['nullable', 'required_if_accepted:sms_updates', 'regex:/^(?:\+639|639|09)\d{9}$/'],
             'sms_updates' => ['nullable', 'boolean'],
@@ -55,6 +62,10 @@ class StoreReportRequest extends FormRequest
             'photo.required' => 'Please attach a photo of the hazard.',
             'photo.max' => 'The photo must be 10 MB or smaller.',
             'photo.mimes' => 'The photo must be a JPG, PNG, or WEBP image.',
+            'photos.max' => 'You can add up to '.(self::MAX_EXTRA_PHOTOS + 1).' photos.',
+            'photos.*.max' => 'Each photo must be 10 MB or smaller.',
+            'photos.*.mimes' => 'Each photo must be a JPG, PNG, or WEBP image.',
+            'photos.*.file' => 'One of the photos could not be uploaded. Please add it again.',
             'barangay.in' => 'Pick your barangay from the list, or choose "Not sure / skip".',
             'description.min' => 'Please describe the issue in at least 10 characters.',
             'latitude.between' => self::OUTSIDE_MESSAGE,

@@ -75,11 +75,11 @@ function dropPins(container) {
     );
 }
 
-/* 4. Road: the stop the ticket reaches pops its icon and status tag. */
+/* 4. Road: the stop the ticket reaches pops its icon and status word. */
 function popStop(stop) {
     if (!stop) return;
     const icon = stop.querySelector('.s-stop-pin i');
-    const tag = stop.querySelector('.s-stop-body .st-tag');
+    const tag = stop.querySelector('.s-stop-shows strong');
     if (icon) {
         M.animate(
             icon,

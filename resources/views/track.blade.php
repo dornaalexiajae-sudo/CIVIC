@@ -134,12 +134,41 @@
             {{-- Before any lookup: what the tracker will show, then help. Hidden once a ticket is open. --}}
             <section class="tr-guide" id="trackGuide" aria-labelledby="guideTitle">
                 <h2 id="guideTitle" class="p-h2">What your tracker will show</h2>
-                <ol class="tr-guide-road">
-                    <li><span class="status-badge st-pending">{{ $labels['pending'] }}</span><p>We got your report. The City will check it soon.</p></li>
-                    <li><span class="status-badge st-in_review">{{ $labels['in_review'] }}</span><p>The City confirmed the hazard and is planning the repair.</p></li>
-                    <li><span class="status-badge st-in_progress">{{ $labels['in_progress'] }}</span><p>A field crew has been sent to fix it.</p></li>
-                    <li><span class="status-badge st-resolved">{{ $labels['resolved'] }}</span><p>The repair is done, and the City checked the photo.</p></li>
-                </ol>
+                {{-- A stretch of road: the report is the pin, driving stop to stop. Same icons as the live ticket. --}}
+                @php
+                    // One photo per stop, shown above the road while the pin is at that stop.
+                    // Commons photos (credited below the road); swap in the City's own photos when there are some.
+                    $stopPhotos = [
+                        ['images/stages/received.jpg', 'A flooded road, the kind of photo residents send in.'],
+                        ['images/cityhall.jpg', 'Panabo City Hall checks the report and picks a crew.'],
+                        ['images/stages/crew.jpg', 'A road crew seals the crack.'],
+                        ['images/stages/fixed.jpg', 'The highway is open again.'],
+                    ];
+                @endphp
+                <div class="tr-lane" id="guideLane">
+                    <figure class="tr-lane-view" aria-hidden="true">
+                        @foreach ($stopPhotos as $i => [$src, $caption])
+                            <img src="{{ asset($src) }}" alt="" data-caption="{{ $caption }}" loading="lazy" decoding="async"
+                                @class(['is-shown' => $i === count($stopPhotos) - 1])>
+                        @endforeach
+                        <figcaption class="tr-lane-caption">{{ end($stopPhotos)[1] }}</figcaption>
+                    </figure>
+                    <span class="tr-lane-pin" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+                    <ol class="tr-lane-stops">
+                        <li><span class="tr-lane-disc" aria-hidden="true"><i class="bi bi-camera-fill"></i></span>
+                            <div class="tr-lane-text"><h3>{{ $labels['pending'] }}</h3><p>We got your report. The City will check it soon.</p></div></li>
+                        <li><span class="tr-lane-disc" aria-hidden="true"><i class="bi bi-building-check"></i></span>
+                            <div class="tr-lane-text"><h3>{{ $labels['in_review'] }}</h3><p>The City confirmed the hazard and is planning the repair.</p></div></li>
+                        <li><span class="tr-lane-disc" aria-hidden="true"><i class="bi bi-cone-striped"></i></span>
+                            <div class="tr-lane-text"><h3>{{ $labels['in_progress'] }}</h3><p>A field crew has been sent to fix it.</p></div></li>
+                        <li><span class="tr-lane-disc" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></span>
+                            <div class="tr-lane-text"><h3>{{ $labels['resolved'] }}</h3><p>The repair is done, and the City checked the photo.</p></div></li>
+                    </ol>
+                </div>
+                <p class="tr-credit">Photos via Wikimedia Commons:
+                    <a href="https://commons.wikimedia.org/wiki/File:Flooded_road_in_Anahao_Bag-o.jpg">flooded road</a> by Rektz, CC BY 4.0;
+                    <a href="https://commons.wikimedia.org/wiki/File:0048Hot-mix_asphalt_concrete_manual_pouring-paving_26.jpg">road crew</a> by Judgefloro, CC0;
+                    <a href="https://commons.wikimedia.org/wiki/File:Panabo_City_heading_to_Tagum_City.jpg">Panabo highway</a> by Choy4311, CC BY-SA 4.0.</p>
             </section>
 
             <div class="tr-help">
@@ -371,6 +400,59 @@
                 e.preventDefault();
                 lookup($('rMergedCode').textContent);
             });
+
+            // Guide road: once it scrolls into view the centre line paints itself, then the pin drives
+            // Received → Fixed. Hover or tap a stop to send the pin there. Reduced motion: parked at Fixed.
+            (() => {
+                const lane = $('guideLane');
+                const pin = lane.querySelector('.tr-lane-pin');
+                const stops = [...lane.querySelectorAll('li')];
+                const shots = [...lane.querySelectorAll('.tr-lane-view img')];
+                const caption = lane.querySelector('.tr-lane-caption');
+                const last = stops.length - 1;
+                let at = last, timer = null;
+                const place = () => {
+                    const disc = stops[at].querySelector('.tr-lane-disc').getBoundingClientRect();
+                    const box = lane.getBoundingClientRect();
+                    if (!box.width) return;
+                    const x = disc.left - box.left + disc.width / 2 - pin.offsetWidth / 2;
+                    const y = disc.top - box.top - pin.offsetHeight + 8;
+                    pin.style.transform = `translate(${x}px, ${y}px)`;
+                };
+                const setAt = (i) => {
+                    at = i;
+                    stops.forEach((li, n) => {
+                        li.classList.toggle('is-done', n < at || (n === at && at === last));
+                        li.classList.toggle('is-current', n === at && at !== last);
+                    });
+                    shots.forEach((img, n) => img.classList.toggle('is-shown', n === at));
+                    caption.textContent = shots[at] ? shots[at].dataset.caption : '';
+                    place();
+                    pin.classList.remove('is-landing');
+                    void pin.offsetWidth;
+                    pin.classList.add('is-landing');
+                };
+                stops.forEach((li, i) => {
+                    const go = () => { clearTimeout(timer); if (i !== at) setAt(i); };
+                    li.addEventListener('pointerenter', go);
+                    li.addEventListener('click', go);
+                });
+                new ResizeObserver(place).observe(lane);
+
+                const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (calm || !('IntersectionObserver' in window)) { setAt(last); return; }
+                lane.classList.add('is-unpainted', 'is-parked');
+                setAt(0);
+                requestAnimationFrame(() => lane.classList.remove('is-parked'));
+                const io = new IntersectionObserver(([e]) => {
+                    if (!e.isIntersecting) return;
+                    io.disconnect();
+                    lane.classList.remove('is-unpainted');
+                    const drive = (i) => { timer = setTimeout(() => { setAt(i); if (i < last) drive(i + 1); }, i === 1 ? 900 : 750); };
+                    drive(1);
+                }, { threshold: 0.6 });
+                io.observe(lane);
+            })();
 
             // Opened as /track?code=…: look it up once the shared scripts (window.cpWait) are ready.
             if (input.value.trim()) {

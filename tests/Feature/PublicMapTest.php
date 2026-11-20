@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Report;
 use App\Models\WorkOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -37,6 +38,125 @@ class PublicMapTest extends TestCase
         $this->assertStringNotContainsString('reporter_', $body);
         $this->assertStringNotContainsString('submitted_ip', $body);
         $this->assertStringNotContainsString('description', $body);
+    }
+
+    public function test_map_data_filters_by_barangay_category_and_status_with_counts(): void
+    {
+        $roadOpen = Report::factory()->create(['barangay' => 'Cacao', 'category' => 'road']);
+        Report::factory()->status('resolved')->create(['barangay' => 'Cacao', 'category' => 'road']);
+        Report::factory()->create(['barangay' => 'Cacao', 'category' => 'drainage']);
+        Report::factory()->create(['barangay' => 'Kasilak', 'category' => 'road']);
+        Report::factory()->rejected()->create(['barangay' => 'Cacao', 'category' => 'road']);
+
+        $response = $this->getJson(route('map.data', [
+            'barangay' => 'Cacao',
+            'category' => 'road',
+            'status' => 'unrepaired',
+        ]));
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $roadOpen->id)
+            // Status counts ignore the status filter: 2 road reports in Cacao, 1 fixed.
+            ->assertJsonPath('meta.counts.status', ['all' => 2, 'unrepaired' => 1, 'solved' => 1])
+            // Category counts ignore the category filter: open reports in Cacao.
+            ->assertJsonPath('meta.counts.category.all', 2)
+            ->assertJsonPath('meta.counts.category.road', 1)
+            ->assertJsonPath('meta.counts.category.drainage', 1)
+            ->assertJsonPath('meta.counts.category.tree', 0)
+            // Barangay counts ignore the barangay filter: open road reports per barangay.
+            ->assertJsonPath('meta.counts.barangay.Cacao', 1)
+            ->assertJsonPath('meta.counts.barangay.Kasilak', 1);
+    }
+
+    public function test_map_data_filters_reports_without_a_barangay(): void
+    {
+        $noBarangay = Report::factory()->create(['barangay' => null]);
+        Report::factory()->create(['barangay' => 'Cacao']);
+
+        $this->getJson(route('map.data', ['barangay' => '__none__']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $noBarangay->id)
+            ->assertJsonPath('meta.counts.barangay.__none__', 1);
+    }
+
+    public function test_map_data_search_matches_place_words_category_and_status_wording(): void
+    {
+        $laurel = Report::factory()->create([
+            'barangay' => 'J.P. Laurel', 'category' => 'tree', 'landmark' => 'Panabo Public Market',
+        ]);
+        $fixed = Report::factory()->status('resolved')->create(['barangay' => 'Kasilak', 'category' => 'road']);
+        Report::factory()->create(['barangay' => 'Cacao', 'category' => 'drainage', 'landmark' => null]);
+
+        $this->getJson(route('map.data', ['q' => 'jplaurel']))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $laurel->id);
+
+        $this->getJson(route('map.data', ['q' => 'public market']))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $laurel->id);
+
+        $this->getJson(route('map.data', ['q' => 'Fixed']))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $fixed->id);
+
+        $this->getJson(route('map.data', ['q' => 'pothole kasilak']))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $fixed->id);
+
+        $this->getJson(route('map.data', ['q' => '%']))
+            ->assertOk()->assertJsonCount(3, 'data');
+    }
+
+    public function test_map_data_rejects_unknown_filter_values(): void
+    {
+        $this->getJson(route('map.data', [
+            'barangay' => 'Not A Barangay',
+            'category' => 'volcano',
+            'status' => 'rejected',
+            'q' => str_repeat('a', 101),
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['barangay', 'category', 'status', 'q']);
+    }
+
+    public function test_search_place_returns_a_place_inside_panabo(): void
+    {
+        config(['panabo.verify_with_osm' => true]);
+        Http::fake(['nominatim.openstreetmap.org/search*' => Http::response([[
+            'lat' => '7.3140',
+            'lon' => '125.6790',
+            'display_name' => 'Cacao, Panabo, Davao del Norte, Philippines',
+            'boundingbox' => ['7.3000', '7.3300', '125.6600', '125.6950'],
+        ]])]);
+
+        $this->getJson(route('map.search-place', ['q' => 'Cacao']))
+            ->assertOk()
+            ->assertJsonPath('place.latitude', 7.314)
+            ->assertJsonPath('place.longitude', 125.679)
+            ->assertJsonPath('place.bounds', [[7.3, 125.66], [7.33, 125.695]])
+            ->assertJsonPath('place.label', 'Cacao, Panabo, Davao del Norte, Philippines');
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), 'bounded=1')
+            && str_contains(urldecode($request->url()), 'Cacao, Panabo City'));
+    }
+
+    public function test_search_place_ignores_results_outside_panabo_and_failures(): void
+    {
+        config(['panabo.verify_with_osm' => true]);
+        Http::fake(['nominatim.openstreetmap.org/search*' => Http::sequence()
+            ->push([['lat' => '7.0700', 'lon' => '125.6100', 'display_name' => 'Davao City']])
+            ->push('', 503)]);
+
+        $this->getJson(route('map.search-place', ['q' => 'Davao']))
+            ->assertOk()->assertJsonPath('place', null);
+
+        $this->getJson(route('map.search-place', ['q' => 'Down service']))
+            ->assertOk()->assertJsonPath('place', null);
+    }
+
+    public function test_search_place_needs_a_query(): void
+    {
+        $this->getJson(route('map.search-place'))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['q']);
     }
 
     public function test_report_detail_returns_timeline_and_hides_after_photo_until_approved(): void

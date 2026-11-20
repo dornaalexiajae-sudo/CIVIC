@@ -18,6 +18,16 @@
     font-size: .9rem;
 }
 
+a.rd-signout {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.rd-narrow {
+    max-width: 680px;
+}
+
 .rd-signout:hover,
 .rd-signout:focus-visible {
     background: rgba(255, 255, 255, .12);

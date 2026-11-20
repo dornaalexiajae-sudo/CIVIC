@@ -815,26 +815,309 @@ textarea.form-control {
     clip-path: inset(50%)
 }
 
+/* "Take a photo": the main action on phones, so it sits above the file picker. */
+.camera-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    text-align: left;
+    background: var(--forest, #0b5134);
+    border: 0;
+    border-radius: var(--b-radius-lg)
+}
+
+.camera-btn i {
+    font-size: 1.3rem
+}
+
+.camera-btn strong,
+.camera-btn small {
+    display: block
+}
+
+.camera-btn strong {
+    font-size: .88rem
+}
+
+.camera-btn small {
+    opacity: .85;
+    font-size: .72rem
+}
+
+.camera-btn:hover {
+    filter: brightness(1.08)
+}
+
+.camera-btn:focus-visible {
+    outline: 3px solid var(--b-signal, #f5b301);
+    outline-offset: 2px
+}
+
+.camera-btn:disabled,
+.upload-zone.is-full {
+    opacity: .5;
+    cursor: not-allowed
+}
+
+/* One tile per selected photo, each with its own preview and Remove button. */
 .photo-preview {
     display: none;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none
+}
+
+.photo-preview.visible {
+    display: grid;
+    gap: 8px
+}
+
+.photo-tile {
+    display: flex;
     align-items: center;
     gap: 11px;
-    margin-top: 12px;
-    padding: 9px 11px;
+    padding: 8px 10px;
     background: #f7f8f7;
     border: 1px solid #e5e7e4;
     border-radius: var(--b-radius-lg)
 }
 
-.photo-preview.visible {
-    display: flex
+.photo-tile.is-broken {
+    border-color: #a94442
+}
+
+.photo-tile.is-broken .photo-thumb {
+    opacity: .35
 }
 
 .photo-thumb {
-    width: 42px;
-    height: 42px;
+    flex: none;
+    width: 64px;
+    height: 64px;
     object-fit: cover;
+    background: #e9ece8;
     border-radius: var(--b-radius)
+}
+
+/* The thumbnail is a button: tap it to open the full-size viewer. */
+.photo-view {
+    position: relative;
+    flex: none;
+    padding: 0;
+    line-height: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--b-radius);
+    cursor: zoom-in
+}
+
+.photo-view::after {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    color: #fff;
+    background: rgba(17, 20, 18, .7);
+    border-radius: 50%;
+    font-family: "bootstrap-icons";
+    font-size: .65rem;
+    line-height: 1;
+    content: "\f62c" /* bi-zoom-in */
+}
+
+.photo-view:focus-visible {
+    outline: 3px solid var(--b-signal, #f5b301);
+    outline-offset: 2px
+}
+
+/* ---------- Camera and photo viewer windows (dark, like a camera app) ---------- */
+.cam-modal {
+    color: #fff;
+    background: #111412;
+    border: 0
+}
+
+.cam-stage,
+.viewer-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #000;
+    border-radius: var(--b-radius-lg)
+}
+
+.cam-stage {
+    aspect-ratio: 3 / 4;
+    max-height: 62vh
+}
+
+@media (min-width: 576px) {
+    .cam-stage {
+        aspect-ratio: 4 / 3
+    }
+}
+
+.cam-stage video,
+.cam-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.cam-stage video.is-mirrored {
+    transform: scaleX(-1)
+}
+
+.cam-msg {
+    position: absolute;
+    inset: auto 16px 16px;
+    margin: 0;
+    padding: 10px 12px;
+    color: #fff;
+    text-align: center;
+    background: rgba(0, 0, 0, .65);
+    border-radius: var(--b-radius);
+    font-size: .82rem
+}
+
+.cam-gps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    color: rgba(255, 255, 255, .75);
+    font-size: .78rem
+}
+
+.cam-gps.is-found {
+    color: #8fe3b0
+}
+
+.cam-controls {
+    justify-content: center
+}
+
+.cam-live {
+    display: grid;
+    grid-template-columns: 48px 76px 48px;
+    gap: 28px;
+    align-items: center;
+    justify-items: center
+}
+
+.cam-live[hidden],
+.cam-review[hidden] {
+    display: none
+}
+
+.cam-review {
+    display: flex;
+    gap: 10px
+}
+
+.cam-review .btn {
+    min-height: 48px;
+    padding-inline: 18px
+}
+
+.cam-shutter {
+    width: 72px;
+    height: 72px;
+    background: #fff;
+    border: 5px solid #111412;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #fff
+}
+
+.cam-shutter:active:not(:disabled) {
+    transform: scale(.94)
+}
+
+.cam-shutter:disabled {
+    opacity: .4
+}
+
+.cam-side {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    color: #fff;
+    background: rgba(255, 255, 255, .14);
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.2rem
+}
+
+/* Keep the empty slot so the shutter stays centred when there is only one camera. */
+.cam-live .cam-side[hidden] {
+    display: grid !important; /* beats Bootstrap's [hidden] { display: none !important } */
+    visibility: hidden
+}
+
+.cam-shutter:focus-visible,
+.cam-side:focus-visible,
+.viewer-nav:focus-visible {
+    outline: 3px solid var(--b-signal, #f5b301);
+    outline-offset: 3px
+}
+
+.viewer-stage {
+    min-height: 240px
+}
+
+/* Fill the viewer: small photos scale up, tall or wide ones fit without cropping. */
+.viewer-stage img {
+    width: 100%;
+    height: min(72vh, 680px);
+    object-fit: contain
+}
+
+.viewer-nav {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    color: #fff;
+    background: rgba(0, 0, 0, .55);
+    border: 0;
+    border-radius: 50%;
+    transform: translateY(-50%)
+}
+
+.viewer-nav[hidden] {
+    display: none
+}
+
+.viewer-nav.is-prev {
+    left: 10px
+}
+
+.viewer-nav.is-next {
+    right: 10px
+}
+
+.viewer-meta {
+    margin: 10px 0 0;
+    color: rgba(255, 255, 255, .75);
+    font-size: .78rem
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cam-shutter:active:not(:disabled) {
+        transform: none
+    }
 }
 
 .photo-meta {
@@ -856,6 +1139,11 @@ textarea.form-control {
 }
 
 .remove-photo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 5px 8px;
     color: #a94442;
     background: transparent;
