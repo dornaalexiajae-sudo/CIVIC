@@ -254,6 +254,59 @@ html .topbar .install-hint {
     html .topbar .install-hint { position: fixed; top: auto; left: 16px; right: 16px; bottom: 16px; width: auto; }
 }
 
+/* Install banner (components/install-banner): phones only, slides up from the bottom. JS sets --cp-install-h. */
+html body { padding-bottom: var(--cp-install-h, 0px); }
+html .cp-install[hidden] { display: none !important; }
+html .cp-install {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem .5rem .75rem .85rem;
+    padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+    border-top: 3px solid var(--b-signal);
+    background: var(--b-asphalt);
+    color: #fff;
+    transform: translateY(110%);
+    transition: transform .25s ease;
+}
+html .cp-install.is-on { transform: none; }
+.cp-install-mark { flex: none; width: 40px; height: 40px; }
+.cp-install-text { flex: 1; min-width: 0; }
+.cp-install-title { margin: 0; font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.cp-install-sub { margin: .15rem 0 0; font-size: .85rem; line-height: 1.3; color: rgba(255, 255, 255, .85); }
+.cp-install-go {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--b-radius-lg);
+    background: #fff;
+    color: var(--b-ink);
+    font-weight: 800;
+}
+.cp-install-x {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--b-radius-lg);
+    background: transparent;
+    color: #fff;
+}
+.cp-install :is(.cp-install-go, .cp-install-x):focus-visible { outline: 3px solid var(--b-signal); outline-offset: 2px; }
+@media (min-width: 992px) {
+    html .cp-install { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html .cp-install { transition: none; }
+}
+
 /* --------------------------------------------------------------------------
    Asphalt surfaces (replace the old forest-green panels everywhere)
    -------------------------------------------------------------------------- */

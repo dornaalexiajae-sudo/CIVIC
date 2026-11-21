@@ -129,6 +129,8 @@
     });
 </script>
 
+<x-install-banner />
+
 {{-- Shared behavior: scrolled-state shadow and close the mobile menu after navigation. --}}
 <script>
     (function() {
