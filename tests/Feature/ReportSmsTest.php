@@ -57,6 +57,16 @@ class ReportSmsTest extends TestCase
             && str_contains($request['message'], 'SMS updates are working'));
     }
 
+    public function test_sms_test_command_fails_when_the_provider_refuses_the_key_with_http_200(): void
+    {
+        config(['services.sms.enabled' => true, 'services.sms.key' => 'wrong-key']);
+        Http::fake(['api.semaphore.co/*' => Http::response(['apikey' => ['The selected apikey is invalid.']], 200)]);
+
+        $this->artisan('sms:test', ['phone' => '09175550101'])
+            ->expectsOutputToContain('did not accept the message')
+            ->assertFailed();
+    }
+
     public function test_sms_test_command_explains_when_sms_is_turned_off(): void
     {
         config(['services.sms.enabled' => false]);
@@ -89,6 +99,7 @@ class ReportSmsTest extends TestCase
         return $this->postJson(route('reports.store'), $overrides + [
             'category' => 'road',
             'latitude' => 7.3085,
+            'barangay' => 'Gredu (Poblacion)',
             'longitude' => 125.6850,
             'description' => 'Deep pothole in the middle of the road.',
             'photo' => UploadedFile::fake()->image('hazard.jpg', 800, 600),

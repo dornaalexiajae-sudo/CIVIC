@@ -23,6 +23,13 @@ document.addEventListener('submit', (event) => {
     form.dataset.ixSending = '1';
     const button = event.submitter || form.querySelector('button[type="submit"], button:not([type])');
     if (button) button.setAttribute('aria-busy', 'true');
+
+    // A form that does not leave the page (a download, a new tab, a slow network that gave up) must
+    // not stay locked for good: free it after a while so the resident can try again.
+    setTimeout(() => {
+        delete form.dataset.ixSending;
+        if (button) button.removeAttribute('aria-busy');
+    }, 20000);
 });
 
 /* Coming back with the Back button restores the page as it was: free the form again. */

@@ -69,6 +69,60 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Spam guard (App\Services\SpamGuard)
+    |--------------------------------------------------------------------------
+    | Every submit is scored from the sender's recent reports (same IP, mobile number or account).
+    | Signals add points; a total of block_at or more refuses the report. Nothing is saved when refused.
+    |   cooldown      a report sent less than cooldown_seconds ago
+    |   burst         several reports inside burst_window_seconds (2 = 20, 3 = 50, burst_max or more = 100)
+    |   repeated_text the same words as an earlier report from the sender (60 for one, 100 for two)
+    |   daily_limit   daily_max reports already filed in the lookback window
+    |   honeypot      the hidden "website" field was filled in (bots do, people never see it)
+    | A sender who keeps being refused is banned for a while (see the ban settings below).
+    */
+    'spam' => [
+        'enabled' => (bool) env('REPORT_SPAM_GUARD', true),
+
+        'block_at' => 100,
+
+        'cooldown_seconds' => 45,
+
+        'burst_window_seconds' => 600,
+
+        'burst_max' => 4,
+
+        // Share of words two descriptions have in common (0-1) to count as the same text.
+        'similar_text' => 0.8,
+
+        // How far back (hours) earlier reports are compared.
+        'lookback_hours' => 24,
+
+        // Most reports one sender may file in the lookback window (a whole day by default).
+        'daily_max' => 10,
+
+        // Temporary ban: a sender refused this many times inside strike_window_minutes is blocked
+        // outright. Each new ban lasts the next number of minutes (the last one repeats).
+        // A device with the "cp_device" cookie is banned by that cookie, any other sender by IP.
+        'strikes_to_ban' => 3,
+
+        'strike_window_minutes' => 60,
+
+        'ban_minutes' => [15, 60, 1440],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Photo location check (App\Services\PhotoLocationMatcher)
+    |--------------------------------------------------------------------------
+    | The form sends where the photo was taken (EXIF GPS, or the phone's GPS at the camera). When the
+    | pin the resident set is farther than this many metres from it, the photo's location wins.
+    */
+    'photo_location' => [
+        'tolerance_m' => (int) env('REPORT_PHOTO_LOCATION_TOLERANCE_M', 100),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Photo storage disk
     |--------------------------------------------------------------------------
     | Where App\Support\PhotoStore keeps report photos. "public" is the local disk (default, fine on

@@ -26,7 +26,7 @@ class PrunePersonalData extends Command
         $ips = Report::query()
             ->whereNotNull('submitted_ip')
             ->where('created_at', '<', now()->subDays(self::IP_DAYS))
-            ->toBase()->update(['submitted_ip' => null]);
+            ->toBase()->update(['submitted_ip' => null, 'device_id' => null]);
 
         $cutoff = now()->subDays(self::CONTACT_DAYS);
         $contacts = Report::query()

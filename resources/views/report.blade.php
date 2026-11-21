@@ -70,6 +70,11 @@
                         enctype="multipart/form-data" novalidate
                         data-bounds="{{ json_encode(config('panabo.bounds')) }}">
                         @csrf
+                        {{-- Honeypot for bots (SpamGuard): people never see or fill it. --}}
+                        <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+                            <label for="website">Leave this field empty</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
                         <div class="wizard-panel is-entering" data-wizard-panel="1">
                             <div class="urgent-block">
                                 <label class="urgent-toggle" for="urgentFlag">
@@ -153,9 +158,9 @@
                                 <div class="row g-3 mt-1">
                                     <div class="col-12">
                                         <label for="barangay" class="form-label">Barangay <span
-                                                class="text-muted fw-normal">(optional)</span></label>
-                                        <select class="form-select" id="barangay" name="barangay">
-                                            <option value="" selected>Not sure / skip</option>
+                                                class="text-danger" aria-hidden="true">*</span></label>
+                                        <select class="form-select" id="barangay" name="barangay" required>
+                                            <option value="" selected>Select your barangay</option>
                                             @foreach (collect(config('barangays'))->filter(fn($b) => is_string($b))->sort()->values() as $name)
                                                 <option value="{{ $name }}">{{ $name }}</option>
                                             @endforeach
@@ -542,10 +547,18 @@
                 return '';
             },
             latitude() {
+                // The photo decides where the hazard is: a pin that is not where it was taken is moved there.
+                const photoProblem = snapPinToPhoto();
+                if (photoProblem) return photoProblem;
                 const lat = parseFloat(latInput.value),
                     lng = parseFloat(lngInput.value);
                 if (!Number.isFinite(lat) || !Number.isFinite(lng)) return 'Please set the hazard location on the map.';
                 if (!inPanabo(lat, lng)) return 'The selected location is outside Panabo City.';
+                return '';
+            },
+            barangay(f) {
+                if (!f.value) return 'Please pick your barangay from the list.';
+                if (![...f.options].some(o => o.value && o.value === f.value)) return 'That is not a barangay of Panabo City. Pick one from the list.';
                 return '';
             },
             locationDetails(f) {
@@ -1260,6 +1273,32 @@
             pickerMap.setView([lat, lng], 17);
             pinSource = 'photo';
             return true;
+        }
+
+        // Pin and photo farther apart than this (metres): the photo's location wins. Same value as the server's.
+        const PHOTO_TOLERANCE_M = @json((int) config('reports.photo_location.tolerance_m'));
+
+        /** Where the first photo that knows it was taken, or null. */
+        function photoGps() {
+            const withGps = photos.find(p => p.gps);
+            return withGps ? withGps.gps : null;
+        }
+
+        /**
+         * Checks the pin against where the photo was taken. A pin that is farther than the tolerance is
+         * disregarded: it is moved to the photo's location. Returns an error message when the photo was
+         * taken outside Panabo City (the report cannot be filed from it), otherwise ''.
+         */
+        function snapPinToPhoto() {
+            const gps = photoGps();
+            const lat = parseFloat(latInput.value),
+                lng = parseFloat(lngInput.value);
+            if (!gps || !mapReady || !Number.isFinite(lat) || !Number.isFinite(lng)) return '';
+            if (L.latLng(lat, lng).distanceTo(L.latLng(gps.lat, gps.lng)) <= PHOTO_TOLERANCE_M) return '';
+            if (!inPanabo(gps.lat, gps.lng)) return 'This photo was taken outside Panabo City. Take the photo at the hazard.';
+            usePhotoLocation(gps.lat, gps.lng,
+                'Your pin was not where the photo was taken, so we moved it to the photo’s location.');
+            return '';
         }
 
         async function applyGpsFromFiles(added) {
@@ -1992,6 +2031,12 @@
                         if (typeof v === 'string') formData.set(k, v.trim());
                     });
                 if (category.value !== 'streetlight') formData.delete('asset_tag');
+                // Where the photo was taken: the server checks it against the pin and keeps the photo's location.
+                const takenAt = photoGps();
+                if (takenAt) {
+                    formData.set('photo_latitude', takenAt.lat.toFixed(6));
+                    formData.set('photo_longitude', takenAt.lng.toFixed(6));
+                }
 
                 // Shrink big phone photos before upload (falls back to the original on any error).
                 // The first is the main "photo"; the rest go as "photos[]".
@@ -2036,7 +2081,7 @@
                     return;
                 }
                 if (response.status === 429) {
-                    showErrors(['You have sent several reports recently. Please wait a while and try again.']);
+                    showErrors([data.message || 'You have sent several reports recently. Please wait a while and try again.']);
                     return;
                 }
                 if (!response.ok) {

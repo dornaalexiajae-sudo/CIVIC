@@ -61,6 +61,7 @@ class ReportIntakeTest extends TestCase
             'idempotency_key' => self::KEY,
             'category' => 'road',
             'latitude' => 7.3085,
+            'barangay' => 'Gredu (Poblacion)',
             'longitude' => 125.6850,
             'description' => 'Deep pothole in the middle of the road.',
             'photo_keys' => [$this->photoKey()],

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\PreventDoubleSubmit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);
+        // A double tap on any form or button must run its action once (config/double_submit.php).
+        $middleware->web(append: [PreventDoubleSubmit::class]);
         $middleware->redirectGuestsTo(
             fn (Request $request) => match (true) {
                 $request->is('tech*') => '/techlogin',

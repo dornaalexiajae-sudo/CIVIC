@@ -125,12 +125,19 @@ class SubmitReportTest extends TestCase
         $this->assertDatabaseCount('reports', 0);
     }
 
-    public function test_barangay_can_be_left_blank(): void
+    public function test_barangay_is_required(): void
     {
-        $response = $this->postJson(route('reports.store'), $this->validPayload(['barangay' => '']));
+        $this->postJson(route('reports.store'), $this->validPayload(['barangay' => '']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['barangay']);
 
-        $response->assertCreated();
-        $this->assertNull(Report::sole()->barangay);
+        $payload = $this->validPayload();
+        unset($payload['barangay']);
+
+        $this->postJson(route('reports.store'), $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['barangay']);
+        $this->assertDatabaseCount('reports', 0);
     }
 
     public function test_resending_the_same_hazard_points_to_the_existing_ticket(): void

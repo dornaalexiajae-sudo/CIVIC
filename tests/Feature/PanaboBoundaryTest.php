@@ -30,6 +30,7 @@ class PanaboBoundaryTest extends TestCase
         return $this->postJson(route('reports.store'), [
             'category' => 'road',
             'latitude' => $lat,
+            'barangay' => 'Gredu (Poblacion)',
             'longitude' => $lng,
             'description' => 'Deep pothole in the middle of the road near the chapel.',
             'photo' => UploadedFile::fake()->image('hazard.jpg', 800, 600),

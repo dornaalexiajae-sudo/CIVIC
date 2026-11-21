@@ -135,8 +135,11 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="password"
-                                    class="form-label small fw-semibold text-secondary">Password</label>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="password"
+                                        class="form-label small fw-semibold text-secondary mb-0">Password</label>
+                                    <a href="{{ route('password.request') }}" class="small text-success text-decoration-none">Forgot?</a>
+                                </div>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light text-muted border-end-0"><i
                                             class="bi bi-key"></i></span>

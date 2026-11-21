@@ -29,6 +29,27 @@ class SmsService
         return strlen($number) <= 7 ? str_repeat('*', strlen($number)) : substr($number, 0, 4).str_repeat('*', strlen($number) - 7).substr($number, -3);
     }
 
+    /**
+     * Semaphore answers HTTP 200 even when it refuses a message: an invalid key or number comes
+     * back as {"apikey": ["The selected apikey is invalid."]}. A sent message is a list of message objects.
+     *
+     * @param  mixed  $body  Decoded JSON response.
+     */
+    private static function providerRejected(mixed $body): bool
+    {
+        if (! is_array($body)) {
+            return false;
+        }
+
+        foreach (['apikey', 'number', 'message', 'sendername', 'error', 'errors'] as $field) {
+            if (array_key_exists($field, $body) && is_array($body[$field])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function send(?string $phone, string $message): bool
     {
         $number = self::normalize($phone);
@@ -50,8 +71,8 @@ class SmsService
                 'sendername' => config('services.sms.sender'),
             ]));
 
-            if ($response->failed()) {
-                Log::warning('SMS failed to '.self::mask($number), ['status' => $response->status(), 'body' => str_replace($number, self::mask($number), Str::limit($response->body(), 300))]);
+            if ($response->failed() || self::providerRejected($response->json())) {
+                Log::warning('SMS failed to '.self::mask($number), ['status' => $response->status(), 'body' => str_replace([$number, (string) config('services.sms.key')], [self::mask($number), '[key]'], Str::limit($response->body(), 300))]);
 
                 return false;
             }

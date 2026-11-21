@@ -145,6 +145,7 @@ class BisayaDictionaryTest extends TestCase
         return array_merge([
             'category' => 'road',
             'latitude' => 7.3085,
+            'barangay' => 'Gredu (Poblacion)',
             'longitude' => 125.6850,
             'description' => 'Deep pothole in the middle of the road.',
             'photo' => UploadedFile::fake()->image('hazard.jpg', 800, 600),

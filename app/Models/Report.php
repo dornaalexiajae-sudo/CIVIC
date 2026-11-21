@@ -91,6 +91,7 @@ class Report extends Model
         'reporter_phone',
         'sms_updates',
         'submitted_ip',
+        'device_id',
         'resolved_at',
         'dispatched_at',
         'verified_by',

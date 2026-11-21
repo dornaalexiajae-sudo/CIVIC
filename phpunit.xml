@@ -32,6 +32,8 @@
         <env name="DB_URL" value="" force="true"/>
         <env name="PANABO_VERIFY_OSM" value="false" force="true"/>
         <env name="AI_CHECK_ENABLED" value="false" force="true"/>
+        <env name="REPORT_SPAM_GUARD" value="false" force="true"/>
+        <env name="DOUBLE_SUBMIT_GUARD" value="false" force="true"/>
         <!-- <server> beats exported shell variables, so tests can never touch the dev database. -->
         <server name="DB_CONNECTION" value="mysql" force="true"/>
         <server name="DB_HOST" value="127.0.0.1" force="true"/>

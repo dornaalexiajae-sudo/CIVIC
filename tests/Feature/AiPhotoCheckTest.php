@@ -44,6 +44,7 @@ class AiPhotoCheckTest extends TestCase
         return $this->postJson(route('reports.store'), [
             'category' => 'road',
             'latitude' => 7.3085,
+            'barangay' => 'Gredu (Poblacion)',
             'longitude' => 125.6850,
             'description' => 'Deep pothole in the middle of the road near the school.',
             'photo' => UploadedFile::fake()->image('hazard.jpg', 800, 600),
@@ -84,6 +85,7 @@ class AiPhotoCheckTest extends TestCase
         $this->postJson(route('reports.store'), [
             'category' => 'road',
             'latitude' => 7.3085,
+            'barangay' => 'Gredu (Poblacion)',
             'longitude' => 125.6850,
             'description' => 'Deep pothole in the middle of the road near the school.',
             'photo' => UploadedFile::fake()->image('hazard.jpg', 800, 600),

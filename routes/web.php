@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AccountController as AdminAccountController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AdvisoryController as PublicAdvisoryController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ResidentAuthController;
 use App\Http\Controllers\Auth\TechLoginController;
 use App\Http\Controllers\Barangay\AdvisoryController as BarangayAdvisoryController;
@@ -163,6 +164,12 @@ Route::post('/adminlogin', [AdminLoginController::class, 'login'])->middleware('
 
 Route::get('/techlogin', [TechLoginController::class, 'show'])->name('techlogin');
 Route::post('/techlogin', [TechLoginController::class, 'login'])->middleware('throttle:5,1,tech-login');
+
+// Forgot password: one flow for every account type (resident, technician, barangay, admin).
+Route::get('/forgot-password', [PasswordResetController::class, 'showRequest'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1,password-email')->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1,password-reset')->name('password.update');
 
 /*
 |--------------------------------------------------------------------------

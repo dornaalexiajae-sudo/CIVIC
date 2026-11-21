@@ -7,6 +7,7 @@ use App\Http\Requests\Api\StoreIntakeReportRequest;
 use App\Http\Requests\Api\UploadUrlRequest;
 use App\Jobs\ProcessIncomingReport;
 use App\Models\Report;
+use App\Services\SpamGuard;
 use App\Support\IntakeStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -48,7 +49,7 @@ class ReportIntakeController extends Controller
         ]);
     }
 
-    public function store(StoreIntakeReportRequest $request): JsonResponse
+    public function store(StoreIntakeReportRequest $request, SpamGuard $spamGuard): JsonResponse
     {
         $data = $request->validated();
         $key = $data['idempotency_key'];
@@ -57,6 +58,13 @@ class ReportIntakeController extends Controller
         $saved = Report::where('idempotency_key', $key)->value('reference_code');
         if ($saved !== null) {
             return response()->json(['status' => IntakeStatus::DONE, 'reference' => $saved], 200);
+        }
+
+        // Spam check on the sender's recent reports, before anything is queued.
+        $spam = $spamGuard->assess($request->ip(), $data['phone'] ?? null, null, $data['description'], $request->input('website'));
+        if ($spam['blocked']) {
+            return response()->json(['message' => $spam['message']], 429)
+                ->header('Retry-After', (string) max(1, $spam['retry_after']));
         }
 
         // The first try gave up ("Please send it again"): let the same key queue a fresh attempt.
