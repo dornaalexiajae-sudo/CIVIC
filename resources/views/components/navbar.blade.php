@@ -77,6 +77,28 @@
     </div>
 </nav>
 
+{{-- Installed app only (html.is-app, set by <x-pwa-head />): bottom tabs replace the menu and footer. --}}
+@vite('resources/css/app-shell.css')
+<nav class="app-tabbar" aria-label="App">
+    <a class="app-tab {{ request()->is('report*') ? 'is-active' : '' }}" href="{{ url('/report') }}"
+        @if(request()->is('report*')) aria-current="page" @endif>
+        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i><span>Report</span>
+    </a>
+    <a class="app-tab {{ request()->is('track*') ? 'is-active' : '' }}" href="{{ route('track.page') }}"
+        @if(request()->is('track*')) aria-current="page" @endif>
+        <i class="bi bi-search" aria-hidden="true"></i><span>Track</span>
+    </a>
+    <a class="app-tab {{ request()->is('map') ? 'is-active' : '' }}" href="{{ url('/map') }}"
+        @if(request()->is('map')) aria-current="page" @endif>
+        <i class="bi bi-map" aria-hidden="true"></i><span>Map</span>
+    </a>
+    <a class="app-tab {{ request()->is('my-reports*', 'portal') ? 'is-active' : '' }}"
+        href="{{ $isResident ? route('resident.dashboard') : url('/portal') }}"
+        @if(request()->is('my-reports*', 'portal')) aria-current="page" @endif>
+        <i class="bi bi-person-circle" aria-hidden="true"></i><span>{{ $isResident ? 'My reports' : 'Sign in' }}</span>
+    </a>
+</nav>
+
 {{-- Busy buttons, skeleton timing (window.cpWait) and touch press: every public page has the navbar. --}}
 @vite('resources/js/interactions.js')
 

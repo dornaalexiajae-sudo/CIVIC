@@ -3,7 +3,7 @@
     "short_name": "CivicPatrol",
     "description": "Report road, drainage and safety hazards in Panabo City and track the repair.",
     "id": "/",
-    "start_url": "/?source=pwa",
+    "start_url": "/report?source=pwa",
     "scope": "/",
     "display": "standalone",
     "orientation": "portrait",
