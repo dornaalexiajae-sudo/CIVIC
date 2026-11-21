@@ -110,7 +110,39 @@ class ReportDescriptionAndPlaceTest extends TestCase
 
         $this->getJson(route('map.place', ['latitude' => 7.3085, 'longitude' => 125.6850]))
             ->assertOk()
-            ->assertExactJson(['barangay' => 'Gredu (Poblacion)', 'details' => 'Quezon Street, Purok 5']);
+            ->assertExactJson(['barangay' => 'Gredu (Poblacion)', 'details' => 'Quezon Street, Purok 5', 'landmark' => null]);
+    }
+
+    public function test_a_known_subdivision_overrides_the_barangay_openstreetmap_gives(): void
+    {
+        config(['panabo.verify_with_osm' => true]);
+        Http::fake(['nominatim.openstreetmap.org/*' => Http::response(['address' => [
+            'neighbourhood' => 'Purok 7',
+            'village' => 'Datu Abdul Dadia',
+        ]])]);
+
+        $this->getJson(route('map.place', ['latitude' => 7.32882, 'longitude' => 125.67024]))
+            ->assertOk()
+            ->assertExactJson([
+                'barangay' => 'New Visayas',
+                'details' => 'Purok 7, Golden Heights Subdivision',
+                'landmark' => null,
+            ]);
+
+        // Well outside the subdivision, OpenStreetMap's answer stands.
+        $this->getJson(route('map.place', ['latitude' => 7.3350, 'longitude' => 125.6702]))
+            ->assertOk()->assertJsonPath('barangay', 'Datu Abdul Dadia');
+    }
+
+    public function test_place_lookup_names_the_place_the_pin_is_on_as_the_landmark(): void
+    {
+        $locator = app(BarangayLocator::class);
+
+        $named = $locator->fromAddress(['school' => 'Panabo National High School', 'road' => 'Quezon Street', 'village' => 'Gredu']);
+        $this->assertSame('Panabo National High School', $named['landmark']);
+
+        $tagOnly = $locator->fromAddress(['amenity' => 'school', 'road' => 'Quezon Street']);
+        $this->assertNull($tagOnly['landmark']);
     }
 
     public function test_place_lookup_is_cached_per_spot(): void
@@ -127,13 +159,13 @@ class ReportDescriptionAndPlaceTest extends TestCase
     public function test_place_lookup_gives_nulls_when_the_service_is_down_or_switched_off(): void
     {
         $this->getJson(route('map.place', ['latitude' => 7.3085, 'longitude' => 125.6850]))
-            ->assertOk()->assertExactJson(['barangay' => null, 'details' => null]);
+            ->assertOk()->assertExactJson(['barangay' => null, 'details' => null, 'landmark' => null]);
 
         config(['panabo.verify_with_osm' => true]);
         Http::fake(['nominatim.openstreetmap.org/*' => Http::response('', 503)]);
 
         $this->getJson(route('map.place', ['latitude' => 7.3086, 'longitude' => 125.6851]))
-            ->assertOk()->assertExactJson(['barangay' => null, 'details' => null]);
+            ->assertOk()->assertExactJson(['barangay' => null, 'details' => null, 'landmark' => null]);
     }
 
     public function test_place_lookup_rejects_points_outside_panabo(): void
@@ -170,6 +202,6 @@ class ReportDescriptionAndPlaceTest extends TestCase
     {
         $place = app(BarangayLocator::class)->fromAddress(['village' => 'Kasilak', 'neighbourhood' => 'Kasilak']);
 
-        $this->assertSame(['barangay' => 'Kasilak', 'details' => null], $place);
+        $this->assertSame(['barangay' => 'Kasilak', 'details' => null, 'landmark' => null], $place);
     }
 }

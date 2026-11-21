@@ -20,22 +20,71 @@ class BarangayLocator
     /** OSM address parts that can hold a barangay name, most specific first. */
     private const AREA_KEYS = ['village', 'suburb', 'quarter', 'city_district', 'neighbourhood', 'hamlet', 'residential'];
 
+    /** OSM address parts that name a place someone would recognise (a school, market, shop...), most specific first. */
+    private const LANDMARK_KEYS = [
+        'amenity', 'shop', 'tourism', 'leisure', 'office', 'healthcare', 'school', 'college', 'university',
+        'hospital', 'place_of_worship', 'marketplace',
+    ];
+
     /**
-     * @return array{barangay: ?string, details: ?string}
+     * @return array{barangay: ?string, details: ?string, landmark: ?string}
      */
     public function locate(float $lat, float $lng): array
     {
-        $empty = ['barangay' => null, 'details' => null];
+        $empty = ['barangay' => null, 'details' => null, 'landmark' => null];
+        $known = $this->knownPlace($lat, $lng);
 
         if (! config('panabo.verify_with_osm')) {
-            return $empty;
+            return $known === null ? $empty : $this->withKnownPlace($empty, $known);
         }
 
         $address = $this->reverse($lat, $lng);
         $place = $address === null ? $empty : $this->fromAddress($address);
 
+        if ($known !== null) {
+            return $this->withKnownPlace($place, $known);
+        }
+
         // OpenStreetMap is slow, down, or does not name a barangay here: use the closest logged report's.
         $place['barangay'] ??= $this->nearestReportBarangay($lat, $lng);
+
+        return $place;
+    }
+
+    /**
+     * The configured subdivision (config/panabo.php 'known_places') the pin is inside, nearest centre first.
+     *
+     * @return array{name: string, barangay: string}|null
+     */
+    private function knownPlace(float $lat, float $lng): ?array
+    {
+        $best = null;
+        $bestDistance = INF;
+
+        foreach ((array) config('panabo.known_places', []) as $candidate) {
+            $dLat = deg2rad($candidate['lat'] - $lat);
+            $dLng = deg2rad($candidate['lng'] - $lng);
+            $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat)) * cos(deg2rad($candidate['lat'])) * sin($dLng / 2) ** 2;
+            $metres = 6_371_000 * 2 * asin(min(1, sqrt($a)));
+
+            if ($metres <= $candidate['radius_m'] && $metres < $bestDistance) {
+                $best = $candidate;
+                $bestDistance = $metres;
+            }
+        }
+
+        return $best === null ? null : ['name' => $best['name'], 'barangay' => $best['barangay']];
+    }
+
+    /**
+     * @param  array{barangay: ?string, details: ?string, landmark: ?string}  $place
+     * @param  array{name: string, barangay: string}  $known
+     * @return array{barangay: ?string, details: ?string, landmark: ?string}
+     */
+    private function withKnownPlace(array $place, array $known): array
+    {
+        $place['barangay'] = $known['barangay'];
+        $place['details'] = Str::limit(implode(', ', array_filter([$place['details'], $known['name']])), 255, '');
 
         return $place;
     }
@@ -61,7 +110,7 @@ class BarangayLocator
      * Reads a Nominatim address block. Public so the matching can be tested without the network.
      *
      * @param  array<string, string>  $address
-     * @return array{barangay: ?string, details: ?string}
+     * @return array{barangay: ?string, details: ?string, landmark: ?string}
      */
     public function fromAddress(array $address): array
     {
@@ -87,7 +136,17 @@ class BarangayLocator
 
         $details = $parts === [] ? null : Str::limit(implode(', ', $parts), 255, '');
 
-        return ['barangay' => $barangay, 'details' => $details];
+        $landmark = null;
+        foreach (self::LANDMARK_KEYS as $key) {
+            $name = trim((string) ($address[$key] ?? ''));
+            // A real name starts with a capital; OSM tag values ("yes", "school") are lower case.
+            if ($name !== '' && ctype_upper($name[0])) {
+                $landmark = Str::limit($name, 150, '');
+                break;
+            }
+        }
+
+        return ['barangay' => $barangay, 'details' => $details, 'landmark' => $landmark];
     }
 
     /** The official barangay name (config/barangays.php) an OSM place name refers to, or null. */

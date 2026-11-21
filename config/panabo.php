@@ -23,4 +23,13 @@ return [
     'boundary' => json_decode((string) file_get_contents(__DIR__.'/../resources/geo/panabo-boundary.json'), true)['points'] ?? null,
 
     'outside_places' => ['carmen', 'tagum', 'santo tomas'],
+
+    /*
+     * Subdivisions whose barangay OpenStreetMap gets wrong or does not know. A pin inside the circle
+     * (centre + radius in metres) gets this barangay and subdivision name instead of OSM's answer.
+     * Add a line when a resident reports the autofill is wrong for a place.
+     */
+    'known_places' => [
+        ['name' => 'Golden Heights Subdivision', 'barangay' => 'New Visayas', 'lat' => 7.32882, 'lng' => 125.67024, 'radius_m' => 300],
+    ],
 ];

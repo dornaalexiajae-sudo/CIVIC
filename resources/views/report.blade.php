@@ -682,9 +682,10 @@
         // Fills only fields the resident has not typed into themselves, so a manual choice is never overwritten.
         const barangayField = document.getElementById('barangay');
         const detailsField = document.getElementById('locationDetails');
+        const landmarkField = document.getElementById('landmark');
         let placeTimer, placeRequest = 0;
 
-        [barangayField, detailsField].forEach(field => {
+        [barangayField, detailsField, landmarkField].forEach(field => {
             const mark = () => { field.dataset.userSet = field.value.trim() ? '1' : ''; };
             field.addEventListener('input', mark);
             field.addEventListener('change', mark);
@@ -717,6 +718,10 @@
                     clearFieldError(detailsField);
                     filled.push(place.details);
                 }
+                if (place.landmark && !landmarkField.dataset.userSet) {
+                    landmarkField.value = place.landmark;
+                    filled.push('near ' + place.landmark);
+                }
                 if (filled.length) {
                     locationStatus.textContent = 'Location set: ' + filled.join(' · ') + '. Change it below if it is not right.';
                 }
@@ -732,6 +737,7 @@
             placeRequest++;
             delete barangayField.dataset.userSet;
             delete detailsField.dataset.userSet;
+            delete landmarkField.dataset.userSet;
             if (mapReady) {
                 placePin(DEFAULT_POS[0], DEFAULT_POS[1], 'Tap the map or drag the pin to set the exact spot.', true);
                 pickerMap.setView(DEFAULT_POS, 15);
@@ -1187,7 +1193,11 @@
                     const marker = view.getUint16(offset);
                     if ((marker & 0xFF00) !== 0xFF00) return null;
                     const size = view.getUint16(offset + 2);
-                    if (marker === 0xFFE1) return parseExifGps(view, offset + 4);
+                    if (marker === 0xFFE1) {
+                        // A photo can carry several APP1 blocks (EXIF, XMP...): keep looking until one has GPS.
+                        const gps = parseExifGps(view, offset + 4);
+                        if (gps) return gps;
+                    }
                     if (marker === 0xFFDA) return null; // image data starts: no EXIF
                     offset += 2 + size;
                 }
@@ -1245,6 +1255,7 @@
             // The resident asked for this spot: let the lookup fill the fields again.
             delete barangayField.dataset.userSet;
             delete detailsField.dataset.userSet;
+            delete landmarkField.dataset.userSet;
             placePin(lat, lng, message);
             pickerMap.setView([lat, lng], 17);
             pinSource = 'photo';
@@ -1252,14 +1263,22 @@
         }
 
         async function applyGpsFromFiles(added) {
+            if (!added.length) return;
+            locationStatus.textContent = 'Finding where the photo was taken…';
             for (const p of added) {
                 p.gps = await readPhotoGps(p.file);
             }
             renderPhotos();
+            // Where a photo was taken is the exact spot of the hazard, so it sets the pin.
             const withGps = added.find(p => p.gps);
-            if (withGps && (pinSource === 'default' || pinSource === 'photo')) {
+            if (withGps) {
                 usePhotoLocation(withGps.gps.lat, withGps.gps.lng,
                     'Location taken from your photo. Drag the pin if it is not exact.');
+            } else if (pinSource === 'map') {
+                locationStatus.textContent = 'This photo has no saved location, so the pin stays where you put it.';
+            } else {
+                locationStatus.textContent = 'This photo has no saved location (phone galleries often remove it). ' +
+                    'Use “Take a photo” or “Use my location”, or tap the map to set the spot.';
             }
         }
 
