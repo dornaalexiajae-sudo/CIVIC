@@ -835,7 +835,7 @@
             locationButton.disabled = true;
             locationButton.innerHTML =
                 '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Finding location…';
-            navigator.geolocation.getCurrentPosition((position) => {
+            const onPosition = (position) => {
                 const {
                     latitude,
                     longitude
@@ -857,7 +857,17 @@
                 pickerMap.setView([latitude, longitude], 17);
                 pinSource = 'map';
                 locationButton.innerHTML = '<i class="bi bi-check2 me-1"></i> Location added';
-            }, (err) => {
+            };
+            const onFailure = (err, retried) => {
+                // High-accuracy GPS often times out indoors or on a laptop; retry once with Wi-Fi/network location.
+                if (!retried && err && err.code !== 1) {
+                    navigator.geolocation.getCurrentPosition(onPosition, (e) => onFailure(e, true), {
+                        enableHighAccuracy: false,
+                        timeout: 15000,
+                        maximumAge: 300000
+                    });
+                    return;
+                }
                 const reasons = {
                     1: 'Location permission was denied. Allow it in your browser settings or tap the map.',
                     2: 'Your position could not be determined. Tap the map to set the location.',
@@ -867,7 +877,8 @@
                     'Could not access GPS. Check browser permissions or tap the map to set the location.';
                 locationButton.disabled = false;
                 locationButton.innerHTML = '<i class="bi bi-crosshair me-1"></i> Try again';
-            }, {
+            };
+            navigator.geolocation.getCurrentPosition(onPosition, (err) => onFailure(err, false), {
                 enableHighAccuracy: true,
                 timeout: 10000,
                 maximumAge: 60000
@@ -933,6 +944,12 @@
                 remove.setAttribute('aria-label', `Remove photo ${index + 1}, ${p.file.name}`);
                 remove.innerHTML = '<i class="bi bi-trash3" aria-hidden="true"></i><span>Remove</span>';
                 remove.addEventListener('click', () => removePhoto(p.id));
+            // Browsers only share GPS on https:// pages (or localhost), so say that instead of "denied".
+            if (window.isSecureContext === false) {
+                locationStatus.textContent =
+                    'Your browser blocks GPS on this link because it is not https://. Open the secure link, or tap the map to set the location.';
+                return;
+            }
 
                 li.append(view, meta, remove);
                 preview.appendChild(li);
