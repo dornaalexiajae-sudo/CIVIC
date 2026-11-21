@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * "Forgot password" for every account type (admin, barangay official, technician, resident).
@@ -30,10 +31,15 @@ class PasswordResetController extends Controller
 
     public function sendLink(ForgotPasswordRequest $request): RedirectResponse
     {
-        Password::sendResetLink([
-            'email' => $request->validated('email'),
-            'is_active' => true,
-        ]);
+        try {
+            Password::sendResetLink([
+                'email' => $request->validated('email'),
+                'is_active' => true,
+            ]);
+        } catch (Throwable $exception) {
+            // A mail server problem must not show an error only for real accounts (that would reveal them).
+            report($exception);
+        }
 
         return back()->with('status', self::SENT);
     }
