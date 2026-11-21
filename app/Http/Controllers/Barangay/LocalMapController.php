@@ -23,7 +23,7 @@ class LocalMapController extends Controller
             ->where('status', '!=', ReportStatus::Rejected->value)
             ->latest()
             ->limit(self::MAX_PINS)
-            ->get(['id', 'reference_code', 'category', 'status', 'priority', 'latitude', 'longitude', 'location_details', 'created_at'])
+            ->get(['id', 'reference_code', 'category', 'description', 'status', 'priority', 'latitude', 'longitude', 'location_details', 'created_at'])
             ->map(fn (Report $report) => [
                 'ref' => $report->reference_code,
                 'categoryLabel' => $report->category_label,

@@ -43,6 +43,7 @@ class MapController extends Controller
                 'id',
                 'reference_code',
                 'category',
+                'description', // only read to title "Other" reports; never in the JSON
                 'status',
                 'barangay',
                 'latitude',
@@ -267,7 +268,7 @@ class MapController extends Controller
             ->whereBetween('longitude', [$lng - $dLng, $lng + $dLng])
             ->limit(50)
             ->get([
-                'id', 'reference_code', 'category', 'status', 'barangay', 'latitude', 'longitude',
+                'id', 'reference_code', 'category', 'description', 'status', 'barangay', 'latitude', 'longitude',
                 'location_details', 'landmark', 'created_at', 'resolved_at',
             ])
             ->map(fn (Report $report) => $this->publicRow($report) + [

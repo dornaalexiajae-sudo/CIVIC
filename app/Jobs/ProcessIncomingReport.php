@@ -10,6 +10,7 @@ use App\Models\Report;
 use App\Services\AiImageChecker;
 use App\Services\DuplicateReportFinder;
 use App\Services\PanaboLocationChecker;
+use App\Support\BisayaDictionary;
 use App\Support\IntakeStatus;
 use App\Support\PhotoStore;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
@@ -98,6 +99,10 @@ class ProcessIncomingReport implements ShouldBeEncrypted, ShouldQueue
                 }
             }
 
+            // Same reading of the description as ReportController::store().
+            $understood = BisayaDictionary::understand($data['category'], $data['description']);
+            $data['category'] = $understood['category'];
+
             $original = $duplicates->findPossibleOriginal($data['category'], (float) $data['latitude'], (float) $data['longitude']);
 
             foreach ($uploads as $upload) {
@@ -109,7 +114,7 @@ class ProcessIncomingReport implements ShouldBeEncrypted, ShouldQueue
                 'category' => $data['category'],
                 'status' => ReportStatus::Pending->value,
                 'source' => 'resident',
-                'priority' => ! empty($data['urgent']) || $data['category'] === 'calamity' ? 'urgent' : 'normal',
+                'priority' => ! empty($data['urgent']) || $data['category'] === 'calamity' || $understood['urgent'] ? 'urgent' : 'normal',
                 'latitude' => $data['latitude'],
                 'longitude' => $data['longitude'],
                 'barangay' => $data['barangay'] ?? null,

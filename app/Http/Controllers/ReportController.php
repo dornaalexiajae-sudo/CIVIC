@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Services\AiImageChecker;
 use App\Services\DuplicateReportFinder;
 use App\Services\PanaboLocationChecker;
+use App\Support\BisayaDictionary;
 use App\Support\PhotoStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,7 @@ class ReportController extends Controller
 
         return view('report-sent', [
             'reference' => $report->reference_code,
-            'categoryLabel' => $report->category_label,
+            'categoryLabel' => $report->category_name,
             'statusLabel' => $report->public_status_label,
             // Signed-in resident looking at their own report: offer a link to My reports.
             'ownReport' => $report->user_id !== null && $report->user_id === auth()->id(),
@@ -52,6 +53,11 @@ class ReportController extends Controller
     public function store(StoreReportRequest $request, PanaboLocationChecker $locationChecker, DuplicateReportFinder $duplicates, AiImageChecker $aiImageChecker): JsonResponse
     {
         $data = $request->validated();
+
+        // Read the description (Bisaya, Filipino or English): "Other" reports that name a known hazard
+        // are filed under it, and words like "nasamdan" (injured) raise the priority.
+        $understood = BisayaDictionary::understand($data['category'], $data['description']);
+        $data['category'] = $understood['category'];
 
         // Signed-in resident: link the report to their account and fill blank contact fields.
         $resident = $request->user()?->isResident() && $request->user()->is_active ? $request->user() : null;
@@ -111,7 +117,7 @@ class ReportController extends Controller
             'category' => $data['category'],
             'status' => ReportStatus::Pending->value,
             'source' => 'resident',
-            'priority' => $request->boolean('urgent') || $data['category'] === 'calamity' ? 'urgent' : 'normal',
+            'priority' => $request->boolean('urgent') || $data['category'] === 'calamity' || $understood['urgent'] ? 'urgent' : 'normal',
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
             'barangay' => $data['barangay'] ?? null,

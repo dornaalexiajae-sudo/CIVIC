@@ -31,6 +31,7 @@ class MeaningfulDescription implements ValidationRule
     public const BLOCKED_WORDS = [
         'fuck', 'fucking', 'fucker', 'motherfucker', 'shit', 'bullshit', 'bitch', 'asshole', 'bastard', 'pussy',
         'putangina', 'tangina', 'putragis', 'kingina', 'punyeta', 'pakyu', 'pakshet', 'gago', 'ulol', 'tarantado', 'kupal', 'bobo',
+        'yawa', 'pisti', 'piste', // Bisaya
     ];
 
     /** Multi-word profanity, matched anywhere, lower case. */
@@ -47,7 +48,7 @@ class MeaningfulDescription implements ValidationRule
         'stretched' => 'Please avoid repeating the same letter. Use normal words.',
         'too_few_words' => 'Describe the problem in a few words, for example: "Streetlight is out near the school gate."',
         'symbols' => 'Please use words to describe the issue, not mostly numbers or symbols.',
-        'gibberish' => 'Some of the words are not readable. Describe the hazard in plain English or Filipino.',
+        'gibberish' => 'Some of the words are not readable. Describe the hazard in plain English, Filipino or Bisaya.',
         'repeated' => 'Please avoid repeating the same words. Say what is damaged and where.',
     ];
 

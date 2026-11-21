@@ -51,7 +51,7 @@ class HomeController extends Controller
     public function mapData()
     {
         $reports = Report::select(
-            'id', 'reference_code', 'category', 'barangay',
+            'id', 'reference_code', 'category', 'description', 'barangay',
             'location_details', 'latitude', 'longitude', 'status'
         )
             ->where('status', '!=', ReportStatus::Rejected->value)

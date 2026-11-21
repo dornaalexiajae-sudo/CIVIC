@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ReportStatus;
 use App\Enums\ReviewStatus;
 use App\Jobs\SendReportStatusSms;
+use App\Rules\MeaningfulDescription;
 use App\Support\PhotoStore;
 use Carbon\CarbonInterface;
 use Database\Factories\ReportFactory;
@@ -30,6 +31,9 @@ class Report extends Model
         'calamity' => 'Storm, flood, or landslide damage',
         'other' => 'Other hazard or concern',
     ];
+
+    /** Longest title (characters) taken from the description of an "Other" report. */
+    public const OTHER_TITLE_LIMIT = 60;
 
     /** All status values, in lifecycle order (see App\Enums\ReportStatus). */
     public const STATUSES = [
@@ -470,9 +474,42 @@ class Report extends Model
         return self::STATUS_LABELS[$this->status] ?? ucfirst((string) $this->status);
     }
 
+    /**
+     * The hazard name shown to people. For "Other" it is the reporter's own words (a short title taken
+     * from the description) when those read as real words; otherwise the generic category name.
+     */
     public function getCategoryLabelAttribute(): string
     {
+        if ($this->category === 'other') {
+            return $this->otherTitle() ?? self::CATEGORIES['other'];
+        }
+
         return self::CATEGORIES[$this->category] ?? 'Other';
+    }
+
+    /** The generic category name, even for "Other" ("Other hazard or concern"). */
+    public function getCategoryNameAttribute(): string
+    {
+        return self::CATEGORIES[$this->category] ?? 'Other';
+    }
+
+    /** A short title from the reporter's description, or null when it is missing or not real words. */
+    private function otherTitle(): ?string
+    {
+        $description = $this->getAttributes()['description'] ?? null;
+        if (! is_string($description)) {
+            return null;
+        }
+
+        $text = trim(preg_replace('/\s+/u', ' ', $description) ?? '');
+        if ($text === '' || MeaningfulDescription::problemCode($text) !== null) {
+            return null;
+        }
+
+        $sentence = preg_split('/(?<=[.!?])\s/u', $text, 2)[0];
+        $title = Str::limit(rtrim($sentence, '.!?,;: '), self::OTHER_TITLE_LIMIT, '…', preserveWords: true);
+
+        return mb_strtoupper(mb_substr($title, 0, 1)).mb_substr($title, 1);
     }
 
     /** Public URL of the resident's report photo ("before"), or null. NEW */
