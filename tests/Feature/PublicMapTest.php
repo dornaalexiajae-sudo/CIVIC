@@ -120,12 +120,15 @@ class PublicMapTest extends TestCase
     public function test_search_place_returns_a_place_inside_panabo(): void
     {
         config(['panabo.verify_with_osm' => true]);
-        Http::fake(['nominatim.openstreetmap.org/search*' => Http::response([[
-            'lat' => '7.3140',
-            'lon' => '125.6790',
-            'display_name' => 'Cacao, Panabo, Davao del Norte, Philippines',
-            'boundingbox' => ['7.3000', '7.3300', '125.6600', '125.6950'],
-        ]])]);
+        Http::fake([
+            'nominatim.openstreetmap.org/search*' => Http::response([[
+                'lat' => '7.3140',
+                'lon' => '125.6790',
+                'display_name' => 'Cacao, Panabo, Davao del Norte, Philippines',
+                'boundingbox' => ['7.3000', '7.3300', '125.6600', '125.6950'],
+            ]]),
+            'nominatim.openstreetmap.org/reverse*' => Http::response(['address' => []]),
+        ]);
 
         $this->getJson(route('map.search-place', ['q' => 'Cacao']))
             ->assertOk()
@@ -136,6 +139,50 @@ class PublicMapTest extends TestCase
 
         Http::assertSent(fn ($request) => str_contains($request->url(), 'bounded=1')
             && str_contains(urldecode($request->url()), 'Cacao, Panabo City'));
+    }
+
+    public function test_search_place_returns_the_barangay_the_place_belongs_to(): void
+    {
+        config(['panabo.verify_with_osm' => true]);
+        Http::fake(['nominatim.openstreetmap.org/search*' => Http::response([[
+            'lat' => '7.3140',
+            'lon' => '125.6790',
+            'display_name' => 'Rizal Street, Cagangohan, Panabo, Davao del Norte, Philippines',
+            'address' => ['road' => 'Rizal Street', 'village' => 'Cagangohan', 'city' => 'Panabo'],
+        ]])]);
+
+        $this->getJson(route('map.search-place', ['q' => 'Rizal Street']))
+            ->assertOk()
+            ->assertJsonPath('place.barangay', 'Cagangohan')
+            ->assertJsonPath('place.details', 'Rizal Street');
+    }
+
+    public function test_search_place_matches_a_barangay_typed_by_name_when_osm_gives_no_address(): void
+    {
+        config(['panabo.verify_with_osm' => true]);
+        Http::fake(['nominatim.openstreetmap.org/search*' => Http::response([[
+            'lat' => '7.3140',
+            'lon' => '125.6790',
+            'display_name' => 'Cagangohan, Panabo, Davao del Norte, Philippines',
+        ]])]);
+
+        $this->getJson(route('map.search-place', ['q' => 'Cagangohan']))
+            ->assertOk()
+            ->assertJsonPath('place.barangay', 'Cagangohan');
+    }
+
+    public function test_search_place_skips_a_hit_outside_panabo_and_uses_the_next_one_inside(): void
+    {
+        config(['panabo.verify_with_osm' => true]);
+        Http::fake(['nominatim.openstreetmap.org/search*' => Http::response([
+            ['lat' => '7.0700', 'lon' => '125.6100', 'display_name' => 'Davao City'],
+            ['lat' => '7.3140', 'lon' => '125.6790', 'display_name' => 'Cagangohan, Panabo', 'address' => ['village' => 'Cagangohan']],
+        ])]);
+
+        $this->getJson(route('map.search-place', ['q' => 'Cagangohan']))
+            ->assertOk()
+            ->assertJsonPath('place.latitude', 7.314)
+            ->assertJsonPath('place.barangay', 'Cagangohan');
     }
 
     public function test_search_place_ignores_results_outside_panabo_and_failures(): void

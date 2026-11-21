@@ -25,10 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         );
 
-        /** Off unless set: only the listed proxies may set the scheme and client IP (e.g. a local tunnel at 127.0.0.1). */
-        if ($trustedProxies = env('TRUSTED_PROXIES')) {
-            $middleware->trustProxies(at: $trustedProxies);
-        }
+        /**
+         * Only the listed proxies may set the scheme, host and client IP. Defaults to loopback so a local HTTPS
+         * tunnel (Tailscale, ngrok, Cloudflare) gets https:// asset URLs instead of blocked mixed content.
+         */
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

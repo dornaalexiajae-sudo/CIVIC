@@ -215,8 +215,12 @@
 }
 
 /* Help: lost code and emergencies, side by side, quiet. */
-.tr-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.tr-help { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+/* Both cards are the same height; the lighter one centres its content so it does not leave a blank strip below the text. */
 .tr-help-item { display: flex; gap: .9rem; padding: 1.1rem 1.2rem; border-radius: var(--s-radius); background: #fff; }
+@media (min-width: 992px) {
+    .tr-help-item, .tr-help .p-hotline { align-items: center; }
+}
 .tr-help-item > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--b-green-tint); color: var(--b-green); font-size: 1.1rem; }
 .tr-help-item h3 { margin: 0 0 .3rem; font-size: 1.02rem; font-weight: 800; }
 .tr-help-item p { margin: 0; color: var(--b-ink-2); line-height: 1.55; font-size: .94rem; }

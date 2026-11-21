@@ -264,7 +264,10 @@
                         <dt class="col-sm-3">Repair crew</dt>
                         <dd class="col-sm-9" id="dmCrew">-</dd>
                         <dt class="col-sm-3">Tracking code</dt>
-                        <dd class="col-sm-9 mb-0"><a id="dmTrack" class="fw-semibold text-success" href="#">-</a></dd>
+                        <dd class="col-sm-9" id="dmTrackWrap"><a id="dmTrack" class="fw-semibold text-success" href="#">-</a></dd>
+                        <dt class="col-sm-3">Street View</dt>
+                        <dd class="col-sm-9 mb-0"><a id="dmStreet" class="fw-semibold text-success" target="_blank" rel="noopener"
+                                href="#"><i class="bi bi-person-walking me-1"></i>See it in Street View</a></dd>
                     </dl>
 
                     <hr>
@@ -475,6 +478,8 @@
                     reference: r.reference_code ?? '',
                     id: r.id ?? i,
                     category: category,
+                    // "Other" reports carry the reporter's own short title; the rest use the shared names.
+                    title: category === 'other' && r.category_label ? r.category_label : (CATEGORY_LABELS[category] || 'Other'),
                     status: r.status ?? 'in_review',
                     barangay: (r.barangay || '').trim(),
                     lat: parseFloat(r.latitude ?? r.lat),
@@ -501,32 +506,6 @@
                     iconAnchor: [18, 36],
                     popupAnchor: [0, -36]
                 });
-            };
-
-            const popupFor = (r) => {
-                const catLabel = CATEGORY_LABELS[r.category] || 'Other';
-                const badge = statusTag(r.status);
-                const place = [r.details, r.landmark ? 'Near ' + r.landmark : ''].filter(Boolean).map(esc).join(
-                    '<br>');
-                const reported = fmtDate(r.createdAt);
-                const resolved = r.status === 'resolved' ? fmtDate(r.resolvedAt) : '';
-                return `
-                <div class="card border-0">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 border-bottom border-success">
-                        <span class="fw-bold small"><i class="bi bi-geo-alt me-1 text-success"></i>${esc(r.barangay || NO_BARANGAY)}</span>
-                        <span class="badge ${badge}">${esc(STATUS_LABELS[r.status] || r.status)}</span>
-                    </div>
-                    <div class="card-body p-2 text-dark">
-                        <p class="small mb-1"><strong>Category:</strong> ${esc(catLabel)}</p>
-                        ${place ? `<p class="small mb-1"><strong>Location:</strong><br>${place}</p>` : ''}
-                        ${reported ? `<p class="small mb-1 text-muted"><strong>Reported:</strong> ${esc(reported)}</p>` : ''}
-                        ${resolved ? `<p class="small mb-1 text-muted"><strong>Resolved:</strong> ${esc(resolved)}</p>` : ''}
-                        <button type="button" class="btn btn-sm btn-outline-success w-100 fw-bold mt-1" style="font-size:.72rem"
-                            onclick="window.cpOpenDetails(${Number(r.id)})"><i class="bi bi-images me-1"></i>View details and timeline</button>
-                        <a class="btn btn-sm btn-outline-dark w-100 fw-bold mt-1" style="font-size:.72rem" target="_blank" rel="noopener"
-                            href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(r.lat)},${Number(r.lng)}"><i class="bi bi-person-walking me-1"></i>See it in Street View</a>
-                    </div>
-                </div>`;
             };
 
             // ---------- State ----------
@@ -672,9 +651,15 @@
 
                 shown.forEach((r) => {
                     if (!isFinite(r.lat) || !isFinite(r.lng)) return;
+                    // A pin opens the details panel straight away (no popup + second click), and the
+                    // photos/timeline start loading as soon as a pointer or finger reaches the pin.
                     const m = L.marker([r.lat, r.lng], {
-                        icon: iconFor(r.status)
-                    }).bindPopup(popupFor(r));
+                        icon: iconFor(r.status),
+                        title: r.title + ' - ' + (r.barangay || NO_BARANGAY),
+                        keyboard: true
+                    });
+                    m.on('mouseover', () => window.cpPrefetchDetails(r.id));
+                    m.on('click', () => window.cpOpenDetails(r.id));
                     m.addTo(markerLayer);
                     markers.set(r.id, m);
                     bounds.push([r.lat, r.lng]);
@@ -710,7 +695,7 @@
                     ].filter(Boolean).join(' • ');
                     row.innerHTML = `
                         <div>
-                            <h6 class="mb-0 fw-bold">${esc(CATEGORY_LABELS[r.category] || 'Other')}</h6>
+                            <h6 class="mb-0 fw-bold">${esc(r.title)}</h6>
                             <span class="text-muted">${esc(r.barangay || NO_BARANGAY)}${r.landmark ? ' &bull; Near ' + esc(r.landmark) : ''}</span>
                             ${dateLine ? `<span class="d-block text-muted small"><i class="bi bi-calendar-event me-1"></i>${esc(dateLine)}</span>` : ''}
                         </div>
@@ -719,7 +704,7 @@
                         const m = markers.get(r.id);
                         if (!m) return;
                         map.setView(m.getLatLng(), 17, { animate: false });
-                        m.openPopup();
+                        window.cpOpenDetails(r.id);
                         document.getElementById('leaflet-map').scrollIntoView({
                             behavior: 'smooth',
                             block: 'center'
@@ -916,7 +901,11 @@
                         behavior: 'smooth',
                         block: 'center'
                     });
-                    if (found.length === 1) setTimeout(() => found[0].openPopup(), 400);
+                    if (found.length === 1) {
+                        const only = found[0];
+                        const onlyId = [...markers].find(([, mk]) => mk === only)?.[0];
+                        if (onlyId !== undefined) setTimeout(() => window.cpOpenDetails(onlyId), 400);
+                    }
                 }).finally(() => {
                     if (mine !== placeRequest) return;
                     searchBtn.disabled = false;
@@ -1016,6 +1005,35 @@
 
             const badgeClass = statusTag;
 
+            // Detail responses are kept for 60 s so a pin that was hovered (or opened before) shows at once.
+            const DETAIL_TTL_MS = 60000;
+            const detailCache = new Map(); // id -> { at, promise }
+            const fetchDetail = (id) => {
+                const key = Number(id);
+                const hit = detailCache.get(key);
+                if (hit && Date.now() - hit.at < DETAIL_TTL_MS) return hit.promise;
+                const promise = fetch(DETAIL_URL.replace(':id', key), {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin'
+                    })
+                    .then((res) => {
+                        if (!res.ok) throw new Error(res.status === 404 ? 'This report is no longer public.' :
+                            'Could not load details (HTTP ' + res.status + ').');
+                        return res.json();
+                    });
+                promise.catch(() => detailCache.delete(key));
+                detailCache.set(key, { at: Date.now(), promise });
+                return promise;
+            };
+            // Warm the cache and the browser's image cache before the panel opens.
+            window.cpPrefetchDetails = (id) => {
+                fetchDetail(id).then((d) => {
+                    [d.photos && d.photos.before, d.photos && d.photos.after].filter(Boolean).forEach((src) => {
+                        new Image().src = src;
+                    });
+                }).catch(() => {});
+            };
+
             window.cpOpenDetails = (id) => {
                 const r = all.find(x => Number(x.id) === Number(id));
                 if (!r || !detailsModalEl || typeof bootstrap === 'undefined') return;
@@ -1023,7 +1041,7 @@
                 const mine = ++detailRequest;
 
                 // Fill what the map already knows, then load photos + timeline.
-                q('#dmTitle').textContent = (CATEGORY_LABELS[r.category] || 'Other') + ' - ' + (r.barangay ||
+                q('#dmTitle').textContent = r.title + ' - ' + (r.barangay ||
                     NO_BARANGAY);
                 const badge = q('#dmStatus');
                 badge.textContent = STATUS_LABELS[r.status] || r.status;
@@ -1036,6 +1054,8 @@
                 const track = q('#dmTrack');
                 track.textContent = r.reference || '-';
                 track.href = r.reference ? TRACK_URL + '?code=' + encodeURIComponent(r.reference) : '#';
+                q('#dmStreet').href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' +
+                    Number(r.lat) + ',' + Number(r.lng);
                 q('#dmBefore').removeAttribute('src');
                 q('#dmAfter').classList.add('d-none');
                 q('#dmAfterNone').classList.remove('d-none');
@@ -1054,15 +1074,7 @@
 
                 bootstrap.Modal.getOrCreateInstance(detailsModalEl).show();
 
-                fetch(DETAIL_URL.replace(':id', Number(id)), {
-                        headers: { 'Accept': 'application/json' },
-                        credentials: 'same-origin'
-                    })
-                    .then((res) => {
-                        if (!res.ok) throw new Error(res.status === 404 ? 'This report is no longer public.' :
-                            'Could not load details (HTTP ' + res.status + ').');
-                        return res.json();
-                    })
+                fetchDetail(id)
                     .then((d) => {
                         if (mine !== detailRequest) return;
                         settle();

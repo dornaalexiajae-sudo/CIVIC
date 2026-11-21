@@ -38,13 +38,25 @@ class PanaboLocationChecker
             if ($place && ! $place['is_panabo']) {
                 return $this->reject(
                     'other_place',
-                    'That spot appears to be in ' . $place['name'] . ', which is outside Panabo City. Reports are only accepted inside Panabo City.',
+                    'That spot appears to be in '.$place['name'].', which is outside Panabo City. Reports are only accepted inside Panabo City.',
                     $place['name']
                 );
             }
         }
 
         return ['inside' => true, 'reason' => null, 'message' => null, 'place' => null];
+    }
+
+    /** Offline check only (bounding box + boundary polygon): is this point inside Panabo City? */
+    public function withinBoundary(float $lat, float $lng): bool
+    {
+        if (! $this->inBounds($lat, $lng)) {
+            return false;
+        }
+
+        $polygon = config('panabo.boundary');
+
+        return ! (is_array($polygon) && count($polygon) >= 3) || $this->inPolygon($lat, $lng, $polygon);
     }
 
     private function reject(string $reason, string $message, ?string $place = null): array
@@ -86,7 +98,7 @@ class PanaboLocationChecker
     /** @return array{is_panabo: bool, name: string}|null  null = could not tell */
     private function lookupPlace(float $lat, float $lng): ?array
     {
-        $key = 'panabo.geo.' . round($lat, 4) . ',' . round($lng, 4);
+        $key = 'panabo.geo.'.round($lat, 4).','.round($lng, 4);
 
         $cached = Cache::get($key);
         if (is_array($cached)) {
@@ -97,14 +109,14 @@ class PanaboLocationChecker
             $response = Http::timeout(4)
                 ->withHeaders([
                     // OpenStreetMap's usage policy asks for an identifying User-Agent.
-                    'User-Agent'      => config('app.name', 'CivicPatrol') . ' (' . (config('panabo.contact_email') ?: 'no-contact-set') . ')',
+                    'User-Agent' => config('app.name', 'CivicPatrol').' ('.(config('panabo.contact_email') ?: 'no-contact-set').')',
                     'Accept-Language' => 'en',
                 ])
                 ->get('https://nominatim.openstreetmap.org/reverse', [
-                    'format'         => 'jsonv2',
-                    'lat'            => $lat,
-                    'lon'            => $lng,
-                    'zoom'           => 12,
+                    'format' => 'jsonv2',
+                    'lat' => $lat,
+                    'lon' => $lng,
+                    'zoom' => 12,
                     'addressdetails' => 1,
                 ]);
 

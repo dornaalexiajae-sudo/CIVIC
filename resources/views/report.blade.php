@@ -125,6 +125,15 @@
                                         <button class="btn-detect" type="button" id="detectLocation"><i
                                                 class="bi bi-crosshair me-1"></i> Use my location</button>
                                     </div>
+                                    {{-- A div, not a form: this sits inside #reportForm and forms cannot nest. --}}
+                                    <div class="place-search" id="placeSearchForm" role="search">
+                                        <label for="placeSearchInput" class="visually-hidden">Search a barangay, subdivision, or street in Panabo City</label>
+                                        <input type="search" class="form-control" id="placeSearchInput" maxlength="100"
+                                            autocomplete="off" enterkeyhint="search"
+                                            placeholder="Search barangay, subdivision, or street">
+                                        <button class="btn-detect" type="button" id="placeSearchBtn"><i
+                                                class="bi bi-search me-1" aria-hidden="true"></i> Search</button>
+                                    </div>
                                     <div id="pickerMap" class="picker-map" role="application"
                                         aria-label="Map of Panabo City. Tap the map or drag the pin to set the hazard location.">
                                     </div>
@@ -421,6 +430,7 @@
         const TRACK_URL = @json(route('track.page'));
         const NEARBY_URL = @json(route('map.nearby'));
         const PLACE_URL = @json(route('map.place'));
+        const SEARCH_URL = @json(route('map.search-place')); // GET where a typed barangay / street is
         // Same limits, word lists and messages as the server rule (App\Rules\MeaningfulDescription).
         const DESC_RULES = @json(\App\Rules\MeaningfulDescription::clientConfig());
 
@@ -825,11 +835,108 @@
             coordsText.textContent = 'Not set';
             locationStatus.textContent = 'The map could not be loaded. Use "Use my location" or refresh the page.';
         }
+
+        // ---------- Search a barangay / subdivision / street: move the pin there and pick its barangay ----------
+        const placeSearchInput = document.getElementById('placeSearchInput');
+        const placeSearchBtn = document.getElementById('placeSearchBtn');
+        let placeSearchRequest = 0;
+
+        // Enter searches the place; it must not submit the report form.
+        placeSearchInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            runPlaceSearch();
+        });
+        placeSearchBtn.addEventListener('click', runPlaceSearch);
+
+        async function runPlaceSearch() {
+            const typed = placeSearchInput.value.trim();
+            if (typed.length < 2) {
+                locationStatus.textContent = 'Type at least 2 letters of a barangay, subdivision, or street.';
+                placeSearchInput.focus();
+                return;
+            }
+            if (!mapReady) {
+                locationStatus.textContent = 'The map could not be loaded, so search is not available. Use "Use my location" or refresh.';
+                return;
+            }
+
+            const mine = ++placeSearchRequest;
+            placeSearchBtn.disabled = true;
+            placeSearchBtn.setAttribute('aria-busy', 'true');
+            locationStatus.textContent = 'Searching Panabo City…';
+
+            let place = null;
+            let failed = false;
+            try {
+                const res = await fetch(SEARCH_URL + '?q=' + encodeURIComponent(typed), {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                });
+                if (res.ok) place = (await res.json()).place || null;
+                else failed = true;
+            } catch (err) {
+                failed = true;
+            }
+
+            if (mine !== placeSearchRequest) return;
+            placeSearchBtn.disabled = false;
+            placeSearchBtn.removeAttribute('aria-busy');
+
+            const lat = place ? Number(place.latitude) : NaN;
+            const lng = place ? Number(place.longitude) : NaN;
+            if (!place || !inPanabo(lat, lng)) {
+                locationStatus.textContent = failed
+                    ? 'Search is not available right now. Tap the map to set the spot instead.'
+                    : 'We could not find "' + typed + '" inside Panabo City. Try a barangay, subdivision, or street name, or tap the map.';
+                return;
+            }
+
+            // Cancel any pending pin lookup so it cannot overwrite what the search found.
+            clearTimeout(placeTimer);
+            placeRequest++;
+            placePin(lat, lng, null, true);
+            pinSource = 'map';
+            scheduleNearbyCheck(lat, lng);
+
+            // A barangay or long street has a real area: show all of it. A single spot gets a close zoom.
+            const box = Array.isArray(place.bounds) ? L.latLngBounds(place.bounds) : null;
+            const isArea = !!(box && box.isValid() && pickerMap.distance(box.getSouthWest(), box.getNorthEast()) > 600);
+            if (isArea) {
+                pickerMap.fitBounds(box, { padding: [30, 30], maxZoom: 17, animate: false });
+            } else {
+                pickerMap.setView([lat, lng], 17, { animate: false });
+            }
+
+            // Searching is a deliberate choice, so it replaces an earlier autofilled barangay.
+            const parts = [];
+            if (place.barangay && [...barangayField.options].some(o => o.value === place.barangay)) {
+                barangayField.value = place.barangay;
+                barangayField.dataset.userSet = '';
+                parts.push('Brgy. ' + place.barangay);
+            }
+            // A street or spot names its street; a whole barangay is too wide for a street name to be right.
+            if (!isArea && place.details && !detailsField.dataset.userSet) {
+                detailsField.value = place.details;
+                clearFieldError(detailsField);
+                parts.push(place.details);
+            }
+            locationStatus.textContent = 'Found ' + String(place.label || typed).split(',')[0] +
+                (parts.length ? ' · ' + parts.join(' · ') : ' · pick the barangay below') +
+                '. Drag the pin to adjust it.';
+        }
+
         const locationButton = document.getElementById('detectLocation');
         locationButton.addEventListener('click', () => {
             if (!navigator.geolocation) {
                 locationStatus.textContent =
                     'GPS is not available in this browser. Tap the map to set the location.';
+                return;
+            }
+            // Browsers only share GPS on https:// pages (or localhost), so say that instead of "denied".
+            if (window.isSecureContext === false) {
+                locationStatus.textContent =
+                    'Your browser blocks GPS on this link because it is not https://. Open the secure link, or tap the map to set the location.';
                 return;
             }
             locationButton.disabled = true;
@@ -944,12 +1051,6 @@
                 remove.setAttribute('aria-label', `Remove photo ${index + 1}, ${p.file.name}`);
                 remove.innerHTML = '<i class="bi bi-trash3" aria-hidden="true"></i><span>Remove</span>';
                 remove.addEventListener('click', () => removePhoto(p.id));
-            // Browsers only share GPS on https:// pages (or localhost), so say that instead of "denied".
-            if (window.isSecureContext === false) {
-                locationStatus.textContent =
-                    'Your browser blocks GPS on this link because it is not https://. Open the secure link, or tap the map to set the location.';
-                return;
-            }
 
                 li.append(view, meta, remove);
                 preview.appendChild(li);

@@ -7,16 +7,26 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
- * Finds a place typed in the public map's search bar (barangay, street, landmark) with an
- * OpenStreetMap (Nominatim) lookup, limited to Panabo City, so the map can move there.
+ * Finds a place typed in a location search bar (barangay, subdivision, street, landmark) with an
+ * OpenStreetMap (Nominatim) lookup, limited to Panabo City, so the map can move there and the
+ * report form can pick the matching barangay.
  *
- * Runs only when config('panabo.verify_with_osm') is on (off in tests), and never throws:
- * when the service is slow or down the map simply stays where it is.
+ * A hit counts only when it falls inside Panabo's border (bounding box and boundary polygon).
+ * Runs only when config('panabo.verify_with_osm') is on (off in tests), and never throws: when the
+ * service is slow or down the map simply stays where it is.
  */
 class PlaceSearch
 {
+    /** How many hits to ask for, so a match outside Panabo does not hide a match inside it. */
+    private const CANDIDATES = 5;
+
+    public function __construct(
+        private readonly BarangayLocator $barangays,
+        private readonly PanaboLocationChecker $city,
+    ) {}
+
     /**
-     * @return array{label: string, latitude: float, longitude: float, bounds: ?array{0: array{0: float, 1: float}, 1: array{0: float, 1: float}}}|null
+     * @return array{label: string, latitude: float, longitude: float, bounds: ?array{0: array{0: float, 1: float}, 1: array{0: float, 1: float}}, barangay: ?string, details: ?string}|null
      */
     public function find(string $query): ?array
     {
@@ -26,7 +36,7 @@ class PlaceSearch
             return null;
         }
 
-        $key = 'panabo.search.'.md5(Str::lower($query));
+        $key = 'panabo.search.v2.'.md5(Str::lower($query));
         $cached = Cache::get($key);
         if (is_array($cached)) {
             return $cached['place'];
@@ -43,8 +53,8 @@ class PlaceSearch
     }
 
     /**
-     * @return array{label: string, latitude: float, longitude: float, bounds: ?array{0: array{0: float, 1: float}, 1: array{0: float, 1: float}}}|null|false
-     *                                                                                                                                                        false when the service could not be reached
+     * @return array{label: string, latitude: float, longitude: float, bounds: ?array{0: array{0: float, 1: float}, 1: array{0: float, 1: float}}, barangay: ?string, details: ?string}|null|false
+     *                                                                                                                                                                                             false when the service could not be reached
      */
     private function lookup(string $query): array|null|false
     {
@@ -64,28 +74,37 @@ class PlaceSearch
                     // viewbox is left,top,right,bottom; bounded=1 keeps results inside it.
                     'viewbox' => implode(',', [$bounds['min_lng'], $bounds['max_lat'], $bounds['max_lng'], $bounds['min_lat']]),
                     'bounded' => 1,
-                    'limit' => 1,
+                    'addressdetails' => 1,
+                    'limit' => self::CANDIDATES,
                 ]);
 
             if (! $response->ok()) {
                 return false;
             }
 
-            $hit = $response->json('0');
+            $hits = (array) $response->json();
         } catch (\Throwable) {
             return false;
         }
 
-        if (! is_array($hit) || ! isset($hit['lat'], $hit['lon'])) {
-            return null;
+        foreach ($hits as $hit) {
+            if (is_array($hit) && isset($hit['lat'], $hit['lon'])
+                && $this->city->withinBoundary((float) $hit['lat'], (float) $hit['lon'])) {
+                return $this->describe($hit, $query);
+            }
         }
 
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $hit
+     * @return array{label: string, latitude: float, longitude: float, bounds: ?array{0: array{0: float, 1: float}, 1: array{0: float, 1: float}}, barangay: ?string, details: ?string}
+     */
+    private function describe(array $hit, string $query): array
+    {
         $lat = (float) $hit['lat'];
         $lng = (float) $hit['lon'];
-
-        if ($lat < $bounds['min_lat'] || $lat > $bounds['max_lat'] || $lng < $bounds['min_lng'] || $lng > $bounds['max_lng']) {
-            return null;
-        }
 
         // Nominatim boundingbox is [south, north, west, east] as strings.
         $box = $hit['boundingbox'] ?? null;
@@ -93,11 +112,22 @@ class PlaceSearch
             ? [[(float) $box[0], (float) $box[2]], [(float) $box[1], (float) $box[3]]]
             : null;
 
+        $address = array_filter((array) ($hit['address'] ?? []), 'is_string');
+        $fromAddress = $this->barangays->fromAddress($address);
+
+        // The barangay the place sits in: OSM's address first, then the typed name itself (a barangay
+        // search), then the same lookup the map pin uses (OSM reverse, nearest logged report).
+        $barangay = $fromAddress['barangay']
+            ?? $this->barangays->matchBarangay($query)
+            ?? $this->barangays->locate($lat, $lng)['barangay'];
+
         return [
             'label' => Str::limit((string) ($hit['display_name'] ?? $query), 120),
             'latitude' => $lat,
             'longitude' => $lng,
             'bounds' => $placeBounds,
+            'barangay' => $barangay,
+            'details' => $fromAddress['details'],
         ];
     }
 }
