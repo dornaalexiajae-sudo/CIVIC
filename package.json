@@ -5,7 +5,9 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "start": "concurrently \"php artisan serve\" \"npm run dev\""
+        "prestart": "node -e \"require('fs').rmSync('public/hot',{force:true})\"",
+        "start": "npm run build && php artisan serve",
+        "start:live": "concurrently \"php artisan serve\" \"npm run dev\""
     },
 
     "devDependencies": {

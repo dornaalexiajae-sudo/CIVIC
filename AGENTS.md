@@ -99,7 +99,8 @@ The prompt cache is cheap; re-reading files is not. Follow these every time:
 ```sh
 composer install && npm install       # deps
 php artisan migrate:fresh --seed      # MySQL DB + admin, technicians, demo reports
-npm run start                         # artisan serve + vite (concurrently)
+npm run start                         # clears public/hot, builds assets, artisan serve (works on phones)
+npm run start:live                    # artisan serve + vite dev server (computer only; writes public/hot)
 php artisan test                      # PHPUnit
 vendor/bin/pint --dirty               # format only changed PHP files
 php artisan optimize:clear            # after route/config edits

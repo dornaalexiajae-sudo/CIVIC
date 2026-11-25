@@ -31,7 +31,7 @@ class DemoSeeder extends Seeder
         'demo/drainage-after.jpg' => 'images/demo/drainage-after.jpg',
         'demo/tree.jpg' => 'images/trees.jpg',
         'demo/tree-after.jpg' => 'images/demo/tree-after.jpg',
-        'demo/calamity.jpg' => 'images/debris.jpg',
+        'demo/calamity.jpg' => 'images/flood.jpg',
     ];
 
     private ?User $admin = null;

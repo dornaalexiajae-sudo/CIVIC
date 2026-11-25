@@ -329,7 +329,7 @@
                 'drainage' => ['cloggeddrainage.jpg', 'A drainage canal clogged with debris', 'Clogged canals and culverts, broken covers and standing water.'],
                 'road' => ['road.jpg', 'A damaged road surface with potholes', 'Potholes, cracked asphalt and missing manhole covers.'],
                 'tree' => ['trees.jpg', 'A fallen tree lying across a road', 'Fallen trees and hanging branches blocking roads or sidewalks.'],
-                'calamity' => ['debris.jpg', 'Storm debris covering a public road', 'Landslide debris and storm damage that blocks the way.'],
+                'calamity' => ['flood.jpg', 'A residential street flooded after a typhoon', 'Landslide debris and storm damage that blocks the way.'],
                 'other' => ['others.jpg', 'A public safety hazard on a street', 'Any other safety risk on streets and public property.'],
             ];
         @endphp
