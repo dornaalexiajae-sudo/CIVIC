@@ -65,6 +65,26 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('NewSecret123', $user->fresh()->password));
     }
 
+    public function test_the_reset_email_is_branded_and_links_to_the_reset_page(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['role' => 'resident', 'is_active' => true, 'name' => 'Maria Santos']);
+
+        $this->post(route('password.email'), ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            $mail = $notification->toMail($user);
+            $resetUrl = route('password.reset', ['token' => $notification->token, 'email' => $user->email]);
+
+            $this->assertSame('Reset your CivicPatrol password', $mail->subject);
+            $this->assertSame('Hi Maria Santos,', $mail->greeting);
+            $this->assertSame($resetUrl, $mail->actionUrl);
+            $this->assertStringContainsString('60 minutes', implode(' ', $mail->outroLines));
+
+            return true;
+        });
+    }
+
     public function test_an_unknown_email_gets_the_same_answer_and_no_mail(): void
     {
         Notification::fake();
