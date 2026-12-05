@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Seeded Admin Email
+    |--------------------------------------------------------------------------
+    |
+    | The email AdminSeeder gives the admin account. Set ADMIN_EMAIL to an inbox
+    | you can open so "Forgot password" emails actually reach you.
+    |
+    */
+
+    'admin_email' => env('ADMIN_EMAIL', 'admin@panabocity.gov.ph'),
+
 ];

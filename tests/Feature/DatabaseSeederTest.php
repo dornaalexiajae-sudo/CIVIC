@@ -21,7 +21,7 @@ class DatabaseSeederTest extends TestCase
 
         $this->seed(DatabaseSeeder::class);
 
-        $admin = User::where('email', 'admin@panabocity.gov.ph')->firstOrFail();
+        $admin = User::where('email', config('app.admin_email'))->firstOrFail();
         $this->assertSame('admin', $admin->role);
         $this->assertTrue(Hash::check('admin123', $admin->password));
 

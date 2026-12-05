@@ -69,14 +69,15 @@
             'staff' => ['Staff sign-in', 'bi-person-badge', [
                 ['who-signs-in', 'Who can sign in to the staff portals?',
                     'City admins and barangay officials use the office sign-in. Field repair crews use the crew sign-in. Residents never need to sign in. See the :portal.'],
-                ['forgot-password', 'I forgot my staff password.',
-                    'Ask a City admin. Admins manage staff accounts and can set a new password for you. Once signed in, you can change it under your account.'],
+                ['forgot-password', 'I forgot my password.',
+                    'Tap "Forgot?" on any sign-in page, or go to :forgot. Enter your account email and we will send you a link to set a new password. The link works for 60 minutes and can only be used once.'],
             ]],
         ];
         $links = [
             ':track' => '<a href="' . route('track.page') . '" class="s-link">Track a report</a>',
             ':map' => '<a href="' . route('map.page') . '" class="s-link">hazard map</a>',
             ':portal' => '<a href="' . url('/portal') . '" class="s-link">staff portal page</a>',
+            ':forgot' => '<a href="' . route('password.request') . '" class="s-link">Forgot password</a>',
         ];
         $count = array_sum(array_map(fn ($t) => count($t[2]), $topics));
     @endphp
